@@ -94,7 +94,8 @@ public class JdbcAgentRunQueryRepository implements AgentRunQueryRepository {
                 findModelInvocations(parameters),
                 findCheckpoints(parameters),
                 findStateHistory(parameters),
-                findRecoveryDecisions(parameters)));
+                findRecoveryDecisions(parameters),
+                new JdbcGraphRunTraceQuery(jdbcTemplate).find(parameters)));
     }
 
     @Override

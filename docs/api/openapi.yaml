@@ -1235,6 +1235,36 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /agent-runs/{runId}/graph-checkpoints:
+    get:
+      tags: [Agent]
+      operationId: getGraphCheckpointHistory
+      summary: Read tenant-scoped persisted LangGraph checkpoint history, newest first
+      parameters:
+        - { $ref: '#/components/parameters/RunId' }
+        - { name: before, in: query, schema: { type: string, pattern: '^[a-f0-9-]{36}$' } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+      responses:
+        '200':
+          description: Availability is explicit; UNAVAILABLE and NOT_CONFIGURED are not empty history. Native runs return NOT_APPLICABLE.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - { $ref: '#/components/schemas/ApiResponse' }
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          availability: { type: string, enum: [AVAILABLE, UNAVAILABLE, NOT_CONFIGURED, NOT_APPLICABLE] }
+                          items: { type: array, maxItems: 50, items: { type: object } }
+                          nextCursor: { type: string, nullable: true }
+                          order: { type: string, enum: [NEWEST_FIRST] }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /agent-runs/operations/overview:
     get:
       tags: [Agent]
@@ -2761,6 +2791,16 @@ components:
         modelInvocations: { type: array, items: { type: object } }
         checkpoints: { type: array, items: { type: object } }
         stateHistory: { type: array, items: { type: object } }
+        graphTrace:
+          type: object
+          nullable: true
+          description: Graph-only read projection; native lists keep their original meaning. Latest checkpoint summary is not complete Python history. No capabilities or worker tokens are exposed.
+          properties:
+            source: { type: string, enum: [LANGGRAPH_GOVERNED_LEDGER] }
+            models: { type: array, maxItems: 200, items: { type: object } }
+            steps: { type: array, maxItems: 500, items: { type: object } }
+            checkpointSummaries: { type: array, items: { type: object } }
+            recovery: { type: array, maxItems: 500, items: { type: object } }
     AgentRuntimeOverview:
       type: object
       required: [queued, running, pauseRequested, paused, retryWaiting, reviewRequired, expiredLeases, succeededLast24Hours, failedLast24Hours, timedOutLast24Hours, cancelledLast24Hours, generatedAt]

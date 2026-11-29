@@ -69,6 +69,7 @@ public class JdbcAgentRunOperationsRepository
                             FROM candidate
                             WHERE run.id = candidate.id
                               AND candidate.status IN ('FAILED', 'TIMED_OUT', 'CANCELLED')
+                              AND run.workflow_resumed_at IS NULL
                             RETURNING run.id, candidate.status AS old_status
                         )
                         INSERT INTO agent_run_state_history (

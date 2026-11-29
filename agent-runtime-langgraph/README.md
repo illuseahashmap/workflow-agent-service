@@ -52,6 +52,8 @@ uv run pytest -q
 
 ## 仍需完成的接入
 
+完整检查点历史的只读角色、内部服务配置、详情页分页与验收见 [检查点历史部署说明](../docs/operations/langgraph-checkpoint-history.md)。历史读取不触发图恢复或模型调用。
+
 1. V77 增量摘要/READ_RESULT、V78 最终格式修复、V79 显式路由投影已实现，见[路由与兼容边界](../docs/quality/graph-route-projection-regression.md)。继续补节点组合及完整 P-17 等价验收；已有确定性证据校验不等于通用语义 Grounding。
 2. 接通命令/未知外呼可信对账与 artifact 发布路由；V69 最终业务结果接纳已实现。认证宿主和准入已实现但默认未启用；业务 Attempt 与执行代次分开，只调度图实例，不复制图内部 nextStep。V1–V79 迁移与图端最终业务提交在隔离数据库验收；目标生产升级另验。
 3. P-17 七场景和真实 Java/Flowable 故障回归，再做多实例公平配额、网络分区、取消及压力验收。

@@ -153,6 +153,41 @@ class AgentRunWorkerServiceImplTest {
     }
 
     @Test
+    void retainsRejectedResponseForDiagnosisWithoutPublishingIt() {
+        AgentRun run = queuedRun();
+        configureClaim(run);
+        AgentDefinitionVersion platformVersion = version(30L, AgentExecutionMode.PLATFORM_AGENT);
+        when(versionRepository.findByVersionId("tenant-a", 20L)).thenReturn(Optional.of(platformVersion));
+        when(providerRepository.findById("tenant-a", 30L)).thenReturn(Optional.of(provider(AgentProviderType.MOCK)));
+        AgentExecutor executor = mock(AgentExecutor.class);
+        when(executor.executionMode()).thenReturn(AgentExecutionMode.PLATFORM_AGENT);
+        var response = new ModelProviderResponse("{\"resultStatus\":\"NEED_INFORMATION\"}",
+                "actual-model", "provider-request", "stop", 120, 30, 5, 250);
+        when(executor.execute(any())).thenThrow(new io.github.illuseahashmap.agent.runtime.application.AgentExecutionException(
+                new io.github.illuseahashmap.agent.runtime.domain.AgentFailure("AGENT_RESULT_STATUS_INVALID",
+                        io.github.illuseahashmap.agent.runtime.domain.AgentFailureCategory.RESULT_POLICY,
+                        false, ResultStatus.REJECTED, "invalid status")).withResponse(response));
+        AgentRunWorkerServiceImpl service = new AgentRunWorkerServiceImpl(
+                executionRepository, versionRepository, providerRepository,
+                new AgentExecutorRegistry(List.of(executor)), new ObjectMapper(),
+                new TransactionTemplate(transactionManager), "test-worker", 30, 3, 2,
+                AgentRunEventPublisher.NOOP, AgentRunLeaseHeartbeat.NOOP,
+                new DefaultAgentResultPolicy(), AgentRuntimeMetrics.NOOP,
+                ExponentialJitterRetryBackoffPolicy.defaults(java.util.random.RandomGenerator.getDefault()),
+                new AgentRecoveryPolicy(), new AgentFailureMapper());
+
+        assertThat(service.executeNext()).isTrue();
+
+        var diagnostic = ArgumentCaptor.forClass(String.class);
+        verify(executionRepository).saveRejectedResponse(org.mockito.ArgumentMatchers.eq("tenant-a"),
+                org.mockito.ArgumentMatchers.eq(10L), org.mockito.ArgumentMatchers.eq(101L),
+                org.mockito.ArgumentMatchers.eq(201L), org.mockito.ArgumentMatchers.same(response),
+                diagnostic.capture(), any());
+        assertThat(diagnostic.getValue()).contains("NEED_INFORMATION", "accepted", "false");
+        assertThat(run.status()).isEqualTo(AgentRunStatus.FAILED);
+    }
+
+    @Test
     void workerTakeoverPassesTheDurableCheckpointToTheNextAttempt() {
         AgentRun run = queuedRun();
         configureClaim(run);

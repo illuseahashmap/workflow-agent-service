@@ -156,6 +156,25 @@ class SupportRagDemoHttpIntegrationTest {
             assertThat(receipt.get()).isNotNull();
             tasks.complete(task.getId());
         }
+        org.mockito.Mockito.doReturn(new io.github.illuseahashmap.agent.provider.application.port.ModelProviderResponse(
+                "{\"resultStatus\":\"NEED_INFORMATION\"}", "diagnostic-model", "diagnostic-request", "stop", 123, 45, 6, 250))
+                .when(model).invoke(org.mockito.ArgumentMatchers.any());
+        var malformedTicket=json.readTree(java.nio.file.Files.readString(PACK.resolve("cases.json"))).get(1).path("ticket");
+        var malformed=write("POST","/workflow/process/start",Map.of("processDefinitionKey",manifest.path("code").asText(),
+                "businessKey","support-invalid-status","variables",Map.of("ticket",malformedTicket)));
+        assertThat(worker.executeNext()).isTrue();
+        String malformedInstance=malformed.path("processInstanceId").asText();
+        org.awaitility.Awaitility.await().atMost(Duration.ofSeconds(15))
+                .until(() -> tasks.createTaskQuery().processInstanceId(malformedInstance).count()==1);
+        var malformedRun=get("/agent-runs/process-instances/"+malformedInstance).get(0).path("id").asLong();
+        var detail=get("/agent-runs/"+malformedRun);
+        assertThat(detail.path("run").path("errorCode").asText()).isEqualTo("AGENT_RESULT_STATUS_INVALID");
+        assertThat(detail.path("payload").path("outputSnapshotJson").isNull()).isTrue();
+        assertThat(detail.path("modelInvocations").get(0).path("inputTokens").asInt()).isEqualTo(123);
+        assertThat(detail.path("modelInvocations").get(0).path("providerRequestId").asText()).isEqualTo("diagnostic-request");
+        assertThat(detail.path("checkpoints").toString()).contains("MODEL_REJECTED_DIAGNOSTIC", "NEED_INFORMATION");
+        assertThat(detail.path("recoveryDecisions").get(0).path("failureCategory").asText()).isEqualTo("OUTPUT_CONTRACT");
+        send("POST", "/agent-runs/"+malformedRun+"/retry", Map.of("reason","must not retry after workflow handoff", "retryWindowSeconds",120), get("/auth/csrf").asText(),409);
         send("DELETE", "/knowledge/scope-grants?principalId="+principal+"&scopeCode="+source, null, get("/auth/csrf").asText(), 200);
         receipt.set(null);
         var phase=new java.util.concurrent.atomic.AtomicInteger();

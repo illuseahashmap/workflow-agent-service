@@ -271,7 +271,7 @@ public class PlatformAgentExecutor implements AgentExecutor {
                                                 ExecutionDeadline.minimum(
                                                         request.timeout(), remainingTimeout())));
                         remainingTimeout();
-                        requireAccepted(responsePolicy.responseSignal(response));
+                        requireAccepted(responsePolicy.responseSignal(response), response);
                         return response;
                     }
                 };
@@ -701,7 +701,7 @@ public class PlatformAgentExecutor implements AgentExecutor {
                                     nativeTools,
                                     previousToolResult));
             if (answer.toolCall() == null) {
-                requireAccepted(responsePolicy.evaluate(command.version(), answer));
+                requireAccepted(responsePolicy.evaluate(command.version(), answer), answer);
             }
             String segment;
             try {
@@ -752,7 +752,7 @@ public class PlatformAgentExecutor implements AgentExecutor {
                                     nativeTools,
                                     previousToolResult));
             if (answer.toolCall() == null) {
-                requireAccepted(responsePolicy.evaluate(command.version(), answer));
+                requireAccepted(responsePolicy.evaluate(command.version(), answer), answer);
             }
             if (isReadResponse(answer.content())) {
                 throw routeRejected("Tool repair cannot read additional results");
@@ -881,7 +881,7 @@ public class PlatformAgentExecutor implements AgentExecutor {
 
     private void requireAccepted(
             io.github.illuseahashmap.agent.runtime.application.port.AgentResultPolicy.Decision
-                    decision) {
+                    decision, ModelProviderResponse response) {
         if (!decision.accepted()) {
             throw new AgentExecutionException(
                     new io.github.illuseahashmap.agent.runtime.domain.AgentFailure(
@@ -890,7 +890,7 @@ public class PlatformAgentExecutor implements AgentExecutor {
                                     .RESULT_POLICY,
                             false,
                             decision.status(),
-                            "Model response rejected by result policy: " + decision.reasonCode()));
+                            "Model response rejected by result policy: " + decision.reasonCode())).withResponse(response);
         }
     }
 
@@ -1066,7 +1066,7 @@ public class PlatformAgentExecutor implements AgentExecutor {
                                     traceId,
                                     List.of(),
                                     evidence));
-            requireAccepted(responsePolicy.evaluate(version, repaired));
+            requireAccepted(responsePolicy.evaluate(version, repaired), repaired);
             if (repaired.toolCall() != null
                     || parseToolCall(repaired.content()) != null
                     || isReadResponse(repaired.content())) {

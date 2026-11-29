@@ -1,0 +1,11 @@
+{
+  "baseUrl": "http://127.0.0.1:8080",
+  "username": "admin",
+  "passwordEnv": "WORKFLOW_DEMO_ADMIN_PASSWORD",
+  "providerId": 1,
+  "model": "填写已配置的模型名称",
+  "firstLineOwner": "填写一线用户名",
+  "secondLineOwner": "填写二线用户名",
+  "serviceOwner": "填写服务负责人用户名",
+  "artifactDigest": "填写实际部署的64位小写SHA256"
+}

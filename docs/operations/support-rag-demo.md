@@ -94,3 +94,5 @@ Linux 使用 `bash ./mvnw` 替换 `mvnw.cmd`。Java 验收需要 Docker，使用
 HTTP 集成测试使用真实登录/CSRF、知识摄取、索引、知识授权、Agent 发布、工作流部署、Run worker、knowledge_search 和 Flowable 持久派发；模型响应为测试替身，不能作为真实模型准确率。独立路由测试验证三个不同固定用户名、缺项/正常/争议/异常分支。远端真实演示需再观察五张工单是否符合预期；测试替身的预期不注入正式模型输入。
 
 本机验收（2026-11-29）：3 项 Python 测试、3 项 Java 集成/路由测试通过，Java 跳过 0。覆盖五个业务用例、一次实际撤权兜底、六组固定负责人分支；既有 Agent HTTP 回归通过。详细证据见 [验收记录](../quality/evidence/support-rag-demo-20261129.json)。没有执行真实 Provider 质量验收，不将测试替身输出当作真实模型效果。
+
+并行 LangGraph 版本的部署、输入及恢复验收见 [图端演示说明](support-langgraph-demo.md)。原生版本保持独立，不因启动图 Worker 自动切换。

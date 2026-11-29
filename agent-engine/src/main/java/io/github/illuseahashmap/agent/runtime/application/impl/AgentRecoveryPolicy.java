@@ -11,6 +11,10 @@ public class AgentRecoveryPolicy {
 
     public Decision decide(AgentFailure failure, boolean retryScheduled) {
         AgentFailureCategory category = failure.category();
+        if ("AGENT_RESULT_STATUS_INVALID".equals(failure.errorCode())) {
+            return new Decision(AgentFailureCategory.OUTPUT_CONTRACT, AgentRecoveryAction.WAIT_FOR_REVIEW, true,
+                    "模型结果含重复 JSON 字段或非法 resultStatus；这是输出协议异常，需检查诊断记录，不代表业务拒绝");
+        }
         if (retryScheduled) {
             return new Decision(category, AgentRecoveryAction.RETRY_PROVIDER, false,
                     appendDetail("临时 Provider 故障，已按退避策略安排新的 Attempt", failure));

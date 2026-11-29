@@ -1035,6 +1035,17 @@ class GraphPersistenceIntegrationTest {
                 .isEqualTo(1);
         assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_model_call", Integer.class))
                 .isZero();
+        db.execute("CREATE TABLE IF NOT EXISTS agent_run_operation(tenant_code TEXT,agent_run_id BIGINT,"
+                + "operation_type TEXT,reason TEXT,created_at TIMESTAMPTZ)");
+        var query = new io.github.illuseahashmap.agent.runtime.infrastructure.persistence.JdbcGraphRunTraceQuery(named);
+        var trace = query.find(Map.of("tenantCode", "alpha", "runId", 1));
+        assertThat((java.util.List<?>) trace.get("models")).hasSize(2);
+        assertThat(trace.get("steps").toString()).contains("TOOL_RECEIPT", "VALIDATION", "ACCEPTED", "detailJson", "one", "two");
+        assertThat(trace.get("checkpointSummaries").toString()).contains("checkpoint:v2");
+        assertThat(trace.toString()).doesNotContain(claim.capability(), "capability_hash", "ticket=");
+        assertThat(query.find(Map.of("tenantCode", "beta", "runId", 1))).isNull();
+        assertThat(query.find(Map.of("tenantCode", "alpha", "runId", 2))).isNull();
+
     }
 
     @Test
