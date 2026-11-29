@@ -25,6 +25,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.*;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** Isolated real PostgreSQL/native ingestion/keyword retrieval measurement; no gold input. */
 @EnabledIfSystemProperty(named = "rag400.input", matches = ".+")
@@ -59,6 +60,11 @@ class Rag400ProjectRetrievalTest extends KnowledgeDatabaseFixture {
             var modes = List.of(System.getProperty("rag400.modes", "keyword").split(","));
             assertThat(Set.of("keyword","vector","hybrid","hybrid-expansion")).containsAll(modes);
             var embeddings = modes.stream().anyMatch(m -> !m.equals("keyword")) ? new Rag400EvaluationModels(jdbc.getJdbcTemplate()) : null;
+            if (embeddings != null && !Boolean.getBoolean("rag400.fixture")
+                    && System.getenv("RAG400_EMBEDDING_CONFIG") == null) {
+                assertThatThrownBy(() -> embeddings.embed(List.of("uncached safety probe " + UUID.randomUUID())))
+                    .isInstanceOf(IllegalStateException.class).hasMessageContaining("Offline embedding cache misses");
+            }
             var ingestion = new DocumentIngestionService(new PostgresKnowledgeDocumentStore(jdbc),indexes,new TextChunker(1200,120),embeddings);
             var lastDoc = new TreeMap<String,Long>();
             var locators = new HashMap<String,List<NativeLocator>>();

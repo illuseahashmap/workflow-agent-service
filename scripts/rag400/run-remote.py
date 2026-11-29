@@ -11,6 +11,7 @@ import subprocess
 import sys
 import time
 from urllib.parse import urlsplit
+from embedding_cache import load_bundle
 
 ROOT = Path(__file__).resolve().parents[2]
 PUBLIC = ROOT / 'docs/fixtures/knowledge/rag400-v3'
@@ -94,8 +95,10 @@ def main():
     p.add_argument('--splits', nargs='+', choices=SPLITS, default=['dev','calibration'])
     p.add_argument('--modes', nargs='+', choices=MODES, default=MODES)
     p.add_argument('--embedding-config', type=Path)
+    p.add_argument('--embedding-cache', type=Path, help='Verified portable real-vector archive; without config, cache misses fail without API calls')
     p.add_argument('--database-config', type=Path, help='Dedicated loopback native PostgreSQL alternative to Docker')
     p.add_argument('--expansion-config', type=Path)
+    p.add_argument('--expansion-inputs', type=Path, help='Reuse prepared SPLIT/expansion files when supplementing their cached vectors')
     p.add_argument('--fixture-models', action='store_true', help='Synthetic vectors/topics for wiring tests ONLY')
     p.add_argument('--export-embedding-texts', action='store_true', help='Export exact production chunk/query texts using fixture models')
     p.add_argument('--live', action='store_true', help='Explicitly enable paid model calls')
@@ -113,11 +116,21 @@ def main():
         p.error('duplicate split')
     if len(set(a.modes)) != len(a.modes): p.error('duplicate mode')
     if a.fixture_models and a.live: p.error('synthetic fixtures cannot produce live quality scores')
+    if a.fixture_models and a.embedding_cache: p.error('Cannot combine synthetic fixtures with real cache')
+    seed_cache = load_bundle(a.embedding_cache) if a.embedding_cache else None
+    expansion_files = {}
+    if a.expansion_inputs:
+        if 'hybrid-expansion' not in a.modes or a.fixture_models:
+            p.error('prepared expansion inputs require real hybrid-expansion mode')
+        for split in a.splits:
+            for name in ('manifest.json','queries.jsonl'):
+                relative=f'{split}/expansion/{name}'
+                expansion_files[relative]=sha(a.expansion_inputs/relative)
     if a.export_embedding_texts and (not a.fixture_models or not any(m!='keyword' for m in a.modes)):
         p.error('text export requires --fixture-models and a vector mode')
     if not a.fixture_models:
-        if any(m!='keyword' for m in a.modes) and not a.embedding_config:
-            p.error('vector/hybrid modes require --embedding-config; use --modes keyword for the old baseline')
+        if any(m!='keyword' for m in a.modes) and not (a.embedding_config or seed_cache):
+            p.error('vector/hybrid modes require --embedding-cache or --embedding-config')
         if 'hybrid-expansion' in a.modes and not a.expansion_config:
             p.error('hybrid-expansion requires --expansion-config')
     out = a.output.resolve()
@@ -128,11 +141,15 @@ def main():
             p.error('credentials must be outside checkout AND result directory')
         if config and config!=a.database_config: validate_config(config, embedding=config==a.embedding_config)
     native=database_config(a.database_config)
+    if seed_cache and a.embedding_config and seed_cache['identity'] != public_config(a.embedding_config):
+        p.error('Seed cache and embedding configuration identities differ')
     if run(['git', 'status', '--porcelain'], capture=True).strip():
         raise RuntimeError('Commit or isolate changes before evaluation; source must be clean')
     revision = run(['git', 'rev-parse', 'HEAD'], capture=True).strip()
     frozen = {'sourceCommit': revision, 'dataset':a.dataset, 'splits': a.splits, 'modes':a.modes, 'fixtureOnly':a.fixture_models,
               'exportEmbeddingTexts':a.export_embedding_texts,
+              'seedEmbeddingCacheSha256':sha(a.embedding_cache) if a.embedding_cache else None,
+              'preparedExpansionFiles':expansion_files,
               'databaseMode':{'mode':'NATIVE','jdbcUrl':native['jdbcUrl'],'username':native['username']} if native else {'mode':'DOCKER'},
               'embeddingConfig':public_config(a.embedding_config), 'expansionConfig':public_config(a.expansion_config),
               'datasetFiles': {str(f.relative_to(PUBLIC)): sha(f) for f in sorted(PUBLIC.rglob('*'))
@@ -149,6 +166,8 @@ def main():
         out.mkdir(parents=True, exist_ok=False)
         previous = {'frozen': frozen, 'retrieval': {}, 'auxiliary': {}}
         save(manifest, previous)
+    if seed_cache and not (out/'embedding-cache.json').exists():
+        save(out/'embedding-cache.json',seed_cache)
     # Full validation, including the now-versioned former holdout. No model calls.
     run(['node', SCRIPTS / 'validate.mjs', PUBLIC, PUBLIC / 'holdout', '--no-write'])
     env = os.environ.copy()
@@ -157,6 +176,7 @@ def main():
                 'WORKFLOW_MIGRATION_DB_USERNAME', 'WORKFLOW_MIGRATION_DB_PASSWORD'):
         env.pop(key, None)
     env['PYTHONUTF8'] = '1'
+    env.pop('RAG400_EMBEDDING_CONFIG',None)
     if native:
         import psycopg
         address=urlsplit(native['jdbcUrl'][5:])
@@ -176,6 +196,14 @@ def main():
             data=PUBLIC/'holdout' if split=='holdout-candidate' else PUBLIC
             expansion_dir=out/split/'expansion'
             target=expansion_dir/'queries.jsonl'
+            if a.expansion_inputs:
+                expansion_dir.mkdir(parents=True,exist_ok=True)
+                for name in ('manifest.json','queries.jsonl'):
+                    supplied=a.expansion_inputs/split/'expansion'/name
+                    destination=expansion_dir/name
+                    if destination.exists() and sha(destination)!=sha(supplied):
+                        raise RuntimeError('Prepared expansion differs from output; refuse replacement')
+                    if not destination.exists(): shutil.copyfile(supplied,destination)
             if split in previous['auxiliary'] and sha(target)!=previous['auxiliary'][split]:
                 raise RuntimeError('Auxiliary artifact changed; refusing resume')
             expansion.prepare(data/f'{split}.queries.jsonl',expansion_dir,a.expansion_config,a.fixture_models)

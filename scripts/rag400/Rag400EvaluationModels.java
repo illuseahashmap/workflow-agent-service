@@ -18,6 +18,7 @@ final class Rag400EvaluationModels implements EmbeddingModelPort {
     private final String version;
     private final int dimension;
     private final boolean fixture;
+    private final boolean cacheOnly;
     private final Map<String,Object> identity;
     private long requestedTexts, newTexts, embeddingNanos;
     private final Map<String,String> exportedTexts = new LinkedHashMap<>();
@@ -25,6 +26,8 @@ final class Rag400EvaluationModels implements EmbeddingModelPort {
     Rag400EvaluationModels(JdbcTemplate jdbc) throws Exception {
         fixture = Boolean.getBoolean("rag400.fixture");
         path = Path.of(System.getProperty("rag400.cache"));
+        String configPath = System.getenv("RAG400_EMBEDDING_CONFIG");
+        cacheOnly = !fixture && (configPath == null || configPath.isBlank());
         if (Boolean.getBoolean("rag400.exportTexts")) {
             if (!fixture) throw new IllegalStateException("Text export requires fixture mode");
             var exported = path.resolveSibling("embedding-texts.json");
@@ -38,7 +41,9 @@ final class Rag400EvaluationModels implements EmbeddingModelPort {
             identity = Map.of("mode", version, "dimension", dimension);
             delegate = null;
         } else {
-            var cfg = json.readTree(Path.of(System.getenv("RAG400_EMBEDDING_CONFIG")).toFile());
+            if (cacheOnly && !Files.exists(path)) throw new IllegalStateException("Offline embedding cache is missing");
+            var cfg = cacheOnly ? json.readTree(path.toFile()).required("identity")
+                : json.readTree(Path.of(configPath).toFile());
             version = cfg.required("modelVersion").asText();
             dimension = cfg.required("dimension").asInt();
             var metadata = new LinkedHashMap<String,Object>();
@@ -48,7 +53,7 @@ final class Rag400EvaluationModels implements EmbeddingModelPort {
                 if (publicKeys.contains(e.getKey())) metadata.put(e.getKey(), json.convertValue(e.getValue(), Object.class));
             });
             identity = metadata;
-            delegate = new KnowledgeIngestionConfiguration().embeddingModelPort(jdbc,
+            delegate = cacheOnly ? null : new KnowledgeIngestionConfiguration().embeddingModelPort(jdbc,
                 new ProviderEndpointValidator(false, false), json,
                 cfg.path("provider").asText("OPENAI_COMPATIBLE"), cfg.required("baseUrl").asText(),
                 cfg.required("apiKey").asText(), cfg.required("model").asText(), version, dimension,
@@ -83,6 +88,10 @@ final class Rag400EvaluationModels implements EmbeddingModelPort {
         }
         requestedTexts += texts.size();
         var missing = texts.stream().distinct().filter(t -> !cache.containsKey(key(t, query))).toList();
+        if (cacheOnly && !missing.isEmpty()) {
+            throw new IllegalStateException("Offline embedding cache misses " + missing.size()
+                + " texts; generate supplemental vectors with the same model profile before evaluation");
+        }
         if (!missing.isEmpty()) {
             long start = System.nanoTime();
             List<List<Float>> vectors;
@@ -94,24 +103,35 @@ final class Rag400EvaluationModels implements EmbeddingModelPort {
                     return (List<Float>) vector;
                 }).toList();
             } else {
-                var batch = query ? delegate.embedQuery(missing) : delegate.embed(missing);
-                if (!batch.modelVersion().equals(version) || batch.dimension()!=dimension) throw new IllegalStateException("Embedding identity drift");
-                vectors = batch.vectors();
+                // Persist each successful paid request before moving on. A long prewarm must not
+                // lose hundreds of paid vectors if a later request reaches the provider timeout.
+                vectors = new ArrayList<>();
+                for (String text : missing) {
+                    var batch = query ? delegate.embedQuery(List.of(text)) : delegate.embed(List.of(text));
+                    if (!batch.modelVersion().equals(version) || batch.dimension()!=dimension) throw new IllegalStateException("Embedding identity drift");
+                    var vector = batch.vectors().getFirst();
+                    cache.put(key(text,query),vector);
+                    vectors.add(vector);
+                    persist();
+                }
             }
             new Batch(version, dimension, vectors);
             for (int i=0; i<missing.size(); i++) cache.put(key(missing.get(i),query), vectors.get(i));
             newTexts += missing.size(); embeddingNanos += System.nanoTime()-start;
-            try {
-                Files.createDirectories(path.getParent());
-                var temp = path.resolveSibling(path.getFileName()+".tmp");
-                Files.writeString(temp,json.writeValueAsString(Map.of("identity",identity,"vectors",cache)));
-                Files.move(temp,path,StandardCopyOption.REPLACE_EXISTING);
-            } catch (Exception e) { throw new IllegalStateException("Cannot persist evaluation vector cache",e); }
+            persist();
         }
         return new Batch(version, dimension, texts.stream().map(t -> cache.get(key(t,query))).toList());
     }
+    private void persist() {
+        try {
+            Files.createDirectories(path.getParent());
+            var temp = path.resolveSibling(path.getFileName()+".tmp");
+            Files.writeString(temp,json.writeValueAsString(Map.of("identity",identity,"vectors",cache)));
+            Files.move(temp,path,StandardCopyOption.REPLACE_EXISTING);
+        } catch (Exception e) { throw new IllegalStateException("Cannot persist evaluation vector cache",e); }
+    }
     Map<String,Object> metrics() {
-        return Map.of("identity",identity,"fixtureOnly",fixture,"requestedTexts",requestedTexts,
+        return Map.of("identity",identity,"fixtureOnly",fixture,"cacheOnly",cacheOnly,"requestedTexts",requestedTexts,
             "newlyEmbeddedTexts",newTexts,"providerPreparationMs",embeddingNanos/1e6,
             "providerTokenUsage","NOT_EXPOSED_BY_PRODUCTION_EMBEDDING_PORT",
             "queryLatencyProtocol","Queries pre-embedded once; reported retrieval latency excludes provider latency");
