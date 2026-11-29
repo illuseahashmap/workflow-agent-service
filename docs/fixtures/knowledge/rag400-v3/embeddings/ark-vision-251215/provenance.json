@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-29",
+  "dataset": "rag400-v3",
+  "exportSourceCommit": "0dca5ff8f56b9ed0d729411dbbc48945dd48b8fb",
+  "generatorSourceCommit": "fb947ef749a0b45add28f563521f5f6fb30bb7e4",
+  "knowledgeSnapshotSha256": "68aeb3e6f0edfdecccdd721d1dcd8ef2afad6f9fa1c1234cd152513eeccecabe",
+  "queryFileHashes": {
+    "calibration.queries.jsonl": "4bd0d95e35f1b9a2a6c016f426d83ff5215fb0fd9740f0c5695693e4ad425ab3",
+    "dev.queries.jsonl": "a814db71dd5ac823137624c358febccbebfc27084ffa4846f71e4686f02a03c6",
+    "holdout/holdout-candidate.queries.jsonl": "e81f59ae8a5bb2e30ece3dcae29869b5b677273640e7863fd5036c6530497a5d"
+  },
+  "exportedTextInventorySha256": "c8f1189005edf5ba139d700c3f087efb3fe4dc5b1ded38ac6ef98807dee18302",
+  "packagedTextInventorySha256": "65b60447c9ae4f80b4b829ad6363c1f4853b4d3a334ff9e4553508d7f8ea7ffe",
+  "documentTexts": 802,
+  "queryTexts": 400,
+  "dimension": 2048,
+  "usageByTextRole": {
+    "document": 31212,
+    "query": 19550
+  },
+  "totalTokens": 50762,
+  "modelRequests": 1202,
+  "source": "Production native Markdown ingestion/TextChunker export; no gold input to vector generation",
+  "scope": "All 400 published queries, including former holdout; no model answering or judging",
+  "apiKeyIncluded": false
+}
