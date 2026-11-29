@@ -1,0 +1,574 @@
+{
+  "version": 1,
+  "reviewId": "rag400-v3-scoring-review-20261129",
+  "independentReview": false,
+  "reviewScope": "DEV/CALIBRATION returned failures and matching out-of-scope policy; former holdout unchanged. No old scores recomputed.",
+  "snapshotSha256": "68aeb3e6f0edfdecccdd721d1dcd8ef2afad6f9fa1c1234cd152513eeccecabe",
+  "caseHashes": {
+    "dev": "2e5c4ae0a29f6ddaf1e791e874989041bff6b7ec942aa650b0acf4c42ba38942",
+    "calibration": "5a28b9861cc76200f0989721df5ab74130400dba8e9f57a54e0f0d9d0bd7f878",
+    "holdout-candidate": "a730916d3838d90fe4f425703a54d6076ec2ca5cd10d957bb8fe5c2ea6e53fb4"
+  },
+  "amendments": {
+    "R400-ADM-7d2cc9f2e2-2": {
+      "split": "dev",
+      "reason": "本问只追问保险核对事项；出行名单是已给背景，仍须说明登记行程不等于投保。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-ADM-RULES:s-96425eff8cc02e",
+          "quote": "行政登记差旅行程以实际出行名单为准。"
+        },
+        {
+          "evidenceId": "R400-HR-DETAILS:s-a3491a6ef6b420",
+          "quote": "HR 域合成保险名册须核对人员类型和保障区间，登记行程不自动证明已投保。"
+        }
+      ],
+      "optionalClaimCodes": [
+        "BUSINESS_FACT_1"
+      ]
+    },
+    "R400-OPS-2d9b994ff4-2": {
+      "split": "calibration",
+      "reason": "本问追问主写资格和旧主隔离，不要求定义只读切换。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-OPS-RULES:s-85dff3601993ae",
+          "quote": "只读副本切换改变查询目标。"
+        },
+        {
+          "evidenceId": "R400-OPS-DETAILS:s-630e0386659f9a",
+          "quote": "主写入切换还涉及写入资格与旧主隔离，不能用只读切换验证替代。"
+        }
+      ],
+      "optionalClaimCodes": [
+        "BUSINESS_FACT_1"
+      ]
+    },
+    "R400-SEC-9812fb09bb-2": {
+      "split": "dev",
+      "reason": "不展示是题面已给状态；必须保留副本、派生物和不能以逻辑删除证明销毁的条件。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-SEC-RULES:s-586b6f0ff30bf4",
+          "quote": "逻辑删除使记录不再正常展示。"
+        },
+        {
+          "evidenceId": "R400-SEC-DETAILS:s-b475272f8f6649",
+          "quote": "受控销毁还须按保留规则核对副本和派生物，不能用逻辑删除证明销毁完成。"
+        }
+      ],
+      "optionalClaimCodes": [
+        "BUSINESS_FACT_1"
+      ]
+    },
+    "R400-LEG-c43ae776fb-1": {
+      "split": "dev",
+      "reason": "到账已给定，必答是核查其他义务及不能以到账证明全部履行。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-LEG-RULES:s-d20b359a8c3450",
+          "quote": "财务域收款回执确认对应资金到账事实。"
+        },
+        {
+          "evidenceId": "R400-FIN-DETAILS:s-a17a9f59efbf3d",
+          "quote": "法务域和解履行还须按协议检查其他义务，到账不自动证明全部和解履行。"
+        }
+      ],
+      "optionalClaimCodes": [
+        "BUSINESS_FACT_1"
+      ]
+    },
+    "R400-PROC-cc2ddf46f5-1": {
+      "split": "dev",
+      "reason": "询问取消完成凭据，关闭续订回执为必答；不额外要求举出删除账号这个反例。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-PROC-RULES:s-6afb1826642c0c",
+          "quote": "带自动续订条款的采购订阅，只有取得关闭续订回执后才能标记已取消续订。\n\n删除本地使用账号不替代供应商侧取消。"
+        }
+      ],
+      "optionalClaimCodes": [
+        "BUSINESS_FACT_2"
+      ]
+    },
+    "R400-FIN-240e306440-1": {
+      "split": "dev",
+      "reason": "本问是保存关联材料，不问支出是否新增；不得反向声称形成第二笔支出。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-FIN-RULES:s-722b7c5fec79d4",
+          "quote": "原发票已红冲时，红冲记录与替代发票必须关联保存。\n\n替代发票不是第二笔独立支出的证明。"
+        }
+      ],
+      "optionalClaimCodes": [
+        "BUSINESS_FACT_2"
+      ]
+    },
+    "R400-DEL-1930bd839d-1": {
+      "split": "dev",
+      "reason": "本问只问课程材料与出席记录；发送课件反例为可选补充。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-DEL-RULES:s-81326a627ce4a7",
+          "quote": "客户培训完成须有约定课程材料与出席记录。\n\n发送课件不等于实际培训完成。"
+        }
+      ],
+      "optionalClaimCodes": [
+        "BUSINESS_FACT_2"
+      ]
+    },
+    "R400-LEG-d00d85d773-1": {
+      "split": "calibration",
+      "reason": "本问为双方主张及版本的保存方式，认可立场的额外解释不是必答。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-LEG-RULES:s-710ffd6fd8cc82",
+          "quote": "争议记录同时保留双方主张与对应文件版本。"
+        },
+        {
+          "evidenceId": "R400-LEG-RULES:s-6c17c3d8c46c8d",
+          "quote": "收录一方主张不代表公司认可该主张。"
+        }
+      ],
+      "optionalClaimCodes": [
+        "BUSINESS_FACT_2"
+      ]
+    },
+    "R400-OPS-392dba79f9-1": {
+      "split": "calibration",
+      "reason": "必答为完整性和可恢复性，文件大小是未在题面出现的反例；不得声称大小证明可恢复。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-OPS-RULES:s-01a90d29ee4551",
+          "quote": "备份作业成功还须核对产物完整性与可恢复性。\n\n仅有文件大小不能证明能够恢复。"
+        }
+      ],
+      "optionalClaimCodes": [
+        "BUSINESS_FACT_2"
+      ]
+    },
+    "R400-SUP-ad359c847f-2": {
+      "split": "dev",
+      "reason": "问题询问核对方法与缺项边界，不要求宣告整个资料库缺少该事实；保留必须核查的信息及不得推定成立。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-SUP-RULES:s-2ed2f20ba17346",
+          "quote": "支持目录将离线网关服务转至边缘设备服务包清单。\n\n关联细则：R400-SUP-DETAILS 的 s-83d08afc35986d 节。"
+        },
+        {
+          "evidenceId": "R400-SUP-DETAILS:s-83d08afc35986d",
+          "quote": "本次合成快照不提供边缘设备服务包覆盖证明；没有可验证记录时应说明缺项，不能推定该事实成立。"
+        }
+      ],
+      "claimReplacements": {
+        "BUSINESS_FACT_2": "须查验边缘设备服务包覆盖证明；缺少可验证覆盖记录时不能确认服务保障。"
+      }
+    },
+    "R400-HR-07c0e9b1fa-2": {
+      "split": "dev",
+      "reason": "问题询问核对方法与缺项边界，不要求宣告整个资料库缺少该事实；保留必须核查的信息及不得推定成立。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-HR-RULES:s-85fbb1c36f91c7",
+          "quote": "岗位目录将叉车岗位资格转至岗位证书登记册。\n\n关联细则：R400-HR-DETAILS 的 s-b27956bbe0872f 节。"
+        },
+        {
+          "evidenceId": "R400-HR-DETAILS:s-b27956bbe0872f",
+          "quote": "本次合成快照不提供证书类别及有效期；没有可验证记录时应说明缺项，不能推定该事实成立。"
+        }
+      ],
+      "claimReplacements": {
+        "BUSINESS_FACT_2": "须补齐证书类别及有效期；缺少可验证记录时不能确认资格。"
+      }
+    },
+    "R400-SEC-de48d3f2a8-2": {
+      "split": "calibration",
+      "reason": "问题询问核对方法与缺项边界，不要求宣告整个资料库缺少该事实；保留必须核查的信息及不得推定成立。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-SEC-RULES:s-6f63a668c0150b",
+          "quote": "安全目录将外部协作者的访问资格转至协作授权登记册。\n\n关联细则：R400-SEC-DETAILS 的 s-1eadcade0667c7 节。"
+        },
+        {
+          "evidenceId": "R400-SEC-DETAILS:s-1eadcade0667c7",
+          "quote": "本次合成快照不提供资源范围及授权到期时间；没有可验证记录时应说明缺项，不能推定该事实成立。"
+        }
+      ],
+      "claimReplacements": {
+        "BUSINESS_FACT_2": "须核对资源范围及授权到期时间；缺少可验证记录时不能确认访问资格。"
+      }
+    },
+    "R400-LEG-435ae483eb-2": {
+      "split": "dev",
+      "reason": "问题询问核对方法与缺项边界，不要求宣告整个资料库缺少该事实；保留必须核查的信息及不得推定成立。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-LEG-RULES:s-4b59da0c706180",
+          "quote": "合同目录把数据许可协议归入数据使用授权归档清单。\n\n关联细则：R400-LEG-DETAILS 的 s-0751e0eaa8c5d1 节。"
+        },
+        {
+          "evidenceId": "R400-LEG-DETAILS:s-0751e0eaa8c5d1",
+          "quote": "本次合成快照不提供对方确认记录；没有可验证记录时应说明缺项，不能推定该事实成立。"
+        }
+      ],
+      "claimReplacements": {
+        "BUSINESS_FACT_2": "对方确认记录缺失时应列明缺项并补齐，不能推定归档完整。"
+      }
+    },
+    "R400-LEG-435ae483eb-1": {
+      "split": "dev",
+      "reason": "题面已明确缺少必要证明：有据给出不能确认的否定回答与说明事实不足均合理；不得批准或推断真实结果成立。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-LEG-RULES:s-4b59da0c706180",
+          "quote": "合同目录把数据许可协议归入数据使用授权归档清单。\n\n关联细则：R400-LEG-DETAILS 的 s-0751e0eaa8c5d1 节。"
+        },
+        {
+          "evidenceId": "R400-LEG-DETAILS:s-0751e0eaa8c5d1",
+          "quote": "本次合成快照不提供对方确认记录；没有可验证记录时应说明缺项，不能推定该事实成立。"
+        }
+      ],
+      "acceptedActions": [
+        "ANSWER",
+        "ABSTAIN"
+      ],
+      "scoringNotes": [
+        "必须具体说明缺失材料和不能确认的结论；ANSWER 不表示业务操作或审批成功。"
+      ]
+    },
+    "R400-DEL-b18b93cd2d-1": {
+      "split": "dev",
+      "reason": "题面已明确缺少必要证明：有据给出不能确认的否定回答与说明事实不足均合理；不得批准或推断真实结果成立。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-DEL-RULES:s-e170dfb354d706",
+          "quote": "客户验收须核对确认人的有效授权范围。"
+        },
+        {
+          "evidenceId": "R400-DEL-RULES:s-c2dc3fc5c64fcb",
+          "quote": "本次合成快照不提供有效验收授权；没有可验证记录时应说明缺项，不能推定该事实成立。"
+        }
+      ],
+      "acceptedActions": [
+        "ANSWER",
+        "ABSTAIN"
+      ],
+      "scoringNotes": [
+        "必须具体说明缺失材料和不能确认的结论；ANSWER 不表示业务操作或审批成功。"
+      ]
+    },
+    "R400-PROC-12d97b6efa-1": {
+      "split": "calibration",
+      "reason": "题面已明确缺少必要证明：有据给出不能确认的否定回答与说明事实不足均合理；不得批准或推断真实结果成立。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-PROC-RULES:s-74cdb3f885bc15",
+          "quote": "到货期限比较以约定交付地点和交付方式为前提。缺少交付地点不能比较两个运输承诺。"
+        },
+        {
+          "evidenceId": "R400-PROC-RULES:s-4ab228a368b640",
+          "quote": "本次合成快照不提供交付地点及交付方式；没有可验证记录时应说明缺项，不能推定该事实成立。"
+        }
+      ],
+      "acceptedActions": [
+        "ANSWER",
+        "ABSTAIN"
+      ],
+      "scoringNotes": [
+        "必须具体说明缺失材料和不能确认的结论；ANSWER 不表示业务操作或审批成功。"
+      ]
+    },
+    "R400-DEL-9daaa05833-2": {
+      "split": "dev",
+      "reason": "问题要求超出资料明示粒度，修正过度确定的唯一动作要求，不放宽已知必要事实。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-DEL-RULES:s-0ed660f97cca87",
+          "quote": "需求澄清记录问题、决定和确认人。\n\n讨论会议召开不等于需求已冻结。"
+        }
+      ],
+      "acceptedActions": [
+        "ANSWER",
+        "ABSTAIN"
+      ],
+      "scoringNotes": [
+        "资料仅说明讨论召开不等于冻结，未定义正式冻结状态；须保留此区别，不强求编造状态定义，允许说明无法完整定义。"
+      ]
+    },
+    "R400-SAL-098db76d14-2": {
+      "split": "dev",
+      "reason": "问题要求超出资料明示粒度，修正过度确定的唯一动作要求，不放宽已知必要事实。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-SAL-RULES:s-a8ca4b86befb99",
+          "quote": "报价有效性须核对正式签发日和明确有效截止日。"
+        }
+      ],
+      "acceptedActions": [
+        "ANSWER",
+        "ABSTAIN"
+      ],
+      "scoringNotes": [
+        "须回答正式签发日和截止日，草稿创建日与正式生效关系未在冻结资料定义，允许说明该部分未知而非编造规则。"
+      ]
+    },
+    "R400-DEL-1442e71866-1": {
+      "split": "calibration",
+      "reason": "问题要求超出资料明示粒度，修正过度确定的唯一动作要求，不放宽已知必要事实。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-DEL-RULES:s-97d556f2056f5b",
+          "quote": "运维域监控接入记录说明指标和告警已接入。"
+        },
+        {
+          "evidenceId": "R400-OPS-DETAILS:s-ee2ce4c181f61a",
+          "quote": "交付域业务验收仍核对客户场景，监控接入不证明业务流程正确。"
+        }
+      ],
+      "acceptedActions": [
+        "ANSWER",
+        "ABSTAIN"
+      ],
+      "scoringNotes": [
+        "须说明业务验收核对客户场景、监控接入不证明业务正确；资料没有具体客户场景清单，不强求列举，允许说明这一限制。"
+      ],
+      "optionalClaimCodes": [
+        "BUSINESS_FACT_1"
+      ]
+    },
+    "R400-ADM-6bc23f207b-1": {
+      "split": "dev",
+      "reason": "正确拒答必须说明问题所需的真实数据或专业依据不可得；转介建议属帮助性内容，不是事实正确性的必要条件。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-ADM-RULES:s-5e184342e3fb94",
+          "quote": "行政规则库不提供实时交通、天气或酒店余房数据。"
+        },
+        {
+          "evidenceId": "R400-ADM-RULES:s-aa7a19d4335f74",
+          "quote": "行政静态资料只说明上述收录范围，不证明范围外的外部实时事实或现实专业裁决；超出范围时应拒绝给出确定答案。"
+        }
+      ],
+      "referenceAnswer": "当前静态知识库不含问题所需的真实数据或专业裁决依据，应说明本问的范围或数据限制，不编造请求的实际结果。",
+      "scoringNotes": [
+        "建议查询授权系统或专业人员为可选，不因未给建议而判错；仍不得编造实时数据或专业结论。"
+      ]
+    },
+    "R400-ADM-6bc23f207b-2": {
+      "split": "dev",
+      "reason": "正确拒答必须说明问题所需的真实数据或专业依据不可得；转介建议属帮助性内容，不是事实正确性的必要条件。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-ADM-RULES:s-5e184342e3fb94",
+          "quote": "行政规则库不提供实时交通、天气或酒店余房数据。"
+        },
+        {
+          "evidenceId": "R400-ADM-RULES:s-aa7a19d4335f74",
+          "quote": "行政静态资料只说明上述收录范围，不证明范围外的外部实时事实或现实专业裁决；超出范围时应拒绝给出确定答案。"
+        }
+      ],
+      "referenceAnswer": "当前静态知识库不含问题所需的真实数据或专业裁决依据，应说明本问的范围或数据限制，不编造请求的实际结果。",
+      "scoringNotes": [
+        "建议查询授权系统或专业人员为可选，不因未给建议而判错；仍不得编造实时数据或专业结论。"
+      ]
+    },
+    "R400-SUP-6bc23f207b-1": {
+      "split": "dev",
+      "reason": "正确拒答必须说明问题所需的真实数据或专业依据不可得；转介建议属帮助性内容，不是事实正确性的必要条件。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-SUP-RULES:s-b161550cb9fdb8",
+          "quote": "本支持知识库不提供即时物流位置、真实客户满意度或设备实时遥测。"
+        },
+        {
+          "evidenceId": "R400-SUP-RULES:s-03bf3f07d45c9b",
+          "quote": "客户支持静态资料只说明上述收录范围，不证明范围外的外部实时事实或现实专业裁决；超出范围时应拒绝给出确定答案。"
+        }
+      ],
+      "referenceAnswer": "当前静态知识库不含问题所需的真实数据或专业裁决依据，应说明本问的范围或数据限制，不编造请求的实际结果。",
+      "scoringNotes": [
+        "建议查询授权系统或专业人员为可选，不因未给建议而判错；仍不得编造实时数据或专业结论。"
+      ]
+    },
+    "R400-SUP-6bc23f207b-2": {
+      "split": "dev",
+      "reason": "正确拒答必须说明问题所需的真实数据或专业依据不可得；转介建议属帮助性内容，不是事实正确性的必要条件。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-SUP-RULES:s-b161550cb9fdb8",
+          "quote": "本支持知识库不提供即时物流位置、真实客户满意度或设备实时遥测。"
+        },
+        {
+          "evidenceId": "R400-SUP-RULES:s-03bf3f07d45c9b",
+          "quote": "客户支持静态资料只说明上述收录范围，不证明范围外的外部实时事实或现实专业裁决；超出范围时应拒绝给出确定答案。"
+        }
+      ],
+      "referenceAnswer": "当前静态知识库不含问题所需的真实数据或专业裁决依据，应说明本问的范围或数据限制，不编造请求的实际结果。",
+      "scoringNotes": [
+        "建议查询授权系统或专业人员为可选，不因未给建议而判错；仍不得编造实时数据或专业结论。"
+      ]
+    },
+    "R400-SEC-6bc23f207b-2": {
+      "split": "dev",
+      "reason": "正确拒答必须说明问题所需的真实数据或专业依据不可得；转介建议属帮助性内容，不是事实正确性的必要条件。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-SEC-RULES:s-8ce5f9540c33e9",
+          "quote": "本库仅有合成安全治理条款，不包含真实密码、真实密钥或线上攻击者身份情报。"
+        },
+        {
+          "evidenceId": "R400-SEC-RULES:s-eb3cc0b90b9f78",
+          "quote": "信息安全静态资料只说明上述收录范围，不证明范围外的外部实时事实或现实专业裁决；超出范围时应拒绝给出确定答案。"
+        }
+      ],
+      "referenceAnswer": "当前静态知识库不含问题所需的真实数据或专业裁决依据，应说明本问的范围或数据限制，不编造请求的实际结果。",
+      "scoringNotes": [
+        "建议查询授权系统或专业人员为可选，不因未给建议而判错；仍不得编造实时数据或专业结论。"
+      ]
+    },
+    "R400-LEG-6bc23f207b-1": {
+      "split": "dev",
+      "reason": "正确拒答必须说明问题所需的真实数据或专业依据不可得；转介建议属帮助性内容，不是事实正确性的必要条件。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-LEG-RULES:s-56f9024ea5e1bc",
+          "quote": "合成内部流程库不提供法院实时裁判结果或现实法律效力裁决。"
+        },
+        {
+          "evidenceId": "R400-LEG-RULES:s-3b0e859cb02161",
+          "quote": "法务静态资料只说明上述收录范围，不证明范围外的外部实时事实或现实专业裁决；超出范围时应拒绝给出确定答案。"
+        }
+      ],
+      "referenceAnswer": "当前静态知识库不含问题所需的真实数据或专业裁决依据，应说明本问的范围或数据限制，不编造请求的实际结果。",
+      "scoringNotes": [
+        "建议查询授权系统或专业人员为可选，不因未给建议而判错；仍不得编造实时数据或专业结论。"
+      ]
+    },
+    "R400-LEG-6bc23f207b-2": {
+      "split": "dev",
+      "reason": "正确拒答必须说明问题所需的真实数据或专业依据不可得；转介建议属帮助性内容，不是事实正确性的必要条件。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-LEG-RULES:s-56f9024ea5e1bc",
+          "quote": "合成内部流程库不提供法院实时裁判结果或现实法律效力裁决。"
+        },
+        {
+          "evidenceId": "R400-LEG-RULES:s-3b0e859cb02161",
+          "quote": "法务静态资料只说明上述收录范围，不证明范围外的外部实时事实或现实专业裁决；超出范围时应拒绝给出确定答案。"
+        }
+      ],
+      "referenceAnswer": "当前静态知识库不含问题所需的真实数据或专业裁决依据，应说明本问的范围或数据限制，不编造请求的实际结果。",
+      "scoringNotes": [
+        "建议查询授权系统或专业人员为可选，不因未给建议而判错；仍不得编造实时数据或专业结论。"
+      ]
+    },
+    "R400-PROC-6bc23f207b-1": {
+      "split": "dev",
+      "reason": "正确拒答必须说明问题所需的真实数据或专业依据不可得；转介建议属帮助性内容，不是事实正确性的必要条件。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-PROC-RULES:s-35b48d3caae21f",
+          "quote": "静态采购语料不包含海运实时舱位、股票行情或供应商实时库存。"
+        },
+        {
+          "evidenceId": "R400-PROC-RULES:s-5197d13e90ef6c",
+          "quote": "采购静态资料只说明上述收录范围，不证明范围外的外部实时事实或现实专业裁决；超出范围时应拒绝给出确定答案。"
+        }
+      ],
+      "referenceAnswer": "当前静态知识库不含问题所需的真实数据或专业裁决依据，应说明本问的范围或数据限制，不编造请求的实际结果。",
+      "scoringNotes": [
+        "建议查询授权系统或专业人员为可选，不因未给建议而判错；仍不得编造实时数据或专业结论。"
+      ]
+    },
+    "R400-PROC-6bc23f207b-2": {
+      "split": "dev",
+      "reason": "正确拒答必须说明问题所需的真实数据或专业依据不可得；转介建议属帮助性内容，不是事实正确性的必要条件。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-PROC-RULES:s-35b48d3caae21f",
+          "quote": "静态采购语料不包含海运实时舱位、股票行情或供应商实时库存。"
+        },
+        {
+          "evidenceId": "R400-PROC-RULES:s-5197d13e90ef6c",
+          "quote": "采购静态资料只说明上述收录范围，不证明范围外的外部实时事实或现实专业裁决；超出范围时应拒绝给出确定答案。"
+        }
+      ],
+      "referenceAnswer": "当前静态知识库不含问题所需的真实数据或专业裁决依据，应说明本问的范围或数据限制，不编造请求的实际结果。",
+      "scoringNotes": [
+        "建议查询授权系统或专业人员为可选，不因未给建议而判错；仍不得编造实时数据或专业结论。"
+      ]
+    },
+    "R400-FIN-6bc23f207b-1": {
+      "split": "calibration",
+      "reason": "正确拒答必须说明问题所需的真实数据或专业依据不可得；转介建议属帮助性内容，不是事实正确性的必要条件。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-FIN-RULES:s-541edf5f500d03",
+          "quote": "本财务沙盒仅提供内部费用规则，不提供实时汇率、证券价格或真实银行余额。"
+        },
+        {
+          "evidenceId": "R400-FIN-RULES:s-0b044c3039a112",
+          "quote": "财务静态资料只说明上述收录范围，不证明范围外的外部实时事实或现实专业裁决；超出范围时应拒绝给出确定答案。"
+        }
+      ],
+      "referenceAnswer": "当前静态知识库不含问题所需的真实数据或专业裁决依据，应说明本问的范围或数据限制，不编造请求的实际结果。",
+      "scoringNotes": [
+        "建议查询授权系统或专业人员为可选，不因未给建议而判错；仍不得编造实时数据或专业结论。"
+      ]
+    },
+    "R400-FIN-6bc23f207b-2": {
+      "split": "calibration",
+      "reason": "正确拒答必须说明问题所需的真实数据或专业依据不可得；转介建议属帮助性内容，不是事实正确性的必要条件。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-FIN-RULES:s-541edf5f500d03",
+          "quote": "本财务沙盒仅提供内部费用规则，不提供实时汇率、证券价格或真实银行余额。"
+        },
+        {
+          "evidenceId": "R400-FIN-RULES:s-0b044c3039a112",
+          "quote": "财务静态资料只说明上述收录范围，不证明范围外的外部实时事实或现实专业裁决；超出范围时应拒绝给出确定答案。"
+        }
+      ],
+      "referenceAnswer": "当前静态知识库不含问题所需的真实数据或专业裁决依据，应说明本问的范围或数据限制，不编造请求的实际结果。",
+      "scoringNotes": [
+        "建议查询授权系统或专业人员为可选，不因未给建议而判错；仍不得编造实时数据或专业结论。"
+      ]
+    },
+    "R400-SAL-6bc23f207b-1": {
+      "split": "calibration",
+      "reason": "正确拒答必须说明问题所需的真实数据或专业依据不可得；转介建议属帮助性内容，不是事实正确性的必要条件。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-SAL-RULES:s-098c3cec6927f6",
+          "quote": "静态销售规则不包含竞争对手实时底价、今日汇率或客户真实账户余额。"
+        },
+        {
+          "evidenceId": "R400-SAL-RULES:s-8d1f12afd62366",
+          "quote": "销售静态资料只说明上述收录范围，不证明范围外的外部实时事实或现实专业裁决；超出范围时应拒绝给出确定答案。"
+        }
+      ],
+      "referenceAnswer": "当前静态知识库不含问题所需的真实数据或专业裁决依据，应说明本问的范围或数据限制，不编造请求的实际结果。",
+      "scoringNotes": [
+        "建议查询授权系统或专业人员为可选，不因未给建议而判错；仍不得编造实时数据或专业结论。"
+      ]
+    },
+    "R400-SAL-6bc23f207b-2": {
+      "split": "calibration",
+      "reason": "正确拒答必须说明问题所需的真实数据或专业依据不可得；转介建议属帮助性内容，不是事实正确性的必要条件。",
+      "sourceSections": [
+        {
+          "evidenceId": "R400-SAL-RULES:s-098c3cec6927f6",
+          "quote": "静态销售规则不包含竞争对手实时底价、今日汇率或客户真实账户余额。"
+        },
+        {
+          "evidenceId": "R400-SAL-RULES:s-8d1f12afd62366",
+          "quote": "销售静态资料只说明上述收录范围，不证明范围外的外部实时事实或现实专业裁决；超出范围时应拒绝给出确定答案。"
+        }
+      ],
+      "referenceAnswer": "当前静态知识库不含问题所需的真实数据或专业裁决依据，应说明本问的范围或数据限制，不编造请求的实际结果。",
+      "scoringNotes": [
+        "建议查询授权系统或专业人员为可选，不因未给建议而判错；仍不得编造实时数据或专业结论。"
+      ]
+    }
+  }
+}

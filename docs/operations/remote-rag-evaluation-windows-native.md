@@ -1,5 +1,7 @@
 # Windows 原生 RAG 四组评测环境
 
+> 本页负责环境安装。正式四组运行、配置文件命名及回传以 [固定执行入口](remote-rag-evaluation.md) 为准；已有真实扩展缓存，不再要求提供 Ark Key。
+
 本文补充 [远端评测说明](remote-rag-evaluation.md)，不替代其公平性、出站校验和结果回传约束。
 
 2026-11-29 本机预检：pgvector 0.8.2 已在 PostgreSQL 17.5 随机库验证成功，临时库已删除；400 题结构校验、30 项 Python / 10 项 Node 工具测试、7 项 Embedding 适配器单元测试通过。真实 Embedding 模型身份/授权配置缺失，四组正式评测尚未开始。完整证据见 [预检产物](../quality/artifacts/rag400-v2-matrix-preflight-001/report.json)。

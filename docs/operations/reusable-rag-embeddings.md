@@ -35,15 +35,7 @@ uv run --project agent-runtime-langgraph python scripts/rag400/run-remote.py --d
 DEV 200 成功、CALIBRATION 79 成功和 1 条失败原样保留，不重试失败来抬分。
 来源与校验见新目录的 `provenance.json`。这些向量仅覆盖本次冻结的辅助文本，不保证覆盖以后重新生成的短语。
 
-远端无需 Ark Key，用下面命令新建完整四组批次。`answer.json` 是此前使用的聊天模型配置，放在仓库及结果目录外；扩展模型身份须与准备文件完全一致。所有已准备记录会复用，不重新调用扩展模型；失败记录按生产策略回退。
-
-```sh
-uv run --project agent-runtime-langgraph python scripts/rag400/run-remote.py --dataset rag400-v3 --output ../rag400-v3-cached-fourway-002 --embedding-cache docs/fixtures/knowledge/rag400-v3/embeddings/ark-vision-251215-expanded/embedding-cache.json.gz --expansion-inputs docs/quality/artifacts/rag400-v3-cached-threeway-001/prepared-expansion --expansion-config ../config/answer.json --database-config ../config/evaluation-database.json --live --config ../config/answer.json --answer-max-tokens 4096 --judge-max-tokens 8192
-```
-
-本轮建议将评分上限提高为 8192（回答仍为 4096）：旧批 26 次评分耗尽、其中 25 次未输出正文。此为待验证的预算调整，不保证消除失败；必须四组统一预算、新批次执行，不能把新评分拼接进旧成绩。若有独立评分模型，可另给 `--judge-config`，同时记录变化，避免与同模型旧成绩混为一谈。旧预算基线仍保留为 4096。
-
-只验收检索链路时去掉 `--live --config ...`；Docker 环境去掉 `--database-config`，入口会创建和清理专属临时容器。不得传 `--fixture-models` 来代替真实向量。
+正式四组执行、评分预算、续跑与回传统一见 [固定执行入口](remote-rag-evaluation.md)，使用 `scripts/rag400/run-fourway.py`。本页仅维护缓存的身份与生成流程，不再复制四组长命令。新批次复用已准备的辅助输入及失败记录，不能重新随机生成辅助问题后假定缓存仍完整。
 
 缓存缺失必须明确失败。以后更换辅助输入时才需要补算新向量，按下节操作；两个 split 依次处理时，第二轮同时沿用第一轮生成的 seed cache、文本清单和 journal，避免发布的文本清单漏掉第一轮增量。
 

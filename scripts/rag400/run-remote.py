@@ -154,7 +154,7 @@ def main():
               'embeddingConfig':public_config(a.embedding_config), 'expansionConfig':public_config(a.expansion_config),
               'datasetFiles': {str(f.relative_to(PUBLIC)): sha(f) for f in sorted(PUBLIC.rglob('*'))
                                if f.is_file() and (f.name.endswith(('.cases.jsonl', '.queries.jsonl'))
-                                                  or f.name in ('knowledge-snapshot.json','gold-review.json'))},
+                                                  or f.name in ('knowledge-snapshot.json','gold-review.json','scoring-review-v1.json'))},
               'mode': 'production keyword/vector/RRF/query-expansion matrix; NOT Agent E2E',
               'retrievalImage': 'pgvector/pgvector:pg18-trixie'}
     manifest = out / 'run.json'

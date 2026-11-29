@@ -7,3 +7,5 @@
 运行环境以 pom.xml、Maven Wrapper、agent-runtime-langgraph/pyproject.toml 和 uv.lock 为准。修改配置/依赖/初始化步骤时同步维护运行指南与 .env.example。平台 DDL/必要种子数据统一由 platform-migrations 的版本化 Flyway 迁移管理，不另造手工业务数据 dump；不要修改已执行迁移、重置已有账号密码或把测试夹具导入日常业务库。
 
 RAG400-v3 已提供真实向量缓存。远端重建测试索引及零补算执行先读 [缓存复用说明](docs/operations/reusable-rag-embeddings.md)；缓存缺失不能静默降级或混入合成向量。
+
+当前四组正式入口为 `scripts/rag400/run-fourway.py`；固定说明在 `docs/operations/remote-rag-evaluation.md`。评分修订在 v3 的 `scoring-review-v1.json`，不得修改历史批次来重算分数。回答阶段不得读取或发送金标；请求内 E1 引用映射仅来自本次授权检索。

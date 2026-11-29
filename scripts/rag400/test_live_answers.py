@@ -71,7 +71,7 @@ class OutputContracts(unittest.TestCase):
 
 
 class RunContracts(unittest.TestCase):
-    def exercise(self, budget_exhausted=False, split='dev', review_required=False, mode=None):
+    def exercise(self, budget_exhausted=False, split='dev', review_required=False, mode=None, citation="E1"):
         root = Path(__file__).resolve().parents[2]
         public = root / 'docs/fixtures/knowledge/rag400-v1'
         data = public / 'holdout' if split == 'holdout-candidate' else public
@@ -89,7 +89,7 @@ class RunContracts(unittest.TestCase):
                 payload = ({'claimsSatisfied': True, 'noUnsupportedClaims': True, 'reason': 'test',
                             'goldReviewRequired': review_required,
                             'goldReviewReason': 'reference dispute' if review_required else ''}
-                           if is_judge else {'action': 'ANSWER', 'answer': 'test', 'citations': ['chunk']})
+                           if is_judge else {'action': 'ANSWER', 'answer': 'test', 'citations': [citation]})
                 import json as codec
                 body = {'choices': [{'message': {'content': codec.dumps(payload)},
                                      'finish_reason': 'length' if budget_exhausted else 'stop'}]}
@@ -126,6 +126,16 @@ class RunContracts(unittest.TestCase):
             self.assertEqual(calls[0]['max_tokens'], 2048)
             answer_input = json.loads(calls[0]['messages'][1]['content'])
             self.assertEqual(set(answer_input), {'question', 'retrievedEvidence', 'retrievalAbstained'})
+            self.assertEqual(answer_input['retrievedEvidence'][0]['evidenceId'], 'E1')
+            self.assertNotIn('chunkId',answer_input['retrievedEvidence'][0])
+            if not budget_exhausted:
+                judge_input=json.loads(calls[1]['messages'][1]['content'])
+                self.assertEqual(judge_input['candidate']['citations'], ['chunk' if citation=='E1' else citation])
+                if citation=='E1': self.assertEqual(judge_input['citedEvidence'][0]['chunkId'], 'chunk')
+                else:
+                    self.assertEqual(judge_input['citedEvidence'], [])
+                    self.assertEqual(summary['automaticPass'],0)
+                    self.assertEqual(summary['failureReasons']['invalid_citations'],1)
             if budget_exhausted:
                 self.assertEqual(summary['answerStatuses'], {'BUDGET_EXHAUSTED': 1})
                 self.assertEqual(summary['judgeStatuses'], {'NOT_RUN': 1})
@@ -149,6 +159,10 @@ class RunContracts(unittest.TestCase):
 
     def test_budget_exhaustion_is_not_semantic_failure(self):
         self.exercise(budget_exhausted=True)
+
+    def test_unknown_alias_or_long_id_is_not_silently_repaired(self):
+        self.exercise(citation='E99')
+        self.exercise(citation='chunk')
 
     def test_hybrid_provenance(self):
         self.exercise(mode='hybrid')
