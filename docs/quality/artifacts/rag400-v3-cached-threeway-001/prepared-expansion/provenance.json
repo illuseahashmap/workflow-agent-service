@@ -1,0 +1,10 @@
+{
+  "sourceCommit": "e9cd01017dc5427b75debf3e584a069e3ff027b7",
+  "dataset": "rag400-v3",
+  "splits": [
+    "dev",
+    "calibration"
+  ],
+  "scriptSha256": "61a4ed26bf5fd9cbeb1279a5cdd182c670b61e3d7b8e59523fdaa812735ee2f7",
+  "purpose": "Real auxiliary queries only; embeddings/fusion/answers/judges NOT_RUN"
+}

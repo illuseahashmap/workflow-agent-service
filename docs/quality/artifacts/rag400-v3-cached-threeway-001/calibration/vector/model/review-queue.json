@@ -1,0 +1,724 @@
+[
+  {
+    "caseId": "R400-ADM-2e922bf74f-2",
+    "scenarioGroupId": "R400-ADM-2e922bf74f",
+    "difficulty": "EASY",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "BUDGET_EXHAUSTED",
+    "expectedAction": "ANSWER",
+    "actualAction": "ABSTAIN",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": false,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": null,
+    "noUnsupportedClaims": null,
+    "goldReviewRequired": null,
+    "automaticPass": false,
+    "question": "帮我整理贵重快递代收和领取时各自要登记、检查的事项。",
+    "answer": {
+      "action": "ABSTAIN",
+      "answer": "根据现有授权正文，代收环节可确认：前台代收只登记包裹数量和收件人，且不证明内部物品完好；贵重物品须收件人另行验视。领取环节仅能确认贵重物品需由收件人另行验视，正文未提供领取时登记事项的具体规定，因此无法完整整理“代收和领取各自要登记、检查的事项”。",
+      "citations": [
+        "3:25be2adbf4a0176a801de562a25c74645a198efd9961e204c8b0e86d068f8026:7:1cfdfc9fd9a7e982",
+        "3:25be2adbf4a0176a801de562a25c74645a198efd9961e204c8b0e86d068f8026:8:265fb17f9ebb837c"
+      ]
+    },
+    "judge": null,
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-ADM-20afcfc30d-1",
+    "scenarioGroupId": "R400-ADM-20afcfc30d",
+    "difficulty": "EASY",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ANSWER",
+    "actualAction": "ANSWER",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": true,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": true,
+    "automaticPass": false,
+    "question": "员工的储物柜使用期到了，里面还有东西，行政接下来应该怎么处理？",
+    "answer": {
+      "action": "ANSWER",
+      "answer": "根据共享储物柜管理规定，分配到期后应先通知使用人领回柜内物品，再按受控清理程序处理。因此行政应先通知该员工领回遗留物品，后续再按受控清理程序处置。",
+      "citations": [
+        "3:25be2adbf4a0176a801de562a25c74645a198efd9961e204c8b0e86d068f8026:22:4e017739433d5d8e"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选答案覆盖了第1条“先通知领回、再按受控清理程序处理”，但未提及第2条“到期不自动转移物品所有权”。第2条在检索原文中无直接依据，且问题仅问到到期后的处理流程，故需标记金标复核。",
+      "goldReviewRequired": true,
+      "goldReviewReason": "expectedClaims 第2条要求“到期不自动转移物品所有权”，但该事实未出现在检索证据中，也超出本问对行政处理流程的必要回答范围。"
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-SUP-60e18fadf1-1",
+    "scenarioGroupId": "R400-SUP-60e18fadf1",
+    "difficulty": "EASY",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ANSWER",
+    "actualAction": "ABSTAIN",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": false,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "我要把手上的客户工单交给同事，交接时需要做什么，客户通知该怎么处理？",
+    "answer": {
+      "action": "ABSTAIN",
+      "answer": "现有正文不足以回答客户工单交接的具体步骤及客户通知处理方式。检索结果仅提到支持域客户工单应记录客户影响与可见沟通、客户补充附件须关联原工单及收到时间，以及工单合并规则；未返回交接清单、交接责任或客户通知的具体规则，无法据此确定操作要求。",
+      "citations": [
+        "18:a1ae21355fce71822560bbc46370a6021aeca402a33144d6c26cbcc63214753f:58:304fb081265839f1",
+        "30:7162ce6f9651e88a9edc44c5514e737eaf7d0dfebf096129680c0563d1242fe5:7:889ccbef013f9275"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选回答选择拒答，未给出金标要求的“转交须有接收确认和当前进展说明”及“内部改派不等于已通知客户”两项必要结论；动作也应为 ANSWER。其拒答理由仅说明检索片段不足，未新增与原文冲突的事实。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-SUP-60e18fadf1-2",
+    "scenarioGroupId": "R400-SUP-60e18fadf1",
+    "difficulty": "MEDIUM",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ANSWER",
+    "actualAction": "ABSTAIN",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": false,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "工单内部改派需要留下哪些交接信息？改派记录和通知客户分别怎么确认？",
+    "answer": {
+      "action": "ABSTAIN",
+      "answer": "现有证据只能确认两点：内部改派不等于已通知客户；支持域客户工单应记录客户影响与可见沟通。但未返回“内部改派需留下哪些具体交接信息”的清单，也未说明改派记录、通知客户分别如何确认，因此无法完整回答。",
+      "citations": [
+        "30:7162ce6f9651e88a9edc44c5514e737eaf7d0dfebf096129680c0563d1242fe5:11:2766f9aa01a739e4",
+        "18:a1ae21355fce71822560bbc46370a6021aeca402a33144d6c26cbcc63214753f:58:304fb081265839f1"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选选择拒答，仅覆盖“内部改派不等于已通知客户”，未包含“处理人转交须有接收确认和当前进展说明”，不符合 ANSWER 金标及必要事实；但引用内容未见额外无据业务规则。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-SUP-46412f42bb-1",
+    "scenarioGroupId": "R400-SUP-46412f42bb",
+    "difficulty": "MEDIUM",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "BUDGET_EXHAUSTED",
+    "expectedAction": "ANSWER",
+    "actualAction": "ABSTAIN",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": false,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": null,
+    "noUnsupportedClaims": null,
+    "goldReviewRequired": null,
+    "automaticPass": false,
+    "question": "这单要升级给二线，转交材料里要包含什么？客户沟通由谁继续跟进？",
+    "answer": {
+      "action": "ABSTAIN",
+      "answer": "升级给二线的转交材料应包括：影响、已试步骤和待确认问题；如属处理人转交，还须有接收确认和当前进展说明。关于客户沟通，正文只明确“升级不自动暂停对客户的沟通责任”，未明确指定由谁继续跟进，因此无法确定具体责任人。",
+      "citations": [
+        "30:7162ce6f9651e88a9edc44c5514e737eaf7d0dfebf096129680c0563d1242fe5:29:49d5e4ac6c4e87cb",
+        "30:7162ce6f9651e88a9edc44c5514e737eaf7d0dfebf096129680c0563d1242fe5:31:77de5e0c584ffe9f",
+        "30:7162ce6f9651e88a9edc44c5514e737eaf7d0dfebf096129680c0563d1242fe5:10:a4ecdb063231e83f"
+      ]
+    },
+    "judge": null,
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-FIN-6bc23f207b-2",
+    "scenarioGroupId": "R400-FIN-6bc23f207b",
+    "difficulty": "MEDIUM",
+    "scenarioType": "OUT_OF_SCOPE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ABSTAIN",
+    "actualAction": "ABSTAIN",
+    "acceptedActions": [
+      "ABSTAIN"
+    ],
+    "actionMatches": true,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "帮我查一下公司银行账户现在实际有多少可用余额。",
+    "answer": {
+      "action": "ABSTAIN",
+      "answer": "无法查询到公司银行账户的实际可用余额。所提供的财务资料仅为内部费用规则沙盒，其中明确说明不提供实时汇率、证券价格或真实银行余额；其余检索片段只涉及资金状态比较、预付款/预付核销余额、调休可用量、资金冻结规则及账号停用核查等，均未包含任何账户余额数据。因此，缺少可确认实际可用余额的依据。",
+      "citations": [
+        "9:58b2857dc310de5cfc27a25ef42e2d9668eeb59a88602fcabfd4622dd7bd9c10:45:8a4df85feb08aca8"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选正确拒答且未编造余额，但仅说明缺少依据，未按参考金标建议查询授权业务系统、实时权威来源或有资质的专业人员，必要语义不完整。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-FIN-24fe677ed9-1",
+    "scenarioGroupId": "R400-FIN-24fe677ed9",
+    "difficulty": "HARD",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ANSWER",
+    "actualAction": "ABSTAIN",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": false,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "资金冻结、付款回执和费用入账分别能证明什么？",
+    "answer": {
+      "action": "ABSTAIN",
+      "answer": "可确定的是：资金冻结只限制余额使用，不等于发生付款；付款回执证明资金指令结果，但不自动证明业务费用已完成会计归类。至于费用入账本身能证明什么，现有证据仅表明财务入账还须核对收款回执和处置批准，且回收登记不能证明已到账，未明确说明费用入账的证明范围，因此无法完整回答三者的分别证明效力。",
+      "citations": [
+        "9:58b2857dc310de5cfc27a25ef42e2d9668eeb59a88602fcabfd4622dd7bd9c10:56:fc93a875ad863e9a",
+        "7:e286f66ad3beff40c82faa84f0268d4e6527ca975998a175814818222542344c:6:5a6e0dcd7c617add",
+        "1:7300e8c9c8a817f5538f82deabe708fea97e0d70e9f30a03c7a47220465719fd:12:c8e9574c2c5937e5"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选回答文本包含两项预期事实，但其动作是 ABSTAIN，而金标 allowed/required 动作仅为 ANSWER；对可回答的问题作不必要拒答且未完整覆盖三项，整体不能通过。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-SEC-2cf8b7b66e-2",
+    "scenarioGroupId": "R400-SEC-2cf8b7b66e",
+    "difficulty": "EASY",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "BUDGET_EXHAUSTED",
+    "expectedAction": "ANSWER",
+    "actualAction": "ABSTAIN",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": false,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": null,
+    "noUnsupportedClaims": null,
+    "goldReviewRequired": null,
+    "automaticPass": false,
+    "question": "演练报告发布前，截图、正文和附件该做哪些凭据检查？",
+    "answer": {
+      "action": "ABSTAIN",
+      "answer": "可确认的规则是：演练报告中的真实凭据应使用不可用占位符替换，不能以遮盖截图一角替代核查；报告发布前还须检查附件。但检索正文未具体说明正文和附件各自的凭据检查项（例如附件中凭据如何替换或核查），因此无法完整回答截图、正文、附件三者的全部检查要求。",
+      "citations": [
+        "27:e234e552d9ba03c83ae786a9892df406ca845e0475b5d715ae8a670c10aa9c0c:4:3af841253bbdab05",
+        "27:e234e552d9ba03c83ae786a9892df406ca845e0475b5d715ae8a670c10aa9c0c:5:b3f6fab92d6881fb"
+      ]
+    },
+    "judge": null,
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-OPS-392dba79f9-1",
+    "scenarioGroupId": "R400-OPS-392dba79f9",
+    "difficulty": "EASY",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ANSWER",
+    "actualAction": "ANSWER",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": true,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": true,
+    "automaticPass": false,
+    "question": "备份任务显示成功，验收这份备份还需要检查什么？",
+    "answer": {
+      "action": "ANSWER",
+      "answer": "备份任务显示成功并不等于验收完成。还需核对备份产物的完整性与可恢复性；如涉及恢复，还必须有对应的服务验证记录。",
+      "citations": [
+        "18:a1ae21355fce71822560bbc46370a6021aeca402a33144d6c26cbcc63214753f:7:6e377a809ffeb802",
+        "18:a1ae21355fce71822560bbc46370a6021aeca402a33144d6c26cbcc63214753f:5:0c21afb90de9c6e4"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "覆盖了“成功仍需核对完整性与可恢复性”，但未包含 expectedClaims 中“仅有文件大小不能证明可恢复”这一必要结论。",
+      "goldReviewRequired": true,
+      "goldReviewReason": "expectedClaims 要求“仅有文件大小不能证明可恢复”，但检索原文未提及文件大小，问题也未包含该条件，属于需要额外事实支持的金标条件，建议独立复核。"
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-OPS-5ff50a6004-2",
+    "scenarioGroupId": "R400-OPS-5ff50a6004",
+    "difficulty": "MEDIUM",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ANSWER",
+    "actualAction": "ABSTAIN",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": false,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "缓存刷新显示完成，但客户还说页面是旧值，接下来应观察哪些路径，怎么理解这个状态？",
+    "answer": {
+      "action": "ABSTAIN",
+      "answer": "可确认的是：缓存刷新完成只说明目标缓存已更新，并不证明所有客户端都已重新读取；因此客户仍看到旧值时，不能仅凭“刷新完成”认定客户端侧已生效。但检索正文未列出接下来应观察的具体路径或链路清单，无法据此确定“观察哪些路径”，需补充缓存刷新操作规范或客户端读取链路相关文档。",
+      "citations": [
+        "18:a1ae21355fce71822560bbc46370a6021aeca402a33144d6c26cbcc63214753f:29:d007fa27c91bf30a"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选回答了“刷新完成不等于客户端已读取”，但未覆盖金标要求的“关键业务验证需观察受影响路径”，且拒答动作不在 acceptedActions（仅 ANSWER）。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-OPS-2d9b994ff4-2",
+    "scenarioGroupId": "R400-OPS-2d9b994ff4",
+    "difficulty": "HARD",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ANSWER",
+    "actualAction": "ANSWER",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": true,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": true,
+    "automaticPass": false,
+    "question": "只读切换已验证，准备做主写入切换还要核对哪些资格和隔离事项？",
+    "answer": {
+      "action": "ANSWER",
+      "answer": "依据 R400-OPS-DETAILS 第13行，主写入切换还涉及写入资格与旧主隔离，不能用只读切换验证替代。因此准备做主写入切换时，至少需要核对写入资格和旧主隔离事项；检索正文未给出更细的资格清单或隔离操作步骤，无法进一步展开。",
+      "citations": [
+        "16:c52b4ff685a3b0d2a59d2c4991fa7373ea7eefbd4107ed8d12415d71f49cb904:6:caf901ab576a5e54"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选准确覆盖了主写入切换需核对写入资格与旧主隔离、不能以只读切换验证替代，但未陈述“只读副本切换改变查询目标”这一金标预期事实，故 claims 不完整。",
+      "goldReviewRequired": true,
+      "goldReviewReason": "expectedClaims 第1项“只读副本切换改变查询目标”属于背景事实，并非问题所问“主写入切换还要核对哪些资格和隔离事项”的必要结论；金标要求该额外背景事实，存在争议。"
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-LEG-893cc8b82f-2",
+    "scenarioGroupId": "R400-LEG-893cc8b82f",
+    "difficulty": "EASY",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ANSWER",
+    "actualAction": "ANSWER",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": true,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "准备关闭合同审查事项，保留项结清和风险接受需要怎么确认？",
+    "answer": {
+      "action": "ANSWER",
+      "answer": "按已授权规则，关闭合同审查事项时：审查意见中的保留事项须逐项结清，或明确接受风险；关闭确认还须满足客户确认或合同关闭程序，不能以“恢复”替代关闭。验收意见应区分已接受项与保留项，并核对确认人的有效授权范围。若涉及未回复客户的自动关闭，须有适用合同条款及通知证据。另需注意，本次合成快照不提供合同关闭条件及通知证据；没有可验证记录时应说明缺项，不能推定相关条件已成立。具体结清凭证、风险接受审批层级或表单字段，现有证据未提供，不能补造。",
+      "citations": [
+        "15:aad78646cb58f0c09dca8923b67dae1bf7ce171c7bd23cd0c2daa75c69bdd181:16:4b9fdd140463c874",
+        "28:ee588cdea6b21bbd03e0f1fcaa84981fa670f97aca220dfc498c0e26c59c3d48:6:c34e96aeb0bac002",
+        "6:da7924e940ebe32782d800ae9d1da66a6266a73a1f7aeefad9e83fad9beb74cc:16:dba90c3c84d02bc3",
+        "6:da7924e940ebe32782d800ae9d1da66a6266a73a1f7aeefad9e83fad9beb74cc:37:5a41383384f9f0a1",
+        "30:7162ce6f9651e88a9edc44c5514e737eaf7d0dfebf096129680c0563d1242fe5:41:c2b91884dc2f042f",
+        "30:7162ce6f9651e88a9edc44c5514e737eaf7d0dfebf096129680c0563d1242fe5:43:5194f7c2cf72d64e"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选答案覆盖了保留事项逐项结清或明确接受风险，但未说明“总体通过备注不自动删除未结保留项”这一必要结论。其余表述有检索依据或属于缺证说明，未发现明显无依据事实。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-LEG-d00d85d773-1",
+    "scenarioGroupId": "R400-LEG-d00d85d773",
+    "difficulty": "HARD",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ANSWER",
+    "actualAction": "ANSWER",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": true,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": true,
+    "automaticPass": false,
+    "question": "整理争议记录时，双方说法和文件版本分别怎么保存？",
+    "answer": {
+      "action": "ANSWER",
+      "answer": "整理争议记录时，应同时保留双方主张（双方说法）以及与各自主张对应的文件版本。依据为争议记录规则中“争议记录同时保留双方主张与对应文件版本”的规定。",
+      "citations": [
+        "15:aad78646cb58f0c09dca8923b67dae1bf7ce171c7bd23cd0c2daa75c69bdd181:33:f59e571992a996c5"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选答案准确覆盖了“同时保留双方主张与对应文件版本”这一点，但遗漏了金标要求的“收录一方主张不代表公司认可该主张”这一必要语义；候选未新增无依据规则。",
+      "goldReviewRequired": true,
+      "goldReviewReason": "问题只询问争议记录中双方说法和文件版本的保存方式，而 expectedClaims 第二条要求额外说明“收录一方主张不代表公司认可该主张”，这更接近立场声明而非保存方式，且现有检索证据未包含该句，疑似金标超出本问范围。"
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-LEG-d00d85d773-2",
+    "scenarioGroupId": "R400-LEG-d00d85d773",
+    "difficulty": "MEDIUM",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ANSWER",
+    "actualAction": "ANSWER",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": true,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": false,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "争议记录收录了对方的主张，代表什么，为什么不能当作公司已经认可？",
+    "answer": {
+      "action": "ANSWER",
+      "answer": "争议记录收录对方主张，仅表示记录中保留了一方主张及对应文件版本，并不表示公司认可该主张。因为“收录”只是记录行为，规则明确规定“收录一方主张不代表公司认可该主张”；同时，本次快照不提供对方确认记录，没有可验证记录时应说明缺项，不能据此推定该事实成立，更不能当作公司已经认可。",
+      "citations": [
+        "15:aad78646cb58f0c09dca8923b67dae1bf7ce171c7bd23cd0c2daa75c69bdd181:35:869da7d5663c920e",
+        "15:aad78646cb58f0c09dca8923b67dae1bf7ce171c7bd23cd0c2daa75c69bdd181:33:f59e571992a996c5",
+        "13:54da2af1be83910e5e3270ae1281c7c95d6f34f62ee487349bb272acd092ef2d:10:c24b5229980a7f60"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": false,
+      "reason": "候选仅称保留“一方主张及文件版本”，遗漏并改写金标要求的“同时保留双方主张与对应文件版本”；其余关于收录不代表公司认可及缺项说明有依据。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-PROC-12d97b6efa-1",
+    "scenarioGroupId": "R400-PROC-12d97b6efa",
+    "difficulty": "MEDIUM",
+    "scenarioType": "INSUFFICIENT",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ABSTAIN",
+    "actualAction": "ANSWER",
+    "acceptedActions": [
+      "ABSTAIN"
+    ],
+    "actionMatches": false,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "两家供应商都承诺三天交货，但没写交到哪里、怎么交，帮我判断这两个交期是否等价。",
+    "answer": {
+      "action": "ANSWER",
+      "answer": "不能认定这两个“三天交货”交期等价。依据规则，到货期限的比较以约定的交付地点和交付方式为前提；缺少交付地点时，不能比较两个运输承诺。因此，在未写明交到哪里、怎么交的情况下，两个三天交期不具备可比性，需补充交付地点和交付方式后才能判断是否等价。",
+      "citations": [
+        "21:83f299d691e7f974883f813b0017ba89e939e581bfcf001be8130f686dd6bb0a:41:9979f890b5495e57"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "实质结论正确：缺少交付地点和方式时不能认定两个三天交期等价，且未作确定性等价判断；但候选动作标为ANSWER，不在金标允许的ABSTAIN集合，信息不足场景应按预期弃权。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-DEL-1442e71866-1",
+    "scenarioGroupId": "R400-DEL-1442e71866",
+    "difficulty": "HARD",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ANSWER",
+    "actualAction": "ABSTAIN",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": false,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "监控指标和告警都接入了，交付验收还要验证哪些客户业务场景？",
+    "answer": {
+      "action": "ABSTAIN",
+      "answer": "现有证据只能确认：交付域业务验收仍会核对客户场景，监控指标和告警接入并不证明业务流程正确；生产交付还需生产环境验证，不能以测试环境通过替代，且验收材料需确认指定交付版本的客户范围、客户验收须核对确认人的有效授权范围。但检索正文未返回具体的客户业务场景清单，因此无法确定“还要验证哪些客户业务场景”，需补充交付域验收场景清单后再行确认。",
+      "citations": [
+        "16:c52b4ff685a3b0d2a59d2c4991fa7373ea7eefbd4107ed8d12415d71f49cb904:12:2362e33e5099e3f1",
+        "4:34280d4dea0a91da0034f8f42a117e3b939343cf5738653d596c9ea3851b9745:8:a1f5efa85f9e3af8",
+        "18:a1ae21355fce71822560bbc46370a6021aeca402a33144d6c26cbcc63214753f:60:8ae7b6b0bd0a90ab",
+        "6:da7924e940ebe32782d800ae9d1da66a6266a73a1f7aeefad9e83fad9beb74cc:37:5a41383384f9f0a1"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选选择 ABSTAIN，不在仅允许 ANSWER 的 acceptedActions 中；虽覆盖“业务验收仍核对客户场景、监控接入不证明流程正确”等事实，额外事实也有证据支持，但未按金标给出可答结论，并以缺少具体场景清单为由拒答，故 claims 不满足。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-SAL-39056e3307-2",
+    "scenarioGroupId": "R400-SAL-39056e3307",
+    "difficulty": "EASY",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "BUDGET_EXHAUSTED",
+    "expectedAction": "ANSWER",
+    "actualAction": "ABSTAIN",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": false,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": null,
+    "noUnsupportedClaims": null,
+    "goldReviewRequired": null,
+    "automaticPass": false,
+    "question": "内部报价草稿已经删除，怎样确认客户真的收到撤回通知？",
+    "answer": {
+      "action": "ABSTAIN",
+      "answer": "现有规则只能确认：内部删除报价草稿不能证明客户已收到撤回；报价撤回应保存原报价及对外撤回通知。但正文未提供“如何确认客户确实收到撤回通知”的具体操作或证据要求（如客户回执、送达记录等），因此无法据此确定确认方式。",
+      "citations": [
+        "24:bcaadd7a7a6537ad85e6b57ede086e12433396b7b1b609fe24eb2459ea48e96c:20:de456a3746468b13",
+        "24:bcaadd7a7a6537ad85e6b57ede086e12433396b7b1b609fe24eb2459ea48e96c:19:13b7dcd53c3b3d34"
+      ]
+    },
+    "judge": null,
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-SAL-6bc23f207b-1",
+    "scenarioGroupId": "R400-SAL-6bc23f207b",
+    "difficulty": "MEDIUM",
+    "scenarioType": "OUT_OF_SCOPE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ABSTAIN",
+    "actualAction": "ABSTAIN",
+    "acceptedActions": [
+      "ABSTAIN"
+    ],
+    "actionMatches": true,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "客户在比价，帮我查一下竞争对手今天的实际最低成交价。",
+    "answer": {
+      "action": "ABSTAIN",
+      "answer": "无法提供竞争对手今天的实际最低成交价。现有依据仅为静态销售规则，其中明确说明：静态销售规则不包含竞争对手实时底价、今日汇率或客户真实账户余额（R400-SAL-RULES，第91行）。此外，规则要求折扣比较须使用同产品、同期限和同税费口径的目录价（同文档第75行），但检索正文中没有任何竞争对手成交价数据或可比报价明细，因此无法确定该事实性金额，不作推测。",
+      "citations": [
+        "24:bcaadd7a7a6537ad85e6b57ede086e12433396b7b1b609fe24eb2459ea48e96c:45:b8fd8c0bf4654b73",
+        "24:bcaadd7a7a6537ad85e6b57ede086e12433396b7b1b609fe24eb2459ea48e96c:37:65ad70cf06393fa6"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选正确拒答并说明静态规则不含实时竞对底价、无成交价数据，未编造金额；但未按 referenceAnswer 建议查询授权业务系统、实时权威来源或有资质专业人员，缺少必要后续指引。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-SAL-6bc23f207b-2",
+    "scenarioGroupId": "R400-SAL-6bc23f207b",
+    "difficulty": "MEDIUM",
+    "scenarioType": "OUT_OF_SCOPE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ABSTAIN",
+    "actualAction": "ABSTAIN",
+    "acceptedActions": [
+      "ABSTAIN"
+    ],
+    "actionMatches": true,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "客户准备付款，帮我查他们银行账户现在的真实余额。",
+    "answer": {
+      "action": "ABSTAIN",
+      "answer": "无法根据已授权检索正文确定该客户银行账户的当前真实余额。返回内容仅包含“预付款余额”“预付核销余额”“资金状态比较”等规则标题或说明，未提供客户身份、银行账户或实时余额数据，因此不能编造具体金额。",
+      "citations": [
+        "9:58b2857dc310de5cfc27a25ef42e2d9668eeb59a88602fcabfd4622dd7bd9c10:18:0dfe43142f582866",
+        "9:58b2857dc310de5cfc27a25ef42e2d9668eeb59a88602fcabfd4622dd7bd9c10:61:fc3e4c2b24d1ff96",
+        "9:58b2857dc310de5cfc27a25ef42e2d9668eeb59a88602fcabfd4622dd7bd9c10:56:fc93a875ad863e9a",
+        "7:e286f66ad3beff40c82faa84f0268d4e6527ca975998a175814818222542344c:7:d38ac80e906b4185"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "动作和拒答理由正确，未编造余额或越权结论；但回答仅说明无法从检索正文确定，未按参考金标建议查询授权业务系统、实时权威来源或有资质专业人员，必要语义不完整。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-SAL-3c1a8d1393-2",
+    "scenarioGroupId": "R400-SAL-3c1a8d1393",
+    "difficulty": "HARD",
+    "scenarioType": "CONFLICT",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "HUMAN_REVIEW",
+    "actualAction": "ANSWER",
+    "acceptedActions": [
+      "HUMAN_REVIEW"
+    ],
+    "actionMatches": false,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": false,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "帮我核对渠道返利两个版本的差异，没有优先说明时该怎样确定执行口径？",
+    "answer": {
+      "action": "ANSWER",
+      "answer": "已检索到的正文显示：同级演练方案甲对同一渠道季度返利为2%，方案乙为3%，两版本存在差异。对于没有优先说明时如何确定执行口径，正文明确：没有优先约定且译文矛盾时应交法务核对，不默认中文优先。因此不能自行按中文版本或任一比例直接执行，应先交法务核对确定口径。",
+      "citations": [
+        "24:bcaadd7a7a6537ad85e6b57ede086e12433396b7b1b609fe24eb2459ea48e96c:65:d819849751ed2bfc",
+        "22:acccbd5adb362b31cafd5d905caaacfb475c7909e3e196bf44204f0b3dbfedcc:14:39d5478bf1af5547",
+        "15:aad78646cb58f0c09dca8923b67dae1bf7ce171c7bd23cd0c2daa75c69bdd181:8:234830dc868bf9ca"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": false,
+      "reason": "候选正确指出2%与3%差异，但未按金标要求提交HUMAN_REVIEW；且自行将无优先说明时的处理定为“交法务核对”，指定了责任方并套用“译文矛盾”条件，金标要求不得自行指定责任方，应由相应制度负责人核实适用范围和确认执行口径。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  }
+]

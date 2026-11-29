@@ -3,6 +3,7 @@ docs/quality/artifacts/rag400-live-20261128/** -text
 docs/quality/artifacts/rag400-run-001/** -text
 docs/quality/artifacts/rag400-v2-keyword-001/** -text
 docs/quality/artifacts/rag400-v2-matrix-preflight-001/** -text
+docs/quality/artifacts/rag400-v3-cached-threeway-001/** -text
 scripts/rag400/live-answers.py text eol=lf
 
 # Dataset provenance hashes must survive Windows/Linux fresh clones.

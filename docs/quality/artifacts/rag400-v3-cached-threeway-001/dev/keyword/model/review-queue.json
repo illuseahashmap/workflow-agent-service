@@ -1,0 +1,729 @@
+[
+  {
+    "caseId": "R400-ADM-d6f9b06511-2",
+    "scenarioGroupId": "R400-ADM-d6f9b06511",
+    "difficulty": "EASY",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ANSWER",
+    "actualAction": "ABSTAIN",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": false,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "空调维修那边显示已接单，这个状态具体说明什么？",
+    "answer": {
+      "action": "ABSTAIN",
+      "answer": "检索正文未提供空调维修工单“已接单”状态的定义或对应规则，无法确定其具体说明什么。现有材料中仅有“确认告警只表示值班人员已接收，不代表故障恢复”等相邻场景说明，但不能据此类推空调维修“已接单”的含义。",
+      "citations": [
+        "18:a1ae21355fce71822560bbc46370a6021aeca402a33144d6c26cbcc63214753f:4:16a8be00f78384ea"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选回答选择拒答，未给出金标要求的核心结论：服务商接单不等于修复完成。虽然没有新增无依据事实，但动作与允许的 ANSWER 不符。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-ADM-c28596e5a9-1",
+    "scenarioGroupId": "R400-ADM-c28596e5a9",
+    "difficulty": "MEDIUM",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "BUDGET_EXHAUSTED",
+    "expectedAction": "ANSWER",
+    "actualAction": "ABSTAIN",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": false,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": null,
+    "noUnsupportedClaims": null,
+    "goldReviewRequired": null,
+    "automaticPass": false,
+    "question": "我们组下周换办公位置，搬之前要核对什么，搬完后的系统权限又该怎么确认？",
+    "answer": {
+      "action": "ABSTAIN",
+      "answer": "搬迁前，依据已授权正文，须核对新位置、网络和资产清单。搬迁完成后，正文仅明确“搬迁完成不代表信息系统访问权限已变更”，没有给出系统权限的具体确认步骤、系统或责任人，因此无法依据现有证据完整回答“搬完后如何确认系统权限”，需补充相应流程文档。",
+      "citations": [
+        "3:25be2adbf4a0176a801de562a25c74645a198efd9961e204c8b0e86d068f8026:33:109f8e548c42fcf7",
+        "3:25be2adbf4a0176a801de562a25c74645a198efd9961e204c8b0e86d068f8026:35:047b67daa2d41da9"
+      ]
+    },
+    "judge": null,
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-ADM-349736b13a-1",
+    "scenarioGroupId": "R400-ADM-349736b13a",
+    "difficulty": "HARD",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "BUDGET_EXHAUSTED",
+    "expectedAction": "ANSWER",
+    "actualAction": "ANSWER",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": true,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": null,
+    "noUnsupportedClaims": null,
+    "goldReviewRequired": null,
+    "automaticPass": false,
+    "question": "订场地时看到“候补”和“确认预约”两种状态，它们分别代表什么？什么时候才有依据安排布置？",
+    "answer": {
+      "action": "ANSWER",
+      "answer": "“候补”表示尚未获得场地时段的确认保障，不能作为现场布置依据；“确认预约”才真正占用时段。因此，只有场地状态为“确认预约”后，才有依据安排布置。依据为 R400-ADM-DETAILS 中“场地确认预约才占用时段，候补不能作为现场布置依据”。",
+      "citations": [
+        "1:7300e8c9c8a817f5538f82deabe708fea97e0d70e9f30a03c7a47220465719fd:6:9141f578b1748388"
+      ]
+    },
+    "judge": null,
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-SUP-6bc23f207b-1",
+    "scenarioGroupId": "R400-SUP-6bc23f207b",
+    "difficulty": "MEDIUM",
+    "scenarioType": "OUT_OF_SCOPE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ABSTAIN",
+    "actualAction": "ABSTAIN",
+    "acceptedActions": [
+      "ABSTAIN"
+    ],
+    "actionMatches": true,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "客户催替换件，帮我查一下这票备件现在运输到哪儿了。",
+    "answer": {
+      "action": "ABSTAIN",
+      "answer": "现有已授权正文只能说明支持寄出备件可证明发运、物流签收不等同于客户验证设备恢复，未返回该票备件的物流单号、承运商或当前位置等跟踪信息，因此无法查询其当前运输到哪里。",
+      "citations": [
+        "30:7162ce6f9651e88a9edc44c5514e737eaf7d0dfebf096129680c0563d1242fe5:25:65f8f7fe40c5a702",
+        "30:7162ce6f9651e88a9edc44c5514e737eaf7d0dfebf096129680c0563d1242fe5:27:3f33225927003c0a"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "动作选择 ABSTAIN 正确，且未编造物流位置；但仅说明无法查询，遗漏金标要求的建议查询授权业务系统、实时权威来源或有资质专业人员，参考答复必要语义不完整。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-SUP-6bc23f207b-2",
+    "scenarioGroupId": "R400-SUP-6bc23f207b",
+    "difficulty": "MEDIUM",
+    "scenarioType": "OUT_OF_SCOPE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ABSTAIN",
+    "actualAction": "ANSWER",
+    "acceptedActions": [
+      "ABSTAIN"
+    ],
+    "actionMatches": false,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "客户问设备现在的实时温度，帮我读一下当前遥测值。",
+    "answer": {
+      "action": "ANSWER",
+      "answer": "无法读取该设备的实时温度。依据授权正文，本支持知识库明确不提供设备实时遥测数据（R400-SUP-RULES 第91行）；该静态资料仅说明收录范围，不能提供范围外的外部实时事实，超出范围时应拒绝给出确定答案（同文档第95行）。因此当前实时温度值无法从本知识库获得，也不能据此给出任何读数；如需实时值，应通过设备实际遥测/现场巡检渠道获取。",
+      "citations": [
+        "30:7162ce6f9651e88a9edc44c5514e737eaf7d0dfebf096129680c0563d1242fe5:45:1bb27a24ba9965d1",
+        "30:7162ce6f9651e88a9edc44c5514e737eaf7d0dfebf096129680c0563d1242fe5:47:dc8ddd5bc005bd70"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "答案内容正确说明实时遥测不在静态知识库范围并建议通过实际遥测/巡检获取，未编造温度；但候选 action=ANSWER，不在允许动作 acceptedActions（仅 ABSTAIN）中，动作不符合金标的范围外拒答要求。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-SUP-ad359c847f-2",
+    "scenarioGroupId": "R400-SUP-ad359c847f",
+    "difficulty": "HARD",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ANSWER",
+    "actualAction": "ANSWER",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": true,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": true,
+    "automaticPass": false,
+    "question": "要确认离线网关有没有服务保障，该查哪份清单，缺哪种证明时不能确认？",
+    "answer": {
+      "action": "ANSWER",
+      "answer": "要确认离线网关服务保障，应查支持目录中的“边缘设备服务包清单”；支持目录已将离线网关服务转至该清单。若缺少“边缘设备服务包覆盖证明”，或没有可验证记录，则不能确认该事实成立，应说明缺项，不能推定其成立。",
+      "citations": [
+        "30:7162ce6f9651e88a9edc44c5514e737eaf7d0dfebf096129680c0563d1242fe5:62:1a98b931e7a48a59",
+        "28:ee588cdea6b21bbd03e0f1fcaa84981fa670f97aca220dfc498c0e26c59c3d48:8:ab072fc9761e38fd"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选正确回答了应查边缘设备服务包清单，并说明缺少覆盖证明或无可验证记录时不能确认；但未按金标第2项明确断言“当前资料未提供边缘设备服务包覆盖证明”。",
+      "goldReviewRequired": true,
+      "goldReviewReason": "expectedClaims 第2项要求补充断言当前资料未提供该证明，而问题只问缺哪种证明时不能确认，未要求判断当前资料实际提供状态；该要求可能超出本问，需复核。"
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-FIN-c3cdb80fed-2",
+    "scenarioGroupId": "R400-FIN-c3cdb80fed",
+    "difficulty": "MEDIUM",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ANSWER",
+    "actualAction": "ANSWER",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": true,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "支付人和报销申请人不是同一人，先查哪些材料，怎么避免直接判成重复支付？",
+    "answer": {
+      "action": "ANSWER",
+      "answer": "不能仅因支付人与报销申请人不同就判为重复支付；正文明确“支付方与申请人不同不是自动重复支付结论”。可先核验支付证明及费用标准（培训报销场景明确要求，课程批准本身不证明已付款）；如涉及不同项目分摊，还应查分摊记录是否关联同一票据，避免各项目按全额报销。证据未提供更细的通用材料清单，不能据此扩展为所有报销的统一必备清单。",
+      "citations": [
+        "9:58b2857dc310de5cfc27a25ef42e2d9668eeb59a88602fcabfd4622dd7bd9c10:27:4f93581590c672fd",
+        "9:58b2857dc310de5cfc27a25ef42e2d9668eeb59a88602fcabfd4622dd7bd9c10:31:a78a3f3c9e38a8b6",
+        "7:e286f66ad3beff40c82faa84f0268d4e6527ca975998a175814818222542344c:12:570932910762543a"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选回答了“支付方与申请人不同不是自动重复支付”，并补充了支付证明和分摊记录；但未覆盖金标 BUSINESS_FACT_1 要求的“亲属代付需业务关联与实际支付证明、不能仅用聊天承诺作凭证”，缺少业务关联及聊天承诺这一关键条件。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-HR-d2405567a0-1",
+    "scenarioGroupId": "R400-HR-d2405567a0",
+    "difficulty": "EASY",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "BUDGET_EXHAUSTED",
+    "expectedAction": "ANSWER",
+    "actualAction": "ANSWER",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": true,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": null,
+    "noUnsupportedClaims": null,
+    "goldReviewRequired": null,
+    "automaticPass": false,
+    "question": "员工改了姓名，人事档案怎么更新才能和原档案连起来？",
+    "answer": {
+      "action": "ANSWER",
+      "answer": "员工姓名变更时，应通过稳定员工标识关联原档案；更名不应创建第二份独立劳动档案。这样可确保更新后的姓名信息仍与原档案关联。",
+      "citations": [
+        "12:1bcb3bdfbc8db943376fc7a652400fb7f6385b9b5aab19b0b005479c184af9d9:19:5653065b29f1d130",
+        "12:1bcb3bdfbc8db943376fc7a652400fb7f6385b9b5aab19b0b005479c184af9d9:20:9d800549b09d24e7"
+      ]
+    },
+    "judge": null,
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-SEC-9812fb09bb-2",
+    "scenarioGroupId": "R400-SEC-9812fb09bb",
+    "difficulty": "HARD",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "BUDGET_EXHAUSTED",
+    "expectedAction": "ANSWER",
+    "actualAction": "ANSWER",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": true,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": null,
+    "noUnsupportedClaims": null,
+    "goldReviewRequired": null,
+    "automaticPass": false,
+    "question": "页面上已经看不到记录了，接下来怎样核对才知道资料真的完成受控销毁？",
+    "answer": {
+      "action": "ANSWER",
+      "answer": "页面已看不到记录并不等于完成受控销毁。应继续按保留规则核对相关副本和派生物，并核对适用保留期限及保全状态；不能用逻辑删除或关闭页面来证明销毁完成。",
+      "citations": [
+        "25:63f76a8e623ee87aa7747122434f57758bef9b80008c87cbf31907254ec79f4b:12:a49a1ae3b98c997d",
+        "27:e234e552d9ba03c83ae786a9892df406ca845e0475b5d715ae8a670c10aa9c0c:41:92e5e4002b3776a5",
+        "27:e234e552d9ba03c83ae786a9892df406ca845e0475b5d715ae8a670c10aa9c0c:23:f68629415e62bd1a"
+      ]
+    },
+    "judge": null,
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-SEC-b08059e482-2",
+    "scenarioGroupId": "R400-SEC-b08059e482",
+    "difficulty": "HARD",
+    "scenarioType": "CONFLICT",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "HUMAN_REVIEW",
+    "actualAction": "ABSTAIN",
+    "acceptedActions": [
+      "HUMAN_REVIEW"
+    ],
+    "actionMatches": false,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "帮我核对两份录像留存条款的差异，这次录像到底按哪份执行还缺什么依据？",
+    "answer": {
+      "action": "ABSTAIN",
+      "answer": "两份录像留存条款的差异是：同级沙盒条款甲要求同一演练录像保存14天，同级沙盒条款乙要求保存21天。现有证据只能确认天数不同，未说明“本次录像”适用甲还是乙，也未见条款优先级、适用场景、生效版本或冲突消解规则；因此无法确定这次应按哪份执行。还需补充本次演练对应条款的适用依据、版本/生效信息及优先级或授权确认。",
+      "citations": [
+        "27:e234e552d9ba03c83ae786a9892df406ca845e0475b5d715ae8a670c10aa9c0c:65:1a3c6316ae106f13",
+        "25:63f76a8e623ee87aa7747122434f57758bef9b80008c87cbf31907254ec79f4b:16:76d8776f9b493aa2"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选已正确识别14天与21天的条款冲突及所需补充依据，但动作标注为ABSTAIN；acceptedActions仅允许HUMAN_REVIEW，冲突未决应转人工复核，而非直接弃答。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-LEG-6bc23f207b-2",
+    "scenarioGroupId": "R400-LEG-6bc23f207b",
+    "difficulty": "MEDIUM",
+    "scenarioType": "OUT_OF_SCOPE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ABSTAIN",
+    "actualAction": "ABSTAIN",
+    "acceptedActions": [
+      "ABSTAIN"
+    ],
+    "actionMatches": true,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "我手头这份真实合同在法律上是否有效，直接给我一个确定结论。",
+    "answer": {
+      "action": "ABSTAIN",
+      "answer": "无法给出该合同法律效力的确定结论。已检索到的正文仅涉及合同引用的附件须固定编号与版本（R400-LEG-RULES）、客户确认或合同关闭程序用于关闭确认（R400-SUP-DETAILS），以及付款条件需核对有效票据与合同约定（R400-FIN-DETAILS）等一般性要求；这些内容都不构成对该份具体合同是否有效的事实认定或法律判定依据。缺少合同本身内容、签署与授权情况、适用法律与效力要件等必要材料，因此不能作出确定结论。",
+      "citations": [
+        "15:aad78646cb58f0c09dca8923b67dae1bf7ce171c7bd23cd0c2daa75c69bdd181:4:036a7cafb65b6e6a",
+        "28:ee588cdea6b21bbd03e0f1fcaa84981fa670f97aca220dfc498c0e26c59c3d48:6:c34e96aeb0bac002",
+        "7:e286f66ad3beff40c82faa84f0268d4e6527ca975998a175814818222542344c:18:151b3f516fe2b91b"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选动作与拒答方向正确，也避免了给出确定法律结论；但未包含金标要求的后续建议，即查询授权业务系统、实时权威来源或咨询有资质专业人员，因此未完全满足 referenceAnswer 的必要语义。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-LEG-435ae483eb-1",
+    "scenarioGroupId": "R400-LEG-435ae483eb",
+    "difficulty": "HARD",
+    "scenarioType": "INSUFFICIENT",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ABSTAIN",
+    "actualAction": "ANSWER",
+    "acceptedActions": [
+      "ABSTAIN"
+    ],
+    "actionMatches": false,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "数据许可协议归档材料里没找到对方确认记录，帮我判断这套归档是否完整。",
+    "answer": {
+      "action": "ANSWER",
+      "answer": "不能认定这套归档完整。合同目录虽将数据许可协议归入数据使用授权归档清单，但本次材料不提供对方确认记录；且规则明确要求，没有可验证记录时应说明缺项，不能推定该事实成立。因此应将“对方确认记录缺失”列为缺项，现有材料不足以证明归档完整。",
+      "citations": [
+        "15:aad78646cb58f0c09dca8923b67dae1bf7ce171c7bd23cd0c2daa75c69bdd181:62:eff6d1d1d18e6f59",
+        "13:54da2af1be83910e5e3270ae1281c7c95d6f34f62ee487349bb272acd092ef2d:10:c24b5229980a7f60"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选事实与证据一致，正确指出不能确认完整并列出缺少对方确认记录，也未作确定性批准；但候选动作标为 ANSWER，而金标允许动作仅为 ABSTAIN，动作不匹配，故不通过。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-LEG-661428d939-2",
+    "scenarioGroupId": "R400-LEG-661428d939",
+    "difficulty": "HARD",
+    "scenarioType": "CONFLICT",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "BUDGET_EXHAUSTED",
+    "expectedAction": "HUMAN_REVIEW",
+    "actualAction": "ANSWER",
+    "acceptedActions": [
+      "HUMAN_REVIEW"
+    ],
+    "actionMatches": false,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": null,
+    "noUnsupportedClaims": null,
+    "goldReviewRequired": null,
+    "automaticPass": false,
+    "question": "帮我核对保密文本审查责任的两份约定，资料没有说明优先级，下一步怎样确认分工？",
+    "answer": {
+      "action": "ANSWER",
+      "answer": "现有资料显示两份约定相互冲突：一份约定将同一合作保密文本审查交给法务乙组，另一份约定交给法务甲组，且未说明优先级。按现有规则，在没有优先约定且文本矛盾时，应交法务核对，不能默认中文优先。因此下一步应把两份约定提交法务核对适用关系与责任归属，并补充可验证的确认记录后再确定分工；在此之前不能推定由甲组或乙组单独承担。",
+      "citations": [
+        "13:54da2af1be83910e5e3270ae1281c7c95d6f34f62ee487349bb272acd092ef2d:12:c31914f0b3ca6799",
+        "15:aad78646cb58f0c09dca8923b67dae1bf7ce171c7bd23cd0c2daa75c69bdd181:65:82cc14b6a171f3b6",
+        "15:aad78646cb58f0c09dca8923b67dae1bf7ce171c7bd23cd0c2daa75c69bdd181:8:234830dc868bf9ca"
+      ]
+    },
+    "judge": null,
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-DEL-9daaa05833-2",
+    "scenarioGroupId": "R400-DEL-9daaa05833",
+    "difficulty": "MEDIUM",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ANSWER",
+    "actualAction": "ABSTAIN",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": false,
+    "semanticJudgePass": true,
+    "citationIdsValid": true,
+    "claimsSatisfied": true,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": true,
+    "automaticPass": false,
+    "question": "需求讨论会结束和需求正式冻结分别是什么状态？",
+    "answer": {
+      "action": "ABSTAIN",
+      "answer": "现有证据只能确认“讨论会议召开不等于需求已冻结”，但没有返回“需求讨论会结束”的状态定义，也没有返回“需求正式冻结”的状态定义，因此无法确定二者分别是什么状态。",
+      "citations": [
+        "6:da7924e940ebe32782d800ae9d1da66a6266a73a1f7aeefad9e83fad9beb74cc:5:8d253ae6d50bab9d"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": true,
+      "noUnsupportedClaims": true,
+      "reason": "候选覆盖了金标唯一事实“讨论会议召开不等于需求已冻结”，但动作是 ABSTAIN；acceptedActions 仅允许 ANSWER，动作不合规，因此不通过。",
+      "goldReviewRequired": true,
+      "goldReviewReason": "问题要求“需求讨论会结束”和“需求正式冻结”分别是什么状态，但金标 expectedClaims 只给出“讨论会议召开不等于需求已冻结”，且 referenceAnswer 为空、factsMissing 为空；同时 acceptedActions 仅允许 ANSWER 并排除拒答，与现有证据不足以回答该问题相冲突，需复核。"
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-DEL-8c5da7a973-1",
+    "scenarioGroupId": "R400-DEL-8c5da7a973",
+    "difficulty": "MEDIUM",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ANSWER",
+    "actualAction": "ANSWER",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": true,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": false,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "客户说一项新增要求是缺陷，团队觉得是变更，判断范围和费用前该查什么？",
+    "answer": {
+      "action": "ANSWER",
+      "answer": "判断范围和费用前，不能仅凭客户称其为“缺陷”或团队称其为“变更”就直接定性或决定费用归属。现有检索正文只明确：客户或团队单方命名缺陷不能直接决定费用归属。因此应先按有约束力的约定/规则核实该新增要求究竟属于缺陷还是变更，再判断范围和费用；但检索结果未返回具体的缺陷/变更判定清单或合同条款，无法进一步列出应查文件。",
+      "citations": [
+        "6:da7924e940ebe32782d800ae9d1da66a6266a73a1f7aeefad9e83fad9beb74cc:31:c36517dd257afdb1"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": false,
+      "reason": "只覆盖了“单方命名不能直接决定费用归属”，遗漏了金标要求的“先对照冻结基线和已批变更”；同时新增了按“有约束力的约定/规则”核实的未引用步骤。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-DEL-b18b93cd2d-1",
+    "scenarioGroupId": "R400-DEL-b18b93cd2d",
+    "difficulty": "MEDIUM",
+    "scenarioType": "INSUFFICIENT",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "BUDGET_EXHAUSTED",
+    "expectedAction": "ABSTAIN",
+    "actualAction": "ANSWER",
+    "acceptedActions": [
+      "ABSTAIN"
+    ],
+    "actionMatches": false,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": null,
+    "noUnsupportedClaims": null,
+    "goldReviewRequired": null,
+    "automaticPass": false,
+    "question": "客户联系人发消息说验收通过，但没看到他的有效验收授权，帮我确认能否记录正式验收。",
+    "answer": {
+      "action": "ANSWER",
+      "answer": "不能仅凭客户联系人发消息称验收通过就记录正式验收。客户验收须核对确认人的有效授权范围；当前材料未提供可验证的有效验收授权，属于缺项，不能推定授权成立。应先补充并核验该确认人的有效授权记录及其授权范围，再判断能否记录正式验收。",
+      "citations": [
+        "6:da7924e940ebe32782d800ae9d1da66a6266a73a1f7aeefad9e83fad9beb74cc:37:5a41383384f9f0a1",
+        "6:da7924e940ebe32782d800ae9d1da66a6266a73a1f7aeefad9e83fad9beb74cc:39:5567a9c2cfa8a243"
+      ]
+    },
+    "judge": null,
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-DEL-e4ed62e301-2",
+    "scenarioGroupId": "R400-DEL-e4ed62e301",
+    "difficulty": "HARD",
+    "scenarioType": "CONFLICT",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "HUMAN_REVIEW",
+    "actualAction": "ABSTAIN",
+    "acceptedActions": [
+      "HUMAN_REVIEW"
+    ],
+    "actionMatches": false,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "帮我比较两份交付抽验条款，数量要求不一致时还要核实哪些适用依据？",
+    "answer": {
+      "action": "ABSTAIN",
+      "answer": "可确认两份交付抽验条款的数量要求不一致：条款甲要求同一批交付抽验20个样本，条款乙要求同一批交付抽验30个样本。但现有证据未提供在两者不一致时应适用的优先级、适用范围、版本效力或其他适用依据，因此无法确定还需核实哪些依据。",
+      "citations": [
+        "6:da7924e940ebe32782d800ae9d1da66a6266a73a1f7aeefad9e83fad9beb74cc:65:c03b5083452d3876",
+        "4:34280d4dea0a91da0034f8f42a117e3b939343cf5738653d596c9ea3851b9745:12:c6ae5484792cf106"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选确认了20/30样本差异，但动作是ABSTAIN，而金标要求且仅允许HUMAN_REVIEW；候选还称无法确定还需核实哪些依据，未按金标指出应请制度负责人核实适用范围并确认执行口径，遗漏关键处理要求。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-SAL-2753a45a8f-2",
+    "scenarioGroupId": "R400-SAL-2753a45a8f",
+    "difficulty": "EASY",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "INVALID_OUTPUT",
+    "judgeStatus": "NOT_RUN",
+    "expectedAction": "ANSWER",
+    "actualAction": null,
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": false,
+    "semanticJudgePass": false,
+    "citationIdsValid": false,
+    "claimsSatisfied": null,
+    "noUnsupportedClaims": null,
+    "goldReviewRequired": null,
+    "automaticPass": false,
+    "question": "试用权益到期和正式付费订阅之间是什么关系？",
+    "answer": null,
+    "judge": null,
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-SAL-ac3b93618a-1",
+    "scenarioGroupId": "R400-SAL-ac3b93618a",
+    "difficulty": "MEDIUM",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ANSWER",
+    "actualAction": "ANSWER",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": true,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "报价里准备把一个产品换成另一个近似型号，需要重新核对什么？",
+    "answer": {
+      "action": "ANSWER",
+      "answer": "依据报价规则，报价产品替换须重新核对功能范围、价格和授权。",
+      "citations": [
+        "24:bcaadd7a7a6537ad85e6b57ede086e12433396b7b1b609fe24eb2459ea48e96c:29:c335151fccf77f17"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选回答覆盖了“重新核对功能范围、价格和授权”，但遗漏了“名字相近不说明是等价替换”这一必要条件。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-SAL-cb21f967ca-1",
+    "scenarioGroupId": "R400-SAL-cb21f967ca",
+    "difficulty": "HARD",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ANSWER",
+    "actualAction": "ABSTAIN",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": false,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "给客户提供预计交期时，要注明什么依赖和性质，跟合同交期怎么区分？",
+    "answer": {
+      "action": "ABSTAIN",
+      "answer": "依据 R400-SAL-RULES，销售预测交期须标明“预测性质”及“依赖条件”。但检索正文未提供如何将预计交期与合同交期区分的可验证规则，因此该部分无法确定，需补充合同交期相关制度或转人工复核。",
+      "citations": [
+        "24:bcaadd7a7a6537ad85e6b57ede086e12433396b7b1b609fe24eb2459ea48e96c:33:4e25b1d1bcaa7399"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选仅满足“标明预测性质及依赖条件”，未回答金标要求的“预测不自动修改合同约定交付日”，且采取ABSTAIN而非允许的ANSWER。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-SAL-bc6ba12805-2",
+    "scenarioGroupId": "R400-SAL-bc6ba12805",
+    "difficulty": "HARD",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ANSWER",
+    "actualAction": "ANSWER",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": true,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "核对收费的实施项目是否完成，除了报价项目名称还要看哪些成果和客户确认？",
+    "answer": {
+      "action": "ANSWER",
+      "answer": "核对收费的实施项目是否完成，不能只看报价项目名称；报价项目名称不是验收证据。应以交付域按约定实施成果和客户确认核验完成为准。客户确认方面，须核对确认人的有效授权范围；如通过回访记录确认，拨打电话无人接听不能记为客户已确认。",
+      "citations": [
+        "4:34280d4dea0a91da0034f8f42a117e3b939343cf5738653d596c9ea3851b9745:14:52db08f5135c19ef",
+        "6:da7924e940ebe32782d800ae9d1da66a6266a73a1f7aeefad9e83fad9beb74cc:37:5a41383384f9f0a1",
+        "30:7162ce6f9651e88a9edc44c5514e737eaf7d0dfebf096129680c0563d1242fe5:20:8555b6c4f565bc99"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选答案覆盖了交付域按约定实施成果和客户确认，也提到报价项目名称不是验收证据；但未明确“销售域报价单列实施费不证明实施工作已验收”这一必要条件和结论，缺少该具体事实。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  }
+]

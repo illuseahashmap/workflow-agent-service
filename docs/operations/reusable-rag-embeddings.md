@@ -29,6 +29,8 @@ uv run --project agent-runtime-langgraph python scripts/rag400/run-remote.py --d
 
 ## 查询扩展第四组的边界
 
+已生成的远端辅助输入见 [本次真实准备目录](../quality/artifacts/rag400-v3-cached-threeway-001/prepared-expansion)：DEV 200 成功，CALIBRATION 79 成功、1 失败，无保留集。请为两组成功记录补算与现有缓存完全同身份的真实向量，不重试失败来抬分。补算完成后，在仓库/结果目录外保留此输入目录，通过 `--expansion-inputs` 指向它，新建完整四组批次；不要重新生成不同辅助查询。检索尚未执行，因此这里没有 FUSED 比例或回退原因。生成工具的 `--extra-queries` 一次接收一份文件，处理第二组时须沿用前一轮已补好的 seed cache，并保留两轮来源记录。
+
 当前包包含全部原始问题向量，不包含尚未由真实扩展模型生成的辅助问题。辅助问题是新的文本，不能声称已缓存。
 
 完整四组可同时给 `--embedding-cache`、`--embedding-config ../config/ark-embedding.json`、`--expansion-config ../config/answer.json`，保留四组默认 modes。`ark-embedding.json` 复制公共 profile 并仅追加 `apiKey`，放在仓库及输出目录之外。模型公共身份必须与缓存完全一致；文档和原问题复用，只为缺失辅助问题补算，并逐条持久保存成功向量。辅助查询仍由聊天模型生成，其费用另计。

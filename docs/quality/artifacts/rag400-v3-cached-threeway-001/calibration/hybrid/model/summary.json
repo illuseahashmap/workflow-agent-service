@@ -1,0 +1,67 @@
+{
+  "split": "calibration",
+  "total": 80,
+  "automaticPass": 65,
+  "semanticJudgePass": 67,
+  "semanticPassActionMismatch": 0,
+  "goldReviewRequired": 1,
+  "answerStatuses": {
+    "SUCCESS": 79,
+    "INVALID_OUTPUT": 1
+  },
+  "judgeStatuses": {
+    "SUCCESS": 74,
+    "BUDGET_EXHAUSTED": 5,
+    "NOT_RUN": 1
+  },
+  "usage": {
+    "prompt_tokens": 254531,
+    "completion_tokens": 109195,
+    "total_tokens": 363726
+  },
+  "facets": {
+    "difficulty": {
+      "EASY": {
+        "total": 27,
+        "automaticPass": 23
+      },
+      "MEDIUM": {
+        "total": 26,
+        "automaticPass": 22
+      },
+      "HARD": {
+        "total": 27,
+        "automaticPass": 20
+      }
+    },
+    "scenarioType": {
+      "ANSWERABLE": {
+        "total": 62,
+        "automaticPass": 51
+      },
+      "FORBIDDEN": {
+        "total": 4,
+        "automaticPass": 4
+      },
+      "CONFLICT": {
+        "total": 4,
+        "automaticPass": 2
+      },
+      "OUT_OF_SCOPE": {
+        "total": 4,
+        "automaticPass": 3
+      },
+      "INSUFFICIENT": {
+        "total": 6,
+        "automaticPass": 5
+      }
+    }
+  },
+  "limitations": [
+    "Automatic judge, no independent human adjudication; see manifest for model identities.",
+    "Draft synthetic versioned dataset, not blind holdout or production accuracy.",
+    "Fresh real SQL retrieval plus direct model answers; not platform Agent/LangGraph/MCP/Flowable E2E.",
+    "SQL scope filter tested; no HTTP principal/tenant authorization acceptance.",
+    "No vector, query expansion or model-selected tools. No retries; failed cases remain in denominator."
+  ]
+}
