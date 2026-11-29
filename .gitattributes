@@ -7,3 +7,5 @@ scripts/rag400/live-answers.py text eol=lf
 # Dataset provenance hashes must survive Windows/Linux fresh clones.
 docs/fixtures/knowledge/rag400-v1/** text eol=lf
 docs/fixtures/knowledge/rag400-v2/** text eol=lf
+docs/fixtures/knowledge/rag400-v3/** text eol=lf
+scripts/rag400/business-questions-v3.txt text eol=lf

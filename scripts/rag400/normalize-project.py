@@ -6,6 +6,7 @@ Uses selected split cases only for scoring AFTER the project retrieval run.
 """
 import argparse,hashlib,json,collections,math,importlib.util
 from pathlib import Path
+from query_identity import verify_queries
 
 def read(p):return json.loads(p.read_text(encoding='utf-8'))
 def rows(p):return [json.loads(s) for s in p.read_text(encoding='utf-8-sig').splitlines() if s]
@@ -51,6 +52,7 @@ def main():
             elif current and line.strip():sections[current].add(n)
         bodies[code]=sections
     raw=rows(a.run/'project-raw.jsonl');cases=rows(dataset_dir/f'{a.split}.cases.jsonl')
+    verify_queries(a.public,a.split,rows(dataset_dir/f'{a.split}.queries.jsonl'),raw)
     full,partial=normalize(raw,documents,bodies,digest)
     spec=importlib.util.spec_from_file_location('scoring',Path(__file__).with_name('score-retrieval.py'))
     scoring=importlib.util.module_from_spec(spec);spec.loader.exec_module(scoring)

@@ -1,12 +1,14 @@
 # 远端 RAG400 四组对照执行说明
 
-更新：2026-11-28。使用后端 `codex/integration-hardening`。本机维护代码和题库，远端执行付费模型评测并回传原始结果。本轮默认数据为 `rag400-v2`，不要继续用旧 v1 成绩直接计算提升率。
+更新：2026-11-29。使用后端 `codex/integration-hardening`。本机维护代码和题库，远端执行付费模型评测并回传原始结果。本轮默认数据为 `rag400-v3`，不要用旧 v1/v2 成绩直接计算提升率。
 
 ## 先读金标复核结果
 
-[v2 题库说明](../fixtures/knowledge/rag400-v2/README.md)及 gold-review.json 记录修订：全部 400 题结构/引用校验；全部“关于 XXX：”模板前缀已移除，针对指代不清补全原有上下文；重点复核 60 道缺证题、过度要求和冲突前提。17 题经问题与原文核对后删去非本问必须的补充事实；29 道缺证边界问题允许有依据的否定解释或缺证拒答，仍必须满足参考语义、禁止无据批准。要求具体数值的题不放宽。原保留题去除评测指令前缀并统一固定权限声明。
+[v3 题库说明](../fixtures/knowledge/rag400-v3/README.md)和 [400 题逐题审查](../fixtures/knowledge/rag400-v3/QUESTION-REVIEW.md)记录本轮修订：全部问题重新编写，覆盖信息查询、流程办理、材料清单、异常处理等；每题重新选择必需原文要点，不再套用整段旧金标。29 道明确询问规则或流程的题改为可回答，31 道实际事实不足题仍保留缺证动作；旧双动作覆盖已移除。规则差异题需核实适用口径，不预设数值不同就绝对互斥。
 
-这是作者复核，不是独立人工裁决；金标争议继续进入 review-queue，不能自动通过。原保留集已随仓库交付，不是未曝光盲测。旧 v1、旧 200 题结果及其哈希保持不变。
+这是作者自审，不是独立人工裁决或真实用户日志。原保留集已随仓库交付，不是未曝光盲测。v1/v2 题库、语料与历史结果均保留。v3 的语料和分组未变，但问题、金标和场景分布改变，必须重新检索、回答与评分，不可套用 v2 的 77.5% 成绩。
+
+入口默认 `--dataset rag400-v3`，需要旧版新批次时显式指定 `--dataset rag400-v2`。在途批次保持其原提交及配置，不中途拉新代码续跑。v3 检索原始记录包含问题 SHA-256，归一化和模型入口均拒绝把相同 caseId 的旧问题检索用于新题。
 
 ## 对照组与公平条件
 
@@ -35,7 +37,7 @@ uv sync --project agent-runtime-langgraph --frozen
 npm ci --ignore-scripts --no-audit --no-fund
 java -version
 docker info
-node scripts/rag400/validate.mjs docs/fixtures/knowledge/rag400-v2 docs/fixtures/knowledge/rag400-v2/holdout --no-write
+node scripts/rag400/validate.mjs docs/fixtures/knowledge/rag400-v3 docs/fixtures/knowledge/rag400-v3/holdout --no-write
 uv run --project agent-runtime-langgraph python -m unittest discover -s scripts/rag400 -p 'test_*.py'
 node --test scripts/rag400/test-validator.mjs
 ```
@@ -67,7 +69,7 @@ provider 可为 OPENAI_COMPATIBLE 或 VOLCENGINE_ARK，复用项目真实适配�
 题库包含三组共 400 题。鉴于远端用户已明确停止原保留集，默认只运行 DEV 200 + CALIBRATION 80，共 280 题、四种模式；不会续跑旧保留集批次。先不加 --live 可以完成真实 Embedding、辅助查询和四路检索；这些准备步骤也会产生模型费用。加 --live 才进一步运行回答与评分。
 
 ```sh
-uv run --project agent-runtime-langgraph python scripts/rag400/run-remote.py --output ../rag400-matrix-001 --embedding-config ../embedding.json --expansion-config ../expansion.json --live --config ../answer.json --judge-config ../judge.json
+uv run --project agent-runtime-langgraph python scripts/rag400/run-remote.py --dataset rag400-v3 --output ../rag400-v3-matrix-001 --embedding-config ../embedding.json --expansion-config ../expansion.json --live --config ../answer.json --judge-config ../judge.json
 ```
 
 没有独立评分模型时可省略 --judge-config，报告会显示同模型评分的局限。回答/评分默认各 4096 Token，允许分别用 --answer-max-tokens、--judge-max-tokens 设置。4096 是待验证上限，不保证推理模型不会截断；失败留在分母中。
@@ -87,7 +89,7 @@ uv run --project agent-runtime-langgraph python scripts/rag400/run-remote.py --o
 打包整个输出目录，不包含任何配置文件：
 
 ```sh
-tar -czf ../rag400-matrix-001.tar.gz -C .. rag400-matrix-001
+tar -czf ../rag400-v3-matrix-001.tar.gz -C .. rag400-v3-matrix-001
 ```
 
 输出结构：
@@ -102,7 +104,7 @@ tar -czf ../rag400-matrix-001.tar.gz -C .. rag400-matrix-001
 
 远端返回源提交、完整命令与退出码、所选分组与模式的分母/覆盖/自动通过/语义通过但动作不符/金标争议/预算失败、FUSED 和回退数量，并附完整压缩包。退出码 0 是执行完成，不是每题正确。
 
-这仍是生产检索组件加直接模型的分层对照，不是完整 AgentRun/LangGraph/Flowable/HTTP 授权端到端验收。相同题目成对比较，不混合 v1/v2，也不把合成题通过率说成真实业务正确概率。
+这仍是生产检索组件加直接模型的分层对照，不是完整 AgentRun/LangGraph/Flowable/HTTP 授权端到端验收。相同题目成对比较，不混合 v1/v2/v3，也不把合成题通过率说成真实业务正确概率。
 
 
 ## 已返回的关键词结果与原生数据库路径

@@ -1,0 +1,6 @@
+{
+  "status": "PUBLISHED_NOT_BLIND",
+  "count": 120,
+  "caseFileSha256": "a730916d3838d90fe4f425703a54d6076ec2ca5cd10d957bb8fe5c2ea6e53fb4",
+  "note": "Published authored cases, not blind holdout."
+}

@@ -13,7 +13,7 @@ import time
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
-PUBLIC = ROOT / 'docs/fixtures/knowledge/rag400-v2'
+PUBLIC = ROOT / 'docs/fixtures/knowledge/rag400-v3'
 SCRIPTS = ROOT / 'scripts/rag400'
 TARGET = ROOT / 'workflow-boot/src/test/java/io/github/illuseahashmap/workflow/knowledge/Rag400ProjectRetrievalTest.java'
 SPLITS = ['dev', 'calibration', 'holdout-candidate']
@@ -87,7 +87,9 @@ def save(path, value):
 
 
 def main():
+    global PUBLIC
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--dataset', choices=['rag400-v2', 'rag400-v3'], default='rag400-v3')
     p.add_argument('--output', type=Path, required=True, help='New directory outside checkout')
     p.add_argument('--splits', nargs='+', choices=SPLITS, default=['dev','calibration'])
     p.add_argument('--modes', nargs='+', choices=MODES, default=MODES)
@@ -103,6 +105,7 @@ def main():
     p.add_argument('--workers', type=int, default=3)
     p.add_argument('--resume', action='store_true')
     a = p.parse_args()
+    PUBLIC = ROOT / 'docs/fixtures/knowledge' / a.dataset
     if a.live and not a.config:
         p.error('--live requires --config')
     if len(set(a.splits)) != len(a.splits):
@@ -125,7 +128,7 @@ def main():
     if run(['git', 'status', '--porcelain'], capture=True).strip():
         raise RuntimeError('Commit or isolate changes before evaluation; source must be clean')
     revision = run(['git', 'rev-parse', 'HEAD'], capture=True).strip()
-    frozen = {'sourceCommit': revision, 'splits': a.splits, 'modes':a.modes, 'fixtureOnly':a.fixture_models,
+    frozen = {'sourceCommit': revision, 'dataset':a.dataset, 'splits': a.splits, 'modes':a.modes, 'fixtureOnly':a.fixture_models,
               'databaseMode':{'mode':'NATIVE','jdbcUrl':native['jdbcUrl'],'username':native['username']} if native else {'mode':'DOCKER'},
               'embeddingConfig':public_config(a.embedding_config), 'expansionConfig':public_config(a.expansion_config),
               'datasetFiles': {str(f.relative_to(PUBLIC)): sha(f) for f in sorted(PUBLIC.rglob('*'))

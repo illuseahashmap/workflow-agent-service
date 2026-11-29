@@ -142,6 +142,7 @@ class Rag400ProjectRetrievalTest extends KnowledgeDatabaseFixture {
                     assertThat(hits.size()).isLessThanOrEqualTo(10);
                     var row=new LinkedHashMap<String,Object>();
                     row.put("caseId",q.get("caseId").asText()); row.put("status","SUCCESS");
+                    row.put("querySha256",sha(q.get("query").asText().getBytes(StandardCharsets.UTF_8)));
                     row.put("snapshotSha256",sha(snapshotBytes)); row.put("latencyMs",ms);
                     row.put("retrievalStatus",result.status()); row.put("abstained",result.abstained());
                     row.put("traceId",result.retrievalTraceId()); row.put("hits",hits);
