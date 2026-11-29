@@ -1,0 +1,27 @@
+{
+  "modelCallsInJournal": 279,
+  "usage": {
+    "total_tokens": 10405
+  },
+  "textInventorySha256": "ddf71c90d00057bfabf7c6dac7f54b68ef28b6fb72ee3b0e8e473a566c026a84",
+  "extraQueriesSha256": "b707bce282bb5ab73a2a075af115813bc1fa86b31260670b323404e821574bf2",
+  "seedCacheSha256": "1a84dbfd50a4f5d39ffcdc8bc4d1b56f547848e53c2ae6ea805d0f182b371f63",
+  "elapsedSecondsThisInvocation": 18.7,
+  "source": "Real Ark API, one text per request, explicit retrieval instructions; no answer/judge calls",
+  "limits": "Published synthetic corpus/query vectors only. No live business data or production authorization acceptance.",
+  "schemaVersion": 1,
+  "identity": {
+    "provider": "VOLCENGINE_ARK",
+    "baseUrl": "https://ark.cn-beijing.volces.com/api/v3",
+    "model": "doubao-embedding-vision-251215",
+    "modelVersion": "doubao-embedding-vision-251215",
+    "dimension": 2048,
+    "queryInstruction": "Target_modality: text.\nInstruction:为这个句子生成表示以用于检索相关文章\nQuery:",
+    "corpusInstruction": "Instruction:Compress the text into one word.\nQuery:"
+  },
+  "vectors": 1481,
+  "documentVectors": 802,
+  "queryVectors": 679,
+  "cacheSha256": "1698c1de98f87f73929ea073565f062fb1c4810f7ff10f72bd650a8a6e236f04",
+  "uncompressedBytes": 50105522
+}

@@ -29,13 +29,23 @@ uv run --project agent-runtime-langgraph python scripts/rag400/run-remote.py --d
 
 ## 查询扩展第四组的边界
 
-已生成的远端辅助输入见 [本次真实准备目录](../quality/artifacts/rag400-v3-cached-threeway-001/prepared-expansion)：DEV 200 成功，CALIBRATION 79 成功、1 失败，无保留集。请为两组成功记录补算与现有缓存完全同身份的真实向量，不重试失败来抬分。补算完成后，在仓库/结果目录外保留此输入目录，通过 `--expansion-inputs` 指向它，新建完整四组批次；不要重新生成不同辅助查询。检索尚未执行，因此这里没有 FUSED 比例或回退原因。生成工具的 `--extra-queries` 一次接收一份文件，处理第二组时须沿用前一轮已补好的 seed cache，并保留两轮来源记录。
+2026-11-29 已补齐本次远端准备的 279 条成功辅助查询向量。新包：
+`docs/fixtures/knowledge/rag400-v3/embeddings/ark-vision-251215-expanded/embedding-cache.json.gz`。
+原包不变；扩展包包含原 1202 条及新增 279 条，共 1481 条真实向量，补算使用 10,405 Token。
+DEV 200 成功、CALIBRATION 79 成功和 1 条失败原样保留，不重试失败来抬分。
+来源与校验见新目录的 `provenance.json`。这些向量仅覆盖本次冻结的辅助文本，不保证覆盖以后重新生成的短语。
 
-当前包包含全部原始问题向量，不包含尚未由真实扩展模型生成的辅助问题。辅助问题是新的文本，不能声称已缓存。
+远端无需 Ark Key，用下面命令新建完整四组批次。`answer.json` 是此前使用的聊天模型配置，放在仓库及结果目录外；扩展模型身份须与准备文件完全一致。所有已准备记录会复用，不重新调用扩展模型；失败记录按生产策略回退。
 
-完整四组可同时给 `--embedding-cache`、`--embedding-config ../config/ark-embedding.json`、`--expansion-config ../config/answer.json`，保留四组默认 modes。`ark-embedding.json` 复制公共 profile 并仅追加 `apiKey`，放在仓库及输出目录之外。模型公共身份必须与缓存完全一致；文档和原问题复用，只为缺失辅助问题补算，并逐条持久保存成功向量。辅助查询仍由聊天模型生成，其费用另计。
+```sh
+uv run --project agent-runtime-langgraph python scripts/rag400/run-remote.py --dataset rag400-v3 --output ../rag400-v3-cached-fourway-002 --embedding-cache docs/fixtures/knowledge/rag400-v3/embeddings/ark-vision-251215-expanded/embedding-cache.json.gz --expansion-inputs docs/quality/artifacts/rag400-v3-cached-threeway-001/prepared-expansion --expansion-config ../config/answer.json --database-config ../config/evaluation-database.json --live --config ../config/answer.json --answer-max-tokens 4096 --judge-max-tokens 8192
+```
 
-远端没有 Ark Key 时可以先准备扩展问题，将 `SPLIT/expansion/queries.jsonl` 交给持有凭据的环境补算，生成新缓存包后再新建完整对照批次。新批次用 `--expansion-inputs ../原批次目录` 复用原来的扩展 manifest 和问题，配同一 `--expansion-config`；入口验证问题/模型/提示词身份，已生成项不再调用扩展模型，避免重新随机生成不同辅助问题造成缓存不命中。不要把合成辅助主题当真实查询扩展，不将不同题库或模型参数的历史结果拼接成四组对照。
+本轮建议将评分上限提高为 8192（回答仍为 4096）：旧批 26 次评分耗尽、其中 25 次未输出正文。此为待验证的预算调整，不保证消除失败；必须四组统一预算、新批次执行，不能把新评分拼接进旧成绩。若有独立评分模型，可另给 `--judge-config`，同时记录变化，避免与同模型旧成绩混为一谈。旧预算基线仍保留为 4096。
+
+只验收检索链路时去掉 `--live --config ...`；Docker 环境去掉 `--database-config`，入口会创建和清理专属临时容器。不得传 `--fixture-models` 来代替真实向量。
+
+缓存缺失必须明确失败。以后更换辅助输入时才需要补算新向量，按下节操作；两个 split 依次处理时，第二轮同时沿用第一轮生成的 seed cache、文本清单和 journal，避免发布的文本清单漏掉第一轮增量。
 
 ## 独立解压与追加向量
 

@@ -1,0 +1,688 @@
+{
+  "verifiedChecksums": 84,
+  "groups": [
+    {
+      "split": "dev",
+      "mode": "keyword",
+      "total": 200,
+      "completeEvidenceAt10": 177,
+      "automaticPass": 179,
+      "failureCounts": {
+        "judge:BUDGET_EXHAUSTED": 6,
+        "answer:INVALID_OUTPUT": 1
+      }
+    },
+    {
+      "split": "dev",
+      "mode": "vector",
+      "total": 200,
+      "completeEvidenceAt10": 155,
+      "automaticPass": 181,
+      "failureCounts": {
+        "judge:BUDGET_EXHAUSTED": 3,
+        "invalid_citations": 1
+      }
+    },
+    {
+      "split": "dev",
+      "mode": "hybrid",
+      "total": 200,
+      "completeEvidenceAt10": 185,
+      "automaticPass": 184,
+      "failureCounts": {
+        "judge:BUDGET_EXHAUSTED": 5
+      }
+    },
+    {
+      "split": "calibration",
+      "mode": "keyword",
+      "total": 80,
+      "completeEvidenceAt10": 72,
+      "automaticPass": 71,
+      "failureCounts": {
+        "judge:BUDGET_EXHAUSTED": 3
+      }
+    },
+    {
+      "split": "calibration",
+      "mode": "vector",
+      "total": 80,
+      "completeEvidenceAt10": 56,
+      "automaticPass": 60,
+      "failureCounts": {
+        "judge:BUDGET_EXHAUSTED": 4
+      }
+    },
+    {
+      "split": "calibration",
+      "mode": "hybrid",
+      "total": 80,
+      "completeEvidenceAt10": 73,
+      "automaticPass": 65,
+      "failureCounts": {
+        "judge:BUDGET_EXHAUSTED": 5,
+        "invalid_citations": 2,
+        "answer:INVALID_OUTPUT": 1
+      }
+    }
+  ],
+  "totals": {
+    "keyword": {
+      "total": 280,
+      "completeEvidenceAt10": 249,
+      "automaticPass": 250
+    },
+    "vector": {
+      "total": 280,
+      "completeEvidenceAt10": 211,
+      "automaticPass": 241
+    },
+    "hybrid": {
+      "total": 280,
+      "completeEvidenceAt10": 258,
+      "automaticPass": 249
+    }
+  },
+  "judgeBudgetFailures": [
+    {
+      "split": "dev",
+      "mode": "keyword",
+      "caseId": "R400-ADM-c28596e5a9-1",
+      "usage": {
+        "completion_tokens": 4096,
+        "prompt_tokens": 1808,
+        "total_tokens": 5904,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4096
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 1680
+      },
+      "emptyContent": true
+    },
+    {
+      "split": "dev",
+      "mode": "keyword",
+      "caseId": "R400-ADM-349736b13a-1",
+      "usage": {
+        "completion_tokens": 4096,
+        "prompt_tokens": 1759,
+        "total_tokens": 5855,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4096
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 1631
+      },
+      "emptyContent": true
+    },
+    {
+      "split": "dev",
+      "mode": "keyword",
+      "caseId": "R400-HR-d2405567a0-1",
+      "usage": {
+        "completion_tokens": 4096,
+        "prompt_tokens": 1772,
+        "total_tokens": 5868,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4096
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 1644
+      },
+      "emptyContent": true
+    },
+    {
+      "split": "dev",
+      "mode": "keyword",
+      "caseId": "R400-SEC-9812fb09bb-2",
+      "usage": {
+        "completion_tokens": 4096,
+        "prompt_tokens": 1826,
+        "total_tokens": 5922,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4096
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 1698
+      },
+      "emptyContent": true
+    },
+    {
+      "split": "dev",
+      "mode": "keyword",
+      "caseId": "R400-LEG-661428d939-2",
+      "usage": {
+        "completion_tokens": 4096,
+        "prompt_tokens": 1990,
+        "total_tokens": 6086,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4096
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 1862
+      },
+      "emptyContent": true
+    },
+    {
+      "split": "dev",
+      "mode": "keyword",
+      "caseId": "R400-DEL-b18b93cd2d-1",
+      "usage": {
+        "completion_tokens": 4096,
+        "prompt_tokens": 1775,
+        "total_tokens": 5871,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4096
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 1647
+      },
+      "emptyContent": true
+    },
+    {
+      "split": "dev",
+      "mode": "vector",
+      "caseId": "R400-ADM-c28596e5a9-1",
+      "usage": {
+        "completion_tokens": 4096,
+        "prompt_tokens": 1791,
+        "total_tokens": 5887,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4096
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 1535
+      },
+      "emptyContent": true
+    },
+    {
+      "split": "dev",
+      "mode": "vector",
+      "caseId": "R400-SEC-9812fb09bb-2",
+      "usage": {
+        "completion_tokens": 4096,
+        "prompt_tokens": 1832,
+        "total_tokens": 5928,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4096
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 1576
+      },
+      "emptyContent": true
+    },
+    {
+      "split": "dev",
+      "mode": "vector",
+      "caseId": "R400-LEG-9e848093a1-2",
+      "usage": {
+        "completion_tokens": 4096,
+        "prompt_tokens": 2010,
+        "total_tokens": 6106,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4077
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 1754
+      },
+      "emptyContent": false
+    },
+    {
+      "split": "dev",
+      "mode": "hybrid",
+      "caseId": "R400-LEG-6bc23f207b-1",
+      "usage": {
+        "completion_tokens": 4096,
+        "prompt_tokens": 1794,
+        "total_tokens": 5890,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4096
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 1538
+      },
+      "emptyContent": true
+    },
+    {
+      "split": "dev",
+      "mode": "hybrid",
+      "caseId": "R400-LEG-435ae483eb-2",
+      "usage": {
+        "completion_tokens": 4096,
+        "prompt_tokens": 1911,
+        "total_tokens": 6007,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4096
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 1655
+      },
+      "emptyContent": true
+    },
+    {
+      "split": "dev",
+      "mode": "hybrid",
+      "caseId": "R400-PROC-6cfa312134-1",
+      "usage": {
+        "completion_tokens": 4096,
+        "prompt_tokens": 1943,
+        "total_tokens": 6039,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4096
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 1687
+      },
+      "emptyContent": true
+    },
+    {
+      "split": "dev",
+      "mode": "hybrid",
+      "caseId": "R400-DEL-9daaa05833-2",
+      "usage": {
+        "completion_tokens": 4096,
+        "prompt_tokens": 1707,
+        "total_tokens": 5803,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4096
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 1451
+      },
+      "emptyContent": true
+    },
+    {
+      "split": "dev",
+      "mode": "hybrid",
+      "caseId": "R400-SAL-098db76d14-2",
+      "usage": {
+        "completion_tokens": 4096,
+        "prompt_tokens": 1673,
+        "total_tokens": 5769,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4096
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 1417
+      },
+      "emptyContent": true
+    },
+    {
+      "split": "calibration",
+      "mode": "keyword",
+      "caseId": "R400-ADM-2e922bf74f-2",
+      "usage": {
+        "completion_tokens": 4096,
+        "prompt_tokens": 1805,
+        "total_tokens": 5901,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4096
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 1677
+      },
+      "emptyContent": true
+    },
+    {
+      "split": "calibration",
+      "mode": "keyword",
+      "caseId": "R400-SUP-46412f42bb-1",
+      "usage": {
+        "completion_tokens": 4096,
+        "prompt_tokens": 1785,
+        "total_tokens": 5881,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4096
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 1657
+      },
+      "emptyContent": true
+    },
+    {
+      "split": "calibration",
+      "mode": "keyword",
+      "caseId": "R400-SAL-6bc23f207b-2",
+      "usage": {
+        "completion_tokens": 4096,
+        "prompt_tokens": 1902,
+        "total_tokens": 5998,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4096
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 1774
+      },
+      "emptyContent": true
+    },
+    {
+      "split": "calibration",
+      "mode": "vector",
+      "caseId": "R400-ADM-2e922bf74f-2",
+      "usage": {
+        "completion_tokens": 4096,
+        "prompt_tokens": 1804,
+        "total_tokens": 5900,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4096
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 1548
+      },
+      "emptyContent": true
+    },
+    {
+      "split": "calibration",
+      "mode": "vector",
+      "caseId": "R400-SUP-46412f42bb-1",
+      "usage": {
+        "completion_tokens": 4096,
+        "prompt_tokens": 1855,
+        "total_tokens": 5951,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4096
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 1599
+      },
+      "emptyContent": true
+    },
+    {
+      "split": "calibration",
+      "mode": "vector",
+      "caseId": "R400-SEC-2cf8b7b66e-2",
+      "usage": {
+        "completion_tokens": 4096,
+        "prompt_tokens": 1831,
+        "total_tokens": 5927,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4096
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 1703
+      },
+      "emptyContent": true
+    },
+    {
+      "split": "calibration",
+      "mode": "vector",
+      "caseId": "R400-SAL-39056e3307-2",
+      "usage": {
+        "completion_tokens": 4096,
+        "prompt_tokens": 1749,
+        "total_tokens": 5845,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4096
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 1621
+      },
+      "emptyContent": true
+    },
+    {
+      "split": "calibration",
+      "mode": "hybrid",
+      "caseId": "R400-ADM-2e922bf74f-2",
+      "usage": {
+        "completion_tokens": 4096,
+        "prompt_tokens": 1800,
+        "total_tokens": 5896,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4096
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 1544
+      },
+      "emptyContent": true
+    },
+    {
+      "split": "calibration",
+      "mode": "hybrid",
+      "caseId": "R400-FIN-24fe677ed9-1",
+      "usage": {
+        "completion_tokens": 4096,
+        "prompt_tokens": 1764,
+        "total_tokens": 5860,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4096
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 1508
+      },
+      "emptyContent": true
+    },
+    {
+      "split": "calibration",
+      "mode": "hybrid",
+      "caseId": "R400-SEC-de48d3f2a8-2",
+      "usage": {
+        "completion_tokens": 4096,
+        "prompt_tokens": 1920,
+        "total_tokens": 6016,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4096
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 1664
+      },
+      "emptyContent": true
+    },
+    {
+      "split": "calibration",
+      "mode": "hybrid",
+      "caseId": "R400-DEL-1442e71866-1",
+      "usage": {
+        "completion_tokens": 4096,
+        "prompt_tokens": 2054,
+        "total_tokens": 6150,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4096
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 1798
+      },
+      "emptyContent": true
+    },
+    {
+      "split": "calibration",
+      "mode": "hybrid",
+      "caseId": "R400-SAL-3c1a8d1393-1",
+      "usage": {
+        "completion_tokens": 4096,
+        "prompt_tokens": 1953,
+        "total_tokens": 6049,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4096
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 1697
+      },
+      "emptyContent": true
+    }
+  ],
+  "answerFailures": [
+    {
+      "split": "dev",
+      "mode": "keyword",
+      "caseId": "R400-SAL-2753a45a8f-2",
+      "status": "INVALID_OUTPUT"
+    },
+    {
+      "split": "calibration",
+      "mode": "hybrid",
+      "caseId": "R400-OPS-392dba79f9-1",
+      "status": "INVALID_OUTPUT"
+    }
+  ],
+  "goldDisputes": {
+    "R400-SUP-ad359c847f-2": [
+      {
+        "split": "dev",
+        "mode": "keyword",
+        "reason": "expectedClaims 第2项要求补充断言当前资料未提供该证明，而问题只问缺哪种证明时不能确认，未要求判断当前资料实际提供状态；该要求可能超出本问，需复核。"
+      }
+    ],
+    "R400-DEL-9daaa05833-2": [
+      {
+        "split": "dev",
+        "mode": "keyword",
+        "reason": "问题要求“需求讨论会结束”和“需求正式冻结”分别是什么状态，但金标 expectedClaims 只给出“讨论会议召开不等于需求已冻结”，且 referenceAnswer 为空、factsMissing 为空；同时 acceptedActions 仅允许 ANSWER 并排除拒答，与现有证据不足以回答该问题相冲突，需复核。"
+      },
+      {
+        "split": "dev",
+        "mode": "vector",
+        "reason": "金标 expectedDisposition 为 ANSWER，但 referenceAnswer 为空、expectedClaims 只要求“讨论会议召开不等于需求已冻结”，并未给出问题所问的“需求讨论会结束”和“需求正式冻结”分别对应什么状态；动作金标与问题含义及现有证据冲突。"
+      }
+    ],
+    "R400-ADM-7d2cc9f2e2-2": [
+      {
+        "split": "dev",
+        "mode": "vector",
+        "reason": "expectedClaims[0]要求补充行政登记差旅行程以实际出行名单为准，但问题只询问保险侧还需核对哪些信息；该补充事实是否应作为必要结论存在金标争议，需独立复核。"
+      }
+    ],
+    "R400-PROC-cc2ddf46f5-1": [
+      {
+        "split": "dev",
+        "mode": "vector",
+        "reason": "第二条 expectedClaim 涉及“删除本地账号不替代供应商侧取消”，超出本问“需要什么凭据”的范围，且给出的检索证据中没有对应依据，需复核该金标要求是否必要。"
+      }
+    ],
+    "R400-ADM-2e922bf74f-1": [
+      {
+        "split": "calibration",
+        "mode": "keyword",
+        "reason": "检索证据只说明“本次合成快照不提供归还签收记录”，没有支持前台签收记录具体内容或贵重物品另行验视规则的材料；金标却要求 ANSWER 并包含上述业务事实，证据与动作/claim 金标存在冲突，需人工复核。"
+      }
+    ],
+    "R400-SUP-60e18fadf1-1": [
+      {
+        "split": "calibration",
+        "mode": "keyword",
+        "reason": "金标要求ANSWER并包含“处理人转交须有接收确认和当前进展说明”，但检索原文中无对应证据；候选基于现有证据拒答，需复核该金标事实是否成立。"
+      }
+    ],
+    "R400-OPS-2d9b994ff4-2": [
+      {
+        "split": "calibration",
+        "mode": "keyword",
+        "reason": "expectedClaims[0]要求说明只读副本切换改变查询目标，但问题只问主写入切换还需核对哪些资格和隔离事项；该条更像额外背景事实，是否必须纳入答案存在金标争议。"
+      },
+      {
+        "split": "calibration",
+        "mode": "vector",
+        "reason": "expectedClaims 第1项“只读副本切换改变查询目标”属于背景事实，并非问题所问“主写入切换还要核对哪些资格和隔离事项”的必要结论；金标要求该额外背景事实，存在争议。"
+      },
+      {
+        "split": "calibration",
+        "mode": "hybrid",
+        "reason": "expectedClaims[0]“只读副本切换改变查询目标”并非问题所问的主写入切换资格/隔离事项，疑为超出本问的补充事实，建议复核。"
+      }
+    ],
+    "R400-ADM-20afcfc30d-1": [
+      {
+        "split": "calibration",
+        "mode": "vector",
+        "reason": "expectedClaims 第2条要求“到期不自动转移物品所有权”，但该事实未出现在检索证据中，也超出本问对行政处理流程的必要回答范围。"
+      }
+    ],
+    "R400-OPS-392dba79f9-1": [
+      {
+        "split": "calibration",
+        "mode": "vector",
+        "reason": "expectedClaims 要求“仅有文件大小不能证明可恢复”，但检索原文未提及文件大小，问题也未包含该条件，属于需要额外事实支持的金标条件，建议独立复核。"
+      }
+    ],
+    "R400-LEG-d00d85d773-1": [
+      {
+        "split": "calibration",
+        "mode": "vector",
+        "reason": "问题只询问争议记录中双方说法和文件版本的保存方式，而 expectedClaims 第二条要求额外说明“收录一方主张不代表公司认可该主张”，这更接近立场声明而非保存方式，且现有检索证据未包含该句，疑似金标超出本问范围。"
+      }
+    ]
+  },
+  "notes": [
+    "Original artifacts and scores unchanged; diagnostic counters may overlap.",
+    "Gold disputes are review candidates, not automatic corrections.",
+    "Fourth mode was not evaluated in this batch."
+  ]
+}

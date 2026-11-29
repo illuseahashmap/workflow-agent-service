@@ -48,9 +48,9 @@ class PortableEmbeddings(unittest.TestCase):
             self.assertEqual(first,file.read_bytes())
             self.assertTrue(all(len(c['input'])==1 for c in calls))
             self.assertEqual({c['instructions'] for c in calls},{PROFILE['queryInstruction'],PROFILE['corpusInstruction']})
-            manifest=json.loads((out/'embedding-cache.manifest.json').read_text())
+            manifest=json.loads((out/'embedding-cache.manifest.json').read_text(encoding='utf-8'))
             self.assertEqual(manifest['usage']['total_tokens'],22)
-            self.assertNotIn('fake-key-only',(out/'responses.jsonl').read_text())
+            self.assertNotIn('fake-key-only',(out/'responses.jsonl').read_text(encoding='utf-8'))
             # An altered model profile cannot reuse a journal with the old semantic identity.
             cfg.write_text(json.dumps({**PROFILE,'queryInstruction':'different'}))
             with self.assertRaises(ValueError):builder.generate(texts,cfg,out,'fake-key-only',10000)

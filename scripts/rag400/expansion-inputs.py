@@ -54,13 +54,23 @@ def prepare(queries_path, output, config=None, fixture=False):
                         if choice.get('finish_reason')!='stop':
                             record['status']='INCOMPLETE'
                         else:
-                            value=json.loads(choice['message']['content'])
-                            if set(value)!={'auxiliaryQuery'} or not isinstance(value['auxiliaryQuery'],str) or not 1<=len(value['auxiliaryQuery'].strip())<=100:
+                            content=choice['message']['content']
+                            if isinstance(content, str):
+                                safe=content.replace(cfg['apiKey'],'[REDACTED]')
+                                record.update(contentPreview=safe[:4096], contentTruncated=len(safe)>4096)
+                            record['failureStage']='OUTPUT_JSON'
+                            value=json.loads(content)
+                            record['failureStage']='OUTPUT_SCHEMA'
+                            if not isinstance(value,dict) or set(value)!={'auxiliaryQuery'} or not isinstance(value['auxiliaryQuery'],str) or not 1<=len(value['auxiliaryQuery'].strip())<=100:
                                 raise ValueError('Invalid auxiliary output')
                             record.update(status='SUCCESS',auxiliaryQuery=value['auxiliaryQuery'].strip())
+                            record.pop('failureStage',None)
+                            record.pop('contentPreview',None)
+                            record.pop('contentTruncated',None)
                     else: record['status']='HTTP_ERROR'
                 except (httpx.HTTPError,ValueError,KeyError,TypeError,IndexError) as exc:
                     record.update(status='ERROR',errorType=type(exc).__name__)
+                    record.setdefault('failureStage','TRANSPORT_OR_RESPONSE')
             record['latencySeconds']=round(time.monotonic()-start,3)
             line=json.dumps(record,ensure_ascii=False)
             if cfg.get('apiKey'):line=line.replace(cfg['apiKey'],'[REDACTED]')

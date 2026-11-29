@@ -13,6 +13,22 @@ spec.loader.exec_module(module)
 
 
 class OutputContracts(unittest.TestCase):
+    def test_retrieval_mode_rejects_mixed_and_unknown(self):
+        for mode in ('keyword', 'vector', 'hybrid', 'hybrid-expansion'):
+            self.assertEqual(module.retrieval_mode([{'mode':mode}]*2), mode)
+        self.assertEqual(module.retrieval_mode([{}]), 'legacy-unspecified')
+        for rows in ([], [{'mode':'unknown'}], [{'mode':'hybrid'}, {}], [{'mode':'keyword'}, {'mode':'vector'}]):
+            with self.assertRaises(ValueError): module.retrieval_mode(rows)
+
+    def test_failure_reasons_distinguish_judge_failure(self):
+        result = dict(answerStatus='SUCCESS', judgeStatus='BUDGET_EXHAUSTED',
+                      actionMatches=True, citationIdsValid=True, claimsSatisfied=None)
+        self.assertEqual(module.failure_reasons(result), ['judge:BUDGET_EXHAUSTED'])
+        result.update(judgeStatus='SUCCESS', claimsSatisfied=False, noUnsupportedClaims=False,
+                      goldReviewRequired=True)
+        self.assertEqual(module.failure_reasons(result),
+                         ['gold_review_required', 'claims_not_satisfied', 'unsupported_claims'])
+
     def test_answer(self):
         answer, valid = module.parse_answer(json.dumps({'action': 'ANSWER', 'answer': 'Supported', 'citations': ['c1']}), {'c1'})
         self.assertTrue(valid)
@@ -55,7 +71,7 @@ class OutputContracts(unittest.TestCase):
 
 
 class RunContracts(unittest.TestCase):
-    def exercise(self, budget_exhausted=False, split='dev', review_required=False):
+    def exercise(self, budget_exhausted=False, split='dev', review_required=False, mode=None):
         root = Path(__file__).resolve().parents[2]
         public = root / 'docs/fixtures/knowledge/rag400-v1'
         data = public / 'holdout' if split == 'holdout-candidate' else public
@@ -90,7 +106,9 @@ class RunContracts(unittest.TestCase):
             retrieval = temp / 'retrieval.jsonl'
             records = [{'caseId': q['caseId'], 'snapshotSha256': snapshot, 'hits': [
                 {'chunkId': 'chunk', 'documentCode': 'document', 'startLine': 1, 'endLine': 2, 'text': 'text'}]} for q in queries]
-            retrieval.write_text('\n'.join(json.dumps(r) for r in records))
+            if mode:
+                for record in records: record['mode'] = mode
+            retrieval.write_text('\n'.join(json.dumps(r) for r in records), encoding='utf-8')
             output = temp / 'output'
             argv = ['live-answers.py', '--config', str(config), '--public', str(public), '--split', split,
                     '--retrieval', str(retrieval), '--output', str(output), '--limit', '1',
@@ -100,6 +118,10 @@ class RunContracts(unittest.TestCase):
                 module.main()  # Same batch resumes without a second call.
             summary = json.loads((output / 'summary.json').read_text(encoding='utf-8'))
             self.assertEqual(summary['split'], split)
+            self.assertEqual(summary['retrievalMode'], mode or 'legacy-unspecified')
+            manifest=json.loads((output/'manifest.json').read_text(encoding='utf-8'))
+            self.assertIn(mode or 'legacy-unspecified',manifest['mode'])
+            self.assertNotIn('No vector',str(summary['limitations']))
             self.assertEqual(len(calls), 1 if budget_exhausted else 2)
             self.assertEqual(calls[0]['max_tokens'], 2048)
             answer_input = json.loads(calls[0]['messages'][1]['content'])
@@ -127,6 +149,9 @@ class RunContracts(unittest.TestCase):
 
     def test_budget_exhaustion_is_not_semantic_failure(self):
         self.exercise(budget_exhausted=True)
+
+    def test_hybrid_provenance(self):
+        self.exercise(mode='hybrid')
 
     def test_calibration_selection(self):
         self.exercise(split='calibration')

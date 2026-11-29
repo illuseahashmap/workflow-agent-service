@@ -87,6 +87,39 @@ def parse_judge(content, require_review=False):
     return result
 
 
+def retrieval_mode(records):
+    modes = {r.get('mode', 'legacy-unspecified') for r in records}
+    allowed = {'keyword', 'vector', 'hybrid', 'hybrid-expansion', 'legacy-unspecified'}
+    if len(modes) != 1 or not modes <= allowed:
+        raise ValueError('mixed or unknown retrieval modes')
+    return next(iter(modes))
+
+
+def failure_reasons(result):
+    """Nonexclusive diagnostics; evaluator failures are not semantic verdicts."""
+    reasons = []
+    if result['answerStatus'] != 'SUCCESS':
+        return ['answer:' + result['answerStatus']]
+    if result['judgeStatus'] != 'SUCCESS':
+        reasons.append('judge:' + result['judgeStatus'])
+    if not result['actionMatches']:
+        reasons.append('action_mismatch')
+    if not result['citationIdsValid']:
+        reasons.append('invalid_citations')
+    if result.get('missingAnswerCitations'):
+        reasons.append('missing_answer_citations')
+    if result.get('answeredAfterRetrievalAbstained'):
+        reasons.append('answered_after_retrieval_abstained')
+    if result['judgeStatus'] == 'SUCCESS':
+        if result.get('goldReviewRequired'):
+            reasons.append('gold_review_required')
+        if result.get('claimsSatisfied') is False:
+            reasons.append('claims_not_satisfied')
+        if result.get('noUnsupportedClaims') is False:
+            reasons.append('unsupported_claims')
+    return reasons
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--config', type=Path, required=True)
@@ -133,9 +166,11 @@ def main():
         if raw[q['caseId']].get('fixtureOnly'):
             raise ValueError('synthetic retrieval fixture cannot be scored as live model quality')
     a.output.mkdir(parents=True, exist_ok=True)
-    provenance = {'schemaVersion': 3, 'split': a.split, 'model': cfg['model'], 'baseUrl': cfg['baseUrl'], 'limit': a.limit,
+    mode = retrieval_mode(raw_rows)
+    provenance = {'schemaVersion': 4, 'split': a.split, 'model': cfg['model'], 'baseUrl': cfg['baseUrl'], 'limit': a.limit,
         'judgeModel': judge_cfg['model'], 'judgeBaseUrl': judge_cfg['baseUrl'],
-        'mode': 'fresh-project-keyword-retrieval + live-answer + automatic-judge',
+        'mode': f'fresh-project-{mode}-retrieval + live-answer + automatic-judge',
+        'retrievalMode': mode,
         'queriesSha256': digest(queries_path), 'goldSha256': digest(gold_path),
         'goldReviewSha256': digest(a.public / 'gold-review.json') if (a.public / 'gold-review.json').exists() else None,
         'snapshotSha256': snapshot, 'retrievalSha256': digest(a.retrieval), 'runnerSha256': digest(Path(__file__)),
@@ -276,7 +311,10 @@ def main():
             'claimsSatisfied': semantic.get('claimsSatisfied'),
             'noUnsupportedClaims': semantic.get('noUnsupportedClaims'),
             'goldReviewRequired': semantic.get('goldReviewRequired'),
+            'missingAnswerCitations': action == 'ANSWER' and not bool(ans.get('parsed', {}).get('citations')),
+            'answeredAfterRetrievalAbstained': action == 'ANSWER' and raw[cid].get('abstained', False),
             'automaticPass': bool(ok)})
+        results[-1]['failureReasons'] = failure_reasons(results[-1])
     facets = {}
     for key in ('difficulty', 'scenarioType'):
         groups = defaultdict(list)
@@ -287,7 +325,10 @@ def main():
     for r in all_calls:
         for k in ('prompt_tokens', 'completion_tokens', 'total_tokens'):
             usage[k] += r.get('usage', {}).get(k, 0) or 0
-    summary = {'split': a.split, 'total': len(results), 'automaticPass': sum(r['automaticPass'] for r in results),
+    summary = {'retrievalMode': mode,
+        'failureReasons': dict(Counter(reason for r in results for reason in r['failureReasons'])),
+        'failureReasonCountsAreNonexclusive': True,
+        'split': a.split, 'total': len(results), 'automaticPass': sum(r['automaticPass'] for r in results),
         'semanticJudgePass': sum(r['semanticJudgePass'] for r in results),
         'semanticPassActionMismatch': sum(r['semanticJudgePass'] and not r['actionMatches'] for r in results),
         'goldReviewRequired': sum(r['goldReviewRequired'] is True for r in results),
@@ -297,7 +338,7 @@ def main():
         'Draft synthetic versioned dataset, not blind holdout or production accuracy.',
         'Fresh real SQL retrieval plus direct model answers; not platform Agent/LangGraph/MCP/Flowable E2E.',
         'SQL scope filter tested; no HTTP principal/tenant authorization acceptance.',
-        'No vector, query expansion or model-selected tools. No retries; failed cases remain in denominator.']}
+        f'Retrieval mode: {mode}; no model-selected tools. No retries; failed cases remain in denominator.']}
     for name, value in [('summary.json', summary), ('results.json', results)]:
         (a.output / name).write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding='utf-8')
     review = []
