@@ -23,6 +23,8 @@
 
 ## 环境
 
+Windows 原生专用 PostgreSQL 的安装、pgvector 验证和仓库外模型配置见 [原生环境操作说明](remote-rag-evaluation-windows-native.md)。2026-11-29 已补齐本机 PostgreSQL 17.5 的 pgvector 0.8.2；真实 Embedding 配置仍待提供，四组新批次尚未执行。
+
 Git、JDK 25（JAVA_HOME）、Node.js 24.12+、Python 3.12–3.14、uv 0.12.6、运行中的 Linux Docker Engine/Desktop。无需前端、Redis或业务库。
 
 ```sh

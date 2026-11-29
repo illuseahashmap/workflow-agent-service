@@ -1,0 +1,91 @@
+{
+  "sourceCommit": "1f90213476f4daeaad4c78b4edb557413f42747d",
+  "date": "2026-11-29",
+  "kind": "ENVIRONMENT_PREFLIGHT",
+  "evaluationStatus": "BLOCKED_MISSING_REAL_EMBEDDING_CONFIGURATION",
+  "evaluationExitCode": null,
+  "evaluationStarted": false,
+  "modes": {
+    "keyword": "NOT_RUN",
+    "vector": "NOT_RUN",
+    "hybrid": "NOT_RUN",
+    "hybrid-expansion": "NOT_RUN"
+  },
+  "splits": [
+    "dev",
+    "calibration"
+  ],
+  "holdoutModelEvaluation": "NOT_RUN",
+  "metrics": null,
+  "pairedRrfGainsLosses": null,
+  "expansionFusionAndFallbackMetrics": null,
+  "environment": {
+    "postgres": "17.5",
+    "pgvector": "0.8.2",
+    "pgvectorSource": "cab9da72c04353f143bb06b42ab70a403daac64a",
+    "java": "Corretto 25.0.5.1+2-LTS",
+    "node": "24.14.0",
+    "python": "3.12.14",
+    "uv": "0.12.6",
+    "visualStudioBuildTools": "17.14.37906.3",
+    "msvc": "14.44.35207",
+    "databasePort": 15433
+  },
+  "checks": {
+    "uvFrozenSyncExitCode": 0,
+    "npmCiExitCode": 0,
+    "corpusStructuralValidation": {
+      "exitCode": 0,
+      "cases": 400,
+      "note": "Includes holdout structure/reference validation only, no model calls on holdout"
+    },
+    "pythonTools": {
+      "exitCode": 0,
+      "passed": 30
+    },
+    "nodeTools": {
+      "exitCode": 0,
+      "passed": 10
+    },
+    "embeddingAdapterUnitTests": {
+      "exitCode": 0,
+      "passed": 7,
+      "note": "Unit tests only; no real embedding provider compatibility claim"
+    },
+    "microsoftInstallerExitCode": 3010,
+    "machineRestarted": false,
+    "pgvectorBuildExitCode": 0,
+    "pgvectorDatabaseSmokeExitCode": 0,
+    "realEmbeddingDimensionAndAdapterCompatibility": "BLOCKED",
+    "expansionSingleNonBenchmarkRequestExitCode": 0
+  },
+  "embeddingProbeConclusion": "Authorized /embeddings route responds 400 without model; no authorized embedding model ID/config is known. This does not prove the gateway has no embedding capability.",
+  "requestedInformation": [
+    "Usable embedding model/deployment ID with access authorization",
+    "Pinned modelVersion",
+    "If a different provider: type, baseUrl, and private config file path",
+    "Instructions only if required by model; dimension may be measured"
+  ],
+  "noParameterOrGoldChanges": true,
+  "productionOutboundValidationUnchanged": true,
+  "nextCommandNotExecuted": "uv run --project agent-runtime-langgraph python scripts/rag400/run-remote.py --output ../rag400-v2-matrix-001 --database-config ../config/evaluation-v2-database.json --embedding-config ../config/embedding-provider.json --expansion-config ../config/model-provider.json --config ../config/model-provider.json --modes keyword vector hybrid hybrid-expansion --splits dev calibration --live --answer-max-tokens 4096 --judge-max-tokens 4096 --workers 3",
+  "commandsExecuted": [
+    "git fetch origin codex/integration-hardening; git merge --ff-only FETCH_HEAD",
+    "uv sync --project agent-runtime-langgraph --frozen",
+    "npm ci --ignore-scripts --no-audit --no-fund",
+    "node scripts/rag400/validate.mjs docs/fixtures/knowledge/rag400-v2 docs/fixtures/knowledge/rag400-v2/holdout --no-write",
+    "uv run --project agent-runtime-langgraph python -m unittest discover -s scripts/rag400 -p test_*.py",
+    "node --test scripts/rag400/test-validator.mjs",
+    "mvnw.cmd -pl workflow-boot -am -Dcheckstyle.skip=true -Dsurefire.failIfNoSpecifiedTests=false -Dtest=LangChain4jEmbeddingModelAdapterTest,VolcengineArkEmbeddingModelAdapterTest test",
+    "build-pgvector.cmd",
+    "python verify-pgvector.py",
+    "python probe-embedding-capability.py",
+    "python probe-expansion.py"
+  ],
+  "installationHashes": {
+    "downloads\\postgresql-17.5-full.zip": "11985e76dceccbeeda36e643c634b6fed5b1d0de980bbae1b039cc5201d0c471",
+    "downloads\\vs_BuildTools.exe": "8aaf70d164808d313ee6226af5d1e3b2db43c60be551bfeb2b70ce139d792c37",
+    "runtime\\pgsql17\\lib\\vector.dll": "36069e934e8b2c44b00deb99ff52585abdb45299580d375a2fe89e16e3afbe24",
+    "runtime\\pgsql17\\share\\extension\\vector.control": "52c583fb0c22c616b21762c7b9d3079c02655b78b96d5689cd1e64449b9a575e"
+  }
+}

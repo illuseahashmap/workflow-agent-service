@@ -1,0 +1,34 @@
+{
+  "baseUrl": "https://sigen-api.sigenergy.com/v1",
+  "probes": [
+    {
+      "method": "GET",
+      "path": "/models",
+      "status": 200,
+      "models": [
+        {
+          "id": "deepseek/deepseek-flash",
+          "object": "model"
+        },
+        {
+          "id": "deepseek/deepseek-v4-flash-vision-exp",
+          "object": "model"
+        },
+        {
+          "id": "deepseek/deepseek-v4-flash",
+          "object": "model"
+        },
+        {
+          "id": "deepseek/deepseek-v4-pro",
+          "object": "model"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/embeddings",
+      "status": 400,
+      "response": "{\"error\": {\"message\": \"/embeddings: Invalid model name passed in model=None. Call `/v1/models` to view available models for your key.\", \"type\": \"invalid_request_error\", \"param\": null, \"code\": \"400\", \"provider_specific_fields\": {\"error\": \"/embeddings: Invalid model name passed in model=None. Call `/v1/models` to view available models for your key.\"}}}"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "build-pgvector.cmd": "61d916012e2be564d3bfa68b3f96059d4ed6d04fd135dfc8a8a366f9b7681ee1",
+  "embedding-adapter-tests.log": "69b5b7a6d1875542c7e6d29a28c11e5a1b82e464d38893e706353b506273c086",
+  "embedding-capability.json": "2dc57c468a4d4d63715073338b4f1e2ef58be69dff462cad086b5694f1f2a9a7",
+  "expansion-preflight/input.jsonl": "22096537d87af784ffcdef74af74b462b9022ebc5290953064b5f9855cdc7e97",
+  "expansion-preflight/output/manifest.json": "69b374e10784ef8ff5a7c8a7fb89bb7075c2b01fa0d36763c880e87906b05347",
+  "expansion-preflight/output/queries.jsonl": "b2e5a9923080b376fcd891d374f212ef7115dabc489b0b953bdbd0628652faf8",
+  "pgvector-build.log": "2a2d28d7ad1734e90dbfe6826f97f485f378ccc650c0f3cd47ecfb1b6493bad4",
+  "pgvector-preflight.json": "ce05a6cf733d268cabc652570a280984a965dfeede6f25c75702d9d30fd7a1c8",
+  "probe-embedding-capability.py": "9e07a5b09524471e592978a70470be38f67fda2352f8ce692042ce1c37837bdf",
+  "probe-expansion.py": "8b161abcfa9f2ccd61fab85007aff1be5182f9c00de36f991380cbcba9ef565e",
+  "report.json": "8bcc6e8c20da8a605a3bee3a82a708127ca9da1c6f33dff7000ea1fd07019d5a",
+  "verify-pgvector.py": "e837a19ad8441d7fc37578ea0317a955e97e081ec05b13940bc117708712b90c"
+}
