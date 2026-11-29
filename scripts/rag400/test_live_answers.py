@@ -105,7 +105,8 @@ class RunContracts(unittest.TestCase):
             config.write_text(json.dumps({'model': 'test', 'baseUrl': 'https://example.invalid/v1', 'apiKey': 'fake-secret'}))
             retrieval = temp / 'retrieval.jsonl'
             records = [{'caseId': q['caseId'], 'snapshotSha256': snapshot, 'hits': [
-                {'chunkId': 'chunk', 'documentCode': 'document', 'startLine': 1, 'endLine': 2, 'text': 'text'}]} for q in queries]
+                {'chunkId': 'chunk', 'documentCode': 'document', 'startLine': 1, 'endLine': 2, 'text': 'text'},
+                {'chunkId': 'uncited', 'documentCode': 'other', 'startLine': 3, 'endLine': 4, 'text': 'other evidence'}]} for q in queries]
             if mode:
                 for record in records: record['mode'] = mode
             retrieval.write_text('\n'.join(json.dumps(r) for r in records), encoding='utf-8')
@@ -131,7 +132,9 @@ class RunContracts(unittest.TestCase):
             if not budget_exhausted:
                 judge_input=json.loads(calls[1]['messages'][1]['content'])
                 self.assertEqual(judge_input['candidate']['citations'], ['chunk' if citation=='E1' else citation])
-                if citation=='E1': self.assertEqual(judge_input['citedEvidence'][0]['chunkId'], 'chunk')
+                if citation=='E1':
+                    self.assertEqual([h['chunkId'] for h in judge_input['citedEvidence']], ['chunk'])
+                    self.assertEqual(len(judge_input['retrievedEvidence']), 2)
                 else:
                     self.assertEqual(judge_input['citedEvidence'], [])
                     self.assertEqual(summary['automaticPass'],0)
