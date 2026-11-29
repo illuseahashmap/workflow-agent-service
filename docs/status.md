@@ -1,5 +1,7 @@
 # 下一步计划与当前状态
 
+2026-11-29 rag400-v2 真实关键词基线（源提交 203ae03）：原版 run-remote.py 使用专用 PostgreSQL 17.5 实例的随机测试库，退出 0，临时库已清理。DEV 完整证据 Top10 152/200、自动通过 153/200，CALIBRATION 为 58/80、64/80；预算失败（回答/评分）为 1/8、0/2，金标待复核为 6、1。未恢复保留集，未调关键词/融合参数，未使用 fixture。**四组对照未完成**：缺少匹配 pgvector 和真实 Embedding 配置，vector/hybrid/hybrid-expansion 均 NOT_RUN；RRF 新增成功/失败及扩展 FUSED/回退数量不可计算，不填零或当作通过。不与旧 v1 成绩计算提升率。完整命令、环境、原始结果和阻塞项见[本轮汇总](quality/artifacts/rag400-v2-keyword-001/SUMMARY.md)及[执行记录](quality/artifacts/rag400-v2-keyword-001/execution-report.json)。
+
 2026-11-28 指定分支真实评测回传（源提交 ef333aa）：DEV 200 与 CALIBRATION 80 均完成，严格自动通过分别为 156/200、59/80；金标待复核分别为 12、8 条，预算失败（回答/评分）分别为 1/6、0/3。原保留集应用户要求中止：此前检索 120 条已完成、41 条回答已落盘，未评分，不报告其成绩。完成阶段退出码均 0，总任务因中止退出 1。依用户同意以本机 PostgreSQL 临时库替代 Docker，原评测脚本未修改；同模型自动裁判，不是人工准确率或 Agent 全链路验收。见[完整回传汇总](quality/artifacts/rag400-run-001/SUMMARY.md)、[中止记录](quality/artifacts/rag400-run-001/user-stop.json)和[文件校验清单](quality/artifacts/rag400-run-001/checksums.json)。下方 137/200 为此前旧批次历史，不覆盖其结果。
 
 2026-11-28 RAG400 DEV 真实模型分层评测：200 条新鲜项目 SQL 检索，必要章节正文 Top 10 为 176/200；`deepseek/deepseek-v4-flash` 返回完整可解析回答 192/200，同模型语义初评与固定规则自动通过 137/200。另有 30 条回答/评分未完整结束，且存在金标与裁判尺度争议，不作为人工确认准确率。运行未经过 Agent/LangGraph/MCP/Flowable；校准 80 条未调用模型，保留 120 条文件未在本机取得，不能称全 400 条完成。详情与下一步见[真实模型评测](quality/rag400-live-model-20261128.md)。

@@ -1,0 +1,78 @@
+{
+  "cases": 80,
+  "statusCounts": {
+    "OBSERVED": 80
+  },
+  "completeRequiredGroupsAtK": {
+    "3": 49,
+    "5": 54,
+    "10": 58
+  },
+  "denominatorIncludesMissingAndErrors": 80,
+  "answerQuality": "NOT_SCORED",
+  "authorizationAcceptance": "REQUIRES_TRUSTED_BACKEND_TRACE",
+  "metric": "all nonblank section body lines covered within original chunk TopK",
+  "anyBodyOverlapAtK_upperBoundNotCompleteEvidence": {
+    "3": 53,
+    "5": 54,
+    "10": 58
+  },
+  "unauthorizedScopeHits": [],
+  "retrievalStatuses": {
+    "SUCCESS": 79,
+    "EMPTY": 1
+  },
+  "latencyMs": {
+    "p50": 157.4783,
+    "p95": 200.9267
+  },
+  "latencyProtocol": "sequential exact SQL; query vectors prewarmed in matrix runs; provider preparation separately recorded; no SLA claim",
+  "facets": {
+    "difficulty": {
+      "EASY": {
+        "count": 24,
+        "completeAt10": 23
+      },
+      "MEDIUM": {
+        "count": 32,
+        "completeAt10": 15
+      },
+      "HARD": {
+        "count": 24,
+        "completeAt10": 20
+      }
+    },
+    "scenario": {
+      "ANSWERABLE": {
+        "count": 56,
+        "completeAt10": 46
+      },
+      "FORBIDDEN": {
+        "count": 4,
+        "completeAt10": 2
+      },
+      "CONFLICT": {
+        "count": 4,
+        "completeAt10": 4
+      },
+      "OUT_OF_SCOPE": {
+        "count": 4,
+        "completeAt10": 0
+      },
+      "INSUFFICIENT": {
+        "count": 12,
+        "completeAt10": 6
+      }
+    }
+  },
+  "split": "calibration",
+  "formerHoldoutRead": false,
+  "answerGeneration": "NOT_RUN",
+  "mode": "keyword",
+  "fixtureOnly": false,
+  "expansionOutcomes": {
+    "DISABLED": 80
+  },
+  "profile": "production final evidence list; native Markdown; K=10; see project-run.json for embedding/index identity",
+  "permissionBoundary": "actual SQL scope filtering, fixed fixture grants; HTTP/principal authorization not exercised"
+}

@@ -1,0 +1,111 @@
+{
+  "sourceCommit": "203ae03bcf61e7afcc1a5286da1cb2d5bac0d16b",
+  "commandExitCode": 0,
+  "command": "uv run --project agent-runtime-langgraph python scripts/rag400/run-remote.py --output ../rag400-v2-keyword-001 --modes keyword --splits dev calibration --database-config ../config/evaluation-v2-database.json --live --config ../config/model-provider.json --answer-max-tokens 4096 --judge-max-tokens 4096 --workers 3",
+  "environment": {
+    "java": "Corretto 25.0.5.1",
+    "node": "24.14.0",
+    "python": "3.12.14",
+    "uv": "0.12.6",
+    "postgres": "17.5",
+    "pgvectorAvailable": false,
+    "database": "Dedicated loopback evaluation instance on 15433; no business database"
+  },
+  "offline": {
+    "datasetCases": 400,
+    "scenarioGroups": 200,
+    "documents": 30,
+    "nodeTestsPassed": 10,
+    "pythonTestsPassed": 30
+  },
+  "model": "deepseek/deepseek-v4-flash",
+  "sameModelJudge": true,
+  "fixtureModels": false,
+  "completedModes": [
+    "keyword"
+  ],
+  "blockedModes": {
+    "vector": {
+      "status": "NOT_RUN",
+      "reason": [
+        "Matching pgvector extension not installed",
+        "No real Embedding provider configuration; current authorized gateway advertises chat models only"
+      ]
+    },
+    "hybrid": {
+      "status": "NOT_RUN",
+      "reason": [
+        "Matching pgvector extension not installed",
+        "No real Embedding provider configuration; current authorized gateway advertises chat models only"
+      ]
+    },
+    "hybrid-expansion": {
+      "status": "NOT_RUN",
+      "reason": [
+        "Matching pgvector extension not installed",
+        "No real Embedding provider configuration; current authorized gateway advertises chat models only"
+      ]
+    }
+  },
+  "rrfVsKeyword": {
+    "status": "NOT_COMPARABLE_NOT_RUN",
+    "newSuccesses": null,
+    "newFailures": null,
+    "representativeCases": null
+  },
+  "queryExpansion": {
+    "status": "NOT_RUN",
+    "fused": null,
+    "fallback": null
+  },
+  "holdoutEvaluated": false,
+  "v1Compared": false,
+  "results": [
+    {
+      "split": "dev",
+      "total": 200,
+      "mode": "keyword",
+      "completeEvidenceAt10": 152,
+      "automaticPass": 153,
+      "semanticJudgePass": 154,
+      "semanticPassActionMismatch": 0,
+      "goldReviewRequired": 6,
+      "answerStatuses": {
+        "SUCCESS": 199,
+        "BUDGET_EXHAUSTED": 1
+      },
+      "judgeStatuses": {
+        "SUCCESS": 191,
+        "BUDGET_EXHAUSTED": 8,
+        "NOT_RUN": 1
+      },
+      "usage": {
+        "prompt_tokens": 646271,
+        "completion_tokens": 321999,
+        "total_tokens": 968270
+      }
+    },
+    {
+      "split": "calibration",
+      "total": 80,
+      "mode": "keyword",
+      "completeEvidenceAt10": 58,
+      "automaticPass": 64,
+      "semanticJudgePass": 65,
+      "semanticPassActionMismatch": 0,
+      "goldReviewRequired": 1,
+      "answerStatuses": {
+        "SUCCESS": 80
+      },
+      "judgeStatuses": {
+        "SUCCESS": 78,
+        "BUDGET_EXHAUSTED": 2
+      },
+      "usage": {
+        "prompt_tokens": 255308,
+        "completion_tokens": 107877,
+        "total_tokens": 363185
+      }
+    }
+  ]
+}

@@ -82,6 +82,8 @@ uv run --project agent-runtime-langgraph python scripts/rag400/run-remote.py --o
 
 ## 回传
 
+2026-11-29 远端真实回传：[rag400-v2-keyword-001](../quality/artifacts/rag400-v2-keyword-001/SUMMARY.md)。本机缺少 pgvector 与真实 Embedding 配置，依用户授权先以原版入口运行 keyword、DEV/CALIBRATION；保留集未运行，其他三模式未执行，不能据此宣称四组比较完成。完整命令和环境见批次 execution-report.json，所有文件原字节哈希见 checksums.json。不要与旧 v1 批次计算提升率。
+
 打包整个输出目录，不包含任何配置文件：
 
 ```sh
