@@ -1,0 +1,101 @@
+{
+  "date": "2026-11-29",
+  "sourceCommit": "d8d95c87ae4ebce8aa72d794d86efbb09f357b13",
+  "cacheSha256": "d4fe6966ad9856ff66c6ff25506ac767939dd20498f466e64f1a4f53dfa9cd2a",
+  "runnerExitCode": 0,
+  "pythonTests": 40,
+  "nodeTests": 10,
+  "retrievalExecutions": 1200,
+  "newEmbeddingCallsDuringReplay": 0,
+  "paidEmbeddingGeneration": {
+    "model": "doubao-embedding-vision-251215",
+    "dimension": 2048,
+    "requests": 1202,
+    "documentVectors": 802,
+    "queryVectors": 400,
+    "totalTokens": 50762
+  },
+  "splits": [
+    {
+      "split": "dev",
+      "mode": "keyword",
+      "cases": 200,
+      "cacheOnly": true,
+      "newlyEmbeddedTexts": 0,
+      "rawSha256": "8953e7c188492387f608593bb7a0435f4b5766c9d6177fc7aac1acd40b5906d6"
+    },
+    {
+      "split": "dev",
+      "mode": "vector",
+      "cases": 200,
+      "cacheOnly": true,
+      "newlyEmbeddedTexts": 0,
+      "rawSha256": "96e2e985ad4aa47e108b44cdd3b72388f86e63c2bf7ccb925816b5e7dd5982e2"
+    },
+    {
+      "split": "dev",
+      "mode": "hybrid",
+      "cases": 200,
+      "cacheOnly": true,
+      "newlyEmbeddedTexts": 0,
+      "rawSha256": "715565c6a65bce8fdf7e97bfcb3cc04a5c0dd32a9073f64dafe2587e18b552ba"
+    },
+    {
+      "split": "calibration",
+      "mode": "keyword",
+      "cases": 80,
+      "cacheOnly": true,
+      "newlyEmbeddedTexts": 0,
+      "rawSha256": "92d19733e7cc9ee14ace3a3566adc0414f02f2166332fd2835b8769ed79a77a7"
+    },
+    {
+      "split": "calibration",
+      "mode": "vector",
+      "cases": 80,
+      "cacheOnly": true,
+      "newlyEmbeddedTexts": 0,
+      "rawSha256": "b27a30cdfe160eea179decfc7a48afabe7da609b506f27c4d480e8ffe883982e"
+    },
+    {
+      "split": "calibration",
+      "mode": "hybrid",
+      "cases": 80,
+      "cacheOnly": true,
+      "newlyEmbeddedTexts": 0,
+      "rawSha256": "f2e83d4b6de93e50635a93405d87db7ae5767ea6700b83c7e1a1b96c5176767e"
+    },
+    {
+      "split": "holdout-candidate",
+      "mode": "keyword",
+      "cases": 120,
+      "cacheOnly": true,
+      "newlyEmbeddedTexts": 0,
+      "rawSha256": "7f70c322d6ef271f2f7d63c2f1eafa1e2223e833da2c09b63f87bc7ed0eb9f2d"
+    },
+    {
+      "split": "holdout-candidate",
+      "mode": "vector",
+      "cases": 120,
+      "cacheOnly": true,
+      "newlyEmbeddedTexts": 0,
+      "rawSha256": "50c3b0ffe6ba328999a750e5eaa37e845182298c52f257fc7b54bf5d686b5175"
+    },
+    {
+      "split": "holdout-candidate",
+      "mode": "hybrid",
+      "cases": 120,
+      "cacheOnly": true,
+      "newlyEmbeddedTexts": 0,
+      "rawSha256": "754368daf4ae382ebef05ea2327f4f76bc55af51b916b484a2fd15def8553186"
+    }
+  ],
+  "cacheMissRejectedBeforeNetwork": true,
+  "inheritedEmbeddingConfigIgnored": true,
+  "compressedGitBytesVerified": true,
+  "temporarySourcesClassesContainerRemoved": true,
+  "limits": [
+    "No live answer/judge evaluation and no query expansion model run.",
+    "Former holdout exercised for cache completeness only; no stopped paid answer evaluation resumed.",
+    "Final follow-up corrects Git binary attributes, not model or retrieval implementation."
+  ]
+}
