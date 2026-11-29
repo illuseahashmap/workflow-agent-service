@@ -1,0 +1,2 @@
+# Override the parent dataset's LF rules for byte-exact compressed vectors.
+*.gz -text -diff
