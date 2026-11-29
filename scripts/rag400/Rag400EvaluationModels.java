@@ -20,10 +20,18 @@ final class Rag400EvaluationModels implements EmbeddingModelPort {
     private final boolean fixture;
     private final Map<String,Object> identity;
     private long requestedTexts, newTexts, embeddingNanos;
+    private final Map<String,String> exportedTexts = new LinkedHashMap<>();
 
     Rag400EvaluationModels(JdbcTemplate jdbc) throws Exception {
         fixture = Boolean.getBoolean("rag400.fixture");
         path = Path.of(System.getProperty("rag400.cache"));
+        if (Boolean.getBoolean("rag400.exportTexts")) {
+            if (!fixture) throw new IllegalStateException("Text export requires fixture mode");
+            var exported = path.resolveSibling("embedding-texts.json");
+            if (Files.exists(exported)) {
+                json.readTree(exported.toFile()).fields().forEachRemaining(e -> exportedTexts.put(e.getKey(), e.getValue().asText()));
+            }
+        }
         if (fixture) {
             version = "SYNTHETIC-NOT-QUALITY-v1";
             dimension = 32;
@@ -67,6 +75,12 @@ final class Rag400EvaluationModels implements EmbeddingModelPort {
         } catch (Exception e) { throw new IllegalStateException(e); }
     }
     private Batch apply(List<String> texts, boolean query) {
+        if (Boolean.getBoolean("rag400.exportTexts")) {
+            texts.forEach(t -> exportedTexts.put(key(t, query), t));
+            try {
+                Files.writeString(path.resolveSibling("embedding-texts.json"),json.writeValueAsString(exportedTexts));
+            } catch (Exception e) { throw new IllegalStateException("Cannot export exact embedding inputs",e); }
+        }
         requestedTexts += texts.size();
         var missing = texts.stream().distinct().filter(t -> !cache.containsKey(key(t, query))).toList();
         if (!missing.isEmpty()) {

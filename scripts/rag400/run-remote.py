@@ -97,6 +97,7 @@ def main():
     p.add_argument('--database-config', type=Path, help='Dedicated loopback native PostgreSQL alternative to Docker')
     p.add_argument('--expansion-config', type=Path)
     p.add_argument('--fixture-models', action='store_true', help='Synthetic vectors/topics for wiring tests ONLY')
+    p.add_argument('--export-embedding-texts', action='store_true', help='Export exact production chunk/query texts using fixture models')
     p.add_argument('--live', action='store_true', help='Explicitly enable paid model calls')
     p.add_argument('--config', type=Path)
     p.add_argument('--judge-config', type=Path)
@@ -112,6 +113,8 @@ def main():
         p.error('duplicate split')
     if len(set(a.modes)) != len(a.modes): p.error('duplicate mode')
     if a.fixture_models and a.live: p.error('synthetic fixtures cannot produce live quality scores')
+    if a.export_embedding_texts and (not a.fixture_models or not any(m!='keyword' for m in a.modes)):
+        p.error('text export requires --fixture-models and a vector mode')
     if not a.fixture_models:
         if any(m!='keyword' for m in a.modes) and not a.embedding_config:
             p.error('vector/hybrid modes require --embedding-config; use --modes keyword for the old baseline')
@@ -129,6 +132,7 @@ def main():
         raise RuntimeError('Commit or isolate changes before evaluation; source must be clean')
     revision = run(['git', 'rev-parse', 'HEAD'], capture=True).strip()
     frozen = {'sourceCommit': revision, 'dataset':a.dataset, 'splits': a.splits, 'modes':a.modes, 'fixtureOnly':a.fixture_models,
+              'exportEmbeddingTexts':a.export_embedding_texts,
               'databaseMode':{'mode':'NATIVE','jdbcUrl':native['jdbcUrl'],'username':native['username']} if native else {'mode':'DOCKER'},
               'embeddingConfig':public_config(a.embedding_config), 'expansionConfig':public_config(a.expansion_config),
               'datasetFiles': {str(f.relative_to(PUBLIC)): sha(f) for f in sorted(PUBLIC.rglob('*'))
@@ -218,6 +222,7 @@ def main():
                      '-Dcheckstyle.skip=true', f'-Drag400.migrationLocations={locations}',
                      f'-Drag400.input={PUBLIC}', f'-Drag400.output={out/split}', f'-Drag400.split={split}',
                      f'-Drag400.modes={",".join(a.modes)}',f'-Drag400.fixture={str(a.fixture_models).lower()}',
+                     f'-Drag400.exportTexts={str(a.export_embedding_texts).lower()}',
                      f'-Drag400.cache={out/"embedding-cache.json"}',
                      f'-Drag400.auxiliary={out/split/"expansion/queries.jsonl"}', 'test'], env)
                 for mode in a.modes:
