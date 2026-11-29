@@ -1,0 +1,12 @@
+{
+  "host": "127.0.0.1",
+  "port": 15433,
+  "database": "vector_preflight_0c3c6db6a09265fb",
+  "scope": "extension SQL wiring only; not embedding quality",
+  "created": true,
+  "dropped": true,
+  "serverVersion": "17.5",
+  "extensionVersion": "0.8.2",
+  "distanceSmokePass": true,
+  "existingDatabaseNamesUnchanged": true
+}
