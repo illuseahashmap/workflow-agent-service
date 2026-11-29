@@ -1,0 +1,41 @@
+{
+  "date": "2026-11-29",
+  "scenario": "support-escalation-v1",
+  "pythonTests": 3,
+  "javaTestClasses": [
+    "SupportRagDemoHttpIntegrationTest",
+    "SupportDemoRoutingTest",
+    "AgentBusinessHttpIntegrationTest"
+  ],
+  "javaTests": 3,
+  "javaSkipped": 0,
+  "httpBusinessCases": 5,
+  "revokedKnowledgeHandoffCases": 1,
+  "fixedOwnerRoutingCases": 6,
+  "realComponents": [
+    "HTTP",
+    "login/CSRF",
+    "PostgreSQL",
+    "Flyway",
+    "ingestion",
+    "keyword retrieval",
+    "scope authorization",
+    "published Agent",
+    "native worker",
+    "Flowable completion outbox"
+  ],
+  "model": "deterministic test double; no live model accuracy claim",
+  "scope": "New synthetic demo only; original finance process preserved",
+  "fixtureHashes": {
+    ".gitattributes": "a79691a93b46e49ce460c26ef22afcc03d6eca1e63bf2edbc20e96159510f6c9",
+    "cases.json": "4c27be863b653d97e2f07fda840a6b81da92121143e7ace195bfa611ff774639",
+    "config.example.json": "974d9b6b47546b71f59154ba126ce42777d94ebce9c711716ba273e1b690dc4c",
+    "input.schema.json": "270fc7503beb5bdc53e6c938cdb725cbf16d30cfeef2e7eb770200522469b742",
+    "manifest.json": "4d2a58a48cefbb93fbd2ccdf19a374602d85cb051b95930cffcf4731162e6e52",
+    "output.schema.json": "d3a25f67aeabd58e1c3f9dfff6b1ca593689e76b5559f96d3bbf42490d415982",
+    "policy.md": "a536936cc4738731abe08c0abfa9bd79b2052c9685fdafb82fc61cb11a71a417",
+    "process.bpmn20.xml": "1b3427f4fd14f5c4aff82766d01361b605eb0a7ac21c9018cffc35841fb2d4a2",
+    "service-agreement.md": "8c7201047f576be944d5e7f5221ea9488c13110f875dcfaae0fc1aec08654a1e",
+    "system-prompt.txt": "c5e8191fd1e81d1260dedc8846fde297cabfd31cb9dbc0da00ca5197af1be1d9"
+  }
+}

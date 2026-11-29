@@ -94,3 +94,7 @@ uv run --project agent-runtime-langgraph python -m workflow_agent_runtime
 - P-17：scripts/test-p17-local.ps1、scripts/test-p17-graph.ps1 及 CI 中的两套契约验收；真实 Provider 为额外 opt-in，会产生调用费用。
 - API 文档：`npm ci`，`npm run api:lint`；不必为了正常 Java 启动安装 Node，只有 API 文档校验用到它。
 - 更新依赖、环境变量、迁移或种子数据时，同步更新本指南、.env.example、根项目接手指南；保留新库与旧版本升级验收。
+
+## 业务演示
+
+新的 [客户故障升级预检演示](support-rag-demo.md) 提供完整合成文档、工单、Agent、BPMN 和 API 安装器。负责人固定，RAG 仅辅助查制度和核对材料。演示数据不通过 Flyway 自动导入，不覆盖原有流程；按文档显式启用知识摄取与检索。
