@@ -629,13 +629,16 @@ public final class JdbcGraphExecutionStore
                             }
                             var policy =
                                     budgetPolicy(run.binding().tenantCode(), run.binding().runId());
+                            var memoryPolicy = new JdbcGraphMemoryStore(jdbc, codec).policy(run);
+                            boolean memoryV2 = memoryPolicy != null && memoryPolicy.version() == 2;
+                            key.addValue("memoryV2", memoryV2);
                             if (old.isEmpty()) {
                                 long kindCount =
                                         jdbc.queryForObject(
                                                 "SELECT count(*) FROM agent_graph_budget_operation"
                                                     + " WHERE tenant_code=:tenant AND run_id=:run"
-                                                    + " AND (kind=:kind OR (:kind IN"
-                                                    + " ('VALIDATE','READ_RESULT') AND kind IN"
+                                                    + " AND (kind=:kind OR (NOT :memoryV2 AND :kind"
+                                                    + " IN ('VALIDATE','READ_RESULT') AND kind IN"
                                                     + " ('VALIDATE','READ_RESULT')))",
                                                 key,
                                                 Long.class);
@@ -650,8 +653,11 @@ public final class JdbcGraphExecutionStore
                                         switch (request.kind()) {
                                             case "MODEL" -> run.binding().maxModelCalls();
                                             case "TOOL" -> run.binding().maxToolCalls();
-                                            case "VALIDATE", "READ_RESULT" ->
-                                                    policy.validationCalls();
+                                            case "READ_RESULT" ->
+                                                    memoryV2
+                                                            ? policy.logicalCalls()
+                                                            : policy.validationCalls();
+                                            case "VALIDATE" -> policy.validationCalls();
                                             default ->
                                                     throw new GraphGatewayException(
                                                             GraphGatewayException.Code
@@ -667,6 +673,12 @@ public final class JdbcGraphExecutionStore
                                         "INSERT INTO agent_graph_budget_operation"
                                                 + " VALUES(:tenant,:run,:op,:kind,:digest)",
                                         key);
+                            }
+                            if (memoryV2
+                                    && !new JdbcGraphMemoryOperations(jdbc, codec)
+                                            .admit(run, request, memoryPolicy)) {
+                                recordStop(key, "GRAPH_MEMORY_BUDGET_EXHAUSTED");
+                                return "STOP";
                             }
                             if (!physical) {
                                 return "ADMITTED";

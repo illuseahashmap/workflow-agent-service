@@ -512,7 +512,9 @@ class GovernedAgentGraph:
                 or result.decision is None
                 or result.decision.tools
                 or not result.decision.candidate_ref
-                or not result.decision.candidate_ref.startswith("read-context:")
+                or not result.decision.candidate_ref.startswith(
+                    ("read-context:", "search-context:", "page-context:")
+                )
             ):
                 raise RuntimeContractError("INVALID_READ_RECEIPT")
             update["read_ref"] = result.decision.candidate_ref
@@ -581,7 +583,8 @@ class GovernedAgentGraph:
         if state["tool_queue"]:
             return (
                 "prepare_read"
-                if state["tool_queue"][0]["tool_code"] == "graph_read_result"
+                if state["tool_queue"][0]["tool_code"]
+                in ("graph_read_result", "graph_search_history", "graph_read_page")
                 else "prepare_tool"
             )
         if kind == "TOOL" and state.get("memory_enabled"):

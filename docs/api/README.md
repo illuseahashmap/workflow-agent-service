@@ -21,3 +21,17 @@ responses. Resource and state-transition operations should declare `404` and
 `409` when applicable. These responses use the same stable envelope and error
 codes as `GlobalExceptionHandler`; adding a new error code requires updating
 `ErrorCode`, this contract, and compatibility tests together.
+
+
+## Run memory v2 additive detail fields
+
+Run detail `graphTrace.steps` can include `HISTORY_SEARCH`, `PAGE_READ`, and
+`MEMORY_DELIVERY`. Their detail JSON records source digests/ranges, omitted
+sources, frozen budgets and assembly status. `ASSEMBLED_DELIVERY_UNKNOWN` means
+only the immutable assembly record exists; `RESPONSE_STORED` is not semantic
+coverage. Existing clients must continue to render unknown step/status codes.
+Knowledge retrieval tool results may include optional `provenance` with original
+seed ranks and delivered UTF-16 ranges; it is not a replacement for citations or
+authorization. Policy1 and prior results without provenance remain readable.
+These internal operations do not add public endpoints. See
+[deployment and protocol examples](../operations/run-memory-v2.md).

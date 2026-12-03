@@ -1,0 +1,25 @@
+{
+  "status": "RETRIEVAL_ONLY_NO_MODEL",
+  "baseCommit": "bf813f946d10b5a06ed0f972bbcb955fd032f1fe",
+  "implementation": "working tree implementation delivered with this artifact",
+  "split": "calibration",
+  "mode": "keyword",
+  "adjacent": true,
+  "answerGeneration": "NOT_RUN",
+  "fixtureDataset": "rag400-v3 exposed synthetic regression, not blind",
+  "files": {
+    "body-overlap-observations.jsonl": "e271cd8f47bdc211d0a8f69c31e0eb6fc1c3b9723445a4704f12cb2ed466cb97",
+    "observations.jsonl": "7e17ea9127eae8e056d10fa94db1f9fe4d1d9875d6c765061b39ae1e2a4bb55c",
+    "project-raw.jsonl": "de5b0f5206a3d38c71dcdb5ad7814ad7da366bcb9ad0f0573434a632d7da4b5a",
+    "project-run.json": "b481627149b6c2affaffd050f6e101ad6315aa8b0c666e06bd54aa9e744d1ea3",
+    "score.json": "6e5f46eceab85ce69b128082221a02ccb68e99ac81a4938b5bd7f6625a312285",
+    "summary.json": "3e9dde1e9db5707153cd94d08c12cee81cd3632a32ad14ae5171612ef17cc352"
+  },
+  "implementationLfSha256": {
+    "workflow-boot/src/main/java/io/github/illuseahashmap/workflow/knowledge/PostgresAdjacentEvidenceAdapter.java": "f1c2483bb1198b61c3d9f222efe774f518b7f02fdb4f0a5e72238fac101e38b7",
+    "scripts/rag400/Rag400ProjectRetrievalTest.java": "6a80cba4c6f871384875f3c154983f283f26bf5db8edfe4fdd39d2bdb0462e77",
+    "scripts/rag400/normalize-project.py": "b0b7c848f13c233f32fd0f64f54a9ffcb6900602ac36943f54631e3d51ec90c3",
+    "scripts/rag400/score-retrieval.py": "64d64dd092547b4df62d527285496d87b311be242dab221707bec5cc544d2976"
+  },
+  "implementationHashEncoding": "UTF-8 with CRLF normalized to LF; artifact file hashes use exact bytes"
+}

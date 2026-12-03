@@ -235,6 +235,10 @@ class GraphPersistenceIntegrationTest {
                 Files.readString(
                         Path.of(
                                 "../platform-migrations/src/main/resources/db/migration/platform/V81__add_graph_tool_failure_policy.sql")));
+        db.execute(
+                Files.readString(
+                        Path.of(
+                                "../platform-migrations/src/main/resources/db/migration/platform/V86__add_graph_memory_operations.sql")));
         reconnectStores();
     }
 
@@ -1035,17 +1039,21 @@ class GraphPersistenceIntegrationTest {
                 .isEqualTo(1);
         assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_model_call", Integer.class))
                 .isZero();
-        db.execute("CREATE TABLE IF NOT EXISTS agent_run_operation(tenant_code TEXT,agent_run_id BIGINT,"
-                + "operation_type TEXT,reason TEXT,created_at TIMESTAMPTZ)");
-        var query = new io.github.illuseahashmap.agent.runtime.infrastructure.persistence.JdbcGraphRunTraceQuery(named);
+        db.execute(
+                "CREATE TABLE IF NOT EXISTS agent_run_operation(tenant_code TEXT,agent_run_id"
+                    + " BIGINT,operation_type TEXT,reason TEXT,created_at TIMESTAMPTZ)");
+        var query =
+                new io.github.illuseahashmap.agent.runtime.infrastructure.persistence
+                        .JdbcGraphRunTraceQuery(named);
         var trace = query.find(Map.of("tenantCode", "alpha", "runId", 1));
         assertThat((java.util.List<?>) trace.get("models")).hasSize(2);
-        assertThat(trace.get("steps").toString()).contains("TOOL_RECEIPT", "VALIDATION", "ACCEPTED", "detailJson", "one", "two");
+        assertThat(trace.get("steps").toString())
+                .contains("TOOL_RECEIPT", "VALIDATION", "ACCEPTED", "detailJson", "one", "two");
         assertThat(trace.get("checkpointSummaries").toString()).contains("checkpoint:v2");
-        assertThat(trace.toString()).doesNotContain(claim.capability(), "capability_hash", "ticket=");
+        assertThat(trace.toString())
+                .doesNotContain(claim.capability(), "capability_hash", "ticket=");
         assertThat(query.find(Map.of("tenantCode", "beta", "runId", 1))).isNull();
         assertThat(query.find(Map.of("tenantCode", "alpha", "runId", 2))).isNull();
-
     }
 
     @Test
@@ -5762,6 +5770,172 @@ class GraphPersistenceIntegrationTest {
                     "\"type\":\"object\"",
                     "\"type\":\"object\",\"x-graph-memory\":{\"version\":1,\"inline_characters\":256,\"summary_characters\":512}");
 
+    @Test
+    void memoryV2SearchPageReplayAndIndependentValidationBudget() throws Exception {
+        var manifest = Files.createTempFile("graph-memory-manifest-", ".json");
+        Files.write(
+                manifest,
+                codec.write(
+                        Map.of(
+                                "artifact_digest",
+                                "b".repeat(64),
+                                "memory_policy_version",
+                                2,
+                                "local_operations",
+                                List.of(
+                                        GraphMemory.READ_TOOL,
+                                        GraphMemory.PAGE_TOOL,
+                                        GraphMemory.SEARCH_TOOL),
+                                "models",
+                                Map.of(
+                                        "fixture",
+                                        Map.of(
+                                                "context_tokens",
+                                                65536,
+                                                "output_tokens",
+                                                1024,
+                                                "verified_configuration",
+                                                true)))));
+        System.setProperty("workflow.graph.memory.manifest", manifest.toString());
+        try {
+            var policy =
+                    new GraphMemory.Policy(
+                            2, 512, 1024, new GraphMemory.Limits(65536, 1024, 512, 4, 8, 65536, 4));
+            String schema =
+                    CHECKLIST.replace(
+                            "\"type\":\"object\"",
+                            "\"type\":\"object\",\"x-graph-memory\":"
+                                    + new String(
+                                            codec.write(policy),
+                                            java.nio.charset.StandardCharsets.UTF_8));
+            var source = new java.util.concurrent.atomic.AtomicReference<String>();
+            var cursor = new java.util.concurrent.atomic.AtomicReference<String>();
+            var calls = new AtomicInteger();
+            var gateway =
+                    cognition(
+                            calls,
+                            n ->
+                                    n == 1
+                                            ? toolResponse()
+                                            : answer(
+                                                    switch (n) {
+                                                        case 2 ->
+                                                                "{\"action\":\"SEARCH_HISTORY\",\"query\":\"客户套餐\",\"limit\":5}";
+                                                        case 3 ->
+                                                                "{\"action\":\"READ_PAGE\",\"reference\":\""
+                                                                        + source.get()
+                                                                        + "\",\"pointer\":\"/detail\",\"pageCodePoints\":512}";
+                                                        case 4 ->
+                                                                "{\"action\":\"READ_PAGE\",\"cursor\":\""
+                                                                        + cursor.get()
+                                                                        + "\"}";
+                                                        default -> "{\"approved\":true}";
+                                                    }),
+                            schema,
+                            60000,
+                            r ->
+                                    "{\"word\":\"hi\",\"approved\":true,\"detail\":\"客户套餐允许上门。"
+                                            + "x".repeat(1000)
+                                            + "偏远地区除外。"
+                                            + "x".repeat(3000)
+                                            + "\"}");
+            executions.reserve("alpha", 1, "b".repeat(64), 10, 8, 2);
+            var claim = executions.claim("alpha", "worker", 60).orElseThrow();
+            var refs = new ArrayList<String>();
+            refs.add(claim.binding().inputRef());
+            var first =
+                    invoke(
+                            gateway,
+                            claim,
+                            new Invocation("MODEL", "model:first", List.copyOf(refs), null));
+            refs.add(first.receiptRef());
+            var tool = first.decision().tools().getFirst();
+            var toolResult =
+                    invoke(
+                            gateway,
+                            claim,
+                            new Invocation("TOOL", tool.argumentsRef(), List.of(), tool));
+            refs.add(toolResult.receiptRef());
+            source.set(toolResult.receiptRef());
+            String context = null;
+            for (int n = 2; n <= 4; n++) {
+                var input = new ArrayList<>(refs);
+                if (context != null) {
+                    input.add(context);
+                }
+                var model =
+                        invoke(
+                                gateway,
+                                claim,
+                                new Invocation("MODEL", "model:memory-" + n, input, null));
+                refs.add(model.receiptRef());
+                var intent = model.decision().tools().getFirst();
+                var readInput = new ArrayList<>(refs);
+                if (context != null) {
+                    readInput.add(context);
+                }
+                var request =
+                        new Invocation(
+                                "READ_RESULT", "read:" + intent.argumentsRef(), readInput, intent);
+                var result = invoke(gateway, claim, request);
+                reconnectStores();
+                assertThat(invoke(gateway, claim, request)).isEqualTo(result);
+                refs.add(result.receiptRef());
+                context = result.decision().candidateRef();
+                String body =
+                        db.queryForObject(
+                                "SELECT content FROM agent_graph_memory_result WHERE reference=?",
+                                String.class,
+                                context);
+                if (n == 2) {
+                    assertThat(body).contains("偏远地区除外");
+                }
+                if (n == 3) {
+                    cursor.set(new ObjectMapper().readTree(body).path("next_cursor").asText());
+                }
+                if (n == 4) {
+                    assertThat(new ObjectMapper().readTree(body).path("start").asInt())
+                            .isEqualTo(512);
+                }
+            }
+            assertThat(
+                            db.queryForObject(
+                                    "SELECT count(*) FROM agent_graph_memory_projection",
+                                    Integer.class))
+                    .isEqualTo(1);
+            assertThat(
+                            db.queryForObject(
+                                    "SELECT count(*) FROM agent_graph_memory_operation WHERE"
+                                        + " operation_type='PAGE_READ'",
+                                    Integer.class))
+                    .isEqualTo(2);
+            var input = new ArrayList<>(refs);
+            input.add(context);
+            var finalAnswer =
+                    invoke(gateway, claim, new Invocation("MODEL", "model:done", input, null));
+            refs.add(finalAnswer.receiptRef());
+            var validateRefs = new ArrayList<String>();
+            validateRefs.add(finalAnswer.decision().candidateRef());
+            validateRefs.addAll(refs.subList(1, refs.size()));
+            var validated =
+                    invoke(
+                            gateway,
+                            claim,
+                            new Invocation("VALIDATE", "validate:v2-memory", validateRefs, null));
+            assertThat(validated.accepted()).isTrue();
+            assertThat(
+                            db.queryForObject(
+                                    "SELECT count(*) FROM agent_graph_memory_delivery",
+                                    Integer.class))
+                    .isEqualTo(5);
+            assertThatThrownBy(() -> db.update("DELETE FROM agent_graph_memory_result"))
+                    .isInstanceOf(DataAccessException.class);
+        } finally {
+            System.clearProperty("workflow.graph.memory.manifest");
+            Files.deleteIfExists(manifest);
+        }
+    }
+
     private record MemoryFixture(
             GraphCognitionGateway gateway,
             Claim claim,
@@ -8132,6 +8306,13 @@ class GraphPersistenceIntegrationTest {
                 new ModelProviderPort() {
                     public AgentProviderType providerType() {
                         return AgentProviderType.MOCK;
+                    }
+
+                    public io.github.illuseahashmap.agent.provider.application.port
+                                    .ModelProviderCapabilities
+                            capabilities(String url) {
+                        return new io.github.illuseahashmap.agent.provider.application.port
+                                .ModelProviderCapabilities("TEST", false, false, false, true);
                     }
 
                     public ModelProviderResponse invoke(ModelProviderRequest request) {

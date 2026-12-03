@@ -108,6 +108,7 @@ def main():
     p.add_argument('--judge-max-tokens', type=int, default=4096)
     p.add_argument('--workers', type=int, default=3)
     p.add_argument('--resume', action='store_true')
+    p.add_argument('--adjacent', action='store_true', help='Use production automatic adjacent evidence assembly, preserving chunks/vectors')
     a = p.parse_args()
     PUBLIC = ROOT / 'docs/fixtures/knowledge' / a.dataset
     if a.live and not a.config:
@@ -147,7 +148,7 @@ def main():
         raise RuntimeError('Commit or isolate changes before evaluation; source must be clean')
     revision = run(['git', 'rev-parse', 'HEAD'], capture=True).strip()
     frozen = {'sourceCommit': revision, 'dataset':a.dataset, 'splits': a.splits, 'modes':a.modes, 'fixtureOnly':a.fixture_models,
-              'exportEmbeddingTexts':a.export_embedding_texts,
+              'exportEmbeddingTexts':a.export_embedding_texts, 'adjacent':a.adjacent,
               'seedEmbeddingCacheSha256':sha(a.embedding_cache) if a.embedding_cache else None,
               'preparedExpansionFiles':expansion_files,
               'databaseMode':{'mode':'NATIVE','jdbcUrl':native['jdbcUrl'],'username':native['username']} if native else {'mode':'DOCKER'},
@@ -251,6 +252,7 @@ def main():
                      f'-Drag400.input={PUBLIC}', f'-Drag400.output={out/split}', f'-Drag400.split={split}',
                      f'-Drag400.modes={",".join(a.modes)}',f'-Drag400.fixture={str(a.fixture_models).lower()}',
                      f'-Drag400.exportTexts={str(a.export_embedding_texts).lower()}',
+                     f'-Drag400.adjacent={str(a.adjacent).lower()}',
                      f'-Drag400.cache={out/"embedding-cache.json"}',
                      f'-Drag400.auxiliary={out/split/"expansion/queries.jsonl"}', 'test'], env)
                 for mode in a.modes:

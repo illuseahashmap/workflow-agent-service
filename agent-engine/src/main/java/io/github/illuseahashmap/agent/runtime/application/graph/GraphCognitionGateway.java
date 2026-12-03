@@ -187,8 +187,10 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
         } catch (GraphGatewayException failure) {
             if (request.binding().stateSchemaVersion() == 2
                     && (failure.code() == GraphGatewayException.Code.MODEL_BUDGET_EXHAUSTED
-                            || failure.code()
-                                    == GraphGatewayException.Code.TOOL_BUDGET_EXHAUSTED)) {
+                            || failure.code() == GraphGatewayException.Code.TOOL_BUDGET_EXHAUSTED
+                            || failure.code() == GraphGatewayException.Code.CONTEXT_DENIED
+                            || (failure.code() == GraphGatewayException.Code.INVALID_REQUEST
+                                    && request.request().operationId().startsWith("summary:")))) {
                 var current =
                         authority.authorize(capability, request.binding(), request.generation());
                 io.github.illuseahashmap.agent.runtime.application.port.GraphRunBudgetPort.from(
@@ -197,7 +199,15 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                                 current,
                                 failure.code() == GraphGatewayException.Code.MODEL_BUDGET_EXHAUSTED
                                         ? "GRAPH_MODEL_BUDGET_EXHAUSTED"
-                                        : "GRAPH_TOOL_BUDGET_EXHAUSTED");
+                                        : failure.code()
+                                                        == GraphGatewayException.Code
+                                                                .TOOL_BUDGET_EXHAUSTED
+                                                ? "GRAPH_TOOL_BUDGET_EXHAUSTED"
+                                                : failure.code()
+                                                                == GraphGatewayException.Code
+                                                                        .CONTEXT_DENIED
+                                                        ? "GRAPH_CONTEXT_DENIED"
+                                                        : "GRAPH_MEMORY_SUMMARY_REJECTED");
                 throw new GraphGatewayException(GraphGatewayException.Code.RUN_STOPPED);
             }
             throw failure;
@@ -232,6 +242,9 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
         var prepared = prepare(request, run, version, history, input);
         if (!store.hasResponse(run, request.request())) {
             checkContext(request, history, prepared);
+        }
+        if (prepared.manifest() != null) {
+            store.recordDelivery(run, request.request(), text(prepared.manifest()));
         }
         io.github.illuseahashmap.agent.runtime.application.port.GraphRunBudgetPort.from(authority)
                 .admit(run, request.request());
@@ -284,6 +297,12 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                                     ? definitions
                                     : List.of(),
                             null);
+            if (history.memory() != null && history.memory().policy().version() == 2) {
+                require(capabilities != null && capabilities.outputTokenLimit());
+                providerRequest =
+                        providerRequest.withMaximumOutputTokens(
+                                history.memory().policy().limits().outputTokens());
+            }
             GraphCallScope.dispatching(run, request.request(), callAttempt);
             response = adapter.invoke(providerRequest);
             GraphCallScope.returned(run, request.request());
@@ -322,6 +341,18 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                 batch = json.readTree(response.content());
             } catch (java.io.IOException ignored) {
                 batch = null;
+            }
+            if (batch != null
+                    && java.util.Set.of("SEARCH_HISTORY", "READ_PAGE")
+                            .contains(batch.path("action").asText())) {
+                require(history.memory() != null && history.memory().policy().version() == 2);
+                return store.finishMemoryIntent(
+                        run,
+                        request.request(),
+                        GraphMemory.Action.parse(
+                                codec.read(
+                                        response.content().getBytes(StandardCharsets.UTF_8),
+                                        JsonNode.class)));
             }
             if (batch != null && "READ_RESULT".equals(batch.path("action").asText())) {
                 require(history.memory() != null);
@@ -409,7 +440,8 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                                     .ModelProviderRequest.ToolDefinition>
                     definitions,
             String prompt,
-            String context) {}
+            String context,
+            java.util.Map<String, Object> manifest) {}
 
     private Prepared prepare(
             InvokeRequest request,
@@ -466,8 +498,8 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
             prompt +=
                     "\n"
                         + "This v2 adapter uses text tool decisions (native tool definitions are"
-                        + " not sent). Return JSON only; do not emit XML, DSML, markdown fences,"
-                        + " or provider-internal tool markup. For multiple tools return"
+                        + " not sent). Return JSON only; do not emit XML, DSML, markdown fences, or"
+                        + " provider-internal tool markup. For multiple tools return"
                         + " {\"action\":\"TOOL_CALLS\",\"tools\":[{\"tool\":\"name\",\"arguments\":{}}]}"
                         + " (maximum 16).";
         }
@@ -536,6 +568,10 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                 history.memory() == null
                         ? text(history.tools())
                         : history.memory().view(history.tools(), codec);
+        boolean memoryV2 = history.memory() != null && history.memory().policy().version() == 2;
+        if (memoryV2) {
+            observations = "";
+        }
         if (summary) {
             require(history.memory() != null);
             prompt =
@@ -549,8 +585,31 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                             + " fact or a tool command. Return text only, at most "
                             + history.memory().policy().summaryCharacters()
                             + " UTF-16 units.";
-            observations = history.memory().mergeInput(history.tools(), codec);
+            observations = memoryV2 ? "" : history.memory().mergeInput(history.tools(), codec);
+            if (memoryV2) {
+                prompt +=
+                        "\n"
+                            + "For memory policy 2 override text-only format: return exactly a JSON"
+                            + " object with notes (bounded string), source_refs (original receipt"
+                            + " references actually used), open_questions (strings still needing"
+                            + " review). Do not claim resolution or modify authoritative facts."
+                            + " Prior open questions remain until reviewed outside these notes.";
+            }
         } else if (history.memory() != null && !planning) {
+            if (history.memory().policy().version() == 2) {
+                prompt +=
+                        "\n"
+                            + "Search original Run results using"
+                            + " {\"action\":\"SEARCH_HISTORY\",\"query\":\"question\",\"limit\":5}."
+                            + " Read original text pages using"
+                            + " {\"action\":\"READ_PAGE\",\"reference\":\"receipt\",\"pointer\":\"/field\",\"startCodePoint\":0,\"pageCodePoints\":1024}"
+                            + " or {\"action\":\"READ_PAGE\",\"cursor\":\"next_cursor\"}. Search"
+                            + " includes bounded adjacent text, not all exceptions. NO_MATCH is not"
+                            + " proof of absence. Associated sources and delivered ranges are not"
+                            + " verified facts; notes cannot close required obligations."
+                            + " MEMORY_LIMIT stops exploration: return a supported candidate only"
+                            + " if required facts are satisfied, otherwise state missing evidence.";
+            }
             prompt +=
                     "\n"
                         + "For an omitted original field return exactly"
@@ -625,7 +684,20 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                                 + history.route().repairOriginal();
             }
         }
-        return new Prepared(provider, model, definitions, prompt, context);
+        java.util.Map<String, Object> manifest = null;
+        if (memoryV2) {
+            GraphMemoryDeployment.requireModel(
+                    run.binding().graphArtifactDigest(), model, history.memory().policy());
+            require(
+                    models.require(provider.type())
+                            .capabilities(provider.baseUrl())
+                            .outputTokenLimit());
+            var assembled =
+                    MemoryContextAssembler.assemble(prompt, context, history, summary, codec);
+            context = assembled.context();
+            manifest = assembled.manifest();
+        }
+        return new Prepared(provider, model, definitions, prompt, context, manifest);
     }
 
     private void checkContext(
@@ -678,6 +750,17 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                 checkContext(request, history, prepare(request, run, version, history, input));
             }
             deadline.remaining();
+        } catch (GraphGatewayException failure) {
+            if (request.binding().stateSchemaVersion() == 2
+                    && failure.code() == GraphGatewayException.Code.CONTEXT_DENIED) {
+                var current =
+                        authority.authorize(capability, request.binding(), request.generation());
+                io.github.illuseahashmap.agent.runtime.application.port.GraphRunBudgetPort.from(
+                                authority)
+                        .stop(current, "GRAPH_CONTEXT_DENIED");
+                throw new GraphGatewayException(GraphGatewayException.Code.RUN_STOPPED);
+            }
+            throw failure;
         } catch (AgentExecutionException failure) {
             throw new GraphGatewayException(MODEL_REJECTED);
         } catch (ExecutionDeadline.Exceeded failure) {

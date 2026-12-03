@@ -7,7 +7,7 @@ import sys
 ROOT=Path(__file__).resolve().parents[2]
 
 
-def command(config_dir, output, live=False, resume=False):
+def command(config_dir, output, live=False, resume=False, adjacent=False):
     config_dir=Path(config_dir).resolve()
     answer=config_dir/'answer.json'
     expansion=config_dir/'expansion.json'
@@ -27,6 +27,7 @@ def command(config_dir, output, live=False, resume=False):
         judge=config_dir/'judge.json'
         if judge.exists():cmd+=['--judge-config',str(judge)]
     if resume:cmd+=['--resume']
+    if adjacent:cmd+=['--adjacent']
     return cmd
 
 
@@ -36,7 +37,8 @@ if __name__=='__main__':
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--live',action='store_true',help='Enable paid answer and judge requests')
     p.add_argument('--resume',action='store_true')
+    p.add_argument('--adjacent',action='store_true',help='Enable production bounded neighbor expansion')
     a=p.parse_args()
-    try:cmd=command(a.config_dir,a.output,a.live,a.resume)
+    try:cmd=command(a.config_dir,a.output,a.live,a.resume,a.adjacent)
     except ValueError as error:p.error(str(error))
     raise SystemExit(subprocess.run(cmd,cwd=ROOT,check=False).returncode)

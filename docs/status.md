@@ -1,5 +1,7 @@
 # 下一步计划与当前状态
 
+2026-12-03 运行内历史搜索、动态上下文预算、Unicode分页、结构化工作笔记及配对评测入口已进入实现验收；增加检索后自动邻片返回，沿用现有分片和向量。旧策略保留，新增V86和显式policy2/部署manifest，不自动切换演示。实际取舍见[设计实施决议](architecture/run-memory-retrieval-design-20261203.md)，测试结果见[交付记录](quality/run-memory-v2-regression.md)，真实模型任务统一见[远端执行说明](operations/remote-memory-evaluation.md)。本机没有执行真实模型评测，不包含Worker停滞与进程回收。
+
 2026-11-29 客户故障演示新增独立 LangGraph 版本，保留原生版本。修复后真实三场景 3/3、受控暂停重启恢复、领取前取消人工交接通过；首轮 DSML 和无 Attempt 取消缺陷均保留并修复。范围和剩余限制见 [并行演示验收](quality/support-langgraph-demo-20261129.md)，不代表全量业务切换或生产可靠性验收。
 
 2026-11-29 v3 缓存真实三组评测回传（源提交 e9cd010，原版入口退出 0）：DEV keyword/vector/hybrid 完整证据覆盖 177/155/185（分母 200），严格自动通过 179/181/184；CALIBRATION 覆盖 72/56/73（分母 80），自动通过 71/60/65。RRF 相对关键词，DEV 检索新增 8、退步 0，回答新增 15、退步 10；CALIBRATION 检索新增 2、退步 1，回答新增 4、退步 10。因此不能宣称融合全面改善回答。真实向量缓存零补算，临时数据库已清理，保留集未运行，失败保留分母。第四组仍 NOT_RUN：尚缺真实辅助查询向量/Ark 凭据；已生成并交付 DEV/CALIBRATION 280 条扩展记录（279 成功、1 失败），供补算后新开完整四组批次。详见[成绩与配对案例](quality/artifacts/rag400-v3-cached-threeway-001/SUMMARY.md)，不与 v1/v2 计算提升率。

@@ -67,6 +67,7 @@ public class JdbcAgentRuntimeBindingStore
                     }
                     if ("LANGGRAPH".equals(value.backend())) {
                         requireAvailable(value);
+                        requireMemoryArtifact(tenant, version, value);
                     }
                     var params =
                             new MapSqlParameterSource("tenant", tenant)
@@ -104,6 +105,7 @@ public class JdbcAgentRuntimeBindingStore
         if ("LANGGRAPH".equals(config.backend())) {
             requireTransaction();
             requireAvailable(config);
+            requireMemoryArtifact(tenant, version, config);
             GraphSubmissionAccess.execute(jdbc, () -> GraphCapacityLock.lock(jdbc));
         }
     }
@@ -133,6 +135,37 @@ public class JdbcAgentRuntimeBindingStore
         if (!enabled || !artifact.equals(config.artifactDigest())) {
             throw new BusinessException(
                     ErrorCode.CONFLICT, "Requested graph artifact is not available on this host");
+        }
+    }
+
+    private void requireMemoryArtifact(String tenant, long version, Configuration config) {
+        String schema =
+                jdbc.queryForObject(
+                        "SELECT output_schema FROM agent_definition_version WHERE"
+                            + " tenant_code=:tenant AND id=:version",
+                        Map.of("tenant", tenant, "version", version),
+                        String.class);
+        if (schema == null || schema.isBlank()) {
+            return;
+        }
+        var codec = new GraphGatewayCodec();
+        var node =
+                codec.read(
+                                schema.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                                com.fasterxml.jackson.databind.JsonNode.class)
+                        .get("x-graph-memory");
+        if (node != null) {
+            var policy =
+                    codec.read(
+                            codec.write(node),
+                            io.github.illuseahashmap.agent.runtime.application.graph.GraphMemory
+                                    .Policy.class);
+            io.github.illuseahashmap.agent.runtime.application.graph.GraphMemoryDeployment
+                    .requireArtifact(
+                            config.artifactDigest(),
+                            policy,
+                            config.maxModelCalls(),
+                            config.maxToolCalls());
         }
     }
 

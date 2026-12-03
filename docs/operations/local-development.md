@@ -2,6 +2,8 @@
 
 维护日期：2026-11-28。本仓库包含 Java 平台与 Python LangGraph；完整产品 Compose、前端及统一入口在根仓库 `workflow-agent/docs/AI-BOOTSTRAP.md`。本文件在只克隆后端时也可使用，不依赖个人电脑目录。
 
+新增上下文能力请读[运行记忆v2部署](run-memory-v2.md)；远端真实模型验收统一读[邻片与压缩验证](remote-memory-evaluation.md)。V86由Flyway升级，默认不切换旧AgentVersion。
+
 ## 环境与依赖安装
 
 - JDK 25，JAVA_HOME 指向 JDK 根目录；用 java -version 验证。

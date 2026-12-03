@@ -12,7 +12,51 @@ public record RetrievalResult(
         String strategy,
         List<String> warnings,
         boolean abstained,
-        List<List<EvidenceReference>> requiredEvidenceGroups) {
+        List<List<EvidenceReference>> requiredEvidenceGroups,
+        Provenance provenance) {
+    /** Original ranking and delivered slices are distinct; adjacency never creates a new rank. */
+    public record Provenance(List<Seed> seeds, List<Delivery> deliveries) {
+        public Provenance {
+            seeds = List.copyOf(seeds);
+            deliveries = List.copyOf(deliveries);
+        }
+    }
+
+    public record Seed(EvidenceReference reference, int rank) {}
+
+    public record Delivery(
+            EvidenceReference reference,
+            int deliveryOrder,
+            List<Integer> seedRanks,
+            int startUtf16,
+            int endUtf16,
+            int excerptStartUtf16) {
+        public Delivery {
+            seedRanks = List.copyOf(seedRanks);
+        }
+    }
+
+    public RetrievalResult(
+            RetrievalStatus status,
+            List<Evidence> evidence,
+            List<Citation> citations,
+            String trace,
+            String strategy,
+            List<String> warnings,
+            boolean abstained,
+            List<List<EvidenceReference>> requiredEvidenceGroups) {
+        this(
+                status,
+                evidence,
+                citations,
+                trace,
+                strategy,
+                warnings,
+                abstained,
+                requiredEvidenceGroups,
+                null);
+    }
+
     public RetrievalResult(
             RetrievalStatus status,
             List<Evidence> evidence,
@@ -67,6 +111,7 @@ public record RetrievalResult(
                 strategy,
                 List.of("One or more required authorized evidence groups are missing"),
                 true,
-                requiredEvidenceGroups);
+                requiredEvidenceGroups,
+                provenance);
     }
 }

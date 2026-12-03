@@ -331,6 +331,26 @@ public class AgentDefinitionServiceImpl implements AgentDefinitionService {
                 StringUtils.hasText(version.modelName())
                         ? version.modelName()
                         : provider.defaultModel();
+        if (StringUtils.hasText(version.outputSchema())) {
+            var memoryCodec =
+                    new io.github.illuseahashmap.agent.runtime.application.graph
+                            .GraphGatewayCodec();
+            var memoryNode =
+                    memoryCodec
+                            .read(
+                                    version.outputSchema().getBytes(StandardCharsets.UTF_8),
+                                    JsonNode.class)
+                            .get("x-graph-memory");
+            if (memoryNode != null) {
+                var memoryPolicy =
+                        memoryCodec.read(
+                                memoryCodec.write(memoryNode),
+                                io.github.illuseahashmap.agent.runtime.application.graph.GraphMemory
+                                        .Policy.class);
+                io.github.illuseahashmap.agent.runtime.application.graph.GraphMemoryDeployment
+                        .requirePublication(effectiveModel, memoryPolicy);
+            }
+        }
         if (provider.type() == AgentProviderType.OPENAI_COMPATIBLE
                 && !StringUtils.hasText(effectiveModel)) {
             throw new BusinessException(

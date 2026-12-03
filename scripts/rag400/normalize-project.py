@@ -12,6 +12,37 @@ def read(p):return json.loads(p.read_text(encoding='utf-8'))
 def rows(p):return [json.loads(s) for s in p.read_text(encoding='utf-8-sig').splitlines() if s]
 def save(p,x):p.write_text(json.dumps(x,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
 def normalize(raw, documents, bodies, snapshot_hash):
+    # Ranking metrics use the pre-adjacency authorized TopK. Delivered coverage is separate:
+    # neither source order nor adjacency position is a retrieval rank.
+    seeds=[]; delivered=[]
+    for row in raw:
+        if row.get('adjacent') and 'seedHits' not in row:
+            raise ValueError('Adjacent trace lacks original seed ranking')
+        seeds.append({**row, 'hits':row.get('seedHits',row['hits'])})
+        seed_ranks=set()
+        if 'seedHits' in row:
+            for seed in row['seedHits']:
+                rank=seed.get('rank')
+                if type(rank) is not int or rank < 1 or rank in seed_ranks:
+                    raise ValueError('Invalid original seed rank')
+                seed_ranks.add(rank)
+        hits=[]
+        for index, hit in enumerate(row['hits']):
+            if 'seedHits' in row:
+                if hit.get('deliveryOrder') != index+1 or not hit.get('seedRanks'):
+                    raise ValueError('Invalid delivery provenance')
+                if any(type(rank) is not int or rank not in seed_ranks for rank in hit['seedRanks']):
+                    raise ValueError('Invalid seed membership')
+            hits.append({**hit, 'rank':index+1})
+        delivered.append({**row,'hits':hits})
+    full, partial = _normalize(seeds,documents,bodies,snapshot_hash)
+    delivered_full, delivered_partial = _normalize(delivered,documents,bodies,snapshot_hash)
+    for target, delivery in ((full,delivered_full),(partial,delivered_partial)):
+        for observation, actual in zip(target,delivery):
+            observation['deliveredEvidence']=[{k:v for k,v in evidence.items() if k!='rank'} for evidence in actual['evidence']]
+    return full, partial
+
+def _normalize(raw, documents, bodies, snapshot_hash):
     observations=[];partial=[]
     for r in raw:
         if r['snapshotSha256']!=snapshot_hash:raise ValueError('wrong snapshot')
@@ -23,9 +54,18 @@ def normalize(raw, documents, bodies, snapshot_hash):
             # Verify returned text against actual original range; headings alone do not count.
             original=doc['_lines']
             expected='\n'.join(original[h['startLine']-1:h['endLine']])
-            if expected.strip()!=h['text'].strip():raise ValueError('native excerpt mismatch')
+            offset=h.get('excerptStartCodePoint',0)
+            if type(offset) is not int or offset<0 or offset>len(expected.strip()):raise ValueError('invalid excerpt offset')
+            if expected.strip()[offset:]!=h['text'].strip():raise ValueError('native excerpt mismatch')
+            # Deduplication can remove a prefix. Only fully delivered nonblank lines count.
+            first_content=len(expected)-len(expected.lstrip())+offset
+            covered_lines=set();position=0
+            for number,line in enumerate(original[h['startLine']-1:h['endLine']],h['startLine']):
+                text_start=position+len(line)-len(line.lstrip())
+                if line.strip() and text_start>=first_content:covered_lines.add(number)
+                position+=len(line)+1
             for sid,needed in bodies[h['documentCode']].items():
-                for n in needed.intersection(range(h['startLine'],h['endLine']+1)):
+                for n in needed.intersection(covered_lines):
                     covered[(h['documentCode'],sid)].setdefault(n,h['rank'])
         full=[];anybody=[]
         for (code,sid),line_ranks in covered.items():
@@ -71,6 +111,7 @@ def main():
     times=sorted(r['latencyMs'] for r in raw)
     summary={k:v for k,v in result.items() if k!='results'}
     summary.update({'metric':'all nonblank section body lines covered within original chunk TopK',
+        'completeDeliveredRequiredGroups':result['completeRequiredGroupsReturned'],
         'anyBodyOverlapAtK_upperBoundNotCompleteEvidence':overlap['completeRequiredGroupsAtK'],
         'unauthorizedScopeHits':leaks,'retrievalStatuses':dict(collections.Counter(r['retrievalStatus'] for r in raw)),
         'latencyMs':{'p50':times[math.ceil(len(times)*.50)-1],'p95':times[math.ceil(len(times)*.95)-1]},
@@ -79,7 +120,7 @@ def main():
         'mode':raw[0].get('mode','keyword'),
         'fixtureOnly':any(r.get('fixtureOnly',False) for r in raw),
         'expansionOutcomes':dict(collections.Counter(r.get('expansionTrace',{}).get('outcome','DISABLED') for r in raw)),
-        'profile':'production final evidence list; native Markdown; K=10; see project-run.json for embedding/index identity',
+        'profile':'original authorized seed TopK ranking; complete delivered coverage reported separately; native Markdown; see project-run.json for identity',
         'permissionBoundary':'actual SQL scope filtering, fixed fixture grants; HTTP/principal authorization not exercised'})
     save(a.run/'summary.json',summary);print(json.dumps(summary,ensure_ascii=False))
 

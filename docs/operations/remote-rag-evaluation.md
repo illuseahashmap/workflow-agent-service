@@ -7,6 +7,7 @@
 | 需要做什么 | 固定文档 |
 | --- | --- |
 | 执行、恢复、回传本轮四组 | **本页** |
+| 邻片开关四组对照、压缩 A-primary 与真实 Java/LangGraph B 验收 | [上下文与邻片远端验证](remote-memory-evaluation.md) |
 | Windows 安装专用 PostgreSQL / pgvector | [原生环境安装](remote-rag-evaluation-windows-native.md) |
 | 向量身份、缓存生成、追加向量 | [缓存维护](reusable-rag-embeddings.md) |
 | 了解金标、引用及评分协议变更 | [本轮修复验收](../quality/rag400-v3-scoring-citation-review-20261129.md) |

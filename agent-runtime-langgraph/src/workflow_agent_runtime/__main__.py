@@ -19,6 +19,12 @@ def main():
         signal.signal(signum, lambda *_: stop.set())
     endpoint = os.environ["GRAPH_GATEWAY_URL"]
     digest = os.environ["GRAPH_ARTIFACT_DIGEST"]
+    if os.environ.get("GRAPH_MEMORY_MANIFEST"):
+        from pathlib import Path
+
+        from .artifact import verify
+
+        verify(Path(os.environ["GRAPH_MEMORY_MANIFEST"]), digest)
     dsn = os.environ["WORKFLOW_LANGGRAPH_CHECKPOINT_DSN"]
     loopback = os.environ.get("GRAPH_LOOPBACK_HTTP") == "true"
     dispatch = HttpDispatchClient(

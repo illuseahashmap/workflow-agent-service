@@ -33,6 +33,8 @@ public final class KnowledgeRetrievalService implements KnowledgeRetrievalUseCas
                     .EvidenceVisibilityPort
             evidenceVisibility;
     private final EvidenceGroundingPolicy groundingPolicy = new EvidenceGroundingPolicy();
+    private final io.github.illuseahashmap.knowledge.retrieval.application.port.AdjacentEvidencePort
+            adjacentEvidence;
 
     public KnowledgeRetrievalService(
             TenantProvider tenantProvider,
@@ -55,6 +57,7 @@ public final class KnowledgeRetrievalService implements KnowledgeRetrievalUseCas
         this.profileRepository = null;
         this.profileBinding = null;
         this.evidenceVisibility = null;
+        this.adjacentEvidence = null;
     }
 
     public KnowledgeRetrievalService(
@@ -83,6 +86,28 @@ public final class KnowledgeRetrievalService implements KnowledgeRetrievalUseCas
             AgentRetrievalProfileBinding profileBinding,
             io.github.illuseahashmap.knowledge.retrieval.application.port.EvidenceVisibilityPort
                     evidenceVisibility) {
+        this(
+                tenantProvider,
+                retriever,
+                accessPolicy,
+                traceRepository,
+                profileRepository,
+                profileBinding,
+                evidenceVisibility,
+                null);
+    }
+
+    public KnowledgeRetrievalService(
+            TenantProvider tenantProvider,
+            KnowledgeRetriever retriever,
+            KnowledgeAccessPolicy accessPolicy,
+            RetrievalTraceRepository traceRepository,
+            RetrievalProfileRepository profileRepository,
+            AgentRetrievalProfileBinding profileBinding,
+            io.github.illuseahashmap.knowledge.retrieval.application.port.EvidenceVisibilityPort
+                    evidenceVisibility,
+            io.github.illuseahashmap.knowledge.retrieval.application.port.AdjacentEvidencePort
+                    adjacentEvidence) {
         this.tenantProvider =
                 Objects.requireNonNull(tenantProvider, "tenantProvider must not be null");
         this.retriever = Objects.requireNonNull(retriever, "retriever must not be null");
@@ -94,6 +119,7 @@ public final class KnowledgeRetrievalService implements KnowledgeRetrievalUseCas
         this.profileBinding =
                 Objects.requireNonNull(profileBinding, "profileBinding must not be null");
         this.evidenceVisibility = evidenceVisibility;
+        this.adjacentEvidence = adjacentEvidence;
     }
 
     @Override
@@ -173,7 +199,7 @@ public final class KnowledgeRetrievalService implements KnowledgeRetrievalUseCas
                                 () ->
                                         new IllegalStateException(
                                                 "Published AgentVersion retrieval profile is"
-                                                    + " required"));
+                                                        + " required"));
         var profile =
                 profileRepository
                         .findPublished(tenantCode, profileVersionId)
@@ -181,7 +207,7 @@ public final class KnowledgeRetrievalService implements KnowledgeRetrievalUseCas
                                 () ->
                                         new IllegalStateException(
                                                 "Published retrieval profile is not bound to"
-                                                    + " AgentVersion"));
+                                                        + " AgentVersion"));
         RetrievalRequest profiled =
                 new RetrievalRequest(
                         request.query(),
@@ -290,6 +316,12 @@ public final class KnowledgeRetrievalService implements KnowledgeRetrievalUseCas
                             : scorePolicy;
             result = groundingPolicy.apply(raw, effectiveScorePolicy);
             evidenceCount = raw.evidence().size();
+        }
+        if (adjacentEvidence != null
+                && result.status()
+                        == io.github.illuseahashmap.knowledge.retrieval.domain.RetrievalStatus
+                                .SUCCESS) {
+            result = adjacentEvidence.expand(tenantCode, authorizedRequest, result);
         }
         traceRepository.save(
                 new RetrievalTrace(

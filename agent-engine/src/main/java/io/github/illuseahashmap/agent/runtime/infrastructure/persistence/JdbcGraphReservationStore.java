@@ -267,6 +267,9 @@ final class JdbcGraphReservationStore {
                                             codec.write(memory),
                                             io.github.illuseahashmap.agent.runtime.application.graph
                                                     .GraphMemory.Policy.class);
+                            io.github.illuseahashmap.agent.runtime.application.graph
+                                    .GraphMemoryDeployment.requireArtifact(
+                                    artifact, memoryPolicy, modelBudget, toolBudget);
                             jdbc.update(
                                     "INSERT INTO agent_graph_memory_policy"
                                             + " VALUES(:tenant,:run,:policy)",

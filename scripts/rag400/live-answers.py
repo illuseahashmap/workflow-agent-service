@@ -221,7 +221,7 @@ def main():
 
     def evidence(q):
         return [{k: h[k] for k in ('chunkId', 'documentCode', 'startLine', 'endLine', 'text')}
-                for h in raw[q['caseId']]['hits'][:10]]
+                for h in (raw[q['caseId']]['hits'] if raw[q['caseId']].get('adjacent') else raw[q['caseId']]['hits'][:10])]
 
     def answer_one(q):
         chunks = evidence(q)

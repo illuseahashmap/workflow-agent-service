@@ -73,6 +73,20 @@ public final class JdbcGraphCognitionStore implements GraphCognitionPort {
     }
 
     @Override
+    public Receipt finishMemoryIntent(
+            AuthorizedRun run,
+            Invocation request,
+            io.github.illuseahashmap.agent.runtime.application.graph.GraphMemory.Action action) {
+        require(run.binding().stateSchemaVersion() == 2);
+        return v2.finishMemoryIntent(run, request, action);
+    }
+
+    @Override
+    public void recordDelivery(AuthorizedRun run, Invocation request, String manifest) {
+        v2.recordDelivery(run, request, manifest);
+    }
+
+    @Override
     public History history(AuthorizedRun run, Invocation request) {
         if (run.binding().stateSchemaVersion() == 2) {
             return v2.history(run, request);

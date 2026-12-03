@@ -1,0 +1,79 @@
+{
+  "cases": 80,
+  "statusCounts": {
+    "OBSERVED": 80
+  },
+  "completeRequiredGroupsAtK": {
+    "3": 61,
+    "5": 65,
+    "10": 72
+  },
+  "completeRequiredGroupsReturned": 77,
+  "denominatorIncludesMissingAndErrors": 80,
+  "answerQuality": "NOT_SCORED",
+  "authorizationAcceptance": "REQUIRES_TRUSTED_BACKEND_TRACE",
+  "metric": "all nonblank section body lines covered within original chunk TopK",
+  "completeDeliveredRequiredGroups": 77,
+  "anyBodyOverlapAtK_upperBoundNotCompleteEvidence": {
+    "3": 63,
+    "5": 66,
+    "10": 73
+  },
+  "unauthorizedScopeHits": [],
+  "retrievalStatuses": {
+    "SUCCESS": 80
+  },
+  "latencyMs": {
+    "p50": 251.1276,
+    "p95": 272.1413
+  },
+  "latencyProtocol": "sequential exact SQL; query vectors prewarmed in matrix runs; provider preparation separately recorded; no SLA claim",
+  "facets": {
+    "difficulty": {
+      "EASY": {
+        "count": 27,
+        "completeAt10": 25
+      },
+      "MEDIUM": {
+        "count": 26,
+        "completeAt10": 20
+      },
+      "HARD": {
+        "count": 27,
+        "completeAt10": 27
+      }
+    },
+    "scenario": {
+      "ANSWERABLE": {
+        "count": 62,
+        "completeAt10": 59
+      },
+      "FORBIDDEN": {
+        "count": 4,
+        "completeAt10": 4
+      },
+      "CONFLICT": {
+        "count": 4,
+        "completeAt10": 4
+      },
+      "OUT_OF_SCOPE": {
+        "count": 4,
+        "completeAt10": 0
+      },
+      "INSUFFICIENT": {
+        "count": 6,
+        "completeAt10": 5
+      }
+    }
+  },
+  "split": "calibration",
+  "formerHoldoutRead": false,
+  "answerGeneration": "NOT_RUN",
+  "mode": "keyword",
+  "fixtureOnly": false,
+  "expansionOutcomes": {
+    "DISABLED": 80
+  },
+  "profile": "original authorized seed TopK ranking; complete delivered coverage reported separately; native Markdown; see project-run.json for identity",
+  "permissionBoundary": "actual SQL scope filtering, fixed fixture grants; HTTP/principal authorization not exercised"
+}

@@ -1,5 +1,7 @@
 # 开源 LangGraph 运行模块
 
+新增运行记忆 v2：部署、manifest、预算及兼容说明见[操作手册](../docs/operations/run-memory-v2.md)，真实模型验证见[远端验收](../docs/operations/remote-memory-evaluation.md)。旧策略不自动切换。
+
 业务版本现在可通过冻结的运行引擎配置选择 LANGGRAPH；未配置的旧版本仍为 NATIVE。配置与图部署指纹必须匹配，发布后不可原地切换。操作与未知调用核销见[版本运行引擎和对账手册](../docs/operations/version-runtime-and-call-reconciliation.md)。这表示接入路径已实现，不表示生产业务已切换或完整 G0–G3 验收完成。
 
 选择 **LangGraph 开源库 + 官方 PostgreSQL checkpointer**，不依赖商业 Agent Server、LangSmith 账号或许可。锁定依赖见 `pyproject.toml` / `uv.lock`。

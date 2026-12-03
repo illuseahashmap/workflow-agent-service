@@ -1,7 +1,9 @@
 """Score normalized source-anchor observations; never infer success from missing logs.
 
 Input JSONL rows: caseId, status (SUCCESS/ERROR/NOT_RUN), snapshotSha256,
-evidence [{documentCode,documentVersion,contentHash,sectionId}]. Evidence order is rank.
+evidence [{documentCode,documentVersion,contentHash,sectionId,rank}]. These are original
+seed ranks. Optional deliveredEvidence reports complete actual delivery, without ranks;
+adjacent chunks must never be inserted into the original ranking.
 An adapter must map actual retrieval trace references to frozen source anchors.
 This evaluator does not execute RAG and does not certify server-side authorization.
 """
@@ -42,15 +44,20 @@ def score(cases, observations, snapshot_hash):
         ranked = [(key(e), e.get('rank', i+1)) for i,e in enumerate(actual)]
         if any(type(rank) is not int or rank < 1 for _,rank in ranked):
             raise ValueError('Evidence rank must be a positive original chunk rank')
-        returned = [a for a,_ in ranked]
-        leak = any(e in forbidden for e in returned)
+        delivered = row.get('deliveredEvidence', actual)
+        if not isinstance(delivered, list): raise ValueError('Invalid delivered evidence list')
+        returned = [key(e) for e in delivered]
+        leak = any(e in forbidden for e in returned) or any(e in forbidden for e,_ in ranked)
         results.append({'caseId': c['caseId'], 'status': 'FORBIDDEN_EVIDENCE' if leak else 'OBSERVED',
+                        'requiredGroupsCompleteReturned': all(any(anchors[e] in set(returned) for e in group) for group in c['requiredEvidenceGroups']),
                         'requiredGroupsComplete': {str(k): all(any(anchors[e] in {a for a,rank in ranked if rank<=k} for e in group)
                                 for group in c['requiredEvidenceGroups']) for k in (3, 5, 10)}})
     complete = {str(k): sum(r.get('requiredGroupsComplete', {}).get(str(k), False) and r['status'] != 'FORBIDDEN_EVIDENCE'
                               for r in results) for k in (3, 5, 10)}
     return {'cases': len(cases), 'statusCounts': dict(collections.Counter(r['status'] for r in results)),
-            'completeRequiredGroupsAtK': complete, 'denominatorIncludesMissingAndErrors': len(cases),
+            'completeRequiredGroupsAtK': complete,
+            'completeRequiredGroupsReturned': sum(r.get('requiredGroupsCompleteReturned',False) and r['status']!='FORBIDDEN_EVIDENCE' for r in results),
+            'denominatorIncludesMissingAndErrors': len(cases),
             'answerQuality': 'NOT_SCORED', 'authorizationAcceptance': 'REQUIRES_TRUSTED_BACKEND_TRACE', 'results': results}
 
 
