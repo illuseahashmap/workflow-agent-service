@@ -1,0 +1,15 @@
+{
+  "uncompressed/SUCCESS": 176,
+  "single/SUCCESS": 140,
+  "repeated/BUDGET_EXHAUSTED": 89,
+  "repeated/call/summary/BUDGET_EXHAUSTED": 89,
+  "single/BUDGET_EXHAUSTED": 38,
+  "single/call/summary/BUDGET_EXHAUSTED": 38,
+  "repeated/SUCCESS": 89,
+  "uncompressed/ANSWER_INVALID": 4,
+  "uncompressed/call/judge/BUDGET_EXHAUSTED": 2,
+  "repeated/call/judge/BUDGET_EXHAUSTED": 5,
+  "single/call/judge/BUDGET_EXHAUSTED": 7,
+  "repeated/SUMMARY_INVALID": 2,
+  "single/ANSWER_INVALID": 2
+}

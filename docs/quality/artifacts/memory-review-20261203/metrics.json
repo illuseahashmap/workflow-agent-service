@@ -1,0 +1,814 @@
+[
+  {
+    "adjacent": "off",
+    "split": "dev",
+    "mode": "keyword",
+    "total": 200,
+    "automaticPass": 180,
+    "semanticJudgePass": 183,
+    "rawCompleteAt10": 177,
+    "completeDelivered": 177,
+    "goldReviewRequired": 2,
+    "answerStatuses": {
+      "SUCCESS": 199,
+      "HTTP_ERROR": 1
+    },
+    "judgeStatuses": {
+      "SUCCESS": 198,
+      "NOT_RUN": 1,
+      "BUDGET_EXHAUSTED": 1
+    },
+    "failureReasons": {
+      "action_mismatch": 6,
+      "claims_not_satisfied": 12,
+      "unsupported_claims": 4,
+      "gold_review_required": 2,
+      "answer:HTTP_ERROR": 1,
+      "judge:BUDGET_EXHAUSTED": 1
+    },
+    "usage": {
+      "prompt_tokens": 625564,
+      "completion_tokens": 238592,
+      "total_tokens": 864156
+    },
+    "retrievalLatencyMs": {
+      "p50": 132.2178,
+      "p95": 147.6659
+    },
+    "expansionOutcomes": {
+      "DISABLED": 200
+    },
+    "neighborWarnings": {},
+    "cumulativeCallLatencySeconds": {
+      "answer": 505.594,
+      "judge": 856.952
+    },
+    "exceptionTaggedCases": 21,
+    "exceptionTaggedFailedClaimsCases": [
+      "R400-FIN-c3cdb80fed-2",
+      "R400-DEL-8c5da7a973-1"
+    ],
+    "exceptionOmissionMetric": "Not independently adjudicated; failed claims in EXCEPTION-tagged cases are only review candidates.",
+    "refusalActions": {
+      "ANSWER": 154,
+      "ABSTAIN": 36,
+      "HUMAN_REVIEW": 9,
+      "null": 1
+    }
+  },
+  {
+    "adjacent": "off",
+    "split": "dev",
+    "mode": "vector",
+    "total": 200,
+    "automaticPass": 189,
+    "semanticJudgePass": 192,
+    "rawCompleteAt10": 155,
+    "completeDelivered": 155,
+    "goldReviewRequired": 2,
+    "answerStatuses": {
+      "SUCCESS": 200
+    },
+    "judgeStatuses": {
+      "SUCCESS": 199,
+      "BUDGET_EXHAUSTED": 1
+    },
+    "failureReasons": {
+      "action_mismatch": 4,
+      "claims_not_satisfied": 7,
+      "gold_review_required": 2,
+      "judge:BUDGET_EXHAUSTED": 1
+    },
+    "usage": {
+      "prompt_tokens": 630374,
+      "completion_tokens": 219136,
+      "total_tokens": 849510
+    },
+    "retrievalLatencyMs": {
+      "p50": 213.1814,
+      "p95": 229.5693
+    },
+    "expansionOutcomes": {
+      "DISABLED": 200
+    },
+    "neighborWarnings": {},
+    "cumulativeCallLatencySeconds": {
+      "answer": 406.594,
+      "judge": 793.593
+    },
+    "exceptionTaggedCases": 21,
+    "exceptionTaggedFailedClaimsCases": [],
+    "exceptionOmissionMetric": "Not independently adjudicated; failed claims in EXCEPTION-tagged cases are only review candidates.",
+    "refusalActions": {
+      "ANSWER": 153,
+      "ABSTAIN": 39,
+      "HUMAN_REVIEW": 8
+    }
+  },
+  {
+    "adjacent": "off",
+    "split": "dev",
+    "mode": "hybrid",
+    "total": 200,
+    "automaticPass": 188,
+    "semanticJudgePass": 192,
+    "rawCompleteAt10": 185,
+    "completeDelivered": 185,
+    "goldReviewRequired": 0,
+    "answerStatuses": {
+      "SUCCESS": 200
+    },
+    "judgeStatuses": {
+      "SUCCESS": 200
+    },
+    "failureReasons": {
+      "action_mismatch": 4,
+      "claims_not_satisfied": 5,
+      "unsupported_claims": 3
+    },
+    "usage": {
+      "prompt_tokens": 635871,
+      "completion_tokens": 217780,
+      "total_tokens": 853651
+    },
+    "retrievalLatencyMs": {
+      "p50": 344.7688,
+      "p95": 394.1645
+    },
+    "expansionOutcomes": {
+      "DISABLED": 200
+    },
+    "neighborWarnings": {},
+    "cumulativeCallLatencySeconds": {
+      "answer": 519.407,
+      "judge": 862.499
+    },
+    "exceptionTaggedCases": 21,
+    "exceptionTaggedFailedClaimsCases": [],
+    "exceptionOmissionMetric": "Not independently adjudicated; failed claims in EXCEPTION-tagged cases are only review candidates.",
+    "refusalActions": {
+      "ANSWER": 152,
+      "ABSTAIN": 40,
+      "HUMAN_REVIEW": 8
+    }
+  },
+  {
+    "adjacent": "off",
+    "split": "dev",
+    "mode": "hybrid-expansion",
+    "total": 200,
+    "automaticPass": 186,
+    "semanticJudgePass": 189,
+    "rawCompleteAt10": 185,
+    "completeDelivered": 185,
+    "goldReviewRequired": 2,
+    "answerStatuses": {
+      "SUCCESS": 200
+    },
+    "judgeStatuses": {
+      "SUCCESS": 200
+    },
+    "failureReasons": {
+      "action_mismatch": 3,
+      "unsupported_claims": 6,
+      "claims_not_satisfied": 5,
+      "gold_review_required": 2
+    },
+    "usage": {
+      "prompt_tokens": 635454,
+      "completion_tokens": 228513,
+      "total_tokens": 863967
+    },
+    "retrievalLatencyMs": {
+      "p50": 682.1181,
+      "p95": 718.1736
+    },
+    "expansionOutcomes": {
+      "FUSED": 192,
+      "AUXILIARY_REJECTED_CONDITIONS_TOPIC_V1": 8
+    },
+    "neighborWarnings": {},
+    "cumulativeCallLatencySeconds": {
+      "answer": 531.281,
+      "judge": 909.077
+    },
+    "exceptionTaggedCases": 21,
+    "exceptionTaggedFailedClaimsCases": [],
+    "exceptionOmissionMetric": "Not independently adjudicated; failed claims in EXCEPTION-tagged cases are only review candidates.",
+    "refusalActions": {
+      "ANSWER": 153,
+      "ABSTAIN": 38,
+      "HUMAN_REVIEW": 9
+    }
+  },
+  {
+    "adjacent": "off",
+    "split": "calibration",
+    "mode": "keyword",
+    "total": 80,
+    "automaticPass": 71,
+    "semanticJudgePass": 74,
+    "rawCompleteAt10": 72,
+    "completeDelivered": 72,
+    "goldReviewRequired": 0,
+    "answerStatuses": {
+      "SUCCESS": 80
+    },
+    "judgeStatuses": {
+      "SUCCESS": 80
+    },
+    "failureReasons": {
+      "action_mismatch": 7,
+      "claims_not_satisfied": 4,
+      "unsupported_claims": 3
+    },
+    "usage": {
+      "prompt_tokens": 251689,
+      "completion_tokens": 96391,
+      "total_tokens": 348080
+    },
+    "retrievalLatencyMs": {
+      "p50": 132.2094,
+      "p95": 144.1289
+    },
+    "expansionOutcomes": {
+      "DISABLED": 80
+    },
+    "neighborWarnings": {},
+    "cumulativeCallLatencySeconds": {
+      "answer": 192.626,
+      "judge": 367.843
+    },
+    "exceptionTaggedCases": 6,
+    "exceptionTaggedFailedClaimsCases": [],
+    "exceptionOmissionMetric": "Not independently adjudicated; failed claims in EXCEPTION-tagged cases are only review candidates.",
+    "refusalActions": {
+      "ABSTAIN": 20,
+      "ANSWER": 57,
+      "HUMAN_REVIEW": 3
+    }
+  },
+  {
+    "adjacent": "off",
+    "split": "calibration",
+    "mode": "vector",
+    "total": 80,
+    "automaticPass": 71,
+    "semanticJudgePass": 72,
+    "rawCompleteAt10": 56,
+    "completeDelivered": 56,
+    "goldReviewRequired": 1,
+    "answerStatuses": {
+      "SUCCESS": 80
+    },
+    "judgeStatuses": {
+      "SUCCESS": 79,
+      "BUDGET_EXHAUSTED": 1
+    },
+    "failureReasons": {
+      "claims_not_satisfied": 5,
+      "action_mismatch": 4,
+      "judge:BUDGET_EXHAUSTED": 1,
+      "unsupported_claims": 3,
+      "gold_review_required": 1
+    },
+    "usage": {
+      "prompt_tokens": 249357,
+      "completion_tokens": 109212,
+      "total_tokens": 358569
+    },
+    "retrievalLatencyMs": {
+      "p50": 210.757,
+      "p95": 227.0936
+    },
+    "expansionOutcomes": {
+      "DISABLED": 80
+    },
+    "neighborWarnings": {},
+    "cumulativeCallLatencySeconds": {
+      "answer": 192.812,
+      "judge": 483.939
+    },
+    "exceptionTaggedCases": 6,
+    "exceptionTaggedFailedClaimsCases": [],
+    "exceptionOmissionMetric": "Not independently adjudicated; failed claims in EXCEPTION-tagged cases are only review candidates.",
+    "refusalActions": {
+      "ANSWER": 58,
+      "ABSTAIN": 18,
+      "HUMAN_REVIEW": 4
+    }
+  },
+  {
+    "adjacent": "off",
+    "split": "calibration",
+    "mode": "hybrid",
+    "total": 80,
+    "automaticPass": 69,
+    "semanticJudgePass": 73,
+    "rawCompleteAt10": 73,
+    "completeDelivered": 73,
+    "goldReviewRequired": 0,
+    "answerStatuses": {
+      "SUCCESS": 80
+    },
+    "judgeStatuses": {
+      "SUCCESS": 79,
+      "INVALID_OUTPUT": 1
+    },
+    "failureReasons": {
+      "action_mismatch": 7,
+      "claims_not_satisfied": 3,
+      "judge:INVALID_OUTPUT": 1,
+      "unsupported_claims": 3
+    },
+    "usage": {
+      "prompt_tokens": 252861,
+      "completion_tokens": 106621,
+      "total_tokens": 359482
+    },
+    "retrievalLatencyMs": {
+      "p50": 344.2358,
+      "p95": 371.2028
+    },
+    "expansionOutcomes": {
+      "DISABLED": 80
+    },
+    "neighborWarnings": {},
+    "cumulativeCallLatencySeconds": {
+      "answer": 206.095,
+      "judge": 339.234
+    },
+    "exceptionTaggedCases": 6,
+    "exceptionTaggedFailedClaimsCases": [],
+    "exceptionOmissionMetric": "Not independently adjudicated; failed claims in EXCEPTION-tagged cases are only review candidates.",
+    "refusalActions": {
+      "ANSWER": 60,
+      "ABSTAIN": 18,
+      "HUMAN_REVIEW": 2
+    }
+  },
+  {
+    "adjacent": "off",
+    "split": "calibration",
+    "mode": "hybrid-expansion",
+    "total": 80,
+    "automaticPass": 73,
+    "semanticJudgePass": 76,
+    "rawCompleteAt10": 74,
+    "completeDelivered": 74,
+    "goldReviewRequired": 0,
+    "answerStatuses": {
+      "SUCCESS": 80
+    },
+    "judgeStatuses": {
+      "SUCCESS": 80
+    },
+    "failureReasons": {
+      "action_mismatch": 5,
+      "claims_not_satisfied": 3,
+      "unsupported_claims": 2
+    },
+    "usage": {
+      "prompt_tokens": 252682,
+      "completion_tokens": 99001,
+      "total_tokens": 351683
+    },
+    "retrievalLatencyMs": {
+      "p50": 681.9796,
+      "p95": 760.8045
+    },
+    "expansionOutcomes": {
+      "FUSED": 74,
+      "NO_AUXILIARY": 1,
+      "AUXILIARY_REJECTED_CONDITIONS_TOPIC_V1": 5
+    },
+    "neighborWarnings": {},
+    "cumulativeCallLatencySeconds": {
+      "answer": 193.377,
+      "judge": 294.937
+    },
+    "exceptionTaggedCases": 6,
+    "exceptionTaggedFailedClaimsCases": [],
+    "exceptionOmissionMetric": "Not independently adjudicated; failed claims in EXCEPTION-tagged cases are only review candidates.",
+    "refusalActions": {
+      "ANSWER": 58,
+      "ABSTAIN": 19,
+      "HUMAN_REVIEW": 3
+    }
+  },
+  {
+    "adjacent": "on",
+    "split": "dev",
+    "mode": "keyword",
+    "total": 200,
+    "automaticPass": 192,
+    "semanticJudgePass": 192,
+    "rawCompleteAt10": 177,
+    "completeDelivered": 191,
+    "goldReviewRequired": 1,
+    "answerStatuses": {
+      "SUCCESS": 200
+    },
+    "judgeStatuses": {
+      "SUCCESS": 200
+    },
+    "failureReasons": {
+      "action_mismatch": 2,
+      "claims_not_satisfied": 5,
+      "unsupported_claims": 3,
+      "gold_review_required": 1
+    },
+    "usage": {
+      "prompt_tokens": 1563918,
+      "completion_tokens": 240649,
+      "total_tokens": 1804567
+    },
+    "retrievalLatencyMs": {
+      "p50": 1189.5484,
+      "p95": 1299.0512
+    },
+    "expansionOutcomes": {
+      "DISABLED": 200
+    },
+    "neighborWarnings": {
+      "ADJACENT_V1: automatic +/-1 original chunk; if adjacent is a heading include one following body chunk (max +/-2); shared ranges deduplicated; distant exceptions may be absent": 199,
+      "ADJACENT_BUDGET_OMITTED_GROUPS=1": 32,
+      "ADJACENT_BUDGET_OMITTED_GROUPS=2": 4
+    },
+    "cumulativeCallLatencySeconds": {
+      "answer": 483.095,
+      "judge": 856.25
+    },
+    "exceptionTaggedCases": 21,
+    "exceptionTaggedFailedClaimsCases": [],
+    "exceptionOmissionMetric": "Not independently adjudicated; failed claims in EXCEPTION-tagged cases are only review candidates.",
+    "refusalActions": {
+      "ANSWER": 154,
+      "ABSTAIN": 37,
+      "HUMAN_REVIEW": 9
+    }
+  },
+  {
+    "adjacent": "on",
+    "split": "dev",
+    "mode": "vector",
+    "total": 200,
+    "automaticPass": 191,
+    "semanticJudgePass": 193,
+    "rawCompleteAt10": 155,
+    "completeDelivered": 197,
+    "goldReviewRequired": 0,
+    "answerStatuses": {
+      "SUCCESS": 200
+    },
+    "judgeStatuses": {
+      "SUCCESS": 199,
+      "BUDGET_EXHAUSTED": 1
+    },
+    "failureReasons": {
+      "action_mismatch": 3,
+      "unsupported_claims": 4,
+      "claims_not_satisfied": 2,
+      "judge:BUDGET_EXHAUSTED": 1
+    },
+    "usage": {
+      "prompt_tokens": 1310577,
+      "completion_tokens": 254997,
+      "total_tokens": 1565574
+    },
+    "retrievalLatencyMs": {
+      "p50": 1270.9794,
+      "p95": 1388.2102
+    },
+    "expansionOutcomes": {
+      "DISABLED": 200
+    },
+    "neighborWarnings": {
+      "ADJACENT_V1: automatic +/-1 original chunk; if adjacent is a heading include one following body chunk (max +/-2); shared ranges deduplicated; distant exceptions may be absent": 200,
+      "ADJACENT_BUDGET_OMITTED_GROUPS=1": 2
+    },
+    "cumulativeCallLatencySeconds": {
+      "answer": 524.923,
+      "judge": 852.047
+    },
+    "exceptionTaggedCases": 21,
+    "exceptionTaggedFailedClaimsCases": [],
+    "exceptionOmissionMetric": "Not independently adjudicated; failed claims in EXCEPTION-tagged cases are only review candidates.",
+    "refusalActions": {
+      "ANSWER": 155,
+      "ABSTAIN": 37,
+      "HUMAN_REVIEW": 8
+    }
+  },
+  {
+    "adjacent": "on",
+    "split": "dev",
+    "mode": "hybrid",
+    "total": 200,
+    "automaticPass": 190,
+    "semanticJudgePass": 193,
+    "rawCompleteAt10": 185,
+    "completeDelivered": 197,
+    "goldReviewRequired": 1,
+    "answerStatuses": {
+      "SUCCESS": 200
+    },
+    "judgeStatuses": {
+      "SUCCESS": 200
+    },
+    "failureReasons": {
+      "unsupported_claims": 6,
+      "action_mismatch": 3,
+      "gold_review_required": 1,
+      "claims_not_satisfied": 1
+    },
+    "usage": {
+      "prompt_tokens": 1426710,
+      "completion_tokens": 252131,
+      "total_tokens": 1678841
+    },
+    "retrievalLatencyMs": {
+      "p50": 1390.8073,
+      "p95": 1447.1841
+    },
+    "expansionOutcomes": {
+      "DISABLED": 200
+    },
+    "neighborWarnings": {
+      "ADJACENT_V1: automatic +/-1 original chunk; if adjacent is a heading include one following body chunk (max +/-2); shared ranges deduplicated; distant exceptions may be absent": 200,
+      "ADJACENT_BUDGET_OMITTED_GROUPS=1": 8
+    },
+    "cumulativeCallLatencySeconds": {
+      "answer": 542.343,
+      "judge": 840.28
+    },
+    "exceptionTaggedCases": 21,
+    "exceptionTaggedFailedClaimsCases": [],
+    "exceptionOmissionMetric": "Not independently adjudicated; failed claims in EXCEPTION-tagged cases are only review candidates.",
+    "refusalActions": {
+      "ANSWER": 154,
+      "ABSTAIN": 37,
+      "HUMAN_REVIEW": 9
+    }
+  },
+  {
+    "adjacent": "on",
+    "split": "dev",
+    "mode": "hybrid-expansion",
+    "total": 200,
+    "automaticPass": 192,
+    "semanticJudgePass": 192,
+    "rawCompleteAt10": 185,
+    "completeDelivered": 198,
+    "goldReviewRequired": 1,
+    "answerStatuses": {
+      "SUCCESS": 200
+    },
+    "judgeStatuses": {
+      "SUCCESS": 200
+    },
+    "failureReasons": {
+      "unsupported_claims": 5,
+      "claims_not_satisfied": 4,
+      "gold_review_required": 1
+    },
+    "usage": {
+      "prompt_tokens": 1412333,
+      "completion_tokens": 261502,
+      "total_tokens": 1673835
+    },
+    "retrievalLatencyMs": {
+      "p50": 1718.1745,
+      "p95": 1805.1808
+    },
+    "expansionOutcomes": {
+      "FUSED": 192,
+      "AUXILIARY_REJECTED_CONDITIONS_TOPIC_V1": 8
+    },
+    "neighborWarnings": {
+      "ADJACENT_V1: automatic +/-1 original chunk; if adjacent is a heading include one following body chunk (max +/-2); shared ranges deduplicated; distant exceptions may be absent": 200,
+      "ADJACENT_BUDGET_OMITTED_GROUPS=1": 4
+    },
+    "cumulativeCallLatencySeconds": {
+      "answer": 544.266,
+      "judge": 846.499
+    },
+    "exceptionTaggedCases": 21,
+    "exceptionTaggedFailedClaimsCases": [],
+    "exceptionOmissionMetric": "Not independently adjudicated; failed claims in EXCEPTION-tagged cases are only review candidates.",
+    "refusalActions": {
+      "ANSWER": 154,
+      "ABSTAIN": 36,
+      "HUMAN_REVIEW": 10
+    }
+  },
+  {
+    "adjacent": "on",
+    "split": "calibration",
+    "mode": "keyword",
+    "total": 80,
+    "automaticPass": 76,
+    "semanticJudgePass": 78,
+    "rawCompleteAt10": 72,
+    "completeDelivered": 77,
+    "goldReviewRequired": 0,
+    "answerStatuses": {
+      "SUCCESS": 80
+    },
+    "judgeStatuses": {
+      "SUCCESS": 80
+    },
+    "failureReasons": {
+      "action_mismatch": 4,
+      "claims_not_satisfied": 2
+    },
+    "usage": {
+      "prompt_tokens": 634120,
+      "completion_tokens": 97702,
+      "total_tokens": 731822
+    },
+    "retrievalLatencyMs": {
+      "p50": 1186.444,
+      "p95": 1275.9458
+    },
+    "expansionOutcomes": {
+      "DISABLED": 80
+    },
+    "neighborWarnings": {
+      "ADJACENT_V1: automatic +/-1 original chunk; if adjacent is a heading include one following body chunk (max +/-2); shared ranges deduplicated; distant exceptions may be absent": 80,
+      "ADJACENT_BUDGET_OMITTED_GROUPS=2": 4,
+      "ADJACENT_BUDGET_OMITTED_GROUPS=1": 17
+    },
+    "cumulativeCallLatencySeconds": {
+      "answer": 194.373,
+      "judge": 323.765
+    },
+    "exceptionTaggedCases": 6,
+    "exceptionTaggedFailedClaimsCases": [],
+    "exceptionOmissionMetric": "Not independently adjudicated; failed claims in EXCEPTION-tagged cases are only review candidates.",
+    "refusalActions": {
+      "ABSTAIN": 19,
+      "ANSWER": 58,
+      "HUMAN_REVIEW": 3
+    }
+  },
+  {
+    "adjacent": "on",
+    "split": "calibration",
+    "mode": "vector",
+    "total": 80,
+    "automaticPass": 71,
+    "semanticJudgePass": 76,
+    "rawCompleteAt10": 56,
+    "completeDelivered": 78,
+    "goldReviewRequired": 0,
+    "answerStatuses": {
+      "SUCCESS": 80
+    },
+    "judgeStatuses": {
+      "SUCCESS": 80
+    },
+    "failureReasons": {
+      "action_mismatch": 6,
+      "claims_not_satisfied": 2,
+      "unsupported_claims": 3
+    },
+    "usage": {
+      "prompt_tokens": 531375,
+      "completion_tokens": 114930,
+      "total_tokens": 646305
+    },
+    "retrievalLatencyMs": {
+      "p50": 1266.3489,
+      "p95": 1320.879
+    },
+    "expansionOutcomes": {
+      "DISABLED": 80
+    },
+    "neighborWarnings": {
+      "ADJACENT_V1: automatic +/-1 original chunk; if adjacent is a heading include one following body chunk (max +/-2); shared ranges deduplicated; distant exceptions may be absent": 80,
+      "ADJACENT_BUDGET_OMITTED_GROUPS=1": 2
+    },
+    "cumulativeCallLatencySeconds": {
+      "answer": 232.579,
+      "judge": 365.5
+    },
+    "exceptionTaggedCases": 6,
+    "exceptionTaggedFailedClaimsCases": [],
+    "exceptionOmissionMetric": "Not independently adjudicated; failed claims in EXCEPTION-tagged cases are only review candidates.",
+    "refusalActions": {
+      "ANSWER": 57,
+      "ABSTAIN": 18,
+      "HUMAN_REVIEW": 5
+    }
+  },
+  {
+    "adjacent": "on",
+    "split": "calibration",
+    "mode": "hybrid",
+    "total": 80,
+    "automaticPass": 73,
+    "semanticJudgePass": 75,
+    "rawCompleteAt10": 73,
+    "completeDelivered": 80,
+    "goldReviewRequired": 0,
+    "answerStatuses": {
+      "SUCCESS": 80
+    },
+    "judgeStatuses": {
+      "SUCCESS": 79,
+      "BUDGET_EXHAUSTED": 1
+    },
+    "failureReasons": {
+      "action_mismatch": 4,
+      "judge:BUDGET_EXHAUSTED": 1,
+      "unsupported_claims": 3,
+      "claims_not_satisfied": 1
+    },
+    "usage": {
+      "prompt_tokens": 573622,
+      "completion_tokens": 118652,
+      "total_tokens": 692274
+    },
+    "retrievalLatencyMs": {
+      "p50": 1399.9284,
+      "p95": 1498.8862
+    },
+    "expansionOutcomes": {
+      "DISABLED": 80
+    },
+    "neighborWarnings": {
+      "ADJACENT_V1: automatic +/-1 original chunk; if adjacent is a heading include one following body chunk (max +/-2); shared ranges deduplicated; distant exceptions may be absent": 80,
+      "ADJACENT_BUDGET_OMITTED_GROUPS=1": 1
+    },
+    "cumulativeCallLatencySeconds": {
+      "answer": 236.827,
+      "judge": 412.469
+    },
+    "exceptionTaggedCases": 6,
+    "exceptionTaggedFailedClaimsCases": [],
+    "exceptionOmissionMetric": "Not independently adjudicated; failed claims in EXCEPTION-tagged cases are only review candidates.",
+    "refusalActions": {
+      "ANSWER": 59,
+      "ABSTAIN": 16,
+      "HUMAN_REVIEW": 5
+    }
+  },
+  {
+    "adjacent": "on",
+    "split": "calibration",
+    "mode": "hybrid-expansion",
+    "total": 80,
+    "automaticPass": 74,
+    "semanticJudgePass": 77,
+    "rawCompleteAt10": 74,
+    "completeDelivered": 80,
+    "goldReviewRequired": 0,
+    "answerStatuses": {
+      "SUCCESS": 79,
+      "BUDGET_EXHAUSTED": 1
+    },
+    "judgeStatuses": {
+      "SUCCESS": 78,
+      "NOT_RUN": 1,
+      "BUDGET_EXHAUSTED": 1
+    },
+    "failureReasons": {
+      "action_mismatch": 5,
+      "unsupported_claims": 1,
+      "answer:BUDGET_EXHAUSTED": 1,
+      "judge:BUDGET_EXHAUSTED": 1
+    },
+    "usage": {
+      "prompt_tokens": 562090,
+      "completion_tokens": 119457,
+      "total_tokens": 681547
+    },
+    "retrievalLatencyMs": {
+      "p50": 1718.1081,
+      "p95": 1785.1093
+    },
+    "expansionOutcomes": {
+      "FUSED": 74,
+      "NO_AUXILIARY": 1,
+      "AUXILIARY_REJECTED_CONDITIONS_TOPIC_V1": 5
+    },
+    "neighborWarnings": {
+      "ADJACENT_V1: automatic +/-1 original chunk; if adjacent is a heading include one following body chunk (max +/-2); shared ranges deduplicated; distant exceptions may be absent": 80,
+      "ADJACENT_BUDGET_OMITTED_GROUPS=1": 1
+    },
+    "cumulativeCallLatencySeconds": {
+      "answer": 238.827,
+      "judge": 403.189
+    },
+    "exceptionTaggedCases": 6,
+    "exceptionTaggedFailedClaimsCases": [],
+    "exceptionOmissionMetric": "Not independently adjudicated; failed claims in EXCEPTION-tagged cases are only review candidates.",
+    "refusalActions": {
+      "ANSWER": 55,
+      "ABSTAIN": 19,
+      "HUMAN_REVIEW": 5,
+      "null": 1
+    }
+  }
+]

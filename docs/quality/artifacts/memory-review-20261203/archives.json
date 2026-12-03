@@ -1,0 +1,51 @@
+[
+  {
+    "file": "memory-neighbors-off-preflight-001.tar.gz",
+    "bytes": 9759013,
+    "sha256": "616c5eeee39fb6aacaf16e8ace2b83813fac1e5a6b61047e7e447b956776b25c",
+    "originalHashesVerified": 55,
+    "payloadFilesVerified": 56
+  },
+  {
+    "file": "memory-neighbors-on-preflight-001.tar.gz",
+    "bytes": 11636517,
+    "sha256": "2217e140cfa874ef4f0f697c312535dc078cefc1b8605cdbc41724e3dc8676fc",
+    "originalHashesVerified": 55,
+    "payloadFilesVerified": 56
+  },
+  {
+    "file": "memory-neighbors-off-live-001.tar.gz",
+    "bytes": 10386770,
+    "sha256": "4424b09ecf9be867db89fd7d3277cb7176dd9ebcaabb1f6fd5b30f7979c244cb",
+    "originalHashesVerified": 103,
+    "payloadFilesVerified": 104
+  },
+  {
+    "file": "memory-neighbors-on-live-001.tar.gz",
+    "bytes": 12561021,
+    "sha256": "b24b926c4f64dbf62a185686cf35f3452aedf46609c8ede019dcc5bf5d8a199e",
+    "originalHashesVerified": 103,
+    "payloadFilesVerified": 104
+  },
+  {
+    "file": "memory-a-dev-preflight-001.tar.gz",
+    "bytes": 1424,
+    "sha256": "c6a6f3d243aa363d76525fa3a3e742db99c5b742673d4144d11b89cef9e0f907",
+    "originalHashesVerified": 0,
+    "payloadFilesVerified": 1
+  },
+  {
+    "file": "memory-a-dev-smoke-001.tar.gz",
+    "bytes": 33121,
+    "sha256": "433afc1836a07670731efbb908613c21f6e83fedbc1ed89345fb33c31246a012",
+    "originalHashesVerified": 0,
+    "payloadFilesVerified": 4
+  },
+  {
+    "file": "memory-a-dev-live-001.tar.gz",
+    "bytes": 1016704,
+    "sha256": "3e3def21035ceeb7f0d2e6eca996a0f662a31552fb979d12a4574320879d32ba",
+    "originalHashesVerified": 0,
+    "payloadFilesVerified": 4
+  }
+]

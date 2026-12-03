@@ -15,3 +15,4 @@ scripts/rag400/business-questions-v3.txt text eol=lf
 # Preserve exact bytes for memory evaluation evidence.
 docs/quality/artifacts/memory-neighbors-calibration-20261203/** -text whitespace=cr-at-eol
 docs/quality/artifacts/memory-v2-tests-20261203.json -text whitespace=cr-at-eol
+docs/quality/artifacts/memory-review-20261203/** -text whitespace=cr-at-eol
