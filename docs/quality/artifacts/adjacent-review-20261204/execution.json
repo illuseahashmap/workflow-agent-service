@@ -1,0 +1,162 @@
+{
+  "sourceCommit": "2458669521041d7c248da442c97138b834c5e3a9",
+  "timezone": "Asia/Shanghai",
+  "steps": [
+    {
+      "name": "dependencies",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\python\\Scripts\\uv.exe",
+        "sync",
+        "--project",
+        "agent-runtime-langgraph",
+        "--frozen"
+      ],
+      "startedAt": "2026-12-04T17:04:16.565399+08:00",
+      "exitCode": 0,
+      "finishedAt": "2026-12-04T17:04:16.864215+08:00"
+    },
+    {
+      "name": "tool-tests",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\evaluation-v2-env\\Scripts\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/adjacent-evaluation",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "startedAt": "2026-12-04T17:04:16.864215+08:00",
+      "exitCode": 0,
+      "finishedAt": "2026-12-04T17:04:17.482872+08:00"
+    },
+    {
+      "name": "preflight",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\evaluation-v2-env\\Scripts\\python.exe",
+        "scripts/adjacent-evaluation/compare.py",
+        "--context-tokens",
+        "1000000",
+        "--output-tokens",
+        "4096",
+        "--total-tokens",
+        "131072",
+        "--max-calls",
+        "4",
+        "--direct-bytes",
+        "4096",
+        "--page-chars",
+        "1024",
+        "--max-pages",
+        "32",
+        "--repeats",
+        "3",
+        "--output",
+        "../adjacent-followup-preflight-002"
+      ],
+      "startedAt": "2026-12-04T17:04:17.483872+08:00",
+      "exitCode": 0,
+      "finishedAt": "2026-12-04T17:04:17.707502+08:00"
+    },
+    {
+      "name": "observe",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\evaluation-v2-env\\Scripts\\python.exe",
+        "scripts/adjacent-evaluation/compare.py",
+        "--context-tokens",
+        "1000000",
+        "--output-tokens",
+        "4096",
+        "--total-tokens",
+        "131072",
+        "--max-calls",
+        "4",
+        "--direct-bytes",
+        "4096",
+        "--page-chars",
+        "1024",
+        "--max-pages",
+        "32",
+        "--repeats",
+        "3",
+        "--output",
+        "../adjacent-followup-observe-001",
+        "--relation-mode",
+        "observe",
+        "--config",
+        "../config/answer.json",
+        "--judge-config",
+        "../config/judge.json",
+        "--live"
+      ],
+      "startedAt": "2026-12-04T17:04:17.708495+08:00",
+      "exitCode": 0,
+      "finishedAt": "2026-12-04T17:16:07.989027+08:00"
+    },
+    {
+      "name": "apply",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\evaluation-v2-env\\Scripts\\python.exe",
+        "scripts/adjacent-evaluation/compare.py",
+        "--output",
+        "../adjacent-followup-apply-001",
+        "--context-tokens",
+        "1000000",
+        "--output-tokens",
+        "4096",
+        "--total-tokens",
+        "131072",
+        "--max-calls",
+        "4",
+        "--direct-bytes",
+        "4096",
+        "--page-chars",
+        "1024",
+        "--max-pages",
+        "32",
+        "--repeats",
+        "3",
+        "--relation-mode",
+        "apply",
+        "--config",
+        "../config/answer.json",
+        "--judge-config",
+        "../config/judge.json",
+        "--live"
+      ],
+      "startedAt": "2026-12-04T17:16:54.629355+08:00",
+      "exitCode": 0,
+      "finishedAt": "2026-12-04T17:29:10.344106+08:00"
+    }
+  ],
+  "modelLimits": {
+    "answer": {
+      "model": "deepseek/deepseek-v4-flash",
+      "baseUrl": "https://sigen-api.sigenergy.com/v1",
+      "gatewayReported": {
+        "max_input_tokens": 1000000,
+        "max_output_tokens": 393216,
+        "max_tokens": 393216
+      }
+    },
+    "judge": {
+      "model": "deepseek/deepseek-v4-flash",
+      "baseUrl": "https://sigen-api.sigenergy.com/v1",
+      "gatewayReported": {
+        "max_input_tokens": 1000000,
+        "max_output_tokens": 393216,
+        "max_tokens": 393216
+      }
+    }
+  },
+  "productionE2E": "NOT_RUN",
+  "observeFilterEnablement": "NOT_AUTHORIZED_BY_DIAGNOSTIC",
+  "apply": "COMPLETED",
+  "completedObserve": true,
+  "observeReview": {
+    "requiredWrongDeletionSuggestions": 0,
+    "note": "Reviewed failed readback rows and proposed omissions: suggestions were background IDs only; no known critical deletion. Output-limit failures retain evidence. Proceed with separate experimental apply batch, not production filtering."
+  }
+}
