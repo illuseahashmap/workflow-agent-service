@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "status": "DRAFT_AUTHORED_EXPOSED_BOUNDARY_FIXTURE_NOT_BLIND",
+  "sourceSha256": "60e70b29ceb42c097176d27d8cf566733e2190abcd6959bbe20f946592610107",
+  "goldSha256": "3282a316b0578434492d9074695e2fee1372328b94ea5093cf2a4926dfad6069",
+  "retrievalOrigin": "Frozen authored seed + neighbor groups; NOT a new retrieval-quality measurement",
+  "independentHumanReview": false,
+  "caseCount": 10,
+  "embeddingCalls": 0
+}

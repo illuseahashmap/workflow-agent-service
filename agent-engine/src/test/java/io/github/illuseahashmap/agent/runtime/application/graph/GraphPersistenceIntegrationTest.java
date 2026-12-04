@@ -68,6 +68,10 @@ import java.util.function.IntFunction;
  */
 class GraphPersistenceIntegrationTest {
     private static PostgreSQLContainer<?> postgres;
+    private io.github.illuseahashmap.agent.runtime.application.port.GraphExternalEvidencePort
+            externalEvidence =
+                    io.github.illuseahashmap.agent.runtime.application.port
+                            .GraphExternalEvidencePort.NONE;
 
     @BeforeAll
     static void startDatabase() {
@@ -1041,7 +1045,7 @@ class GraphPersistenceIntegrationTest {
                 .isZero();
         db.execute(
                 "CREATE TABLE IF NOT EXISTS agent_run_operation(tenant_code TEXT,agent_run_id"
-                    + " BIGINT,operation_type TEXT,reason TEXT,created_at TIMESTAMPTZ)");
+                        + " BIGINT,operation_type TEXT,reason TEXT,created_at TIMESTAMPTZ)");
         var query =
                 new io.github.illuseahashmap.agent.runtime.infrastructure.persistence
                         .JdbcGraphRunTraceQuery(named);
@@ -5770,8 +5774,68 @@ class GraphPersistenceIntegrationTest {
                     "\"type\":\"object\"",
                     "\"type\":\"object\",\"x-graph-memory\":{\"version\":1,\"inline_characters\":256,\"summary_characters\":512}");
 
-    @Test
-    void memoryV2SearchPageReplayAndIndependentValidationBudget() throws Exception {
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+    void memoryV2SearchPageReplayAndIndependentValidationBudget(boolean useExternal)
+            throws Exception {
+        var deliveries = new AtomicInteger();
+        if (useExternal) {
+            externalEvidence =
+                    new io.github.illuseahashmap.agent.runtime.application.port
+                            .GraphExternalEvidencePort() {
+                        @Override
+                        public Map<String, Object> navigation(
+                                io.github.illuseahashmap.agent.runtime.application.port
+                                                .GraphCognitionPort.ToolFact
+                                        fact) {
+                            return Map.of(
+                                    "source",
+                                    fact.receiptRef(),
+                                    "pointer",
+                                    "/detail",
+                                    "reason",
+                                    "EXTERNAL_UNREAD_TEST");
+                        }
+
+                        @Override
+                        public boolean supports(
+                                io.github.illuseahashmap.agent.runtime.application.port
+                                                .GraphCognitionPort.ToolFact
+                                        fact,
+                                String pointer) {
+                            return "/detail".equals(pointer);
+                        }
+
+                        @Override
+                        public RunMemoryContent.Page read(
+                                io.github.illuseahashmap.agent.runtime.application.port
+                                                .GraphRunAuthorityPort.AuthorizedRun
+                                        run,
+                                io.github.illuseahashmap.agent.runtime.application.port
+                                                .GraphCognitionPort.ToolFact
+                                        fact,
+                                GraphMemory.Action action) {
+                            return RunMemoryContent.page(
+                                    fact,
+                                    action.pointer(),
+                                    action.startCodePoint(),
+                                    action.pageCodePoints());
+                        }
+
+                        @Override
+                        public void delivered(
+                                io.github.illuseahashmap.agent.runtime.application.port
+                                                .GraphRunAuthorityPort.AuthorizedRun
+                                        run,
+                                io.github.illuseahashmap.agent.runtime.application.port
+                                                .GraphCognitionPort.ToolFact
+                                        fact,
+                                String operation,
+                                RunMemoryContent.Page page) {
+                            deliveries.incrementAndGet();
+                        }
+                    };
+        }
         var manifest = Files.createTempFile("graph-memory-manifest-", ".json");
         Files.write(
                 manifest,
@@ -5906,7 +5970,7 @@ class GraphPersistenceIntegrationTest {
             assertThat(
                             db.queryForObject(
                                     "SELECT count(*) FROM agent_graph_memory_operation WHERE"
-                                        + " operation_type='PAGE_READ'",
+                                            + " operation_type='PAGE_READ'",
                                     Integer.class))
                     .isEqualTo(2);
             var input = new ArrayList<>(refs);
@@ -5923,6 +5987,11 @@ class GraphPersistenceIntegrationTest {
                             claim,
                             new Invocation("VALIDATE", "validate:v2-memory", validateRefs, null));
             assertThat(validated.accepted()).isTrue();
+            assertThat(deliveries.get()).isEqualTo(useExternal ? 2 : 0);
+            if (useExternal) {
+                assertThat(lastModelInput.get()).contains("EXTERNAL_UNREAD_TEST");
+            }
+            assertThat(deliveries.get()).isEqualTo(useExternal ? 2 : 0);
             assertThat(
                             db.queryForObject(
                                     "SELECT count(*) FROM agent_graph_memory_delivery",
@@ -8324,7 +8393,7 @@ class GraphPersistenceIntegrationTest {
         return new GraphCognitionGateway(
                 new GraphToolGateway(executions, references, registry, codec),
                 executions,
-                new JdbcGraphCognitionStore(named, executions, codec),
+                new JdbcGraphCognitionStore(named, executions, codec, externalEvidence),
                 versions,
                 providers,
                 (tenant, id) -> {
@@ -8335,7 +8404,8 @@ class GraphPersistenceIntegrationTest {
                 schemas,
                 new CheckpointContextPolicy(budget),
                 mapper,
-                codec);
+                codec,
+                externalEvidence);
     }
 
     private Receipt invoke(GraphCognitionGateway gateway, Claim claim, Invocation request) {

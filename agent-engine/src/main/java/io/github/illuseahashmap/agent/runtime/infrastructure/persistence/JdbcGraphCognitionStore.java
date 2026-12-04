@@ -42,12 +42,26 @@ public final class JdbcGraphCognitionStore implements GraphCognitionPort {
             NamedParameterJdbcTemplate jdbc,
             JdbcGraphExecutionStore executions,
             GraphGatewayCodec codec) {
+        this(
+                jdbc,
+                executions,
+                codec,
+                io.github.illuseahashmap.agent.runtime.application.port.GraphExternalEvidencePort
+                        .NONE);
+    }
+
+    public JdbcGraphCognitionStore(
+            NamedParameterJdbcTemplate jdbc,
+            JdbcGraphExecutionStore executions,
+            GraphGatewayCodec codec,
+            io.github.illuseahashmap.agent.runtime.application.port.GraphExternalEvidencePort
+                    external) {
         executions.requireSameDataSource(jdbc);
         this.jdbc = jdbc;
         this.executions = executions;
         this.references = new JdbcGraphReferenceStore(jdbc, executions, codec);
         this.codec = codec;
-        this.v2 = new JdbcGraphV2CognitionStore(jdbc, executions, codec);
+        this.v2 = new JdbcGraphV2CognitionStore(jdbc, executions, codec, external);
     }
 
     @Override

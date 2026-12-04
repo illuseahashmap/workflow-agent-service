@@ -23,6 +23,94 @@ import java.util.Map;
 
 class KnowledgeSearchAgentToolTest {
     @Test
+    void partialSnapshotIsDeliveredWithRunBoundDirectoryAndReauthorizedWithoutLegacyTrace()
+            throws Exception {
+        var retrieval = mock(KnowledgeRetrievalUseCase.class);
+        var snapshots =
+                mock(
+                        io.github.illuseahashmap.knowledge.retrieval.application.port
+                                .RunEvidenceStorePort.class);
+        when(snapshots.available(any())).thenReturn(true);
+        var continuation =
+                new io.github.illuseahashmap.knowledge.retrieval.application.port
+                        .RunEvidenceStorePort.Continuation(
+                        "knowledge-snapshot:one",
+                        "a".repeat(64),
+                        "directory-cursor",
+                        1,
+                        1,
+                        true,
+                        "2026-12-11T00:00:00Z");
+        when(retrieval.searchForAgent(any(), eq("t"), eq(14L), eq("buyer")))
+                .thenAnswer(
+                        call -> {
+                            var request =
+                                    call.getArgument(
+                                            0,
+                                            io.github.illuseahashmap.knowledge.retrieval.domain
+                                                    .RetrievalRequest.class);
+                            assertThat(request.runEvidenceContext().runId()).isEqualTo(1);
+                            assertThat(request.runEvidenceContext().principalId())
+                                    .isEqualTo("buyer");
+                            return new io.github.illuseahashmap.knowledge.retrieval.domain
+                                            .RetrievalResult(
+                                            io.github.illuseahashmap.knowledge.retrieval.domain
+                                                    .RetrievalStatus.PARTIAL,
+                                            java.util.List.of(),
+                                            java.util.List.of(),
+                                            "trace",
+                                            "KEYWORD",
+                                            java.util.List.of("omitted"),
+                                            true)
+                                    .withContinuation(continuation);
+                        });
+        var beans = new org.springframework.beans.factory.support.DefaultListableBeanFactory();
+        beans.registerSingleton("retrieval", retrieval);
+        beans.registerSingleton("snapshots", snapshots);
+        var tool =
+                new KnowledgeSearchAgentTool(
+                        beans.getBeanProvider(KnowledgeRetrievalUseCase.class),
+                        new ObjectMapper(),
+                        beans.getBeanProvider(
+                                io.github.illuseahashmap.knowledge.retrieval.application.port
+                                        .RunEvidenceStorePort.class));
+        var output =
+                tool.execute(
+                                new AgentTool.Request(
+                                        "t",
+                                        Map.of("query", "service"),
+                                        Duration.ofSeconds(5),
+                                        "trace",
+                                        "step",
+                                        null,
+                                        1,
+                                        "tool:1",
+                                        14L,
+                                        "buyer"))
+                        .output();
+        assertThat(new ObjectMapper().readTree(output).path("status").asText())
+                .isEqualTo("PARTIAL");
+        assertThat(output).contains("/_continuation/knowledge-snapshot:one/directory");
+        tool.validateResultAccess(
+                new AgentTool.ResultAccessContext("t", 14L, "buyer", "[]", "[]", 1), output);
+        org.mockito.Mockito.verify(snapshots)
+                .validate(
+                        new io.github.illuseahashmap.knowledge.retrieval.application.port
+                                .RunEvidenceStorePort.Access("t", 1, 14, "buyer"),
+                        "knowledge-snapshot:one");
+        org.mockito.Mockito.verify(retrieval, org.mockito.Mockito.never())
+                .validateResultAccess(
+                        any(), org.mockito.ArgumentMatchers.anyLong(), any(), any(), any());
+        assertThatThrownBy(
+                        () ->
+                                tool.validateResultAccess(
+                                        new AgentTool.ResultAccessContext(
+                                                "t", 14L, "buyer", "[]", "[]"),
+                                        output))
+                .isInstanceOf(AgentExecutionException.class);
+    }
+
+    @Test
     void partialApplicabilityIsNotDeliveredToTheModelAsAnAnswer() {
         var retrieval = mock(KnowledgeRetrievalUseCase.class);
         when(retrieval.searchForAgent(any(), eq("t"), eq(14L), eq("buyer")))

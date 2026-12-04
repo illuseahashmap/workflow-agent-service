@@ -13,7 +13,50 @@ public record RetrievalResult(
         List<String> warnings,
         boolean abstained,
         List<List<EvidenceReference>> requiredEvidenceGroups,
-        Provenance provenance) {
+        Provenance provenance,
+        io.github.illuseahashmap.knowledge.retrieval.application.port.RunEvidenceStorePort
+                        .Continuation
+                continuation) {
+    public RetrievalResult(
+            RetrievalStatus status,
+            List<Evidence> evidence,
+            List<Citation> citations,
+            String trace,
+            String strategy,
+            List<String> warnings,
+            boolean abstained,
+            List<List<EvidenceReference>> requiredEvidenceGroups,
+            Provenance provenance) {
+        this(
+                status,
+                evidence,
+                citations,
+                trace,
+                strategy,
+                warnings,
+                abstained,
+                requiredEvidenceGroups,
+                provenance,
+                null);
+    }
+
+    public RetrievalResult withContinuation(
+            io.github.illuseahashmap.knowledge.retrieval.application.port.RunEvidenceStorePort
+                            .Continuation
+                    next) {
+        return new RetrievalResult(
+                status,
+                evidence,
+                citations,
+                retrievalTraceId,
+                strategy,
+                warnings,
+                abstained,
+                requiredEvidenceGroups,
+                provenance,
+                next);
+    }
+
     /** Original ranking and delivered slices are distinct; adjacency never creates a new rank. */
     public record Provenance(List<Seed> seeds, List<Delivery> deliveries) {
         public Provenance {
@@ -109,9 +152,15 @@ public record RetrievalResult(
                 citations,
                 retrievalTraceId,
                 strategy,
-                List.of("One or more required authorized evidence groups are missing"),
+                java.util.stream.Stream.concat(
+                                warnings.stream(),
+                                java.util.stream.Stream.of(
+                                        "One or more required authorized evidence groups are"
+                                                + " missing"))
+                        .toList(),
                 true,
                 requiredEvidenceGroups,
-                provenance);
+                provenance,
+                continuation);
     }
 }

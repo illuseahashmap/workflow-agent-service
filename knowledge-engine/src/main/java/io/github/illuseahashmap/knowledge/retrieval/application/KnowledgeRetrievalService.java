@@ -186,6 +186,13 @@ public final class KnowledgeRetrievalService implements KnowledgeRetrievalUseCas
     @Override
     public RetrievalResult searchForAgent(
             RetrievalRequest request, String tenantCode, long agentVersionId, String principalId) {
+        var runContext = request.runEvidenceContext();
+        if (runContext != null
+                && (runContext.agentVersionId() != agentVersionId
+                        || !Objects.equals(runContext.principalId(), principalId))) {
+            throw new IllegalArgumentException(
+                    "Run context must match the trusted Agent principal and version");
+        }
         if (agentVersionId < 1 || profileRepository == null) {
             throw new IllegalStateException("Published AgentVersion retrieval profile is required");
         }
@@ -226,7 +233,8 @@ public final class KnowledgeRetrievalService implements KnowledgeRetrievalUseCas
                                         == io.github.illuseahashmap.knowledge.retrieval.domain
                                                 .QueryExpansionPolicy.RRF_V1
                                 ? request.auxiliaryQueries()
-                                : java.util.List.of());
+                                : java.util.List.of(),
+                        request.runEvidenceContext());
         return search(
                 profiled,
                 tenantCode,
@@ -298,7 +306,14 @@ public final class KnowledgeRetrievalService implements KnowledgeRetrievalUseCas
         int evidenceCount;
         var expansionTrace =
                 io.github.illuseahashmap.knowledge.retrieval.domain.QueryExpansionTrace.disabled();
-        if (expansionPolicy
+        var resumed =
+                adjacentEvidence == null
+                        ? java.util.Optional.<RetrievalResult>empty()
+                        : adjacentEvidence.resume(tenantCode, authorizedRequest);
+        if (resumed.isPresent()) {
+            result = resumed.get();
+            evidenceCount = 0;
+        } else if (expansionPolicy
                 == io.github.illuseahashmap.knowledge.retrieval.domain.QueryExpansionPolicy
                         .RRF_V1) {
             var expanded =
@@ -340,7 +355,11 @@ public final class KnowledgeRetrievalService implements KnowledgeRetrievalUseCas
                         result.evidence().stream().map(evidence -> evidence.reference()).toList(),
                         java.time.Duration.ofNanos(System.nanoTime() - started).toMillis(),
                         authorizedRequest.indexBindings(),
-                        expansionTrace));
+                        expansionTrace,
+                        result.warnings().stream()
+                                .filter(warning -> warning.startsWith("NEIGHBOR_RELATION_V1 "))
+                                .findFirst()
+                                .orElse("")));
         return result;
     }
 

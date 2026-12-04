@@ -1,0 +1,319 @@
+{
+  "date": "2026-12-04",
+  "baseCommit": "bed69e7d7317fe48aaa4cad0f68dbb0536a5ef35",
+  "java": {
+    "tests": 334,
+    "suites": [
+      {
+        "suite": "RunEvidenceCanonicalTextTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "RetrievalRelationAuditTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "RunEvidenceSnapshotIntegrationTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "KnowledgeGraphEvidenceBridgeTest",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "KnowledgeSearchAgentToolTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "KnowledgeNeighborRelationTest",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "GraphMemoryTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "RunMemoryContentTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "GraphWorkingMemoryTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "MemoryContextAssemblerTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "MemoryContextLimitTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "JdbcGraphMemoryOperationsTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "ModelOutputBudgetTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "AdjacentEvidenceCoordinatesTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "AdjacentEvidenceIntegrationTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "GraphRouteTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "GraphToolGatewayTest",
+        "tests": 19,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "GraphLoopDetectorTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "GraphTaskContractTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "GraphPlanTest",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "GraphGatewayIntegrationTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "GraphPersistenceIntegrationTest",
+        "tests": 161,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "GraphPythonRecoveryIntegrationTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "AgentToolRegistryTest",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "AgentArchitectureTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "GraphCompletionFlowableIntegrationTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "GraphDualPurchaseFlowableIntegrationTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "AgentCompletionRecoveryServiceTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "AgentOutputMappingResolverTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "GraphHostConfigurationTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "GraphHostControllerTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "GraphCallRecoveryWorkerTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "governanceCoverage": [
+      {
+        "class": "GraphCognitionGateway",
+        "BRANCH": {
+          "covered": 239,
+          "missed": 63
+        },
+        "LINE": {
+          "covered": 519,
+          "missed": 29
+        }
+      },
+      {
+        "class": "JdbcGraphCallCapacityStore",
+        "BRANCH": {
+          "covered": 71,
+          "missed": 23
+        },
+        "LINE": {
+          "covered": 225,
+          "missed": 1
+        }
+      },
+      {
+        "class": "JdbcGraphCompletionStore",
+        "BRANCH": {
+          "covered": 37,
+          "missed": 9
+        },
+        "LINE": {
+          "covered": 108,
+          "missed": 9
+        }
+      },
+      {
+        "class": "JdbcGraphExecutionStore",
+        "BRANCH": {
+          "covered": 154,
+          "missed": 42
+        },
+        "LINE": {
+          "covered": 434,
+          "missed": 10
+        }
+      },
+      {
+        "class": "JdbcGraphReservationStore",
+        "BRANCH": {
+          "covered": 74,
+          "missed": 20
+        },
+        "LINE": {
+          "covered": 187,
+          "missed": 6
+        }
+      }
+    ]
+  },
+  "pythonRuntime": {
+    "passed": 118,
+    "deselected": 1
+  },
+  "javaPythonAcceptance": {
+    "passed": 1,
+    "deselected": 118,
+    "seconds": 366.32
+  },
+  "scriptTests": {
+    "adjacent": 14,
+    "pairedMemory": 11,
+    "rag": 57
+  },
+  "checks": {
+    "javaCompile": "PASS",
+    "javaConventions": "PASS",
+    "governanceCoverage": "PASS",
+    "ruff": "PASS",
+    "composeConfig": "PASS",
+    "stagedFixtureIdentity": "PASS"
+  },
+  "realModelCalls": 0,
+  "newEmbeddingCalls": 0,
+  "productionSemanticAccuracy": "NOT_MEASURED",
+  "database": "fresh disposable PostgreSQL test databases; no business data"
+}

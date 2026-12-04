@@ -38,11 +38,28 @@ final class JdbcGraphV2CognitionStore implements GraphCognitionPort {
     private final JdbcGraphExecutionStore executions;
     private final JdbcGraphReferenceStore references;
     private final GraphGatewayCodec codec;
+    private final io.github.illuseahashmap.agent.runtime.application.port.GraphExternalEvidencePort
+            external;
 
     JdbcGraphV2CognitionStore(
             NamedParameterJdbcTemplate jdbc,
             JdbcGraphExecutionStore executions,
             GraphGatewayCodec codec) {
+        this(
+                jdbc,
+                executions,
+                codec,
+                io.github.illuseahashmap.agent.runtime.application.port.GraphExternalEvidencePort
+                        .NONE);
+    }
+
+    JdbcGraphV2CognitionStore(
+            NamedParameterJdbcTemplate jdbc,
+            JdbcGraphExecutionStore executions,
+            GraphGatewayCodec codec,
+            io.github.illuseahashmap.agent.runtime.application.port.GraphExternalEvidencePort
+                    external) {
+        this.external = external;
         this.jdbc = jdbc;
         this.executions = executions;
         this.codec = codec;
@@ -369,14 +386,33 @@ final class JdbcGraphV2CognitionStore implements GraphCognitionPort {
                             ? executions.withCurrentRun(
                                     run, () -> operations.projections(run, history.tools()))
                             : java.util.Map.<String, String>of();
-            var computed = operations.compute(action, history.tools(), byteLimit, cache);
+            var source =
+                    history.tools().stream()
+                            .filter(f -> f.receiptRef().equals(action.reference()))
+                            .findFirst()
+                            .orElse(null);
+            boolean externalRead = source != null && external.supports(source, action.pointer());
+            var computed =
+                    externalRead
+                            ? computeExternal(run, source, action)
+                            : operations.compute(action, history.tools(), byteLimit, cache);
             return executions.withCurrentRun(
                     run,
                     () -> {
                         var current = historyLocked(run, request);
                         operations.intent(run, request, current.tools());
                         operations.saveProjections(run, current.tools(), computed.projections());
-                        return operations.publish(run, request, action, computed.result());
+                        var receipt = operations.publish(run, request, action, computed.result());
+                        if (externalRead
+                                && computed.result()
+                                        instanceof
+                                        io.github.illuseahashmap.agent.runtime.application.graph
+                                                        .RunMemoryContent.Page
+                                                page
+                                && operations.deliveredSuccessfully(run, request)) {
+                            external.delivered(run, source, request.operationId(), page);
+                        }
+                        return receipt;
                     });
         }
         return executions.withCurrentRun(
@@ -386,6 +422,25 @@ final class JdbcGraphV2CognitionStore implements GraphCognitionPort {
                     return new JdbcGraphMemoryStore(jdbc, codec)
                             .readResult(run, request, history.tools());
                 });
+    }
+
+    private JdbcGraphMemoryOperations.Computation computeExternal(
+            AuthorizedRun run, ToolFact source, GraphMemory.Action action) {
+        try {
+            return new JdbcGraphMemoryOperations.Computation(
+                    external.read(run, source, action), Map.of());
+        } catch (IllegalArgumentException invalid) {
+            String status = invalid.getMessage();
+            require(
+                    java.util.Set.of(
+                                    "INVALID_OFFSET",
+                                    "INVALID_PAGE_SIZE",
+                                    "CONTEXT_DENIED",
+                                    "INDEX_LIMIT_EXCEEDED")
+                            .contains(status));
+            return new JdbcGraphMemoryOperations.Computation(
+                    Map.of("status", status, "complete", false), Map.of());
+        }
     }
 
     public Receipt finishMemoryIntent(

@@ -390,7 +390,7 @@ public class AgentToolRegistry implements AgentToolCatalogPort {
             }
             if ("SUCCEEDED".equals(audit.status())) {
                 validateResultAccess(new AgentTool.ResultAccessContext(tenantCode, request.agentVersionId(),
-                        request.principalId(), versionToolSetJson, nodeToolSetJson), toolCode, audit.output());
+                        request.principalId(), versionToolSetJson, nodeToolSetJson, request.runId()), toolCode, audit.output());
                 return new AgentTool.Result(audit.output(), idempotencyKey);
             }
             if ("UNKNOWN".equals(audit.status())) {

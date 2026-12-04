@@ -35,9 +35,23 @@ public final class KnowledgeSearchAgentTool implements AgentTool {
 
     private final ObjectProvider<KnowledgeRetrievalUseCase> useCaseProvider;
     private final ObjectMapper objectMapper;
+    private final io.github.illuseahashmap.knowledge.retrieval.application.port.RunEvidenceStorePort
+            evidenceStore;
 
     public KnowledgeSearchAgentTool(
             ObjectProvider<KnowledgeRetrievalUseCase> useCaseProvider, ObjectMapper objectMapper) {
+        this(useCaseProvider, objectMapper, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public KnowledgeSearchAgentTool(
+            ObjectProvider<KnowledgeRetrievalUseCase> useCaseProvider,
+            ObjectMapper objectMapper,
+            ObjectProvider<
+                            io.github.illuseahashmap.knowledge.retrieval.application.port
+                                    .RunEvidenceStorePort>
+                    stores) {
+        this.evidenceStore = stores == null ? null : stores.getIfAvailable();
         this.useCaseProvider = useCaseProvider;
         this.objectMapper = objectMapper;
     }
@@ -59,6 +73,24 @@ public final class KnowledgeSearchAgentTool implements AgentTool {
                 throw new IllegalStateException("Published AgentVersion is required");
             }
             var result = objectMapper.readTree(output);
+            if (result.hasNonNull("continuation")) {
+                if (evidenceStore == null || context.runId() <= 0) {
+                    throw new IllegalStateException("Run evidence unavailable");
+                }
+                evidenceStore.validate(
+                        new io.github.illuseahashmap.knowledge.retrieval.application.port
+                                .RunEvidenceStorePort.Access(
+                                context.tenantCode(),
+                                context.runId(),
+                                context.agentVersionId(),
+                                context.principalId()),
+                        result.path("continuation").path("snapshotRef").asText());
+                // The frozen snapshot is authoritative for continuation results, including omitted
+                // sources.
+                // Legacy trace validation requires SUCCESS and exact delivered references, so
+                // cannot authorize a partial directory.
+                return;
+            }
             var references =
                     new java.util.ArrayList<
                             io.github.illuseahashmap.knowledge.retrieval.domain
@@ -132,6 +164,25 @@ public final class KnowledgeSearchAgentTool implements AgentTool {
                         0,
                         List.of(),
                         auxiliaryQueries(args));
+        if (evidenceStore != null
+                && request.runId() > 0
+                && request.agentVersionId() != null
+                && evidenceStore.available(
+                        new io.github.illuseahashmap.knowledge.retrieval.application.port
+                                .RunEvidenceStorePort.Access(
+                                request.tenantCode(),
+                                request.runId(),
+                                request.agentVersionId(),
+                                request.principalId()))) {
+            retrievalRequest =
+                    retrievalRequest.withRunEvidenceContext(
+                            new io.github.illuseahashmap.knowledge.retrieval.domain
+                                    .RunEvidenceContext(
+                                    request.runId(),
+                                    request.agentVersionId(),
+                                    request.principalId(),
+                                    request.idempotencyKey()));
+        }
         RetrievalResult result;
         try {
             result =
@@ -154,10 +205,16 @@ public final class KnowledgeSearchAgentTool implements AgentTool {
                             exception.retryable() ? "知识向量服务暂时不可用，系统将按策略重试" : "知识向量服务配置或响应不满足契约"),
                     exception);
         }
-        if (result.abstained()
-                || result.status()
-                        != io.github.illuseahashmap.knowledge.retrieval.domain.RetrievalStatus
-                                .SUCCESS) {
+        boolean resumable =
+                result.continuation() != null
+                        && result.status()
+                                == io.github.illuseahashmap.knowledge.retrieval.domain
+                                        .RetrievalStatus.PARTIAL;
+        if (!resumable
+                && (result.abstained()
+                        || result.status()
+                                != io.github.illuseahashmap.knowledge.retrieval.domain
+                                        .RetrievalStatus.SUCCESS)) {
             ResultStatus resultStatus =
                     switch (result.status()) {
                         case EMPTY -> ResultStatus.EMPTY;
@@ -175,8 +232,8 @@ public final class KnowledgeSearchAgentTool implements AgentTool {
                             "Knowledge search did not provide sufficient authorized evidence"));
         }
         try {
-            String output =
-                    objectMapper.writeValueAsString(
+            var payload =
+                    new java.util.LinkedHashMap<String, Object>(
                             Map.of(
                                     "status", result.status().name(),
                                     "traceId", result.retrievalTraceId(),
@@ -194,6 +251,23 @@ public final class KnowledgeSearchAgentTool implements AgentTool {
                                     "evidence", result.evidence(),
                                     "warnings", result.warnings(),
                                     "abstained", result.abstained()));
+            if (result.continuation() != null) {
+                payload.put("continuation", result.continuation());
+                payload.put(
+                        "readInstruction",
+                        "Use READ_PAGE with this tool receipt reference and pointer /_continuation/"
+                                + result.continuation().snapshotRef()
+                                + "/directory. Read required groups through their final page before"
+                                + " concluding.");
+            }
+            String output = objectMapper.writeValueAsString(payload);
+            if (output.length() > MAX_OUTPUT_CHARS && result.continuation() != null) {
+                payload.put("evidence", List.of());
+                payload.put("citations", List.of());
+                payload.put("status", "PARTIAL");
+                payload.put("abstained", true);
+                output = objectMapper.writeValueAsString(payload);
+            }
             // Never truncate a qualifier or claim complete citations for omitted text.
             if (output.length() > MAX_OUTPUT_CHARS) {
                 throw new AgentExecutionException(

@@ -36,10 +36,10 @@ public final class PostgresRetrievalTraceRepository implements RetrievalTraceRep
                     INSERT INTO knowledge_retrieval_trace
                         (trace_id, tenant_code, query_fingerprint, authorized_scopes,
                          status, strategy, evidence_count, created_at, profile_version_id,
-                         index_version_id, evidence_references, elapsed_millis, index_bindings, query_expansion)
+                         index_version_id, evidence_references, elapsed_millis, index_bindings, query_expansion, relation_audit)
                     VALUES (:traceId, :tenantCode, :queryFingerprint, CAST(:scopes AS jsonb),
                             :status, :strategy, :evidenceCount, :createdAt, :profileVersionId,
-                            :indexVersionId, CAST(:references AS jsonb), :elapsedMillis, CAST(:bindings AS jsonb), CAST(:expansion AS jsonb))
+                            :indexVersionId, CAST(:references AS jsonb), :elapsedMillis, CAST(:bindings AS jsonb), CAST(:expansion AS jsonb), :relationAudit)
                     ON CONFLICT (trace_id) DO NOTHING
                     """,
                     new MapSqlParameterSource()
@@ -60,6 +60,7 @@ public final class PostgresRetrievalTraceRepository implements RetrievalTraceRep
                             .addValue(
                                     "expansion",
                                     objectMapper.writeValueAsString(trace.queryExpansion()))
+                            .addValue("relationAudit", trace.relationAudit())
                             .addValue("elapsedMillis", trace.elapsedMillis()));
         } catch (JsonProcessingException exception) {
             throw new IllegalStateException(
@@ -112,7 +113,8 @@ public final class PostgresRetrievalTraceRepository implements RetrievalTraceRep
                                                 : objectMapper.readValue(
                                                         row.getString("query_expansion"),
                                                         io.github.illuseahashmap.knowledge.retrieval
-                                                                .domain.QueryExpansionTrace.class));
+                                                                .domain.QueryExpansionTrace.class),
+                                        row.getString("relation_audit"));
                             } catch (JsonProcessingException invalid) {
                                 throw new IllegalStateException(
                                         "Invalid retrieval trace provenance", invalid);

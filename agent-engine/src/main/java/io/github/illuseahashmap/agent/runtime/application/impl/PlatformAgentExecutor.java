@@ -229,7 +229,7 @@ public class PlatformAgentExecutor implements AgentExecutor {
                         version.id(),
                         command.requestedBy(),
                         version.toolSetJson(),
-                        command.nodeToolSetJson());
+                        command.nodeToolSetJson(), command.runId());
         var memory = new TaskMemory(command, objectMapper, checkpointContextPolicy);
         var ledger = new AgentToolRegistry.RunHistory(accessContext, command.runId());
         var observedResults =

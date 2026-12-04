@@ -134,7 +134,8 @@ public final class GraphToolGateway
                                                 run.binding().agentVersionId(),
                                                 run.principalId(),
                                                 run.versionToolSetJson(),
-                                                run.nodeToolSetJson());
+                                                run.nodeToolSetJson(),
+                                                run.binding().runId());
                                 for (var fact : references.dependencies(run, request)) {
                                     registry.validateResultAccess(
                                             access, fact.toolCode(), fact.output());
@@ -158,7 +159,8 @@ public final class GraphToolGateway
                             run.binding().agentVersionId(),
                             run.principalId(),
                             run.versionToolSetJson(),
-                            run.nodeToolSetJson()),
+                            run.nodeToolSetJson(),
+                            run.binding().runId()),
                     request.tool().toolCode(),
                     result.output());
             budget.remaining();
@@ -232,7 +234,8 @@ public final class GraphToolGateway
                             run.binding().agentVersionId(),
                             run.principalId(),
                             run.versionToolSetJson(),
-                            run.nodeToolSetJson());
+                            run.nodeToolSetJson(),
+                            run.binding().runId());
             var history =
                     new AgentToolRegistry.RunHistory(
                             access, run.binding().runId(), run.binding().stateSchemaVersion() == 2);

@@ -75,6 +75,8 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
     private final CheckpointContextPolicy contextBudget;
     private final ObjectMapper json;
     private final GraphGatewayCodec codec;
+    private final io.github.illuseahashmap.agent.runtime.application.port.GraphExternalEvidencePort
+            external;
 
     public GraphCognitionGateway(
             GraphToolGateway tools,
@@ -89,6 +91,39 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
             CheckpointContextPolicy contextBudget,
             ObjectMapper json,
             GraphGatewayCodec codec) {
+        this(
+                tools,
+                authority,
+                store,
+                versions,
+                providers,
+                credentials,
+                models,
+                registry,
+                schemas,
+                contextBudget,
+                json,
+                codec,
+                io.github.illuseahashmap.agent.runtime.application.port.GraphExternalEvidencePort
+                        .NONE);
+    }
+
+    public GraphCognitionGateway(
+            GraphToolGateway tools,
+            GraphRunAuthorityPort authority,
+            GraphCognitionPort store,
+            AgentDefinitionVersionRepository versions,
+            AgentProviderRepository providers,
+            AgentCredentialResolver credentials,
+            ModelProviderRegistry models,
+            AgentToolRegistry registry,
+            AgentOutputSchemaValidator schemas,
+            CheckpointContextPolicy contextBudget,
+            ObjectMapper json,
+            GraphGatewayCodec codec,
+            io.github.illuseahashmap.agent.runtime.application.port.GraphExternalEvidencePort
+                    external) {
+        this.external = external;
         this.tools = tools;
         this.authority = authority;
         this.store = store;
@@ -228,6 +263,12 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                             ? MODEL_REJECTED
                             : MODEL_TRANSIENT);
         } catch (AgentExecutionException failure) {
+            if ("KNOWLEDGE_RESULT_ACCESS_REVOKED".equals(failure.failure().errorCode())
+                    && request.binding().stateSchemaVersion() == 2) {
+                var current =
+                        authority.authorize(capability, request.binding(), request.generation());
+                evidenceRevoked(current, failure.failure().errorCode());
+            }
             throw new GraphGatewayException(MODEL_REJECTED);
         }
     }
@@ -620,6 +661,14 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                         + " reference.locator. complete=false is a partial preview, not absent"
                         + " evidence; read the omitted field before claiming evidence is missing.";
         }
+        prompt +=
+                "\n"
+                    + "If knowledge_search includes continuation, use READ_PAGE with its tool"
+                    + " receipt reference and pointer /_continuation/<snapshotRef>/directory to"
+                    + " discover unread groups, then READ_PAGE each group pointer. Follow"
+                    + " next_cursor until complete. Required groups must be read before a"
+                    + " sufficient-evidence conclusion. A published page only proves delivery, not"
+                    + " comprehension. Never infer missing exceptions from a partial preview.";
         String context =
                 "Input:\n"
                         + input
@@ -627,6 +676,18 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                         + "Committed tool observations (reference, tool, arguments, original"
                         + " output):\n"
                         + observations;
+        var externalNavigation =
+                history.tools().stream()
+                        .map(external::navigation)
+                        .filter(item -> !item.isEmpty())
+                        .toList();
+        if (!externalNavigation.isEmpty()) {
+            context +=
+                    "\n"
+                        + "Authorized external evidence directories (unread; not evidence of"
+                        + " completeness):\n"
+                            + text(externalNavigation);
+        }
         if (io.github.illuseahashmap.agent.definition.domain.EvidenceContract.parse(
                         json, version.outputSchema())
                 != null) {
@@ -641,7 +702,8 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                                     input),
                             json,
                             contextBudget);
-            for (var fact : history.tools()) {
+            for (var original : history.tools()) {
+                var fact = external.verificationFact(run, original, false);
                 evidenceMemory.observe(
                         new io.github.illuseahashmap.agent.runtime.application.checkpoint.TaskMemory
                                 .Receipt(
@@ -863,7 +925,8 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                     accepted ? "GRAPH_PLAN_ACCEPTED" : "GRAPH_PLAN_REJECTED");
         }
         try {
-            new GraphCandidateGate(schemas, json, contextBudget).validate(run, version, history);
+            new GraphCandidateGate(schemas, json, contextBudget, external)
+                    .validate(run, version, history);
             return store.finishValidation(run, request.request(), true, "ACCEPTED");
         } catch (AgentExecutionException rejected) {
             if (!VALIDATION_REJECTIONS.contains(rejected.failure().errorCode())) {
@@ -900,7 +963,8 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                         run.binding().agentVersionId(),
                         run.principalId(),
                         run.versionToolSetJson(),
-                        run.nodeToolSetJson());
+                        run.nodeToolSetJson(),
+                        run.binding().runId());
         for (var fact : history.tools()) {
             try {
                 registry.validateResultAccess(access, fact.toolCode(), fact.output());

@@ -419,6 +419,15 @@ final class JdbcGraphMemoryOperations {
         return receipt;
     }
 
+    boolean deliveredSuccessfully(AuthorizedRun run, Invocation request) {
+        return Boolean.TRUE.equals(
+                jdbc.queryForObject(
+                        "SELECT status IN ('OK','EMPTY') FROM agent_graph_memory_result"
+                                + " WHERE tenant_code=:tenant AND run_id=:run AND operation_id=:op",
+                        key(run).addValue("op", request.operationId()),
+                        Boolean.class));
+    }
+
     String readReceipt(AuthorizedRun run, ToolIntent tool) {
         var rows =
                 jdbc.query(

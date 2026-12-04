@@ -105,6 +105,39 @@ class AdjacentEvidenceIntegrationTest extends KnowledgeDatabaseFixture {
                     var adapter = new PostgresAdjacentEvidenceAdapter(jdbc, 32768);
                     var expanded = adapter.expand("default", request, raw);
                     assertThat(expanded.status()).isEqualTo(RetrievalStatus.SUCCESS);
+                    var relationAudit =
+                            expanded.warnings().stream()
+                                    .filter(w -> w.startsWith("NEIGHBOR_RELATION_V1 "))
+                                    .findFirst()
+                                    .orElseThrow();
+                    assertThat(relationAudit)
+                            .contains("mode=OBSERVE", "modelCalls=0")
+                            .hasSizeLessThan(2048);
+                    var traceRepository =
+                            new PostgresRetrievalTraceRepository(jdbc, new ObjectMapper());
+                    traceRepository.save(
+                            new io.github.illuseahashmap.knowledge.retrieval.domain.RetrievalTrace(
+                                    "relation-audit-test",
+                                    "default",
+                                    "query-fingerprint",
+                                    List.of("knowledge/adjacent-test"),
+                                    expanded.status(),
+                                    expanded.strategy(),
+                                    expanded.evidence().size(),
+                                    java.time.Instant.now(),
+                                    null,
+                                    null,
+                                    List.of(),
+                                    0,
+                                    List.of(),
+                                    null,
+                                    relationAudit));
+                    assertThat(
+                                    traceRepository
+                                            .find("default", "relation-audit-test")
+                                            .orElseThrow()
+                                            .relationAudit())
+                            .isEqualTo(relationAudit);
                     assertThat(expanded.provenance().seeds())
                             .containsExactly(new RetrievalResult.Seed(reference, 1));
                     assertThat(expanded.provenance().deliveries())

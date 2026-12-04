@@ -22,7 +22,9 @@ import io.github.illuseahashmap.knowledge.retrieval.application.port.KnowledgeAc
 import io.github.illuseahashmap.knowledge.retrieval.application.port.KnowledgeRetriever;
 import io.github.illuseahashmap.knowledge.retrieval.application.port.RetrievalProfileRepository;
 import io.github.illuseahashmap.knowledge.retrieval.application.port.RetrievalTraceRepository;
+import io.github.illuseahashmap.knowledge.retrieval.application.port.RunEvidenceStorePort;
 import io.github.illuseahashmap.knowledge.retrieval.application.port.VectorSearchPort;
+import io.github.illuseahashmap.knowledge.retrieval.domain.KnowledgeNeighborRelation;
 import io.github.illuseahashmap.workflow.shared.context.TenantProvider;
 
 import org.springframework.beans.factory.ObjectProvider;
@@ -149,12 +151,21 @@ public class KnowledgeIngestionConfiguration {
             io.github.illuseahashmap.knowledge.retrieval.application.port.EvidenceVisibilityPort
                     visibility,
             org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate jdbc,
+            RunEvidenceStorePort evidenceSnapshots,
             @org.springframework.beans.factory.annotation.Value(
                             "${workflow.knowledge.retrieval.adjacent-enabled:false}")
                     boolean adjacentEnabled,
             @org.springframework.beans.factory.annotation.Value(
                             "${workflow.knowledge.retrieval.adjacent-max-bytes:32768}")
-                    int adjacentMaxBytes) {
+                    int adjacentMaxBytes,
+            @Value("${workflow.knowledge.retrieval.relation-mode:OBSERVE}") String relationMode,
+            @Value("${workflow.knowledge.retrieval.relation-validated-version:}")
+                    String relationValidatedVersion,
+            @Value("${workflow.knowledge.retrieval.relation-max-calls:64}") int relationMaxCalls,
+            @Value("${workflow.knowledge.retrieval.relation-max-input-characters:32768}")
+                    int relationMaxCharacters,
+            @Value("${workflow.knowledge.retrieval.relation-max-millis:100}")
+                    int relationMaxMillis) {
         return new KnowledgeRetrievalService(
                 tenantProvider,
                 retriever,
@@ -164,7 +175,16 @@ public class KnowledgeIngestionConfiguration {
                 profileBinding,
                 visibility,
                 adjacentEnabled
-                        ? new PostgresAdjacentEvidenceAdapter(jdbc, adjacentMaxBytes)
+                        ? new PostgresAdjacentEvidenceAdapter(
+                                jdbc,
+                                adjacentMaxBytes,
+                                evidenceSnapshots,
+                                new KnowledgeNeighborRelation.Policy(
+                                        KnowledgeNeighborRelation.Mode.valueOf(relationMode),
+                                        relationValidatedVersion,
+                                        relationMaxCalls,
+                                        relationMaxCharacters,
+                                        relationMaxMillis))
                         : null);
     }
 

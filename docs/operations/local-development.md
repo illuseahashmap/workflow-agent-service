@@ -2,7 +2,7 @@
 
 维护日期：2026-11-28。本仓库包含 Java 平台与 Python LangGraph；完整产品 Compose、前端及统一入口在根仓库 `workflow-agent/docs/AI-BOOTSTRAP.md`。本文件在只克隆后端时也可使用，不依赖个人电脑目录。
 
-新增上下文能力请读[运行记忆v2部署](run-memory-v2.md)；远端真实模型验收统一读[邻片与压缩验证](remote-memory-evaluation.md)。V86由Flyway升级，默认不切换旧AgentVersion。
+新增上下文能力请读[运行记忆v2部署](run-memory-v2.md)与[邻片关系规则](neighbor-relation-rules.md)；远端真实模型验收统一读[邻片与压缩验证](remote-memory-evaluation.md)。迁移通过 V88 由 Flyway 升级，默认不切换旧 AgentVersion。
 
 ## 环境与依赖安装
 
@@ -24,7 +24,7 @@ psql -h 127.0.0.1 -p 5432 -U postgres -d postgres -v ON_ERROR_STOP=1 -f scripts/
 
 它仅在缺失时创建 `workflow_agent` 登录角色和同名数据库，新角色使用本地开发密码 `workflow_agent`。重复执行不会重置已有角色密码，也不会接管已有数据库所有者。连接密码交给 psql 提示或本机密码文件；已有账号的实际密码必须由环境管理员提供。此脚本不用于生产，也不创建平台业务表。
 
-平台表、默认租户、角色权限、内置工具及治理基础数据由 `platform-migrations/src/main/resources/db/migration/platform` 的 Flyway 脚本自动初始化。当前统一迁移至 V85，不要逐条手工跑 SQL。`local` profile 允许 Flowable 首次建表；普通 profile 中默认禁用自动更新。已经应用过旧主分支查询扩展 V81/V82 的库，必须先按 [分支升级说明](../architecture/branch-integration-upgrade-20261128.md) 处理，不能直接 repair。
+平台表、默认租户、角色权限、内置工具及治理基础数据由 `platform-migrations/src/main/resources/db/migration/platform` 的 Flyway 脚本自动初始化。当前统一迁移至 V88：V86 为运行记忆，V87 为候选快照与页交付，V88 为关系观察审计；不要逐条手工跑 SQL。`local` profile 允许 Flowable 首次建表；普通 profile 中默认禁用自动更新。已经应用过旧主分支查询扩展 V81/V82 的库，必须先按 [分支升级说明](../architecture/branch-integration-upgrade-20261128.md) 处理，不能直接 repair。
 
 管理员不是 SQL 明文种子：由 PlatformAdminBootstrap 使用配置创建并绑定角色。已有同名用户不会被重置密码，但启用 bootstrap 会为该用户名授予平台管理员角色，所以只填受信管理员，首次初始化后可关闭 WORKFLOW_BOOTSTRAP_ADMIN_ENABLED。
 

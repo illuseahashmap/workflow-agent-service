@@ -16,7 +16,51 @@ public record RetrievalRequest(
         List<EvidenceType> requiredEvidenceTypes,
         long indexVersionId,
         List<SourceIndexBinding> indexBindings,
-        List<String> auxiliaryQueries) {
+        List<String> auxiliaryQueries,
+        RunEvidenceContext runEvidenceContext) {
+    public RetrievalRequest(
+            String query,
+            List<String> knowledgeScopes,
+            List<MetadataFilter> filters,
+            Instant asOfTime,
+            int maxResults,
+            StrategyHint strategyHint,
+            int maxHops,
+            List<EvidenceType> requiredEvidenceTypes,
+            long indexVersionId,
+            List<SourceIndexBinding> indexBindings,
+            List<String> auxiliaryQueries) {
+        this(
+                query,
+                knowledgeScopes,
+                filters,
+                asOfTime,
+                maxResults,
+                strategyHint,
+                maxHops,
+                requiredEvidenceTypes,
+                indexVersionId,
+                indexBindings,
+                auxiliaryQueries,
+                null);
+    }
+
+    public RetrievalRequest withRunEvidenceContext(RunEvidenceContext context) {
+        return new RetrievalRequest(
+                query,
+                knowledgeScopes,
+                filters,
+                asOfTime,
+                maxResults,
+                strategyHint,
+                maxHops,
+                requiredEvidenceTypes,
+                indexVersionId,
+                indexBindings,
+                auxiliaryQueries,
+                context);
+    }
+
     public RetrievalRequest(
             String query,
             List<String> knowledgeScopes,
@@ -133,7 +177,8 @@ public record RetrievalRequest(
                 indexBindings.stream()
                         .filter(binding -> authorizedScopes.contains(binding.sourceCode()))
                         .toList(),
-                auxiliaryQueries);
+                auxiliaryQueries,
+                runEvidenceContext);
     }
 
     public List<Long> frozenIndexIds() {
