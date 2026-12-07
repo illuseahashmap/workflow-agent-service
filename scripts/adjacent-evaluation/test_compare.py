@@ -101,6 +101,15 @@ class CompareTest(unittest.TestCase):
         self.assertEqual("BUDGET_DENIED", result["status"])
         self.assertEqual(1, len(result["calls"]))
 
+    def test_reserved_final_call_retains_neighbors_and_records_denial(self):
+        result = compare.run_case(self.case, "readback_relation",
+                                 {**self.settings, "maxCalls": 1, "answerReserveTokens": 8192}, self.provider)
+        self.assertEqual("SUCCESS", result["status"])
+        self.assertEqual(["answer"], [c["role"] for c in result["calls"]])
+        self.assertEqual("CALL_LIMIT", result["deniedCalls"][0]["budgetReason"])
+        self.assertEqual(3, len(result["deliveredEvidence"]))
+        self.assertEqual(1, compare.failure_counts([result])[0]["count"])
+
     def test_invalid_quote_unknown_id_and_duplicate_rejected(self):
         neighbor = self.case["groups"][0]["evidence"][1]
         valid = {"evidenceId": neighbor["evidenceId"], "classification": "UNKNOWN", "reason": "uncertain", "quote": neighbor["text"][:5]}

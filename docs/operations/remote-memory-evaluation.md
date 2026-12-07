@@ -1,12 +1,14 @@
 # 远端邻片与上下文压缩验证
 
+2026-12-07：重跑前先读[输出预算修复与 Java＋LangGraph 完整链路验收](remote-budget-and-e2e-validation.md)。新批次采用独立角色输出上限，历史结果保留。
+
 2026-12-04 新增：[超长邻片与关系建议三组可执行诊断](remote-adjacent-evaluation.md)。该入口提供冻结边界数据、模型观察/实验过滤、独立后置评分；它不代替本文真实 B，也不把模型建议当成生产 Java 保守规则效果。
 
 维护日期：2026-12-03。本文接续[四组 RAG 固定入口](remote-rag-evaluation.md)。本轮本机只运行无模型测试；真实回答、评分和 Java + LangGraph 业务链路验证交由远端执行。以下分为检索邻片对照、A-primary 压缩诊断、B 真实运行三项，结果必须分别报告，不能把 A 当成 B，也不能由组件测试推出“RAG 准确率”。
 
 ## 准备与停止条件
 
-按固定入口准备干净的集成分支、锁定依赖、专用 PostgreSQL/pgvector 或 Docker，以及仓库外 `../config/answer.json`、`judge.json` 和必要的数据库配置。paired 要求显式提供 judge 文件；可以使用同一模型，但报告应声明同模型评分。聊天配置只含实际 HTTPS baseUrl、model、apiKey；配置、密钥、checkpoint DSN 不入 Git、不打包。
+按固定入口准备干净的集成分支、锁定依赖、专用 PostgreSQL/pgvector 或 Docker，以及仓库外 `../config/answer.json`、`judge.json` 和必要的数据库配置。paired 要求显式提供 judge 文件；可以使用同一模型，但报告应声明同模型评分。聊天配置包含实际 HTTPS baseUrl、model、apiKey，可选经端点核验的 requestOptions 见新手册；配置、密钥、checkpoint DSN 不入 Git、不打包。
 
 复用仓库现有冻结扩展和 `ark-vision-251215-expanded` 向量缓存，不重新生成向量，不需要新的 Embedding Key。缓存缺失、身份校验不符、pgvector 不可用时停止并列明缺项，不能回退为随机向量或合成模型。B 若采用额外文档或新检索问题，必须先确认现有缓存覆盖；本轮不授权为补覆盖重新生成向量。
 
@@ -49,13 +51,13 @@ uv run --project agent-runtime-langgraph python scripts/rag400/run-fourway.py --
 选择一份完整且非 fixture 的真实检索产物，下面固定使用开启邻片的 DEV/hybrid；其他模式或无邻片必须另建批次，不能混合 raw 文件。先将 `CONTEXT_TOKENS` 环境变量设置成已核对的实际模型窗口（下例为 POSIX shell；PowerShell 使用 `$env:CONTEXT_TOKENS` 代替 `${CONTEXT_TOKENS}`）。缺少该值不要继续。
 
 ```sh
-uv run --project agent-runtime-langgraph python scripts/memory-evaluation/paired.py --retrieval ../memory-neighbors-on-live-001/dev/hybrid/retrieval/project-raw.jsonl --output ../memory-a-dev-preflight-001 --split dev --case-ids scripts/memory-evaluation/selection-dev-60-v1.json --repeats 3 --context-tokens ${CONTEXT_TOKENS} --output-tokens 4096
-uv run --project agent-runtime-langgraph python scripts/memory-evaluation/paired.py --retrieval ../memory-neighbors-on-live-001/dev/hybrid/retrieval/project-raw.jsonl --output ../memory-a-dev-live-001 --split dev --case-ids scripts/memory-evaluation/selection-dev-60-v1.json --repeats 3 --context-tokens ${CONTEXT_TOKENS} --output-tokens 4096 --config ../config/answer.json --judge-config ../config/judge.json --live
+uv run --project agent-runtime-langgraph python scripts/memory-evaluation/paired.py --retrieval ../memory-neighbors-on-live-001/dev/hybrid/retrieval/project-raw.jsonl --output ../memory-a-dev-preflight-001 --split dev --case-ids scripts/memory-evaluation/selection-dev-60-v1.json --repeats 3 --context-tokens ${CONTEXT_TOKENS} --output-tokens 4096 --judge-output-tokens ${JUDGE_OUTPUT_TOKENS} --summary-output-tokens ${SUMMARY_OUTPUT_TOKENS} --summary-characters 2048 --total-tokens 131072 --answer-reserve-tokens 8192
+uv run --project agent-runtime-langgraph python scripts/memory-evaluation/paired.py --retrieval ../memory-neighbors-on-live-001/dev/hybrid/retrieval/project-raw.jsonl --output ../memory-a-dev-live-001 --split dev --case-ids scripts/memory-evaluation/selection-dev-60-v1.json --repeats 3 --context-tokens ${CONTEXT_TOKENS} --output-tokens 4096 --judge-output-tokens ${JUDGE_OUTPUT_TOKENS} --summary-output-tokens ${SUMMARY_OUTPUT_TOKENS} --summary-characters 2048 --total-tokens 131072 --answer-reserve-tokens 8192 --config ../config/answer.json --judge-config ../config/judge.json --live
 ```
 
 预检只冻结清单，不调用模型；正式执行必须新目录。paired 当前没有 `--resume`，中断后保存原目录，使用新批次重新执行并报告额外费用，不能拼接成功题。默认 60 题 × 3 次重复，每个题次最多 10 次调用（4 次摘要、3 次回答、3 次评分），最多 1800 次聊天请求；可先去掉 `--case-ids`，用 `--limit 6 --repeats 1` 新建冒烟批次，不能把冒烟结果冒充完整样本。确认容量/额度后再跑正式批次。
 
-输入估算使用 UTF-8 字节加固定开销，明确不是模型精确 tokenizer。`--output-tokens` 同时用于摘要、回答、评分，应符合两个模型的输出限制。基线已超出输入预算的题被列为 LONG_CONTEXT，不纳入 A-primary 配对质量比较，也不以“未压缩失败、压缩成功”虚报增益；其长上下文可用性需要在 B 单独验证。主要样本的预算失败、格式失败、拒答不因失败而从分母删掉。
+输入估算使用 UTF-8 字节加固定开销，明确不是模型精确 tokenizer。`--output-tokens` 是回答额度及未指定角色的兼容回退；摘要和评分按命令中的独立额度执行。摘要字符上限与输出 Token 上限不是同一单位。基线已超出输入预算的题被列为 LONG_CONTEXT，不纳入 A-primary 配对质量比较，也不以“未压缩失败、压缩成功”虚报增益；其长上下文可用性需要在 B 单独验证。主要样本的预算失败、格式失败、拒答不因失败而从分母删掉。
 
 金标仅在全部回答完成后用于评分；摘要每轮只能引用新交付及上一轮保留来源，最终引用必须来自最终笔记保留来源。评分规则、金标和 review 的身份写入 manifest。按 scenarioGroupId 聚类，重复调用不是新增独立题；报告配对差异、聚类区间、LONG_CONTEXT 数量，以及每种条件/角色的 usage 和耗时。自动评分争议保留人工复核，不宣称独立盲测准确率。
 

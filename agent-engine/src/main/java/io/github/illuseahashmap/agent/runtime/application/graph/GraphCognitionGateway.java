@@ -628,13 +628,9 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                             + " UTF-16 units.";
             observations = memoryV2 ? "" : history.memory().mergeInput(history.tools(), codec);
             if (memoryV2) {
-                prompt +=
-                        "\n"
-                            + "For memory policy 2 override text-only format: return exactly a JSON"
-                            + " object with notes (bounded string), source_refs (original receipt"
-                            + " references actually used), open_questions (strings still needing"
-                            + " review). Do not claim resolution or modify authoritative facts."
-                            + " Prior open questions remain until reviewed outside these notes.";
+                prompt =
+                        GraphWorkingMemory.summaryInstruction(
+                                history.memory().policy().summaryCharacters());
             }
         } else if (history.memory() != null && !planning) {
             if (history.memory().policy().version() == 2) {

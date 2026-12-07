@@ -9,6 +9,17 @@ import java.util.List;
 
 class GraphWorkingMemoryTest {
     @Test
+    void summaryPromptUsesTheSameBoundedJsonContractAsValidation() {
+        String prompt = GraphWorkingMemory.summaryInstruction(256);
+        assertThat(prompt)
+                .contains(
+                        "256 UTF-16", "source_refs", "open_questions", "32768 UTF-8", "unresolved");
+        assertThat(prompt).doesNotContain("text only");
+        assertThatThrownBy(() -> GraphWorkingMemory.summaryInstruction(0))
+                .isInstanceOf(GraphGatewayException.class);
+    }
+
+    @Test
     void repeatedCompressionCannotEraseOpenQuestionsOrPromoteModelClaims() {
         var codec = new GraphGatewayCodec();
         String first =

@@ -15,6 +15,8 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+from evaluation_budget import Budget, ChatProvider, output_limits, request_options, failure_counts  # noqa: E402
 sys.path.insert(0, str(ROOT / "scripts" / "rag400"))
 spec = importlib.util.spec_from_file_location("live_answers", ROOT / "scripts/rag400/live-answers.py")
 live = importlib.util.module_from_spec(spec)
@@ -113,31 +115,37 @@ def select_queries(queries_path, snapshot_path, split, selection_path=None, limi
     return [by_id[cid] for cid in ids]
 
 
-def diagnostic(question, evidence, condition, call, input_allowance):
+def diagnostic(question, evidence, condition, call, input_allowance, note_limit=2048):
     records = []
     notes = None
     ids = {e["evidenceId"] for e in evidence}
     open_questions = set()
+    summary_prompt = SUMMARY_PROMPT + (
+        f" notes最多{note_limit}个UTF-16单元；用紧凑要点，不复述整段原文、不展开思考过程。"
+        " source_refs仅列实际保留的来源；open_questions每项最多512个UTF-16单元，合并后最多32项。"
+        " 无法在长度内保留的判断标为未解决，不得把缺失条件改写成确定结论。"
+    )
     for batch in groups(evidence, condition):
         # A forgotten source cannot reappear merely because its ID existed in an earlier batch.
         visible_ids = {e["evidenceId"] for e in batch} | (set(notes["source_refs"]) if notes else set())
         payload = {"question": question, "previousNotes": notes, "newEvidence": batch}
-        if len((SUMMARY_PROMPT + encode(payload)).encode()) + 512 > input_allowance:
+        if len((summary_prompt + encode(payload)).encode()) + 512 > input_allowance:
             return {"status": "CONTEXT_DENIED", "calls": records}
-        result = call(SUMMARY_PROMPT, payload, "summary")
+        result = call(summary_prompt, payload, "summary")
         records.append(result)
         if result["status"] != "SUCCESS":
             return {"status": result["status"], "calls": records}
         try:
             parsed = json.loads(result["content"])
             if (set(parsed) != {"notes", "source_refs", "open_questions"}
-                    or not isinstance(parsed["notes"], str) or len(parsed["notes"]) > 4096
+                    or not isinstance(parsed["notes"], str) or not parsed["notes"].strip()
+                    or len(parsed["notes"].encode("utf-16-le")) // 2 > note_limit
                     or not isinstance(parsed["source_refs"], list)
                     or any(not isinstance(ref, str) for ref in parsed["source_refs"])
                     or len(set(parsed["source_refs"])) != len(parsed["source_refs"])
                     or not set(parsed["source_refs"]) <= visible_ids
                     or not isinstance(parsed["open_questions"], list)
-                    or any(not isinstance(q, str) or len(q) > 512 for q in parsed["open_questions"])):
+                    or any(not isinstance(q, str) or not q.strip() or len(q.encode("utf-16-le")) // 2 > 512 for q in parsed["open_questions"])):
                 raise ValueError("summary schema")
             open_questions.update(parsed["open_questions"])
             if len(open_questions) > 32:
@@ -190,6 +198,12 @@ def main():
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--context-tokens", type=int, required=True)
     parser.add_argument("--output-tokens", type=int, default=4096)
+    parser.add_argument("--summary-output-tokens", type=int)
+    parser.add_argument("--judge-output-tokens", type=int)
+    parser.add_argument("--summary-characters", type=int, default=2048)
+    parser.add_argument("--total-tokens", type=int, default=131072)
+    parser.add_argument("--answer-reserve-tokens", type=int, default=8192)
+    parser.add_argument("--summary-config", type=Path)
     parser.add_argument("--config", type=Path)
     parser.add_argument("--judge-config", type=Path)
     parser.add_argument("--live", action="store_true")
@@ -198,9 +212,16 @@ def main():
         parser.error("limit/repeats out of bounds")
     if not 256 <= args.output_tokens <= 32768 or args.context_tokens <= args.output_tokens + 1024:
         parser.error("invalid trusted model context/output configuration")
+    try:
+        limits = output_limits(args.output_tokens, summary=args.summary_output_tokens, judge=args.judge_output_tokens)
+        if (max(limits.values()) + 1024 >= args.context_tokens or not 256 <= args.summary_characters <= 8192
+                or not args.output_tokens <= args.answer_reserve_tokens <= args.total_tokens <= 2000000):
+            raise ValueError("invalid summary/role/context/total budget")
+    except ValueError as invalid:
+        parser.error(str(invalid))
     if args.live and (not args.config or not args.judge_config):
         parser.error("--live requires external --config and --judge-config")
-    for path in (args.config, args.judge_config):
+    for path in (args.config, args.judge_config, args.summary_config):
         if path and (ROOT in path.resolve().parents or args.output.resolve() in path.resolve().parents):
             parser.error("credentials must be outside checkout and results")
     queries_path = args.public / f"{args.split}.queries.jsonl"
@@ -228,48 +249,28 @@ def main():
                 "answerAndJudgeHelperHash": sha(ROOT / "scripts/rag400/live-answers.py"),
                 "scoringHelperHash": sha(ROOT / "scripts/rag400/scoring_review.py"),
                 "caseIds": [q["caseId"] for q in queries], "contextTokens": args.context_tokens,
-                "outputTokens": args.output_tokens, "measurement": "UTF8_BYTES_PLUS_512_ESTIMATE",
+                "outputTokens": args.output_tokens, "roleOutputTokens": limits, "summaryCharacters": args.summary_characters,
+                "totalTokens": args.total_tokens, "answerReserveTokens": args.answer_reserve_tokens,
+                "budgetProtocol": 2, "budgetHelperHash": sha(ROOT / "scripts/evaluation_budget.py"), "measurement": "UTF8_BYTES_PLUS_512_ESTIMATE",
                 "goldExposure": "Existing exposed regression corpus; not blind",
                 "status": "PREPARED_NO_MODEL_CALLS"}
     (args.output / "manifest.json").write_text(encode(manifest), encoding="utf-8")
     if not args.live:
         print("Prepared; no model calls. Use a new output directory with --live on remote.")
         return
-    configs = {"answer": json.loads(args.config.read_text(encoding="utf-8-sig")),
+    answer_config = json.loads(args.config.read_text(encoding="utf-8-sig"))
+    configs = {"answer": answer_config, "relation": answer_config,
+               "summary": json.loads(args.summary_config.read_text(encoding="utf-8-sig")) if args.summary_config else answer_config,
                "judge": json.loads(args.judge_config.read_text(encoding="utf-8-sig"))}
-    for cfg in configs.values():
-        if not all(isinstance(cfg.get(k), str) and cfg[k] for k in ("baseUrl", "apiKey", "model")) or not cfg["baseUrl"].startswith("https://"):
-            parser.error("HTTPS baseUrl, model, apiKey required")
+    provider = ChatProvider(configs, limits, redact)
     secrets = [cfg["apiKey"] for cfg in configs.values()]
-    import httpx
-    stopped = False
-
+    manifest["models"] = {role: redact(cfg["model"], secrets) for role, cfg in configs.items()}
+    manifest["requestOptions"] = {role: request_options(cfg) for role, cfg in configs.items()}
+    manifest["status"] = "GENERATING"
+    (args.output / "manifest.json").write_text(encode(manifest), encoding="utf-8")
     def call(prompt, payload, role):
-        nonlocal stopped
-        if stopped:
-            return {"status": "NOT_RUN_PROVIDER_BLOCKED", "role": role}
-        cfg = configs["judge" if role == "judge" else "answer"]
-        started = time.monotonic()
-        record = {"role": role, "model": cfg["model"]}
-        try:
-            with httpx.Client(timeout=90, follow_redirects=False) as client:
-                response = client.post(cfg["baseUrl"].rstrip("/") + "/chat/completions",
-                    headers={"Authorization": "Bearer " + cfg["apiKey"]},
-                    json={"model": cfg["model"], "max_tokens": args.output_tokens,
-                          "messages": [{"role": "system", "content": prompt}, {"role": "user", "content": encode(payload)}]})
-            if response.status_code in (401, 402, 403, 429):
-                stopped = True
-            record["status"] = "HTTP_ERROR"
-            record["httpStatus"] = response.status_code
-            if response.is_success:
-                body = response.json()
-                choice = body["choices"][0]
-                record.update(status="BUDGET_EXHAUSTED" if choice.get("finish_reason") == "length" else "SUCCESS",
-                              content=choice["message"].get("content"), usage=body.get("usage", {}))
-        except Exception as failure:
-            record.update(status="ERROR", errorType=type(failure).__name__)
-        record["latencySeconds"] = time.monotonic() - started
-        return redact(record, secrets)
+        # Scoring has an independent bounded envelope. Generation uses a per-condition budget below.
+        return Budget(args.context_tokens, args.output_tokens, args.total_tokens, 1, limits).invoke(provider, prompt, payload, role)
 
     answers = []
     for repeat in range(args.repeats):
@@ -281,10 +282,13 @@ def main():
                               "availableCitationIds":sorted(e["evidenceId"] for e in evidence),"retrievalAbstained":False}
             too_long=len((live.ANSWER_PROMPT+encode(baseline_payload)).encode())+512>args.context_tokens-args.output_tokens-1024
             for condition in CONDITIONS[repeat % 3:] + CONDITIONS[:repeat % 3]:
+                budget = Budget(args.context_tokens, args.output_tokens, args.total_tokens, 4, limits, args.answer_reserve_tokens)
+                def generate(prompt, payload, role):
+                    return budget.invoke(provider, prompt, payload, role)
                 result = ({"status":"LONG_CONTEXT_OUT_OF_PRIMARY","calls":[]} if too_long else
                           {"status": "RETRIEVAL_UNAVAILABLE", "calls": []}
                           if original.get("status") != "SUCCESS" or original.get("abstained") else
-                          diagnostic(q["query"], evidence, condition, call, args.context_tokens-args.output_tokens-1024))
+                          diagnostic(q["query"], evidence, condition, generate, args.context_tokens-1024, args.summary_characters))
                 result.update(caseId=q["caseId"], condition=condition, repeat=repeat,cohort="LONG_CONTEXT" if too_long else "PRIMARY")
                 answers.append(result)
                 with (args.output / "answers.jsonl").open("a", encoding="utf-8") as out:
@@ -306,12 +310,13 @@ def main():
             evidence = [{"evidenceId": f"E{i+1}", "text": h["text"]}
                         for i, h in enumerate(raw[result["caseId"]]["hits"])]
             effective_actions=amendments.get('amendments',{}).get(case['caseId'],{}).get('acceptedActions',live.reviewed_actions(case,review))
-            judged = call(live.JUDGE_PROMPT, {"question": case["query"], "candidate": answer,
+            judged = call(live.JUDGE_PROMPT + " reason及goldReviewReason各最多160字，避免复述原文或展开推导。", {"question": case["query"], "candidate": answer,
                 "expectedDisposition":case["expectedDisposition"],"expectedClaims":case["expectedClaims"],
                 "acceptedActions":effective_actions,"referenceAnswer":case.get("expectedAnswer"),
                 "optionalClaims":case.get("optionalClaims",[]),"scoringNotes":case.get("scoringNotes",[]),"factsMissing":case.get("factsMissing",[]),
                 "retrievedEvidence": evidence, "citedEvidence": [e for e in evidence if e["evidenceId"] in answer["citations"]]}, "judge")
             result["calls"].append(judged)
+            result["judgeStatus"] = judged["status"]
             try:
                 verdict = live.parse_judge(judged["content"], require_review=True) if judged["status"] == "SUCCESS" else {}
                 result["judge"] = verdict
@@ -327,7 +332,7 @@ def main():
               "groups": {condition: {"passed": sum(r["passed"] for r in answers if r["condition"] == condition and r['cohort']=='PRIMARY'),
                   "total": sum(r["condition"] == condition and r['cohort']=='PRIMARY' for r in answers)} for condition in CONDITIONS},
               "paired": {condition: clustered_difference(answers, condition) for condition in CONDITIONS[1:]},
-              "costByConditionAndRole": cost_summary(answers),
+              "costByConditionAndRole": cost_summary(answers), "failureKinds": failure_counts(answers),
               "limitations": ["No source rereads in A-primary", "Not a production runtime E2E score", "Repeated answers are not independent samples", "Human adjudication remains required"]}
     (args.output / "report.json").write_text(encode(report), encoding="utf-8")
     manifest["status"] = "COMPLETED_AUTOMATIC_DIAGNOSTIC_REQUIRES_REVIEW"

@@ -25,3 +25,6 @@ uv run --project agent-runtime-langgraph python -m unittest discover -s scripts/
 真实 Graph 桥接按首个意图的输入预算冻结不超过2048 code points的页大小，目录JSON也按文本分页；它与本诊断的一组目录/固定1024正文重放不相同。生产 required 组的覆盖门禁、重复内联读取成本须在真实 B 单独验收。
 
 新冻结真实证据可按同一 source schema 导出到独立目录，分别准备独立 scorer 金标和身份文件，通过 `--dataset` 指定。必须先由独立人员核查位置、种子和邻片，不把模型关系判断当金标。重复运行按 scenarioGroupId 聚类；所有失败保留分母。任何必要信息误删建议均阻断启用实际模型过滤，即使其他样本平均指标更好。
+
+
+2026-12-07：角色输出额度、摘要字符约束、回答预算预留及真实 Java＋LangGraph 验收见[固定说明](../../docs/operations/remote-budget-and-e2e-validation.md)。两个脚本依赖仓库 `scripts/evaluation_budget.py`，不要仅复制单个入口；manifest 记录共享实现哈希。旧参数 `--output-tokens` 仍作为未指定角色的回退，新比较使用独立新批次。

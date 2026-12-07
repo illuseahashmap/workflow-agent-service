@@ -56,6 +56,28 @@ class DiagnosticTest(unittest.TestCase):
 
         return paired.diagnostic("question", self.evidence, condition, call, 100000), payloads
 
+    def test_summary_prompt_and_unicode_limit_match_without_silent_truncation(self):
+        for note in (" ", "😀" * 129):
+            calls = []
+            def call(prompt, payload, role):
+                calls.append(role)
+                self.assertIn("256个UTF-16", prompt)
+                return {"status": "SUCCESS", "content": json.dumps(
+                    {"notes": note, "source_refs": ["E1"], "open_questions": []})}
+            result = paired.diagnostic("q", self.evidence, "single", call, 100000, 256)
+            self.assertEqual("SUMMARY_INVALID", result["status"])
+            self.assertEqual(["summary"], calls)
+
+    def test_truncated_summary_keeps_output_failure_and_does_not_answer(self):
+        calls = []
+        def call(prompt, payload, role):
+            calls.append(role)
+            return {"status": "OUTPUT_LIMIT", "content": "", "outputLimitKind": "NO_VISIBLE_OUTPUT"}
+        result = paired.diagnostic("q", self.evidence, "single", call, 100000)
+        self.assertEqual("OUTPUT_LIMIT", result["status"])
+        self.assertEqual(["summary"], calls)
+        self.assertEqual("NO_VISIBLE_OUTPUT", result["calls"][0]["outputLimitKind"])
+
     def test_cannot_cite_future_batch(self):
         result, calls = self.run_fake([["E3"]], ["E3"])
         self.assertEqual("SUMMARY_INVALID", result["status"])

@@ -1,5 +1,7 @@
 # 超长邻片与关系建议：远端可执行诊断
 
+2026-12-07：重跑前先读[输出预算修复与 Java＋LangGraph 完整链路验收](remote-budget-and-e2e-validation.md)。新批次采用独立角色输出上限，历史结果保留。
+
 日期：2026-12-04。接续[统一验收入口](remote-memory-evaluation.md)和[下一步方案](../architecture/adjacent-evidence-followup-20261204.md)。本机仅执行无网络 mock 测试与准备模式，不调用真实模型。远端之前观察到邻片改善交付覆盖，但回答收益较小；本诊断不预先认定原因是噪声，也不掩盖前轮摘要预算失败。
 
 ## 对照边界
@@ -17,7 +19,7 @@
 ```sh
 uv run --project agent-runtime-langgraph python scripts/adjacent-evaluation/compare.py --help
 uv run --project agent-runtime-langgraph python -m unittest discover -s scripts/adjacent-evaluation -p 'test_*.py' -v
-uv run --project agent-runtime-langgraph python scripts/adjacent-evaluation/compare.py --output ../adjacent-followup-preflight-001 --context-tokens ${CONTEXT_TOKENS} --output-tokens 4096 --total-tokens 131072 --max-calls 4 --direct-bytes 4096 --page-chars 1024 --max-pages 32 --repeats 3
+uv run --project agent-runtime-langgraph python scripts/adjacent-evaluation/compare.py --output ../adjacent-followup-preflight-001 --context-tokens ${CONTEXT_TOKENS} --output-tokens 4096 --judge-output-tokens ${JUDGE_OUTPUT_TOKENS} --relation-output-tokens ${RELATION_OUTPUT_TOKENS} --answer-reserve-tokens 8192 --total-tokens 131072 --max-calls 4 --direct-bytes 4096 --page-chars 1024 --max-pages 32 --repeats 3
 ```
 
 准备模式只核对来源身份并生成 manifest，不调用模型、不产生分数。默认数据为 10 个 DRAFT 边界场景，独立人审尚未完成。它有意包含超长邻片，4096 字节交付门槛用于触发边界，不是线上默认大小；这次不能与旧 RAG400 通过率拼接。
@@ -27,7 +29,7 @@ uv run --project agent-runtime-langgraph python scripts/adjacent-evaluation/comp
 先运行观察三组：
 
 ```sh
-uv run --project agent-runtime-langgraph python scripts/adjacent-evaluation/compare.py --output ../adjacent-followup-observe-001 --context-tokens ${CONTEXT_TOKENS} --output-tokens 4096 --total-tokens 131072 --max-calls 4 --direct-bytes 4096 --page-chars 1024 --max-pages 32 --repeats 3 --relation-mode observe --config ../config/answer.json --judge-config ../config/judge.json --live
+uv run --project agent-runtime-langgraph python scripts/adjacent-evaluation/compare.py --output ../adjacent-followup-observe-001 --context-tokens ${CONTEXT_TOKENS} --output-tokens 4096 --judge-output-tokens ${JUDGE_OUTPUT_TOKENS} --relation-output-tokens ${RELATION_OUTPUT_TOKENS} --answer-reserve-tokens 8192 --total-tokens 131072 --max-calls 4 --direct-bytes 4096 --page-chars 1024 --max-pages 32 --repeats 3 --relation-mode observe --config ../config/answer.json --judge-config ../config/judge.json --live
 ```
 
 10 题 × 3 重复 × 3 条件共 90 条记录；默认每题只有一组，因此正常最多 30 次关系、90 次回答及 90 次评分，共 210 次请求。格式失败、预算失败、拒答留在分母；401/402/403/429 后停止后续请求，不自动重试。仅靠退出码 0 不代表通过。
@@ -35,12 +37,12 @@ uv run --project agent-runtime-langgraph python scripts/adjacent-evaluation/comp
 复核观察结果后，若需测“应用模型建议”的效益，使用全新目录，保持所有参数和源提交一致：
 
 ```sh
-uv run --project agent-runtime-langgraph python scripts/adjacent-evaluation/compare.py --output ../adjacent-followup-apply-001 --context-tokens ${CONTEXT_TOKENS} --output-tokens 4096 --total-tokens 131072 --max-calls 4 --direct-bytes 4096 --page-chars 1024 --max-pages 32 --repeats 3 --relation-mode apply --config ../config/answer.json --judge-config ../config/judge.json --live
+uv run --project agent-runtime-langgraph python scripts/adjacent-evaluation/compare.py --output ../adjacent-followup-apply-001 --context-tokens ${CONTEXT_TOKENS} --output-tokens 4096 --judge-output-tokens ${JUDGE_OUTPUT_TOKENS} --relation-output-tokens ${RELATION_OUTPUT_TOKENS} --answer-reserve-tokens 8192 --total-tokens 131072 --max-calls 4 --direct-bytes 4096 --page-chars 1024 --max-pages 32 --repeats 3 --relation-mode apply --config ../config/answer.json --judge-config ../config/judge.json --live
 ```
 
 若观察已发现关键误删，可以保留 BLOCKED 结论，不为追求平均分继续实验。apply 批次也只是诊断，不能解除生产门禁。两个批次模型输出有随机性，跨批比较不得伪称“同一次调用只改开关”。同批三条件轮换顺序，重复按 scenarioGroupId 聚类。
 
-输入使用 UTF-8 字节加固定开销作保守 token 估算，完整请求输出预留计入预算，费用以 Provider 实际 usage 为准；缺 usage 不视为零费用。relation 与 answer 共享每题次的 `total-tokens`、`max-calls`，关系调用可能挤占最终回答空间，应作为成本退化报告。judge 是独立后置评分，调用和延迟另列。参数、语义门槛和金标应在正式运行前冻结，不能看完结果改标提高分数。
+输入使用 UTF-8 字节加固定开销作保守 token 估算，完整请求输出预留计入预算，费用以 Provider 实际 usage 为准；缺 usage 不视为零费用。relation 与 answer 共享每题次的 `total-tokens`、`max-calls`，关系调用必须保留 `answer-reserve-tokens` 和最后一次调用；预留不保证任意大输入都能完成回答，仍需通过实际请求准入。judge 是独立后置评分，调用和延迟另列。参数、语义门槛和金标应在正式运行前冻结，不能看完结果改标提高分数。
 
 当前没有 `--resume`。中断时保存原目录，用新目录重跑并报告额外费用，不拼接成功样本。配置或哈希不符先报告缺项；不要改身份文件假装原样运行。新数据集使用 `--dataset <外部冻结目录>`，格式及约束见[脚本说明](../../scripts/adjacent-evaluation/README.md)。固定真实检索结果可以导出为同样分组，但不得用金标挑选“模型会看到哪些邻片”。
 
