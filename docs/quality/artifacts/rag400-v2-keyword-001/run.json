@@ -1,0 +1,37 @@
+{
+  "frozen": {
+    "sourceCommit": "203ae03bcf61e7afcc1a5286da1cb2d5bac0d16b",
+    "splits": [
+      "dev",
+      "calibration"
+    ],
+    "modes": [
+      "keyword"
+    ],
+    "fixtureOnly": false,
+    "databaseMode": {
+      "mode": "NATIVE",
+      "jdbcUrl": "jdbc:postgresql://127.0.0.1:15433/postgres",
+      "username": "postgres"
+    },
+    "embeddingConfig": null,
+    "expansionConfig": null,
+    "datasetFiles": {
+      "calibration.cases.jsonl": "81b63235b971f96bc93a73d4fdf034d0c024cdd7ce8c45a46f52429b690fc638",
+      "calibration.queries.jsonl": "9ef9e0898fa2c83c37f4810c8aedc26e48507ba16688b9f8f829b7ddb980b3b0",
+      "dev.cases.jsonl": "d3848a67350440683c481e95ccccffbdc2258cfc6ed382ecd8370d624d2342ff",
+      "dev.queries.jsonl": "dfdf0a4296e15e584badb4b1ebad46a666c8fd0d969f616630dbbe2abdbb08ce",
+      "gold-review.json": "c7481e71c92343f466649e2f8fbcba0674730325709c542513b3a9ab097abbbf",
+      "holdout\\holdout-candidate.cases.jsonl": "42567c32ac63954019a15f2881bd3ec1ab4c2b72395413e27f75082590dc739d",
+      "holdout\\holdout-candidate.queries.jsonl": "adbaf38199dd721418c7c1c5df066f2e1355581bfccbf67cf1f3b99a846eb0fc",
+      "knowledge-snapshot.json": "68aeb3e6f0edfdecccdd721d1dcd8ef2afad6f9fa1c1234cd152513eeccecabe"
+    },
+    "mode": "production keyword/vector/RRF/query-expansion matrix; NOT Agent E2E",
+    "retrievalImage": "pgvector/pgvector:pg18-trixie"
+  },
+  "retrieval": {
+    "dev/keyword": "2f80396f0f1c5a27bba3edafd258930790137c633d189aa4c753c4b8e3a066df",
+    "calibration/keyword": "9d5b178109948086df4d42b5756f80120b0de43350538728b9b076bb012e26ca"
+  },
+  "auxiliary": {}
+}

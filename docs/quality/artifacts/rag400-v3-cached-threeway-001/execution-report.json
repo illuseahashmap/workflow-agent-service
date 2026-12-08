@@ -1,0 +1,206 @@
+{
+  "sourceCommit": "e9cd01017dc5427b75debf3e584a069e3ff027b7",
+  "date": "2026-11-29",
+  "dataset": "rag400-v3",
+  "runnerExitCode": 0,
+  "command": "uv run --project agent-runtime-langgraph python scripts/rag400/run-remote.py --dataset rag400-v3 --output ../rag400-v3-cached-threeway-001 --embedding-cache docs/fixtures/knowledge/rag400-v3/embeddings/ark-vision-251215/embedding-cache.json.gz --modes keyword vector hybrid --splits dev calibration --database-config ../config/evaluation-v2-database.json --live --config ../config/model-provider.json --answer-max-tokens 4096 --judge-max-tokens 4096 --workers 3",
+  "environment": {
+    "postgres": "17.5",
+    "pgvector": "0.8.2",
+    "java": "25.0.5.1",
+    "python": "3.12.14",
+    "node": "24.14.0",
+    "uv": "0.12.6",
+    "nativePort": 15433
+  },
+  "tests": {
+    "pythonToolsPassed": 40,
+    "nodeToolsPassed": 10,
+    "corpusValidated": 400,
+    "note": "First Windows test invocation failed on implicit GBK decoding; rerun with PYTHONUTF8=1 passed. No source changes."
+  },
+  "groups": [
+    {
+      "split": "dev",
+      "mode": "keyword",
+      "total": 200,
+      "completeEvidenceAt10": 177,
+      "automaticPass": 179,
+      "answerBudgetFailures": 0,
+      "judgeBudgetFailures": 6,
+      "goldDisputes": 2,
+      "answerStatuses": {
+        "SUCCESS": 199,
+        "INVALID_OUTPUT": 1
+      },
+      "judgeStatuses": {
+        "SUCCESS": 193,
+        "BUDGET_EXHAUSTED": 6,
+        "NOT_RUN": 1
+      },
+      "usage": {
+        "prompt_tokens": 636929,
+        "completion_tokens": 257021,
+        "total_tokens": 893950
+      }
+    },
+    {
+      "split": "dev",
+      "mode": "vector",
+      "total": 200,
+      "completeEvidenceAt10": 155,
+      "automaticPass": 181,
+      "answerBudgetFailures": 0,
+      "judgeBudgetFailures": 3,
+      "goldDisputes": 3,
+      "answerStatuses": {
+        "SUCCESS": 200
+      },
+      "judgeStatuses": {
+        "SUCCESS": 197,
+        "BUDGET_EXHAUSTED": 3
+      },
+      "usage": {
+        "prompt_tokens": 640314,
+        "completion_tokens": 244191,
+        "total_tokens": 884505
+      }
+    },
+    {
+      "split": "dev",
+      "mode": "hybrid",
+      "total": 200,
+      "completeEvidenceAt10": 185,
+      "automaticPass": 184,
+      "answerBudgetFailures": 0,
+      "judgeBudgetFailures": 5,
+      "goldDisputes": 0,
+      "answerStatuses": {
+        "SUCCESS": 200
+      },
+      "judgeStatuses": {
+        "SUCCESS": 195,
+        "BUDGET_EXHAUSTED": 5
+      },
+      "usage": {
+        "prompt_tokens": 644167,
+        "completion_tokens": 241611,
+        "total_tokens": 885778
+      }
+    },
+    {
+      "split": "calibration",
+      "mode": "keyword",
+      "total": 80,
+      "completeEvidenceAt10": 72,
+      "automaticPass": 71,
+      "answerBudgetFailures": 0,
+      "judgeBudgetFailures": 3,
+      "goldDisputes": 3,
+      "answerStatuses": {
+        "SUCCESS": 80
+      },
+      "judgeStatuses": {
+        "SUCCESS": 77,
+        "BUDGET_EXHAUSTED": 3
+      },
+      "usage": {
+        "prompt_tokens": 257395,
+        "completion_tokens": 108066,
+        "total_tokens": 365461
+      }
+    },
+    {
+      "split": "calibration",
+      "mode": "vector",
+      "total": 80,
+      "completeEvidenceAt10": 56,
+      "automaticPass": 60,
+      "answerBudgetFailures": 0,
+      "judgeBudgetFailures": 4,
+      "goldDisputes": 4,
+      "answerStatuses": {
+        "SUCCESS": 80
+      },
+      "judgeStatuses": {
+        "SUCCESS": 76,
+        "BUDGET_EXHAUSTED": 4
+      },
+      "usage": {
+        "prompt_tokens": 255001,
+        "completion_tokens": 125566,
+        "total_tokens": 380567
+      }
+    },
+    {
+      "split": "calibration",
+      "mode": "hybrid",
+      "total": 80,
+      "completeEvidenceAt10": 73,
+      "automaticPass": 65,
+      "answerBudgetFailures": 0,
+      "judgeBudgetFailures": 5,
+      "goldDisputes": 1,
+      "answerStatuses": {
+        "SUCCESS": 79,
+        "INVALID_OUTPUT": 1
+      },
+      "judgeStatuses": {
+        "SUCCESS": 74,
+        "BUDGET_EXHAUSTED": 5,
+        "NOT_RUN": 1
+      },
+      "usage": {
+        "prompt_tokens": 254531,
+        "completion_tokens": 109195,
+        "total_tokens": 363726
+      }
+    }
+  ],
+  "expansionPreparation": {
+    "dev": {
+      "queries": 200,
+      "statuses": {
+        "SUCCESS": 200
+      },
+      "actualCalls": 200,
+      "usage": {
+        "prompt_tokens": 28071,
+        "completion_tokens": 38355,
+        "total_tokens": 66426
+      },
+      "summedCallLatencySeconds": 327.952,
+      "FUSED": null,
+      "fallbackReasons": null,
+      "auxiliaryEmbeddingStatus": "NOT_GENERATED_MISSING_ARK_CREDENTIALS",
+      "note": "Real auxiliary preparation, not fourth-group retrieval or answer evaluation"
+    },
+    "calibration": {
+      "queries": 80,
+      "statuses": {
+        "SUCCESS": 79,
+        "ERROR": 1
+      },
+      "actualCalls": 80,
+      "usage": {
+        "prompt_tokens": 11186,
+        "completion_tokens": 15390,
+        "total_tokens": 26576
+      },
+      "summedCallLatencySeconds": 143.375,
+      "FUSED": null,
+      "fallbackReasons": null,
+      "auxiliaryEmbeddingStatus": "NOT_GENERATED_MISSING_ARK_CREDENTIALS",
+      "note": "Real auxiliary preparation, not fourth-group retrieval or answer evaluation"
+    }
+  },
+  "fourthGroup": "NOT_RUN",
+  "limits": [
+    "Same-model automated judge, no independent adjudication.",
+    "v3 only; do not compare old v1/v2 scores as improvement.",
+    "Production retrieval components and SQL scopes, not complete Agent/LangGraph/Flowable E2E.",
+    "Manifest mode and model summary limitations inherit stale keyword-only wording from live-answers.py. Actual modes/identities are established by run.json and retrieval/project-run.json; raw files preserved unchanged.",
+    "Paired answer differences include model variability, evidence order/content, refusals, budgets and judging; evidence coverage transitions do not establish causality."
+  ],
+  "nextStep": "Use prepared-expansion with original expansion config and supplemental real Ark vectors, then start a NEW four-mode batch. Do not stitch this three-mode batch into a different fourth-mode batch."
+}

@@ -529,8 +529,16 @@ def test_revision_switch_survives_lost_redirect_proposal_and_acceptance(
 
 
 @pytest.mark.parametrize("crash_phase", ["summary", "read", "second_summary", None])
+@pytest.mark.parametrize(
+    "memory_tool, context_prefix",
+    [
+        ("graph_read_result", "read-context:"),
+        ("graph_search_history", "search-context:"),
+        ("graph_read_page", "page-context:"),
+    ],
+)
 def test_incremental_memory_and_local_read_survive_cold_recovery(
-    tmp_path, binding, session, crash_phase
+    tmp_path, binding, session, crash_phase, memory_tool, context_prefix
 ):
     import sqlite3
 
@@ -573,7 +581,7 @@ def test_incremental_memory_and_local_read_survive_cold_recovery(
                         decision = ModelDecision(
                             tools=(
                                 ToolCall(
-                                    tool_code="graph_read_result",
+                                    tool_code=memory_tool,
                                     arguments_ref="intent:read",
                                     arguments_digest="a" * 64,
                                 ),
@@ -581,7 +589,7 @@ def test_incremental_memory_and_local_read_survive_cold_recovery(
                         )
                     elif tools == 2:
                         assert "memory:2" in request.input_refs
-                        assert "read-context:1" in request.input_refs
+                        assert context_prefix + "1" in request.input_refs
                         decision = ModelDecision(candidate_ref="candidate:final")
                     else:
                         decision = ModelDecision(
@@ -595,7 +603,7 @@ def test_incremental_memory_and_local_read_survive_cold_recovery(
                         )
                 elif request.kind == "READ_RESULT":
                     phase = "read"
-                    decision = ModelDecision(candidate_ref="read-context:1")
+                    decision = ModelDecision(candidate_ref=context_prefix + "1")
                 result = InvocationReceipt(
                     binding_digest=binding.digest,
                     operation_id=request.operation_id,

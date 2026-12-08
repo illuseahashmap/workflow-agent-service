@@ -33,4 +33,12 @@ class AgentRecoveryPolicyTest {
         assertThat(decision.action()).isEqualTo(AgentRecoveryAction.WAIT_FOR_REVIEW);
         assertThat(decision.requiresHumanReview()).isTrue();
     }
+    @Test
+    void malformedStatusIsNotABusinessRejection() {
+        var decision = policy.decide(new AgentFailure("AGENT_RESULT_STATUS_INVALID",
+                AgentFailureCategory.RESULT_POLICY, false, ResultStatus.REJECTED, "invalid status"), false);
+        assertThat(decision.failureCategory()).isEqualTo(AgentFailureCategory.OUTPUT_CONTRACT);
+        assertThat(decision.action()).isEqualTo(AgentRecoveryAction.WAIT_FOR_REVIEW);
+        assertThat(decision.reason()).contains("不代表业务拒绝");
+    }
 }

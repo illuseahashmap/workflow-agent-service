@@ -6,6 +6,7 @@ import signal
 import threading
 import uuid
 
+from .history import start_history_server
 from .http_dispatch import HttpDispatchClient
 from .http_gateway import HttpGovernedGateway
 from .postgres import exclusive_postgres_checkpoint
@@ -18,6 +19,12 @@ def main():
         signal.signal(signum, lambda *_: stop.set())
     endpoint = os.environ["GRAPH_GATEWAY_URL"]
     digest = os.environ["GRAPH_ARTIFACT_DIGEST"]
+    if os.environ.get("GRAPH_MEMORY_MANIFEST"):
+        from pathlib import Path
+
+        from .artifact import verify
+
+        verify(Path(os.environ["GRAPH_MEMORY_MANIFEST"]), digest)
     dsn = os.environ["WORKFLOW_LANGGRAPH_CHECKPOINT_DSN"]
     loopback = os.environ.get("GRAPH_LOOPBACK_HTTP") == "true"
     dispatch = HttpDispatchClient(
@@ -34,6 +41,7 @@ def main():
         checkpoint=lambda binding: exclusive_postgres_checkpoint(dsn, binding.thread_id),
         artifact_digest=digest,
     )
+    history = start_history_server()
     try:
         while not stop.is_set():
             try:
@@ -44,6 +52,9 @@ def main():
                 logging.warning("graph dispatch unavailable; durable lease recovery retained")
             stop.wait(0.5)
     finally:
+        if history:
+            history.shutdown()
+            history.server_close()
         worker.close()
 
 

@@ -143,6 +143,9 @@ public interface AgentRunExecutionRepository {
             AgentRunStateTransition transition
     );
 
+    void saveRejectedResponse(String tenantCode, long runId, long attemptId, long stepId,
+            ModelProviderResponse response, String diagnosticJson, Instant now);
+
     record Submission(
             String tenantCode,
             long agentVersionId,

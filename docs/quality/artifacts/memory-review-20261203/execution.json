@@ -1,0 +1,163 @@
+{
+  "sourceCommit": "43f415c952561ff821e899036dd6371336a6b875",
+  "model": "deepseek/deepseek-v4-flash",
+  "baseUrl": "https://sigen-api.sigenergy.com/v1",
+  "gatewayReportedLimits": {
+    "max_tokens": 393216,
+    "max_input_tokens": 1000000,
+    "max_output_tokens": 393216,
+    "mode": "chat"
+  },
+  "contextBudget": 1000000,
+  "contextBudgetNote": "Conservative combined prompt/output cap no larger than gateway max_input_tokens; not a tokenizer measurement.",
+  "sameModelJudge": true,
+  "steps": [
+    {
+      "name": "neighbors-off-preflight",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\evaluation-v2-env\\Scripts\\python.exe",
+        "scripts/rag400/run-fourway.py",
+        "--config-dir",
+        "../config",
+        "--output",
+        "../memory-neighbors-off-preflight-001"
+      ],
+      "startedAt": "2026-12-03T19:27:17+0800",
+      "exitCode": 0,
+      "finishedAt": "2026-12-03T19:35:13+0800"
+    },
+    {
+      "name": "neighbors-on-preflight",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\evaluation-v2-env\\Scripts\\python.exe",
+        "scripts/rag400/run-fourway.py",
+        "--config-dir",
+        "../config",
+        "--output",
+        "../memory-neighbors-on-preflight-001",
+        "--adjacent"
+      ],
+      "startedAt": "2026-12-03T19:35:13+0800",
+      "exitCode": 0,
+      "finishedAt": "2026-12-03T20:03:52+0800"
+    },
+    {
+      "name": "neighbors-off-live",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\evaluation-v2-env\\Scripts\\python.exe",
+        "scripts/rag400/run-fourway.py",
+        "--config-dir",
+        "../config",
+        "--output",
+        "../memory-neighbors-off-live-001",
+        "--live"
+      ],
+      "startedAt": "2026-12-03T20:03:52+0800",
+      "exitCode": 0,
+      "finishedAt": "2026-12-03T20:55:10+0800"
+    },
+    {
+      "name": "neighbors-on-live",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\evaluation-v2-env\\Scripts\\python.exe",
+        "scripts/rag400/run-fourway.py",
+        "--config-dir",
+        "../config",
+        "--output",
+        "../memory-neighbors-on-live-001",
+        "--live",
+        "--adjacent"
+      ],
+      "startedAt": "2026-12-03T20:55:10+0800",
+      "exitCode": 0,
+      "finishedAt": "2026-12-03T22:07:42+0800"
+    },
+    {
+      "name": "a-primary-preflight",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\evaluation-v2-env\\Scripts\\python.exe",
+        "scripts/memory-evaluation/paired.py",
+        "--retrieval",
+        "../memory-neighbors-on-live-001/dev/hybrid/retrieval/project-raw.jsonl",
+        "--split",
+        "dev",
+        "--context-tokens",
+        "1000000",
+        "--output-tokens",
+        "4096",
+        "--case-ids",
+        "scripts/memory-evaluation/selection-dev-60-v1.json",
+        "--repeats",
+        "3",
+        "--output",
+        "../memory-a-dev-preflight-001"
+      ],
+      "startedAt": "2026-12-03T22:07:42+0800",
+      "exitCode": 0,
+      "finishedAt": "2026-12-03T22:07:42+0800"
+    },
+    {
+      "name": "a-primary-smoke",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\evaluation-v2-env\\Scripts\\python.exe",
+        "scripts/memory-evaluation/paired.py",
+        "--retrieval",
+        "../memory-neighbors-on-live-001/dev/hybrid/retrieval/project-raw.jsonl",
+        "--split",
+        "dev",
+        "--context-tokens",
+        "1000000",
+        "--output-tokens",
+        "4096",
+        "--limit",
+        "6",
+        "--repeats",
+        "1",
+        "--output",
+        "../memory-a-dev-smoke-001",
+        "--config",
+        "../config/answer.json",
+        "--judge-config",
+        "../config/judge.json",
+        "--live"
+      ],
+      "startedAt": "2026-12-03T22:07:42+0800",
+      "exitCode": 0,
+      "finishedAt": "2026-12-03T22:14:08+0800"
+    },
+    {
+      "name": "a-primary-live",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\evaluation-v2-env\\Scripts\\python.exe",
+        "scripts/memory-evaluation/paired.py",
+        "--retrieval",
+        "../memory-neighbors-on-live-001/dev/hybrid/retrieval/project-raw.jsonl",
+        "--split",
+        "dev",
+        "--context-tokens",
+        "1000000",
+        "--output-tokens",
+        "4096",
+        "--case-ids",
+        "scripts/memory-evaluation/selection-dev-60-v1.json",
+        "--repeats",
+        "3",
+        "--output",
+        "../memory-a-dev-live-001",
+        "--config",
+        "../config/answer.json",
+        "--judge-config",
+        "../config/judge.json",
+        "--live"
+      ],
+      "startedAt": "2026-12-03T22:14:08+0800",
+      "exitCode": 0,
+      "finishedAt": "2026-12-04T02:01:46+0800"
+    }
+  ],
+  "B": {
+    "status": "BLOCKED",
+    "reason": "No reviewed policy-2 model-budget manifest and no same-source dedicated Java/LangGraph deployment and scenario trace yet."
+  },
+  "completed": true
+}

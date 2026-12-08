@@ -1,0 +1,24 @@
+{
+  "sourceCommit": "6435ab9",
+  "originalCacheSha256": "d4fe6966ad9856ff66c6ff25506ac767939dd20498f466e64f1a4f53dfa9cd2a",
+  "preparedInputs": {
+    "docs\\quality\\artifacts\\rag400-v3-cached-threeway-001\\prepared-expansion\\dev\\expansion\\queries.jsonl": "bdbf8667d4235e9543c6d0665479031924622a31894460e8cbaf50f9b3d3c6b9",
+    "docs\\quality\\artifacts\\rag400-v3-cached-threeway-001\\prepared-expansion\\calibration\\expansion\\queries.jsonl": "b707bce282bb5ab73a2a075af115813bc1fa86b31260670b323404e821574bf2"
+  },
+  "splitCounts": {
+    "dev": {
+      "success": 200,
+      "failedPreserved": 0
+    },
+    "calibration": {
+      "success": 79,
+      "failedPreserved": 1
+    }
+  },
+  "originalVectorsPreserved": 1202,
+  "totalVectors": 1481,
+  "newVectors": 279,
+  "embeddingTokens": 10405,
+  "answerOrJudgeCalls": 0,
+  "failedExpansionRetried": false
+}

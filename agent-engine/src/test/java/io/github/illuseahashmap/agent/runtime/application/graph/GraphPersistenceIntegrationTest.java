@@ -68,6 +68,10 @@ import java.util.function.IntFunction;
  */
 class GraphPersistenceIntegrationTest {
     private static PostgreSQLContainer<?> postgres;
+    private io.github.illuseahashmap.agent.runtime.application.port.GraphExternalEvidencePort
+            externalEvidence =
+                    io.github.illuseahashmap.agent.runtime.application.port
+                            .GraphExternalEvidencePort.NONE;
 
     @BeforeAll
     static void startDatabase() {
@@ -224,10 +228,21 @@ class GraphPersistenceIntegrationTest {
                 Files.readString(
                         Path.of(
                                 "../platform-migrations/src/main/resources/db/migration/platform/V79__add_graph_route_projection.sql")));
-        db.execute("CREATE TABLE IF NOT EXISTS workflow_tenant(tenant_code VARCHAR(64) PRIMARY KEY)");
+        db.execute(
+                "CREATE TABLE IF NOT EXISTS workflow_tenant(tenant_code VARCHAR(64) PRIMARY KEY)");
         db.execute("INSERT INTO workflow_tenant VALUES('alpha'),('beta') ON CONFLICT DO NOTHING");
-        db.execute(Files.readString(Path.of(
-            "../platform-migrations/src/main/resources/db/migration/platform/V80__add_tenant_capacity_configuration.sql")));
+        db.execute(
+                Files.readString(
+                        Path.of(
+                                "../platform-migrations/src/main/resources/db/migration/platform/V80__add_tenant_capacity_configuration.sql")));
+        db.execute(
+                Files.readString(
+                        Path.of(
+                                "../platform-migrations/src/main/resources/db/migration/platform/V81__add_graph_tool_failure_policy.sql")));
+        db.execute(
+                Files.readString(
+                        Path.of(
+                                "../platform-migrations/src/main/resources/db/migration/platform/V86__add_graph_memory_operations.sql")));
         reconnectStores();
     }
 
@@ -1028,6 +1043,21 @@ class GraphPersistenceIntegrationTest {
                 .isEqualTo(1);
         assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_model_call", Integer.class))
                 .isZero();
+        db.execute(
+                "CREATE TABLE IF NOT EXISTS agent_run_operation(tenant_code TEXT,agent_run_id"
+                        + " BIGINT,operation_type TEXT,reason TEXT,created_at TIMESTAMPTZ)");
+        var query =
+                new io.github.illuseahashmap.agent.runtime.infrastructure.persistence
+                        .JdbcGraphRunTraceQuery(named);
+        var trace = query.find(Map.of("tenantCode", "alpha", "runId", 1));
+        assertThat((java.util.List<?>) trace.get("models")).hasSize(2);
+        assertThat(trace.get("steps").toString())
+                .contains("TOOL_RECEIPT", "VALIDATION", "ACCEPTED", "detailJson", "one", "two");
+        assertThat(trace.get("checkpointSummaries").toString()).contains("checkpoint:v2");
+        assertThat(trace.toString())
+                .doesNotContain(claim.capability(), "capability_hash", "ticket=");
+        assertThat(query.find(Map.of("tenantCode", "beta", "runId", 1))).isNull();
+        assertThat(query.find(Map.of("tenantCode", "alpha", "runId", 2))).isNull();
     }
 
     @Test
@@ -1205,7 +1235,8 @@ class GraphPersistenceIntegrationTest {
                                 "agent_graph_run_budget",
                                 "agent_graph_budget_call",
                                 "agent_graph_budget_usage",
-                                "agent_graph_loop_policy")) {
+                                "agent_graph_loop_policy",
+                                "agent_graph_tool_retry_policy")) {
                     try (var rs =
                             stmt.executeQuery("SELECT count(*) FROM " + schema + "." + table)) {
                         rs.next();
@@ -1220,7 +1251,8 @@ class GraphPersistenceIntegrationTest {
                                 "agent_graph_run_budget",
                                 "agent_graph_budget_call",
                                 "agent_graph_budget_usage",
-                                "agent_graph_loop_policy")) {
+                                "agent_graph_loop_policy",
+                                "agent_graph_tool_retry_policy")) {
                     try (var rs =
                             stmt.executeQuery("SELECT count(*) FROM " + schema + "." + table)) {
                         rs.next();
@@ -1639,11 +1671,447 @@ class GraphPersistenceIntegrationTest {
         assertThat(calls).hasValue(2);
     }
 
+    @Test
+    void localMockWithoutUrlPersistsAndReplaysItsResponse() {
+        var calls = new AtomicInteger();
+        var gateway = cognition(calls, n -> answer("{\"count\":2}"), null, 40000);
+        executions.reserve("alpha", 1, "a".repeat(64), 10, 20, 2);
+        var claim = executions.claim("alpha", "worker", 60).orElseThrow();
+        var request =
+                new Invocation("MODEL", "model:local", List.of(claim.binding().inputRef()), null);
+        var first = invoke(gateway, claim, request);
+        reconnectStores();
+        var recovered =
+                cognition(
+                        calls,
+                        n -> {
+                            throw new AssertionError("Persisted response must not resend");
+                        },
+                        null,
+                        40000);
+        assertThat(invoke(recovered, claim, request)).isEqualTo(first);
+        assertThat(calls).hasValue(1);
+    }
+
     void pythonGraphRecovery(int version) throws Exception {
         pythonGraphRecovery(version, false, false);
     }
 
     void pythonGraphRecovery(int version, boolean routed, boolean repair) throws Exception {
+        pythonGraphRecovery(version, routed, repair, false);
+    }
+
+    void pythonDualPurchaseRecovery() throws Exception {
+        long firstRun = 100 + (UUID.randomUUID().getMostSignificantBits() & 0xFFFFFFFFFFFFL);
+        long[] runs = {firstRun, firstRun + 1};
+        for (long run : runs) {
+            insertRun(run, "alpha");
+        }
+        var calls = new AtomicInteger();
+        var steps = new java.util.concurrent.ConcurrentHashMap<String, AtomicInteger>();
+        var amounts = new java.util.concurrent.ConcurrentHashMap<String, String>();
+        var toolCalls = new AtomicInteger();
+        var gateway =
+                cognition(
+                        calls,
+                        n -> {
+                            String input = lastModelInput.get();
+                            String subject =
+                                    codec.read(
+                                                    input.substring(
+                                                                    "Input:\n".length(),
+                                                                    input.indexOf(
+                                                                            "\n"
+                                                                                + "Committed tool"
+                                                                                + " observations"))
+                                                            .getBytes(
+                                                                    java.nio.charset
+                                                                            .StandardCharsets
+                                                                            .UTF_8),
+                                                    com.fasterxml.jackson.databind.JsonNode.class)
+                                            .path("word")
+                                            .asText();
+                            assertThat(subject).isIn("DUAL_A", "DUAL_B");
+                            assertThat(input)
+                                    .doesNotContain(subject.equals("DUAL_A") ? "DUAL_B" : "DUAL_A");
+                            int step =
+                                    steps.computeIfAbsent(subject, k -> new AtomicInteger())
+                                            .incrementAndGet();
+                            if (step == 1 || step == 3) {
+                                return answer(
+                                        new String(
+                                                codec.write(
+                                                        Map.of(
+                                                                "action",
+                                                                "TOOL_CALL",
+                                                                "tool",
+                                                                "lookup",
+                                                                "arguments",
+                                                                Map.of(
+                                                                        "word",
+                                                                        subject,
+                                                                        "phase",
+                                                                        step == 1 ? 1 : 2))),
+                                                java.nio.charset.StandardCharsets.UTF_8));
+                            }
+                            if (step == 2 || step == 4) {
+                                assertThat(lastModelPrompt.get()).contains("Merge prior notes");
+                                if (step == 4) {
+                                    assertThat(input)
+                                            .contains(
+                                                    "notes-" + subject + "-2", subject + "_SECOND")
+                                            .doesNotContain(subject + "_FIRST", "TAIL_ONLY");
+                                }
+                                // Deliberately optimistic notes cannot override DUAL_B's original
+                                // denied approval.
+                                return answer(
+                                        "notes-"
+                                                + subject
+                                                + "-"
+                                                + step
+                                                + " approved=true (untrusted)");
+                            }
+                            if (step == 5 || step == 6) {
+                                if (step == 6) {
+                                    String segment =
+                                            input.substring(
+                                                    input.indexOf("Requested original segment:\n")
+                                                            + "Requested original segment:\n"
+                                                                    .length());
+                                    amounts.put(
+                                            subject,
+                                            codec.read(
+                                                            segment.getBytes(
+                                                                    java.nio.charset
+                                                                            .StandardCharsets
+                                                                            .UTF_8),
+                                                            com.fasterxml.jackson.databind.JsonNode
+                                                                    .class)
+                                                    .required("content")
+                                                    .asText());
+                                }
+                                String marker =
+                                        "Original result index (READ_RESULT retrieves fields):\n";
+                                String index =
+                                        input.substring(input.indexOf(marker) + marker.length());
+                                String reference =
+                                        codec.read(
+                                                        index.substring(0, index.indexOf('\n'))
+                                                                .getBytes(
+                                                                        java.nio.charset
+                                                                                .StandardCharsets
+                                                                                .UTF_8),
+                                                        com.fasterxml.jackson.databind.JsonNode
+                                                                .class)
+                                                .get(0)
+                                                .path("reference")
+                                                .asText();
+                                return answer(
+                                        new String(
+                                                codec.write(
+                                                        Map.of(
+                                                                "action",
+                                                                "READ_RESULT",
+                                                                "reference",
+                                                                reference,
+                                                                "pointer",
+                                                                step == 5
+                                                                        ? "/amount"
+                                                                        : "/approved")),
+                                                java.nio.charset.StandardCharsets.UTF_8));
+                            }
+                            assertThat(step).isEqualTo(7);
+                            assertThat(input).contains("Requested original segment");
+                            return answer(
+                                    new String(
+                                            codec.write(
+                                                    Map.of(
+                                                            "word",
+                                                            subject,
+                                                            "amount",
+                                                            new java.math.BigDecimal(
+                                                                    amounts.get(subject)),
+                                                            "approved",
+                                                            true)),
+                                            java.nio.charset.StandardCharsets.UTF_8));
+                        },
+                        MEMORY.replace("\"allow_correction\":true", "\"allow_correction\":false"),
+                        6000,
+                        r -> {
+                            toolCalls.incrementAndGet();
+                            String subject = r.runId() == runs[0] ? "DUAL_A" : "DUAL_B";
+                            assertThat(r.arguments().get("word")).isEqualTo(subject);
+                            return largeMemoryResult(
+                                            subject
+                                                    + (r.arguments()
+                                                                    .get("phase")
+                                                                    .toString()
+                                                                    .equals("1")
+                                                            ? "_FIRST"
+                                                            : "_SECOND"),
+                                            r.runId() == runs[0])
+                                    .replace("\"word\":\"hi\"", "\"word\":\"" + subject + "\"")
+                                    .replace(
+                                            "20000.000000000001",
+                                            r.runId() == runs[0]
+                                                    ? "20000.000000000001"
+                                                    : "19999.999999999999");
+                        });
+        var claims = new java.util.concurrent.ConcurrentHashMap<Long, Claim>();
+        var bindings = new ArrayList<Map<String, Object>>();
+        for (int i = 0; i < runs.length; i++) {
+            db.update(
+                    "UPDATE agent_run SET input_snapshot_json=CAST(? AS jsonb) WHERE id=?",
+                    "{\"input\":{\"word\":\"" + (i == 0 ? "DUAL_A" : "DUAL_B") + "\"}}",
+                    runs[i]);
+            executions.reserve("alpha", runs[i], "a".repeat(64), 16, 8, 2);
+            var claim = executions.claim("alpha", "dual", 120).orElseThrow();
+            assertThat(claim.binding().runId()).isEqualTo(runs[i]);
+            claims.put(runs[i], claim);
+            bindings.add(
+                    Map.of(
+                            "binding",
+                            claim.binding(),
+                            "session",
+                            Map.of(
+                                    "generation",
+                                    claim.generation(),
+                                    "claim_token",
+                                    claim.capability())));
+        }
+        var protocol =
+                new io.github.illuseahashmap.agent.runtime.interfaces.rest.GraphGatewayProtocol(
+                        gateway, codec);
+        var server =
+                com.sun.net.httpserver.HttpServer.create(
+                        new java.net.InetSocketAddress("127.0.0.1", 0), 8);
+        var workers = Executors.newFixedThreadPool(4);
+        server.setExecutor(workers);
+        var dropped = java.util.concurrent.ConcurrentHashMap.<Long>newKeySet();
+        server.createContext(
+                "/internal/agent-runtime/v2",
+                exchange -> {
+                    try (exchange) {
+                        var body =
+                                exchange.getRequestBody()
+                                        .readNBytes(GraphGatewayCodec.MAX_WIRE_BYTES + 1);
+                        var response =
+                                protocol.exchange(
+                                        exchange.getRequestMethod(),
+                                        exchange.getRequestURI().getPath(),
+                                        exchange.getRequestHeaders().getFirst("Authorization"),
+                                        body);
+                        var request =
+                                codec.read(body, com.fasterxml.jackson.databind.JsonNode.class);
+                        long run = request.path("binding").path("run_id").asLong();
+                        if (response.status() == 200
+                                && request.path("request")
+                                        .path("operation_id")
+                                        .asText()
+                                        .startsWith("summary:")
+                                && db.queryForObject(
+                                                "SELECT count(*) FROM agent_graph_memory WHERE"
+                                                        + " run_id=?",
+                                                Integer.class,
+                                                run)
+                                        == 2
+                                && dropped.add(run)) {
+                            return;
+                        }
+                        exchange.getResponseHeaders().set("Content-Type", "application/json");
+                        exchange.sendResponseHeaders(response.status(), response.body().length);
+                        exchange.getResponseBody().write(response.body());
+                    }
+                });
+        server.createContext(
+                "/fixture/takeover",
+                exchange -> {
+                    try (exchange) {
+                        var request =
+                                codec.read(
+                                        exchange.getRequestBody().readNBytes(1024),
+                                        com.fasterxml.jackson.databind.JsonNode.class);
+                        long run = request.path("run_id").asLong();
+                        var old = claims.get(run);
+                        assertThat(old).isNotNull();
+                        assertThat(request.path("generation").asLong()).isEqualTo(old.generation());
+                        db.update(
+                                "UPDATE agent_graph_execution SET"
+                                        + " lease_expires_at=clock_timestamp()-interval '1 second'"
+                                        + " WHERE tenant_code='alpha' AND run_id=?",
+                                run);
+                        var current =
+                                executions.claim("alpha", "dual-successor", 120).orElseThrow();
+                        assertThat(current.binding()).isEqualTo(old.binding());
+                        claims.put(run, current);
+                        var body =
+                                codec.write(
+                                        Map.of(
+                                                "generation",
+                                                current.generation(),
+                                                "claim_token",
+                                                current.capability()));
+                        exchange.sendResponseHeaders(200, body.length);
+                        exchange.getResponseBody().write(body);
+                    }
+                });
+        server.start();
+        Path result = Path.of("target/dual-purchase-acceptance.json").toAbsolutePath();
+        Path log = Path.of("target/dual-purchase-probe.log").toAbsolutePath();
+        try {
+            var command =
+                    new ProcessBuilder(
+                                    "uv",
+                                    "run",
+                                    "--frozen",
+                                    "python",
+                                    "tests/dual_purchase_probe.py")
+                            .directory(Path.of("../agent-runtime-langgraph").toFile())
+                            .redirectErrorStream(true)
+                            .redirectOutput(log.toFile());
+            command.environment()
+                    .put(
+                            "DUAL_BINDINGS",
+                            new String(
+                                    codec.write(bindings),
+                                    java.nio.charset.StandardCharsets.UTF_8));
+            command.environment()
+                    .put("DUAL_URL", "http://127.0.0.1:" + server.getAddress().getPort());
+            command.environment().put("DUAL_RESULT", result.toString());
+            var process = command.start();
+            try {
+                assertThat(process.waitFor(120, TimeUnit.SECONDS))
+                        .as("dual purchase probe deadline")
+                        .isTrue();
+                assertThat(process.exitValue()).withFailMessage(Files.readString(log)).isZero();
+            } finally {
+                if (process.isAlive()) {
+                    process.destroyForcibly();
+                }
+            }
+            var evidence =
+                    codec.read(
+                            Files.readAllBytes(result),
+                            com.fasterxml.jackson.databind.JsonNode.class);
+            assertThat(calls).hasValue(14);
+            assertThat(toolCalls).hasValue(4);
+            assertThat(dropped).hasSize(2);
+            assertThat(amounts)
+                    .containsEntry("DUAL_A", "20000.000000000001")
+                    .containsEntry("DUAL_B", "19999.999999999999");
+            for (int i = 0; i < runs.length; i++) {
+                long run = runs[i];
+                var claim = claims.get(run);
+                assertThat(claim.generation()).isEqualTo(3);
+                assertThat(
+                                db.queryForObject(
+                                        "SELECT count(*) FROM agent_graph_memory WHERE run_id=?",
+                                        Integer.class,
+                                        run))
+                        .isEqualTo(2);
+                assertThat(
+                                db.queryForObject(
+                                        "SELECT count(*) FROM agent_graph_memory c JOIN"
+                                            + " agent_graph_memory p ON c.parent_ref=p.reference"
+                                            + " AND c.run_id=p.run_id WHERE c.run_id=?",
+                                        Integer.class,
+                                        run))
+                        .isEqualTo(1);
+                assertThat(
+                                db.queryForObject(
+                                        "SELECT count(*) FROM agent_graph_read_result WHERE"
+                                                + " run_id=?",
+                                        Integer.class,
+                                        run))
+                        .isEqualTo(2);
+                assertThat(
+                                db.queryForObject(
+                                        "SELECT jsonb_array_length(sources_json::jsonb) FROM"
+                                            + " agent_graph_memory WHERE run_id=? AND parent_ref IS"
+                                            + " NOT NULL",
+                                        Integer.class,
+                                        run))
+                        .isEqualTo(2);
+                assertThat(
+                                db.queryForObject(
+                                        "SELECT count(*) FROM agent_graph_budget_call WHERE"
+                                                + " run_id=?",
+                                        Integer.class,
+                                        run))
+                        .isEqualTo(9);
+                assertThat(
+                                db.queryForObject(
+                                        "SELECT count(*) FROM agent_run_attempt WHERE"
+                                                + " agent_run_id=?",
+                                        Integer.class,
+                                        run))
+                        .isEqualTo(1);
+                var view = evidence.path("views").get(i);
+                assertThat(
+                                executions.acknowledge(
+                                        claim,
+                                        new Observation(
+                                                view.path("status").asText(),
+                                                view.path("checkpoint_id").asText(),
+                                                view.path("candidate_ref").asText(),
+                                                view.path("validation_ref").asText())))
+                        .isTrue();
+            }
+            assertThat(completion(false).completeNext()).isTrue();
+            assertThat(completion(false).completeNext()).isTrue();
+            assertThat(completion(false).completeNext()).isFalse();
+            assertThat(
+                            db.queryForObject(
+                                    "SELECT status FROM agent_run WHERE id=?",
+                                    String.class,
+                                    runs[0]))
+                    .isEqualTo("SUCCEEDED");
+            assertThat(
+                            db.queryForObject(
+                                    "SELECT error_code FROM agent_run WHERE id=?",
+                                    String.class,
+                                    runs[1]))
+                    .isEqualTo("GRAPH_FACT_REJECTED");
+            assertThat(
+                            db.queryForObject(
+                                    "SELECT output_snapshot_json FROM agent_run WHERE id=?",
+                                    String.class,
+                                    runs[1]))
+                    .isNull();
+            assertThat(db.queryForObject("SELECT count(*) FROM agent_run_attempt", Integer.class))
+                    .isEqualTo(2);
+            assertThat(
+                            db.queryForObject(
+                                    "SELECT count(*) FROM completion_test_outbox", Integer.class))
+                    .isEqualTo(2);
+            var report = (com.fasterxml.jackson.databind.node.ObjectNode) evidence;
+            report.put("modelCalls", calls.get())
+                    .put("toolCalls", toolCalls.get())
+                    .put("summaries", 4)
+                    .put("originalReads", 4);
+            report.set("originalAmounts", new ObjectMapper().valueToTree(amounts));
+            report.set(
+                    "runs",
+                    new ObjectMapper()
+                            .valueToTree(
+                                    db.queryForList(
+                                            "SELECT id,status,error_code FROM agent_run WHERE id IN"
+                                                    + " (?,?) ORDER BY id",
+                                            runs[0],
+                                            runs[1])));
+            Files.write(result, codec.write(report));
+        } finally {
+            server.stop(0);
+            workers.shutdownNow();
+        }
+    }
+
+    void pythonGraphCombination() throws Exception {
+        pythonGraphRecovery(2, true, false, true);
+    }
+
+    private void pythonGraphRecovery(int version, boolean routed, boolean repair, boolean composed)
+            throws Exception {
         long runId = 100 + (UUID.randomUUID().getMostSignificantBits() & 0xFFFFFFFFFFFFL);
         insertRun(runId, "alpha");
         var calls = new AtomicInteger();
@@ -1652,6 +2120,65 @@ class GraphPersistenceIntegrationTest {
                 cognition(
                         calls,
                         n -> {
+                            if (composed) {
+                                return answer(
+                                        switch (n) {
+                                            case 1 -> routeBody("DIRECT", "[\"lookup\"]");
+                                            case 2 -> planBody();
+                                            case 3 -> plannedTool();
+                                            case 4 ->
+                                                    "Untrusted notes; recover the exact amount from"
+                                                            + " the original receipt.";
+                                            case 5 -> {
+                                                String marker =
+                                                        "Original result index (READ_RESULT"
+                                                                + " retrieves fields):\n";
+                                                String index =
+                                                        lastModelInput
+                                                                .get()
+                                                                .substring(
+                                                                        lastModelInput
+                                                                                        .get()
+                                                                                        .indexOf(
+                                                                                                marker)
+                                                                                + marker.length());
+                                                String reference =
+                                                        codec.read(
+                                                                        index.substring(
+                                                                                        0,
+                                                                                        index
+                                                                                                .indexOf(
+                                                                                                        '\n'))
+                                                                                .getBytes(
+                                                                                        java.nio
+                                                                                                .charset
+                                                                                                .StandardCharsets
+                                                                                                .UTF_8),
+                                                                        com.fasterxml.jackson
+                                                                                .databind.JsonNode
+                                                                                .class)
+                                                                .get(0)
+                                                                .path("reference")
+                                                                .asText();
+                                                yield new String(
+                                                        codec.write(
+                                                                Map.of(
+                                                                        "action",
+                                                                        "READ_RESULT",
+                                                                        "reference",
+                                                                        reference,
+                                                                        "pointer",
+                                                                        "/amount")),
+                                                        java.nio.charset.StandardCharsets.UTF_8);
+                                            }
+                                            case 6 -> "{broken";
+                                            case 7 -> "{\"amount\":20000.000000000001,\"count\":2}";
+                                            default ->
+                                                    throw new AssertionError(
+                                                            "Unexpected additional model call "
+                                                                    + n);
+                                        });
+                            }
                             if (routed && n <= routeCalls) {
                                 return answer(
                                         repair && n == 1
@@ -1660,8 +2187,15 @@ class GraphPersistenceIntegrationTest {
                             }
                             return n == routeCalls + 1 ? toolResponse() : answer("{\"count\":2}");
                         },
-                        routed ? ROUTED : null,
-                        40000);
+                        composed
+                                ? PLANNED.replace(
+                                        "\"type\":\"object\"",
+                                        "\"type\":\"object\",\"x-graph-routing\":{\"version\":1,\"allow_correction\":true},"
+                                            + "\"x-graph-memory\":{\"version\":1,\"inline_characters\":256,\"summary_characters\":512},"
+                                            + "\"x-graph-format\":{\"version\":1}")
+                                : routed ? ROUTED : null,
+                        composed ? 6000 : 40000,
+                        r -> composed ? largeMemoryResult("purchase", true) : "{\"count\":2}");
         // Checkpoint identity is tenant + Run, so each isolated fixture needs its own Run ID.
         executions.reserve("alpha", runId, "a".repeat(64), 10, 20, version);
         Claim claim = executions.claim("alpha", "worker", 60).orElseThrow();
@@ -1749,7 +2283,22 @@ class GraphPersistenceIntegrationTest {
                     process.destroyForcibly();
                 }
             }
-            assertThat(calls).hasValue(2 + routeCalls);
+            assertThat(calls).hasValue(composed ? 7 : 2 + routeCalls);
+            if (composed) {
+                assertThat(
+                                db.queryForObject(
+                                        "SELECT content FROM agent_graph_read_result",
+                                        String.class))
+                        .isEqualTo("20000.000000000001");
+                assertThat(
+                                db.queryForObject(
+                                        "SELECT count(*) FROM agent_graph_memory", Integer.class))
+                        .isEqualTo(1);
+                assertThat(
+                                db.queryForObject(
+                                        "SELECT reason FROM agent_graph_correction", String.class))
+                        .isEqualTo("FORMAT_INVALID");
+            }
             assertThat(
                             db.queryForObject(
                                     "SELECT count(*) FROM "
@@ -1757,7 +2306,7 @@ class GraphPersistenceIntegrationTest {
                                                     ? "agent_graph_validation"
                                                     : "agent_graph_v2_validation"),
                                     Integer.class))
-                    .isEqualTo(1 + routeCalls);
+                    .isEqualTo(composed ? 4 : 1 + routeCalls);
             assertThat(
                             db.queryForObject(
                                     "SELECT count(*) FROM agent_tool_execution_audit",
@@ -1765,8 +2314,7 @@ class GraphPersistenceIntegrationTest {
                     .isEqualTo(1);
             assertThat(
                             db.queryForObject(
-                                    "SELECT status FROM agent_run WHERE id=" + runId,
-                                    String.class))
+                                    "SELECT status FROM agent_run WHERE id=" + runId, String.class))
                     .isEqualTo("RUNNING");
         } finally {
             server.stop(0);
@@ -1843,7 +2391,7 @@ class GraphPersistenceIntegrationTest {
         assertThat(
                         db.queryForObject(
                                 "SELECT hard_limit FROM agent_run_admission WHERE"
-                                    + " scope='TENANT:alpha'",
+                                        + " scope='TENANT:alpha'",
                                 Integer.class))
                 .isEqualTo(1);
         assertThatThrownBy(
@@ -1963,13 +2511,13 @@ class GraphPersistenceIntegrationTest {
         assertThat(
                         db.queryForObject(
                                 "SELECT hard_limit FROM agent_run_admission WHERE"
-                                    + " scope='TENANT:alpha'",
+                                        + " scope='TENANT:alpha'",
                                 Integer.class))
                 .isEqualTo(100);
         assertThat(
                         db.queryForObject(
                                 "SELECT hard_limit FROM agent_run_admission WHERE"
-                                    + " scope='TENANT:beta'",
+                                        + " scope='TENANT:beta'",
                                 Integer.class))
                 .isEqualTo(50);
         assertThatThrownBy(
@@ -1988,6 +2536,7 @@ class GraphPersistenceIntegrationTest {
                 .isInstanceOf(
                         io.github.illuseahashmap.workflow.shared.exception.BusinessException.class);
     }
+
     @Test
     void tenantFairnessSurvivesRestartAndSkipsSaturatedTenant() {
         executions.reserve("alpha", 1, "a".repeat(64), 10, 20);
@@ -3268,6 +3817,267 @@ class GraphPersistenceIntegrationTest {
     }
 
     @Test
+    void toolRetryMigrationBackfillsForcedRlsWithoutResettingExistingBudgets() throws Exception {
+        String role = "retry_migration_" + UUID.randomUUID().toString().replace("-", "");
+        String isolated = role + "_schema";
+        admin.execute("CREATE ROLE " + role + " NOLOGIN NOSUPERUSER NOBYPASSRLS");
+        admin.execute("CREATE SCHEMA " + isolated + " AUTHORIZATION " + role);
+        try (var connection = DriverManager.getConnection(url, user, password);
+                var stmt = connection.createStatement()) {
+            stmt.execute("SET ROLE " + role);
+            stmt.execute("SET search_path=" + isolated);
+            stmt.execute(
+                    "CREATE TABLE agent_graph_run_budget(tenant_code VARCHAR(64),run_id"
+                            + " BIGINT,physical_limit INTEGER,PRIMARY KEY(tenant_code,run_id))");
+            stmt.execute("INSERT INTO agent_graph_run_budget VALUES('alpha',1,13),('beta',2,17)");
+            stmt.execute("ALTER TABLE agent_graph_run_budget ENABLE ROW LEVEL SECURITY");
+            stmt.execute("ALTER TABLE agent_graph_run_budget FORCE ROW LEVEL SECURITY");
+            stmt.execute(
+                    "CREATE POLICY isolation ON agent_graph_run_budget"
+                            + " USING(current_setting('app.system_worker',true)='true')");
+            stmt.execute(
+                    "CREATE TABLE agent_graph_budget_call(tenant_code VARCHAR(64),run_id"
+                            + " BIGINT,call_attempt_id UUID,PRIMARY"
+                            + " KEY(tenant_code,run_id,call_attempt_id))");
+            stmt.execute(
+                    "CREATE TABLE agent_graph_call_permit(tenant_code VARCHAR(64),run_id"
+                            + " BIGINT,operation_id TEXT,state TEXT)");
+            stmt.execute(
+                    "CREATE UNIQUE INDEX graph_call_inflight ON"
+                            + " agent_graph_call_permit(tenant_code,run_id,operation_id) WHERE"
+                            + " state<>'RELEASED'");
+            stmt.execute(
+                    "CREATE FUNCTION reject_graph_reference_rewrite() RETURNS trigger LANGUAGE"
+                            + " plpgsql AS $$ BEGIN RAISE EXCEPTION 'immutable'; END $$");
+            connection.setAutoCommit(false);
+            stmt.execute(
+                    Files.readString(
+                            Path.of(
+                                    "../platform-migrations/src/main/resources/db/migration/platform/V81__add_graph_tool_failure_policy.sql")));
+            try (var rs =
+                    stmt.executeQuery(
+                            "SELECT sum(attempt_limit) FROM agent_graph_tool_retry_policy")) {
+                rs.next();
+                assertThat(rs.getInt(1)).isEqualTo(30);
+            }
+            connection.commit();
+            stmt.execute("SET app.tenant_code='alpha'");
+            try (var rs =
+                    stmt.executeQuery("SELECT attempt_limit FROM agent_graph_tool_retry_policy")) {
+                rs.next();
+                assertThat(rs.getInt(1)).isEqualTo(13);
+                assertThat(rs.next()).isFalse();
+            }
+            connection.rollback();
+        } finally {
+            admin.execute("DROP SCHEMA " + isolated + " CASCADE");
+            admin.execute("DROP ROLE " + role);
+        }
+    }
+
+    @Test
+    void toolTimeoutStopsDurablyAfterTwoPhysicalAttemptsWithoutReleasingUnknownCapacity() {
+        var calls = new AtomicInteger();
+        var delegate =
+                cognition(
+                        new AtomicInteger(),
+                        n -> toolResponse(),
+                        null,
+                        40000,
+                        r -> {
+                            calls.incrementAndGet();
+                            throw new io.github.illuseahashmap.agent.mcp.application.port
+                                    .McpClientException(
+                                    "MCP_TIMEOUT",
+                                    io.github.illuseahashmap.agent.mcp.application.port
+                                            .McpFailureKind.TIMEOUT,
+                                    true,
+                                    "timeout");
+                        });
+        executions.reserve("alpha", 1, "b".repeat(64), 8, 8, 2);
+        var claim = executions.claim("alpha", "worker", 60).orElseThrow();
+        var model =
+                invoke(
+                        delegate,
+                        claim,
+                        new Invocation(
+                                "MODEL", "model:tool", List.of(claim.binding().inputRef()), null));
+        var intent = model.decision().tools().getFirst();
+        var request =
+                new InvokeRequest(
+                        claim.binding(),
+                        claim.generation(),
+                        new Invocation("TOOL", intent.argumentsRef(), List.of(), intent));
+        var governed =
+                new GraphCapacityGateway(
+                        delegate,
+                        executions,
+                        trackedCapacity(),
+                        r -> List.of("account:physical"),
+                        codec);
+        assertThatThrownBy(() -> governed.invoke(claim.capability(), request))
+                .hasMessage("TOOL_TRANSIENT");
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_run_stop", Integer.class))
+                .isZero();
+        reconnectStores();
+        var resumed =
+                new GraphCapacityGateway(
+                        delegate,
+                        executions,
+                        trackedCapacity(),
+                        r -> List.of("account:physical"),
+                        codec);
+        assertThatThrownBy(() -> resumed.invoke(claim.capability(), request))
+                .hasMessage("RUN_STOPPED");
+        assertThatThrownBy(() -> resumed.invoke(claim.capability(), request))
+                .hasMessage("RUN_STOPPED");
+        assertThat(calls).hasValue(2);
+        assertThat(
+                        db.queryForObject(
+                                "SELECT count(*) FROM agent_graph_tool_failure WHERE"
+                                        + " error_code='MCP_TIMEOUT' AND retryable",
+                                Integer.class))
+                .isEqualTo(2);
+        assertThat(
+                        db.queryForObject(
+                                "SELECT count(*) FROM agent_graph_call_permit WHERE"
+                                        + " state='QUARANTINED'",
+                                Integer.class))
+                .isEqualTo(2);
+        assertThat(db.queryForObject("SELECT reason FROM agent_graph_run_stop", String.class))
+                .isEqualTo("MCP_TIMEOUT");
+        assertThatThrownBy(() -> completion(true).completeNext())
+                .isInstanceOf(IllegalStateException.class);
+        assertThat(db.queryForObject("SELECT status FROM agent_run WHERE id=1", String.class))
+                .isEqualTo("RUNNING");
+        db.update(
+                "UPDATE agent_graph_execution SET stop_retry_at=clock_timestamp()-interval '1"
+                        + " second'");
+        assertThat(completion(false).completeNext()).isTrue();
+        assertThat(completion(false).completeNext()).isFalse();
+        assertThat(db.queryForObject("SELECT count(*) FROM completion_test_outbox", Integer.class))
+                .isEqualTo(1);
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_run_attempt", Integer.class))
+                .isEqualTo(1);
+        assertThatThrownBy(() -> db.update("DELETE FROM agent_graph_tool_failure"))
+                .isInstanceOf(DataAccessException.class);
+        assertThatThrownBy(
+                        () -> db.update("UPDATE agent_graph_tool_retry_policy SET attempt_limit=3"))
+                .isInstanceOf(DataAccessException.class);
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(ints = {1, 2})
+    void permanentToolFailureStopsOnlyV2AndNeverInvokesAgain(int version) {
+        var calls = new AtomicInteger();
+        var delegate =
+                cognition(
+                        new AtomicInteger(),
+                        n -> toolResponse(),
+                        null,
+                        40000,
+                        r -> {
+                            calls.incrementAndGet();
+                            throw new io.github.illuseahashmap.agent.mcp.application.port
+                                    .McpClientException(
+                                    "MCP_AUTHENTICATION",
+                                    io.github.illuseahashmap.agent.mcp.application.port
+                                            .McpFailureKind.AUTHENTICATION,
+                                    false,
+                                    "denied");
+                        });
+        executions.reserve("alpha", 1, "b".repeat(64), 8, 8, version);
+        var claim = executions.claim("alpha", "worker", 60).orElseThrow();
+        var model =
+                invoke(
+                        delegate,
+                        claim,
+                        new Invocation(
+                                "MODEL", "model:1", List.of(claim.binding().inputRef()), null));
+        var intent = model.decision().tools().getFirst();
+        var request =
+                new Invocation(
+                        "TOOL", version == 2 ? intent.argumentsRef() : "tool:1", List.of(), intent);
+        assertThatThrownBy(() -> invoke(delegate, claim, request))
+                .hasMessage(version == 2 ? "RUN_STOPPED" : "TOOL_REJECTED");
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_run_stop", Integer.class))
+                .isEqualTo(version == 2 ? 1 : 0);
+        assertThat(calls).hasValue(1);
+        if (version == 2) {
+            assertThatThrownBy(() -> invoke(delegate, claim, request)).hasMessage("RUN_STOPPED");
+            assertThat(completion(false).completeNext()).isTrue();
+        }
+    }
+
+    @Test
+    void duplicateFailureDoesNotSpendRetryOrStopAnInflightSuccessorCall() {
+        var delegate = cognition(new AtomicInteger(), n -> toolResponse(), null, 40000);
+        executions.reserve("alpha", 1, "b".repeat(64), 8, 8, 2);
+        var claim = executions.claim("alpha", "worker", 60).orElseThrow();
+        var model =
+                invoke(
+                        delegate,
+                        claim,
+                        new Invocation(
+                                "MODEL", "model:tool", List.of(claim.binding().inputRef()), null));
+        var intent = model.decision().tools().getFirst();
+        var request = new Invocation("TOOL", intent.argumentsRef(), List.of(), intent);
+        var run = executions.authorize(claim.capability(), claim.binding(), claim.generation());
+        var first = executions.reserveCall(run, request);
+        assertThat(executions.toolFailed(run, request, first, "MCP_TIMEOUT", true)).isFalse();
+        var second = executions.reserveCall(run, request);
+        assertThat(executions.toolFailed(run, request, first, "MCP_TIMEOUT", true)).isFalse();
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_run_stop", Integer.class))
+                .isZero();
+        assertThatThrownBy(
+                        () ->
+                                executions.toolFailed(
+                                        run, request, first, "MCP_AUTHENTICATION", false))
+                .hasMessage("INVALID_REQUEST");
+        assertThat(executions.toolFailed(run, request, second, "MCP_TIMEOUT", true)).isTrue();
+        assertThat(
+                        db.queryForObject(
+                                "SELECT count(*) FROM agent_graph_tool_failure", Integer.class))
+                .isEqualTo(2);
+    }
+
+    @Test
+    void lostToolFailureCannotResetIntentLimitAndFencedFailureCannotStopSuccessor() {
+        var delegate = cognition(new AtomicInteger(), n -> toolResponse(), null, 40000);
+        executions.reserve("alpha", 1, "b".repeat(64), 8, 8, 2);
+        var claim = executions.claim("alpha", "worker", 60).orElseThrow();
+        var model =
+                invoke(
+                        delegate,
+                        claim,
+                        new Invocation(
+                                "MODEL", "model:tool", List.of(claim.binding().inputRef()), null));
+        var intent = model.decision().tools().getFirst();
+        var request = new Invocation("TOOL", intent.argumentsRef(), List.of(), intent);
+        var run = executions.authorize(claim.capability(), claim.binding(), claim.generation());
+        String first = executions.reserveCall(run, request);
+        executions.defer(claim, "cp:retry", "wait:retry", Instant.now());
+        var next = executions.claim("alpha", "next", 60).orElseThrow();
+        assertThatThrownBy(() -> executions.toolFailed(run, request, first, "MCP_TIMEOUT", true))
+                .isInstanceOf(GraphGatewayException.class);
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_run_stop", Integer.class))
+                .isZero();
+        var current = executions.authorize(next.capability(), next.binding(), next.generation());
+        executions.reserveCall(current, request);
+        reconnectStores();
+        assertThatThrownBy(() -> executions.reserveCall(current, request))
+                .hasMessage("RUN_STOPPED");
+        assertThat(db.queryForObject("SELECT reason FROM agent_graph_run_stop", String.class))
+                .isEqualTo("GRAPH_TOOL_RETRY_EXHAUSTED");
+        assertThat(
+                        db.queryForObject(
+                                "SELECT count(*) FROM agent_graph_budget_call WHERE operation_id=?",
+                                Integer.class,
+                                request.operationId()))
+                .isEqualTo(2);
+    }
+
+    @Test
     void v2PhysicalBudgetStopsBeforeSecondProviderCallAndSurvivesRestart() {
         var calls = new AtomicInteger();
         var gateway = cognition(calls, n -> answer("{\"count\":2}"), null, 40000);
@@ -3464,6 +4274,183 @@ class GraphPersistenceIntegrationTest {
                                 "SELECT response_json IS NOT NULL FROM agent_graph_v2_model_call",
                                 Boolean.class))
                 .isTrue();
+    }
+
+    @Test
+    void v2PermanentProviderRejectionPersistsStopAndCompletesWithoutAnotherModel() {
+        var calls = new AtomicInteger();
+        var gateway =
+                cognition(
+                        calls,
+                        n -> {
+                            throw new io.github.illuseahashmap.agent.provider.application.port
+                                    .ModelProviderException(
+                                    "PROVIDER_REQUEST_REJECTED",
+                                    io.github.illuseahashmap.agent.provider.application.port
+                                            .ModelProviderFailureKind.PERMANENT,
+                                    "Synthetic permanent provider rejection");
+                        },
+                        null,
+                        40000);
+        executions.reserve("alpha", 1, "b".repeat(64), 2, 0, 2);
+        var claim = executions.claim("alpha", "worker", 60).orElseThrow();
+        var operation =
+                new Invocation(
+                        "MODEL", "model:rejected", List.of(claim.binding().inputRef()), null);
+        assertThatThrownBy(() -> invoke(gateway, claim, operation)).hasMessage("RUN_STOPPED");
+        assertThat(db.queryForObject("SELECT reason FROM agent_graph_run_stop", String.class))
+                .isEqualTo("GRAPH_MODEL_REJECTED");
+        assertThatThrownBy(() -> invoke(gateway, claim, operation)).hasMessage("RUN_STOPPED");
+        assertThat(calls.get()).isEqualTo(1);
+        assertThat(completion(false).completeNext()).isTrue();
+        assertThat(completion(false).completeNext()).isFalse();
+        assertThat(db.queryForObject("SELECT status FROM agent_run WHERE id=1", String.class))
+                .isEqualTo("FAILED");
+        assertThat(db.queryForObject("SELECT count(*) FROM completion_test_outbox", Integer.class))
+                .isEqualTo(1);
+        assertThat(calls.get()).isEqualTo(1);
+    }
+
+    @Test
+    void evidenceProjectionRebuildsFromCommittedOriginalToolsAndCannotInventPolicy() {
+        String schema =
+                """
+                {"properties":{"decision":{"type":"string","enum":["READY","MISSING"]},"citations":{"type":"array","items":{"type":"string"}}},
+                 "x-workflow-evidence":{"version":1,"subjectField":"word","decisionField":"decision","citationsField":"citations",
+                 "requiredCitations":["reviewed-policy"],"abstainDecisions":["MISSING"],"decisions":{"READY":{"tool":"lookup","argumentSubjectField":"word",
+                 "resultSubjectPointer":"/subject","allOf":{"/count":2},"anyOf":{}}}}}
+                """;
+        var calls = new AtomicInteger();
+        var gateway =
+                cognition(
+                        calls,
+                        n ->
+                                n == 1
+                                        ? toolResponse()
+                                        : answer(
+                                                "{\"decision\":\"READY\",\"citations\":[\"reviewed-policy\"]}"),
+                        schema,
+                        40000);
+        executions.reserve("alpha", 1, "b".repeat(64), 2, 1, 2);
+        var claim = executions.claim("alpha", "worker", 60).orElseThrow();
+        var model =
+                invoke(
+                        gateway,
+                        claim,
+                        new Invocation(
+                                "MODEL", "model:first", List.of(claim.binding().inputRef()), null));
+        assertThat(lastModelInput.get()).contains("missingReviewedCitations", "reviewed-policy");
+        var tool =
+                invoke(
+                        gateway,
+                        claim,
+                        new Invocation(
+                                "TOOL",
+                                model.decision().tools().getFirst().argumentsRef(),
+                                List.of(),
+                                model.decision().tools().getFirst()));
+        var restored =
+                cognition(
+                        calls,
+                        n -> answer("{\"decision\":\"READY\",\"citations\":[\"reviewed-policy\"]}"),
+                        schema,
+                        40000);
+        var candidate =
+                invoke(
+                        restored,
+                        claim,
+                        new Invocation(
+                                "MODEL",
+                                "model:second",
+                                List.of(
+                                        claim.binding().inputRef(),
+                                        model.receiptRef(),
+                                        tool.receiptRef()),
+                                null));
+        assertThat(lastModelInput.get())
+                .contains(
+                        "originalReceiptFields",
+                        "observedFields",
+                        "missingReviewedCitations",
+                        "reviewed-policy");
+        var rejected =
+                invoke(
+                        restored,
+                        claim,
+                        new Invocation(
+                                "VALIDATE",
+                                "validate:first",
+                                List.of(
+                                        candidate.decision().candidateRef(),
+                                        model.receiptRef(),
+                                        tool.receiptRef(),
+                                        candidate.receiptRef()),
+                                null));
+        assertThat(rejected.accepted()).isFalse();
+        assertThat(calls).hasValue(2);
+    }
+
+    @Test
+    void v1PermanentProviderRejectionPreservesLegacyWireBehavior() {
+        var gateway =
+                cognition(
+                        new AtomicInteger(),
+                        n -> {
+                            throw new io.github.illuseahashmap.agent.provider.application.port
+                                    .ModelProviderException(
+                                    "PROVIDER_REQUEST_REJECTED",
+                                    io.github.illuseahashmap.agent.provider.application.port
+                                            .ModelProviderFailureKind.PERMANENT,
+                                    "rejected");
+                        },
+                        null,
+                        40000);
+        var claim = reserveAndClaim(1);
+        assertThatThrownBy(
+                        () ->
+                                invoke(
+                                        gateway,
+                                        claim,
+                                        new Invocation(
+                                                "MODEL",
+                                                "model:1",
+                                                List.of(claim.binding().inputRef()),
+                                                null)))
+                .hasMessage("MODEL_REJECTED");
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_run_stop", Integer.class))
+                .isZero();
+    }
+
+    @Test
+    void v2TransientProviderFailureDoesNotBecomeAPermanentStop() {
+        var gateway =
+                cognition(
+                        new AtomicInteger(),
+                        n -> {
+                            throw new io.github.illuseahashmap.agent.provider.application.port
+                                    .ModelProviderException(
+                                    "PROVIDER_UNAVAILABLE",
+                                    io.github.illuseahashmap.agent.provider.application.port
+                                            .ModelProviderFailureKind.RETRYABLE,
+                                    "Synthetic transient provider failure");
+                        },
+                        null,
+                        40000);
+        executions.reserve("alpha", 1, "b".repeat(64), 2, 0, 2);
+        var claim = executions.claim("alpha", "worker", 60).orElseThrow();
+        assertThatThrownBy(
+                        () ->
+                                invoke(
+                                        gateway,
+                                        claim,
+                                        new Invocation(
+                                                "MODEL",
+                                                "model:transient",
+                                                List.of(claim.binding().inputRef()),
+                                                null)))
+                .hasMessage("MODEL_TRANSIENT");
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_run_stop", Integer.class))
+                .isZero();
     }
 
     @Test
@@ -3828,7 +4815,7 @@ class GraphPersistenceIntegrationTest {
         invoke(gateway, claim, new Invocation("TOOL", tool.argumentsRef(), List.of(), tool));
         assertThat(calls).hasValue(2);
         db.update("UPDATE agent_tool_tenant_grant SET enabled=false WHERE tool_code='lookup'");
-        assertThatThrownBy(() -> invoke(gateway, claim, request)).hasMessage("AUTHORITY_DENIED");
+        assertThatThrownBy(() -> invoke(gateway, claim, request)).hasMessage("RUN_STOPPED");
         assertThat(calls).hasValue(2);
         assertThatThrownBy(() -> db.update("DELETE FROM agent_graph_route_verdict"))
                 .isInstanceOf(DataAccessException.class);
@@ -4647,17 +5634,21 @@ class GraphPersistenceIntegrationTest {
         var inputs = new ArrayList<>(f.refs());
         inputs.add(repaired.receiptRef());
         inputs.set(0, repaired.decision().candidateRef());
-        assertThat(
-                        invoke(
+        // Revocation is now an irreversible v2 stop; granting access again cannot revive this Run.
+        assertThatThrownBy(
+                        () ->
+                                invoke(
                                         f.gateway(),
                                         resumed,
                                         new Invocation(
                                                 "VALIDATE",
                                                 "validate:resumed",
                                                 List.copyOf(inputs),
-                                                null))
-                                .accepted())
-                .isTrue();
+                                                null)))
+                .hasMessage("RUN_STOPPED");
+        assertThat(db.queryForObject("SELECT reason FROM agent_graph_run_stop", String.class))
+                .isEqualTo("AGENT_TOOL_NOT_AUTHORIZED");
+        assertThat(f.calls()).hasValue(3);
     }
 
     @Test
@@ -4782,6 +5773,237 @@ class GraphPersistenceIntegrationTest {
             CHECKLIST.replace(
                     "\"type\":\"object\"",
                     "\"type\":\"object\",\"x-graph-memory\":{\"version\":1,\"inline_characters\":256,\"summary_characters\":512}");
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+    void memoryV2SearchPageReplayAndIndependentValidationBudget(boolean useExternal)
+            throws Exception {
+        var deliveries = new AtomicInteger();
+        if (useExternal) {
+            externalEvidence =
+                    new io.github.illuseahashmap.agent.runtime.application.port
+                            .GraphExternalEvidencePort() {
+                        @Override
+                        public Map<String, Object> navigation(
+                                io.github.illuseahashmap.agent.runtime.application.port
+                                                .GraphCognitionPort.ToolFact
+                                        fact) {
+                            return Map.of(
+                                    "source",
+                                    fact.receiptRef(),
+                                    "pointer",
+                                    "/detail",
+                                    "reason",
+                                    "EXTERNAL_UNREAD_TEST");
+                        }
+
+                        @Override
+                        public boolean supports(
+                                io.github.illuseahashmap.agent.runtime.application.port
+                                                .GraphCognitionPort.ToolFact
+                                        fact,
+                                String pointer) {
+                            return "/detail".equals(pointer);
+                        }
+
+                        @Override
+                        public RunMemoryContent.Page read(
+                                io.github.illuseahashmap.agent.runtime.application.port
+                                                .GraphRunAuthorityPort.AuthorizedRun
+                                        run,
+                                io.github.illuseahashmap.agent.runtime.application.port
+                                                .GraphCognitionPort.ToolFact
+                                        fact,
+                                GraphMemory.Action action) {
+                            return RunMemoryContent.page(
+                                    fact,
+                                    action.pointer(),
+                                    action.startCodePoint(),
+                                    action.pageCodePoints());
+                        }
+
+                        @Override
+                        public void delivered(
+                                io.github.illuseahashmap.agent.runtime.application.port
+                                                .GraphRunAuthorityPort.AuthorizedRun
+                                        run,
+                                io.github.illuseahashmap.agent.runtime.application.port
+                                                .GraphCognitionPort.ToolFact
+                                        fact,
+                                String operation,
+                                RunMemoryContent.Page page) {
+                            deliveries.incrementAndGet();
+                        }
+                    };
+        }
+        var manifest = Files.createTempFile("graph-memory-manifest-", ".json");
+        Files.write(
+                manifest,
+                codec.write(
+                        Map.of(
+                                "artifact_digest",
+                                "b".repeat(64),
+                                "memory_policy_version",
+                                2,
+                                "local_operations",
+                                List.of(
+                                        GraphMemory.READ_TOOL,
+                                        GraphMemory.PAGE_TOOL,
+                                        GraphMemory.SEARCH_TOOL),
+                                "models",
+                                Map.of(
+                                        "fixture",
+                                        Map.of(
+                                                "context_tokens",
+                                                65536,
+                                                "output_tokens",
+                                                1024,
+                                                "verified_configuration",
+                                                true)))));
+        System.setProperty("workflow.graph.memory.manifest", manifest.toString());
+        try {
+            var policy =
+                    new GraphMemory.Policy(
+                            2, 512, 1024, new GraphMemory.Limits(65536, 1024, 512, 4, 8, 65536, 4));
+            String schema =
+                    CHECKLIST.replace(
+                            "\"type\":\"object\"",
+                            "\"type\":\"object\",\"x-graph-memory\":"
+                                    + new String(
+                                            codec.write(policy),
+                                            java.nio.charset.StandardCharsets.UTF_8));
+            var source = new java.util.concurrent.atomic.AtomicReference<String>();
+            var cursor = new java.util.concurrent.atomic.AtomicReference<String>();
+            var calls = new AtomicInteger();
+            var gateway =
+                    cognition(
+                            calls,
+                            n ->
+                                    n == 1
+                                            ? toolResponse()
+                                            : answer(
+                                                    switch (n) {
+                                                        case 2 ->
+                                                                "{\"action\":\"SEARCH_HISTORY\",\"query\":\"客户套餐\",\"limit\":5}";
+                                                        case 3 ->
+                                                                "{\"action\":\"READ_PAGE\",\"reference\":\""
+                                                                        + source.get()
+                                                                        + "\",\"pointer\":\"/detail\",\"pageCodePoints\":512}";
+                                                        case 4 ->
+                                                                "{\"action\":\"READ_PAGE\",\"cursor\":\""
+                                                                        + cursor.get()
+                                                                        + "\"}";
+                                                        default -> "{\"approved\":true}";
+                                                    }),
+                            schema,
+                            60000,
+                            r ->
+                                    "{\"word\":\"hi\",\"approved\":true,\"detail\":\"客户套餐允许上门。"
+                                            + "x".repeat(1000)
+                                            + "偏远地区除外。"
+                                            + "x".repeat(3000)
+                                            + "\"}");
+            executions.reserve("alpha", 1, "b".repeat(64), 10, 8, 2);
+            var claim = executions.claim("alpha", "worker", 60).orElseThrow();
+            var refs = new ArrayList<String>();
+            refs.add(claim.binding().inputRef());
+            var first =
+                    invoke(
+                            gateway,
+                            claim,
+                            new Invocation("MODEL", "model:first", List.copyOf(refs), null));
+            refs.add(first.receiptRef());
+            var tool = first.decision().tools().getFirst();
+            var toolResult =
+                    invoke(
+                            gateway,
+                            claim,
+                            new Invocation("TOOL", tool.argumentsRef(), List.of(), tool));
+            refs.add(toolResult.receiptRef());
+            source.set(toolResult.receiptRef());
+            String context = null;
+            for (int n = 2; n <= 4; n++) {
+                var input = new ArrayList<>(refs);
+                if (context != null) {
+                    input.add(context);
+                }
+                var model =
+                        invoke(
+                                gateway,
+                                claim,
+                                new Invocation("MODEL", "model:memory-" + n, input, null));
+                refs.add(model.receiptRef());
+                var intent = model.decision().tools().getFirst();
+                var readInput = new ArrayList<>(refs);
+                if (context != null) {
+                    readInput.add(context);
+                }
+                var request =
+                        new Invocation(
+                                "READ_RESULT", "read:" + intent.argumentsRef(), readInput, intent);
+                var result = invoke(gateway, claim, request);
+                reconnectStores();
+                assertThat(invoke(gateway, claim, request)).isEqualTo(result);
+                refs.add(result.receiptRef());
+                context = result.decision().candidateRef();
+                String body =
+                        db.queryForObject(
+                                "SELECT content FROM agent_graph_memory_result WHERE reference=?",
+                                String.class,
+                                context);
+                if (n == 2) {
+                    assertThat(body).contains("偏远地区除外");
+                }
+                if (n == 3) {
+                    cursor.set(new ObjectMapper().readTree(body).path("next_cursor").asText());
+                }
+                if (n == 4) {
+                    assertThat(new ObjectMapper().readTree(body).path("start").asInt())
+                            .isEqualTo(512);
+                }
+            }
+            assertThat(
+                            db.queryForObject(
+                                    "SELECT count(*) FROM agent_graph_memory_projection",
+                                    Integer.class))
+                    .isEqualTo(1);
+            assertThat(
+                            db.queryForObject(
+                                    "SELECT count(*) FROM agent_graph_memory_operation WHERE"
+                                            + " operation_type='PAGE_READ'",
+                                    Integer.class))
+                    .isEqualTo(2);
+            var input = new ArrayList<>(refs);
+            input.add(context);
+            var finalAnswer =
+                    invoke(gateway, claim, new Invocation("MODEL", "model:done", input, null));
+            refs.add(finalAnswer.receiptRef());
+            var validateRefs = new ArrayList<String>();
+            validateRefs.add(finalAnswer.decision().candidateRef());
+            validateRefs.addAll(refs.subList(1, refs.size()));
+            var validated =
+                    invoke(
+                            gateway,
+                            claim,
+                            new Invocation("VALIDATE", "validate:v2-memory", validateRefs, null));
+            assertThat(validated.accepted()).isTrue();
+            assertThat(deliveries.get()).isEqualTo(useExternal ? 2 : 0);
+            if (useExternal) {
+                assertThat(lastModelInput.get()).contains("EXTERNAL_UNREAD_TEST");
+            }
+            assertThat(deliveries.get()).isEqualTo(useExternal ? 2 : 0);
+            assertThat(
+                            db.queryForObject(
+                                    "SELECT count(*) FROM agent_graph_memory_delivery",
+                                    Integer.class))
+                    .isEqualTo(5);
+            assertThatThrownBy(() -> db.update("DELETE FROM agent_graph_memory_result"))
+                    .isInstanceOf(DataAccessException.class);
+        } finally {
+            System.clearProperty("workflow.graph.memory.manifest");
+            Files.deleteIfExists(manifest);
+        }
+    }
 
     private record MemoryFixture(
             GraphCognitionGateway gateway,
@@ -7142,7 +8364,7 @@ class GraphPersistenceIntegrationTest {
                                         "fixture",
                                         "Fixture",
                                         AgentProviderType.MOCK,
-                                        "https://unused.invalid",
+                                        null,
                                         "fixture",
                                         true,
                                         false,
@@ -7155,6 +8377,13 @@ class GraphPersistenceIntegrationTest {
                         return AgentProviderType.MOCK;
                     }
 
+                    public io.github.illuseahashmap.agent.provider.application.port
+                                    .ModelProviderCapabilities
+                            capabilities(String url) {
+                        return new io.github.illuseahashmap.agent.provider.application.port
+                                .ModelProviderCapabilities("TEST", false, false, false, true);
+                    }
+
                     public ModelProviderResponse invoke(ModelProviderRequest request) {
                         lastModelInput.set(request.userInput());
                         lastModelPrompt.set(request.systemPrompt());
@@ -7164,7 +8393,7 @@ class GraphPersistenceIntegrationTest {
         return new GraphCognitionGateway(
                 new GraphToolGateway(executions, references, registry, codec),
                 executions,
-                new JdbcGraphCognitionStore(named, executions, codec),
+                new JdbcGraphCognitionStore(named, executions, codec, externalEvidence),
                 versions,
                 providers,
                 (tenant, id) -> {
@@ -7175,7 +8404,8 @@ class GraphPersistenceIntegrationTest {
                 schemas,
                 new CheckpointContextPolicy(budget),
                 mapper,
-                codec);
+                codec,
+                externalEvidence);
     }
 
     private Receipt invoke(GraphCognitionGateway gateway, Claim claim, Invocation request) {

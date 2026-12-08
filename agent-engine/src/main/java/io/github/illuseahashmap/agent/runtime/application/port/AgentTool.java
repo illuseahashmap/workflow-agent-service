@@ -25,7 +25,11 @@ public interface AgentTool {
     }
 
     record ResultAccessContext(String tenantCode, Long agentVersionId, String principalId,
-                               String versionToolSetJson, String nodeToolSetJson) {
+                               String versionToolSetJson, String nodeToolSetJson, long runId) {
+        public ResultAccessContext(String tenantCode, Long agentVersionId, String principalId,
+                String versionToolSetJson, String nodeToolSetJson) {
+            this(tenantCode, agentVersionId, principalId, versionToolSetJson, nodeToolSetJson, 0);
+        }
     }
 
     record Request(String tenantCode, Map<String, Object> arguments, Duration timeout,

@@ -42,7 +42,8 @@ public class AgentCompletionRecoveryService {
                 .lockCompletedRun(command.tenantCode(), command.runId()).orElse(null);
         if (run == null || run.processInstanceId() == null
                 || (run.currentAttemptId() == null
-                    ? command.attemptId() != 0 || !("TIMED_OUT".equals(run.status()) || "FAILED".equals(run.status()))
+                    ? command.attemptId() != 0 || !("TIMED_OUT".equals(run.status()) || "FAILED".equals(run.status())
+                            || "CANCELLED".equals(run.status()))
                     : run.currentAttemptId() != command.attemptId())
                 || !same(run.activityActivationId(), command.activityActivationId())) {
             return;

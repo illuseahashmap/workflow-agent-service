@@ -26,6 +26,204 @@ tags:
   - name: Knowledge
     description: Tenant-scoped knowledge profiles, ingestion, and scope authorization.
 paths:
+  /agent-runtime/resources:
+    get:
+      tags: [Agent]
+      operationId: getGraphResources
+      summary: Read physical resource limits and bindings (platform admin)
+      responses:
+        '200':
+          description: Resource configuration
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GraphResources' }
+        '403': { description: Platform administrator required }
+    put:
+      tags: [Agent]
+      operationId: configureGraphResources
+      summary: Atomically replace resource configuration when no calls are outstanding
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GraphResources' }
+      responses:
+        '200': { description: Configuration committed }
+        '400': { description: Invalid configuration }
+        '403': { description: Platform administrator required }
+        '409': { description: Resources still have outstanding calls }
+  /internal/agent-runtime/v1/{action}:
+    post:
+      tags: [Agent]
+      operationId: graphGatewayV1
+      summary: Legacy worker capability protocol
+      description: Internal protocol; request and response variants are defined by GraphGatewayContract and GraphGatewayProtocol. Requires TLS or explicitly configured loopback transport.
+      security: [{ graphCapability: [] }]
+      parameters:
+        - name: action
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        '200': { description: Action-specific graph receipt }
+        '400': { description: Invalid action or payload }
+        '403': { description: Rejected capability or transport }
+        '409': { description: Fenced generation or conflicting intent }
+        '413': { description: Payload exceeds the wire limit }
+  /internal/agent-runtime/v2/{action}:
+    post:
+      tags: [Agent]
+      operationId: graphGatewayV2
+      summary: Budgeted worker capability protocol
+      description: Action-specific v2 contracts are defined by GraphGatewayContract; immutable intents and physical call identifiers are required by their respective operations.
+      security: [{ graphCapability: [] }]
+      parameters:
+        - name: action
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        '200': { description: Action-specific graph receipt }
+        '400': { description: Invalid action or payload }
+        '403': { description: Rejected capability or transport }
+        '409': { description: Fenced generation or conflicting intent }
+        '413': { description: Payload exceeds the wire limit }
+  /internal/agent-dispatch/v1/{action}:
+    post:
+      tags: [Agent]
+      operationId: graphDispatchV1
+      summary: Worker claim and lease lifecycle protocol
+      description: Authenticates the registered worker token and artifact. Action-specific payloads and receipts are defined by GraphHostController.
+      security: [{ graphCapability: [] }]
+      parameters:
+        - name: action
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        '200': { description: Action-specific dispatch receipt }
+        '400': { description: Invalid action or payload }
+        '403': { description: Rejected worker token or transport }
+        '409': { description: Fenced lease or unavailable capacity }
+        '413': { description: Payload exceeds the wire limit }
+  /agent-runtime/call-reconciliations:
+    get:
+      tags: [Agent]
+      operationId: listQuarantinedGraphCalls
+      summary: List up to 200 quarantined calls and immutable evidence proposals (platform admin)
+      responses:
+        '200':
+          description: External outcomes remain unknown until independently verified
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/QuarantinedGraphCall' }
+        '403': { description: Platform administrator required }
+    post:
+      tags: [Agent]
+      operationId: proposeGraphCallReconciliation
+      summary: Attest a remote terminal receipt; does not release capacity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GraphCallEvidence' }
+      responses:
+        '200':
+          description: Immutable proposal identifier
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StringApiResponse' }
+        '400': { description: Invalid receipt or evidence digest }
+        '403': { description: Platform administrator and CSRF token required }
+        '404': { description: Call does not exist }
+        '409': { description: Call is not quarantined }
+  /agent-runtime/call-reconciliations/{id}/approve:
+    post:
+      tags: [Agent]
+      operationId: approveGraphCallReconciliation
+      summary: A distinct platform operator confirms evidence and releases only that call permit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [evidenceSha256]
+              properties:
+                evidenceSha256: { type: string, pattern: '^[a-f0-9]{64}$' }
+      responses:
+        '200':
+          description: True on first atomic release; false on an already approved proposal. No Run restart.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BooleanApiResponse' }
+        '403': { description: Platform administrator and CSRF token required }
+        '404': { description: Proposal does not exist }
+        '409': { description: 'Same operator, digest mismatch, or changed call state' }
+  /agents/versions/{versionId}/runtime:
+    parameters:
+      - name: versionId
+        in: path
+        required: true
+        schema: { type: integer, format: int64 }
+    get:
+      tags: [Agent]
+      operationId: getAgentRuntimeBinding
+      summary: Read the version execution backend and budget
+      responses:
+        '200':
+          description: Missing historical bindings resolve to native execution
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AgentRuntimeBindingApiResponse' }
+        '403': { description: Agent management permission required }
+        '404': { description: Version unavailable in the current tenant }
+    put:
+      tags: [Agent]
+      operationId: configureAgentRuntimeBinding
+      summary: Configure a draft version runtime; published versions are immutable
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AgentRuntimeBinding' }
+      responses:
+        '200':
+          description: Configuration and audit committed together
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AgentRuntimeBindingApiResponse' }
+        '400': { description: Invalid runtime or budget }
+        '403': { description: Agent management permission required }
+        '404': { description: Version unavailable in the current tenant }
+        '409': { description: Published version or unavailable graph artifact }
   /agent-runtime/capacity:
     get:
       tags: [Tenant]
@@ -1037,6 +1235,36 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /agent-runs/{runId}/graph-checkpoints:
+    get:
+      tags: [Agent]
+      operationId: getGraphCheckpointHistory
+      summary: Read tenant-scoped persisted LangGraph checkpoint history, newest first
+      parameters:
+        - { $ref: '#/components/parameters/RunId' }
+        - { name: before, in: query, schema: { type: string, pattern: '^[a-f0-9-]{36}$' } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+      responses:
+        '200':
+          description: Availability is explicit; UNAVAILABLE and NOT_CONFIGURED are not empty history. Native runs return NOT_APPLICABLE.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - { $ref: '#/components/schemas/ApiResponse' }
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          availability: { type: string, enum: [AVAILABLE, UNAVAILABLE, NOT_CONFIGURED, NOT_APPLICABLE] }
+                          items: { type: array, maxItems: 50, items: { type: object } }
+                          nextCursor: { type: string, nullable: true }
+                          order: { type: string, enum: [NEWEST_FIRST] }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /agent-runs/operations/overview:
     get:
       tags: [Agent]
@@ -1380,6 +1608,10 @@ components:
       required: true
       schema: { type: string }
   securitySchemes:
+    graphCapability:
+      type: http
+      scheme: bearer
+      description: Generation-bound capability or registered dispatcher token; never a browser session.
     cookieAuth:
       type: apiKey
       in: cookie
@@ -1679,6 +1911,72 @@ components:
         - $ref: '#/components/schemas/ApiResponse'
         - type: object
           properties: { data: { $ref: '#/components/schemas/AgentDefinitionPage' } }
+    GraphResources:
+      type: object
+      required: [resources, bindings]
+      properties:
+        resources:
+          type: array
+          items:
+            type: object
+            required: [key, maxCalls]
+            properties:
+              key: { type: string }
+              maxCalls: { type: integer, minimum: 1 }
+        bindings:
+          type: array
+          items:
+            type: object
+            required: [tenant, kind, target, resource]
+            properties:
+              tenant: { type: string }
+              kind: { type: string }
+              target: { type: string }
+              resource: { type: string }
+    GraphCallEvidence:
+      type: object
+      required: [token, externalRequestId, outcome, evidenceUri, evidenceSha256]
+      properties:
+        token: { type: string, format: uuid }
+        externalRequestId: { type: string, minLength: 1, maxLength: 256 }
+        outcome: { type: string, enum: [COMPLETED, CANCELLED, NOT_ACCEPTED] }
+        evidenceUri: { type: string, format: uri, maxLength: 2048, description: HTTPS evidence location; never fetched by the server }
+        evidenceSha256: { type: string, pattern: '^[a-f0-9]{64}$' }
+    QuarantinedGraphCall:
+      type: object
+      properties:
+        token: { type: string, format: uuid }
+        tenant_code: { type: string }
+        run_id: { type: integer, format: int64 }
+        operation_id: { type: string }
+        request_digest: { type: string }
+        generation: { type: integer, format: int64 }
+        claimed_at: { type: string, format: date-time }
+        reconciliation_id: { type: string, format: uuid, nullable: true }
+        external_request_id: { type: string, nullable: true }
+        outcome: { type: string, nullable: true }
+        evidence_uri: { type: string, nullable: true }
+        evidence_sha256: { type: string, nullable: true }
+        proposed_by: { type: string, nullable: true }
+    AgentRuntimeBinding:
+      type: object
+      required: [backend, stateSchemaVersion, maxModelCalls, maxToolCalls]
+      properties:
+        backend: { type: string, enum: [NATIVE, LANGGRAPH] }
+        artifactDigest:
+          type: string
+          nullable: true
+          pattern: '^[a-f0-9]{64}$'
+          description: Required for LANGGRAPH; null for NATIVE
+        stateSchemaVersion: { type: integer, enum: [2] }
+        maxModelCalls: { type: integer, minimum: 1, maximum: 100 }
+        maxToolCalls: { type: integer, minimum: 0, maximum: 200 }
+    AgentRuntimeBindingApiResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/AgentRuntimeBinding' }
     AgentVersionApiResponse:
       allOf:
         - $ref: '#/components/schemas/ApiResponse'
@@ -1863,6 +2161,7 @@ components:
       type: object
       required: [profileCode, strategy, maxResults, minimumScore, indexVersionId, knowledgeScopes]
       properties:
+        queryExpansionPolicy: { $ref: '#/components/schemas/QueryExpansionPolicy' }
         profileCode: { type: string, minLength: 1, maxLength: 128 }
         strategy: { type: string, enum: [KEYWORD, VECTOR, HYBRID] }
         maxResults: { type: integer, minimum: 1, maximum: 50 }
@@ -1900,6 +2199,7 @@ components:
       type: object
       required: [id, profileCode, version, strategy, maxResults, minimumScore, indexVersionId, status, knowledgeScopes, createdAt]
       properties:
+        queryExpansionPolicy: { $ref: '#/components/schemas/QueryExpansionPolicy' }
         id: { type: integer, format: int64 }
         profileCode: { type: string }
         version: { type: integer }
@@ -1912,6 +2212,11 @@ components:
         indexBindings: { type: array, items: { $ref: '#/components/schemas/KnowledgeSourceIndexBinding' } }
         scorePolicy: { $ref: '#/components/schemas/KnowledgeScorePolicy' }
         createdAt: { type: string, format: date-time }
+    QueryExpansionPolicy:
+      type: string
+      enum: [DISABLED, RRF_V1]
+      default: DISABLED
+      description: Frozen on publication. Omission preserves single-query retrieval; changing policy requires a new profile version.
     KnowledgeScorePolicy:
       type: object
       description: Frozen score scale and calibration version; not an answer correctness probability.
@@ -2486,6 +2791,16 @@ components:
         modelInvocations: { type: array, items: { type: object } }
         checkpoints: { type: array, items: { type: object } }
         stateHistory: { type: array, items: { type: object } }
+        graphTrace:
+          type: object
+          nullable: true
+          description: Graph-only read projection; native lists keep their original meaning. Latest checkpoint summary is not complete Python history. No capabilities or worker tokens are exposed.
+          properties:
+            source: { type: string, enum: [LANGGRAPH_GOVERNED_LEDGER] }
+            models: { type: array, maxItems: 200, items: { type: object } }
+            steps: { type: array, maxItems: 500, items: { type: object } }
+            checkpointSummaries: { type: array, items: { type: object } }
+            recovery: { type: array, maxItems: 500, items: { type: object } }
     AgentRuntimeOverview:
       type: object
       required: [queued, running, pauseRequested, paused, retryWaiting, reviewRequired, expiredLeases, succeededLast24Hours, failedLast24Hours, timedOutLast24Hours, cancelledLast24Hours, generatedAt]

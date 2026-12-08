@@ -40,4 +40,14 @@ class GraphPythonRecoveryIntegrationTest {
     void routedGraphRecoversWithRealJdbcAuthority(boolean repair) throws Exception {
         fixture.pythonGraphRecovery(2, true, repair);
     }
+
+    @Test
+    void routePlanMemoryReadAndFormatRepairComposeAcrossColdRecovery() throws Exception {
+        fixture.pythonGraphCombination();
+    }
+
+    @Test
+    void dualPurchasesRemainIsolatedAcrossTwoSummariesAndGenerationRecovery() throws Exception {
+        fixture.pythonDualPurchaseRecovery();
+    }
 }

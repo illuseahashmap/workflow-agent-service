@@ -34,6 +34,13 @@ class ScoringTest(unittest.TestCase):
         self.assertEqual(result['5'],0)
         self.assertEqual(result['10'],1)
 
+    def test_delivered_neighbors_count_only_in_complete_delivery_metric(self):
+        self.row['evidence']=[]
+        self.row['deliveredEvidence']=[self.anchor]
+        result=module.score([self.case],[self.row],'snapshot')
+        self.assertEqual(result['completeRequiredGroupsAtK']['10'],0)
+        self.assertEqual(result['completeRequiredGroupsReturned'],1)
+
     def test_invalid_rank_is_rejected(self):
         self.row['evidence'] = [{**self.anchor, 'rank': 0}]
         with self.assertRaises(ValueError): module.score([self.case],[self.row],'snapshot')

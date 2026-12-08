@@ -225,8 +225,14 @@ public class AgentRunWorkerServiceImpl implements AgentRunWorkerService {
             } catch (AgentExecutionException exception) {
                 LOG.warn("Agent execution contract failed: runId={}, traceId={}, errorCode={}",
                         run.id(), claimed.traceId(), exception.failure().errorCode(), exception);
-                completeIfLeaseValid(lease, () -> completeFailed(
-                        claimed, providerId(run), requestedModel(run), exception.failure()));
+                completeIfLeaseValid(lease, () -> transactionTemplate.executeWithoutResult(tx -> {
+                    completeFailed(claimed, providerId(run), requestedModel(run), exception.failure());
+                    var response = exception.rejectedResponse();
+                    if (response != null) {
+                        executionRepository.saveRejectedResponse(run.tenantCode(), run.id(), claimed.attemptId(),
+                                claimed.stepId(), response, rejectedSnapshot(response, exception.failure()), Instant.now());
+                    }
+                }));
                 return;
             } catch (ModelProviderException exception) {
                 LOG.warn("Agent provider execution failed: runId={}, traceId={}, errorCode={}",
@@ -443,6 +449,18 @@ public class AgentRunWorkerServiceImpl implements AgentRunWorkerService {
                 metrics.retryScheduled(errorCode);
             }
         });
+    }
+
+    private String rejectedSnapshot(ModelProviderResponse response, AgentFailure failure) {
+        String content = java.util.Objects.requireNonNullElse(response.content(), "");
+        try {
+            return objectMapper.writeValueAsString(java.util.Map.of(
+                    "content", content.substring(0, Math.min(content.length(), 16384)),
+                    "truncated", content.length() > 16384,
+                    "errorCode", failure.errorCode(), "accepted", false));
+        } catch (JsonProcessingException exception) {
+            throw new IllegalStateException("Cannot encode rejected model diagnostic", exception);
+        }
     }
 
     private Duration executionDuration(AgentRun run, Instant completedAt) {

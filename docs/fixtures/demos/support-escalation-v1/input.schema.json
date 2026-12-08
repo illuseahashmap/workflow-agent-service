@@ -1,0 +1,67 @@
+{
+  "type": "object",
+  "required": [
+    "ticket"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ticket": {
+      "type": "object",
+      "required": [
+        "customer",
+        "deviceModel",
+        "softwareVersion",
+        "servicePackage",
+        "occurredAt",
+        "impact",
+        "attemptedSteps",
+        "openQuestions",
+        "customerNotification",
+        "request"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "customer": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "deviceModel": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "softwareVersion": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "servicePackage": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "occurredAt": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "impact": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "attemptedSteps": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "openQuestions": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "customerNotification": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "request": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      }
+    }
+  }
+}

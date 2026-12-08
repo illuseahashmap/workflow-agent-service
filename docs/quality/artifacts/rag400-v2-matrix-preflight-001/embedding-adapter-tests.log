@@ -1,0 +1,278 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] workflow-agent-service                                             [pom]
+[INFO] shared-kernel                                                      [jar]
+[INFO] auth-engine                                                        [jar]
+[INFO] rules-engine                                                       [jar]
+[INFO] agent-engine                                                       [jar]
+[INFO] knowledge-engine                                                   [jar]
+[INFO] workflow-engine                                                    [jar]
+[INFO] platform-migrations                                                [jar]
+[INFO] workflow-boot                                                      [jar]
+[INFO] 
+[INFO] ----------< io.github.illuseahashmap:workflow-agent-service >-----------
+[INFO] Building workflow-agent-service 0.1.0-SNAPSHOT                     [1/9]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-build-environment) @ workflow-agent-service ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] Rule 2: org.apache.maven.enforcer.rules.BanDuplicatePomDependencyVersions passed
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (prepare-coverage-agent) @ workflow-agent-service ---
+[INFO] argLine set to -javaagent:C:\\Users\\101710\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.14\\org.jacoco.agent-0.8.14-runtime.jar=destfile=C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\evaluation-v2\\target\\jacoco.exec
+[INFO] 
+[INFO] ---------------< io.github.illuseahashmap:shared-kernel >---------------
+[INFO] Building shared-kernel 0.1.0-SNAPSHOT                              [2/9]
+[INFO]   from shared-kernel\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-build-environment) @ shared-kernel ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.BanDuplicatePomDependencyVersions passed
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (prepare-coverage-agent) @ shared-kernel ---
+[INFO] argLine set to -javaagent:C:\\Users\\101710\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.14\\org.jacoco.agent-0.8.14-runtime.jar=destfile=C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\evaluation-v2\\shared-kernel\\target\\jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ shared-kernel ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\shared-kernel\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\shared-kernel\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ shared-kernel ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ shared-kernel ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\shared-kernel\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ shared-kernel ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ shared-kernel ---
+[INFO] 
+[INFO] ----------------< io.github.illuseahashmap:auth-engine >----------------
+[INFO] Building auth-engine 0.1.0-SNAPSHOT                                [3/9]
+[INFO]   from auth-engine\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-build-environment) @ auth-engine ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.BanDuplicatePomDependencyVersions passed
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (prepare-coverage-agent) @ auth-engine ---
+[INFO] argLine set to -javaagent:C:\\Users\\101710\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.14\\org.jacoco.agent-0.8.14-runtime.jar=destfile=C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\evaluation-v2\\auth-engine\\target\\jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ auth-engine ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\auth-engine\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\auth-engine\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ auth-engine ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ auth-engine ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\auth-engine\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ auth-engine ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ auth-engine ---
+[INFO] 
+[INFO] ---------------< io.github.illuseahashmap:rules-engine >----------------
+[INFO] Building rules-engine 0.1.0-SNAPSHOT                               [4/9]
+[INFO]   from rules-engine\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-build-environment) @ rules-engine ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.BanDuplicatePomDependencyVersions passed
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (prepare-coverage-agent) @ rules-engine ---
+[INFO] argLine set to -javaagent:C:\\Users\\101710\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.14\\org.jacoco.agent-0.8.14-runtime.jar=destfile=C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\evaluation-v2\\rules-engine\\target\\jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ rules-engine ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\rules-engine\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\rules-engine\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ rules-engine ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ rules-engine ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\rules-engine\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ rules-engine ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ rules-engine ---
+[INFO] 
+[INFO] ---------------< io.github.illuseahashmap:agent-engine >----------------
+[INFO] Building agent-engine 0.1.0-SNAPSHOT                               [5/9]
+[INFO]   from agent-engine\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-build-environment) @ agent-engine ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.BanDuplicatePomDependencyVersions passed
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (prepare-coverage-agent) @ agent-engine ---
+[INFO] argLine set to -javaagent:C:\\Users\\101710\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.14\\org.jacoco.agent-0.8.14-runtime.jar=destfile=C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\evaluation-v2\\agent-engine\\target\\jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ agent-engine ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\agent-engine\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\agent-engine\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ agent-engine ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ agent-engine ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\agent-engine\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ agent-engine ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ agent-engine ---
+[INFO] 
+[INFO] -------------< io.github.illuseahashmap:knowledge-engine >--------------
+[INFO] Building knowledge-engine 0.1.0-SNAPSHOT                           [6/9]
+[INFO]   from knowledge-engine\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-build-environment) @ knowledge-engine ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.BanDuplicatePomDependencyVersions passed
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (prepare-coverage-agent) @ knowledge-engine ---
+[INFO] argLine set to -javaagent:C:\\Users\\101710\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.14\\org.jacoco.agent-0.8.14-runtime.jar=destfile=C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\evaluation-v2\\knowledge-engine\\target\\jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ knowledge-engine ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\knowledge-engine\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\knowledge-engine\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ knowledge-engine ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ knowledge-engine ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\knowledge-engine\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ knowledge-engine ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ knowledge-engine ---
+[INFO] 
+[INFO] --------------< io.github.illuseahashmap:workflow-engine >--------------
+[INFO] Building workflow-engine 0.1.0-SNAPSHOT                            [7/9]
+[INFO]   from workflow-engine\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-build-environment) @ workflow-engine ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.BanDuplicatePomDependencyVersions passed
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (prepare-coverage-agent) @ workflow-engine ---
+[INFO] argLine set to -javaagent:C:\\Users\\101710\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.14\\org.jacoco.agent-0.8.14-runtime.jar=destfile=C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\evaluation-v2\\workflow-engine\\target\\jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ workflow-engine ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\workflow-engine\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\workflow-engine\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ workflow-engine ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ workflow-engine ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\workflow-engine\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ workflow-engine ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ workflow-engine ---
+[INFO] 
+[INFO] ------------< io.github.illuseahashmap:platform-migrations >------------
+[INFO] Building platform-migrations 0.1.0-SNAPSHOT                        [8/9]
+[INFO]   from platform-migrations\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-build-environment) @ platform-migrations ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.BanDuplicatePomDependencyVersions passed
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (prepare-coverage-agent) @ platform-migrations ---
+[INFO] argLine set to -javaagent:C:\\Users\\101710\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.14\\org.jacoco.agent-0.8.14-runtime.jar=destfile=C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\evaluation-v2\\platform-migrations\\target\\jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ platform-migrations ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 86 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ platform-migrations ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ platform-migrations ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\platform-migrations\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ platform-migrations ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ platform-migrations ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] ---------------< io.github.illuseahashmap:workflow-boot >---------------
+[INFO] Building workflow-boot 0.1.0-SNAPSHOT                              [9/9]
+[INFO]   from workflow-boot\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-build-environment) @ workflow-boot ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.BanDuplicatePomDependencyVersions passed
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (prepare-coverage-agent) @ workflow-boot ---
+[INFO] argLine set to -javaagent:C:\\Users\\101710\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.14\\org.jacoco.agent-0.8.14-runtime.jar=destfile=C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\evaluation-v2\\workflow-boot\\target\\jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ workflow-boot ---
+[INFO] Copying 4 resources from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ workflow-boot ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ workflow-boot ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\workflow-boot\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ workflow-boot ---
+[INFO] Recompiling the module because of added or removed source files.
+[INFO] Compiling 62 source files with javac [debug parameters release 25] to target\test-classes
+[INFO] /C:/Users/101710/Documents/workorder/local-deploy/workflow-agent/evaluation-v2/workflow-boot/src/test/java/io/github/illuseahashmap/workflow/agent/graph/GraphHostControllerTest.java: C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\workflow-boot\src\test\java\io\github\illuseahashmap\workflow\agent\graph\GraphHostControllerTest.javaʹ�û򸲸����ѹ�ʱ�� API��
+[INFO] /C:/Users/101710/Documents/workorder/local-deploy/workflow-agent/evaluation-v2/workflow-boot/src/test/java/io/github/illuseahashmap/workflow/agent/graph/GraphHostControllerTest.java: �й���ϸ��Ϣ, ��ʹ�� -Xlint:deprecation ���±��롣
+[INFO] /C:/Users/101710/Documents/workorder/local-deploy/workflow-agent/evaluation-v2/workflow-boot/src/test/java/io/github/illuseahashmap/workflow/agent/AgentFlowableCompletionCoordinatorTest.java: ĳЩ�����ļ�ʹ����δ�����򲻰�ȫ�Ĳ�����
+[INFO] /C:/Users/101710/Documents/workorder/local-deploy/workflow-agent/evaluation-v2/workflow-boot/src/test/java/io/github/illuseahashmap/workflow/agent/AgentFlowableCompletionCoordinatorTest.java: �й���ϸ��Ϣ, ��ʹ�� -Xlint:unchecked ���±��롣
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ workflow-boot ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running io.github.illuseahashmap.workflow.knowledge.LangChain4jEmbeddingModelAdapterTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\101710\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.10\byte-buddy-agent-1.18.10.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.729 s -- in io.github.illuseahashmap.workflow.knowledge.LangChain4jEmbeddingModelAdapterTest
+[INFO] Running io.github.illuseahashmap.workflow.knowledge.VolcengineArkEmbeddingModelAdapterTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.335 s -- in io.github.illuseahashmap.workflow.knowledge.VolcengineArkEmbeddingModelAdapterTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for workflow-agent-service 0.1.0-SNAPSHOT:
+[INFO] 
+[INFO] workflow-agent-service ............................. SUCCESS [  0.603 s]
+[INFO] shared-kernel ...................................... SUCCESS [  0.657 s]
+[INFO] auth-engine ........................................ SUCCESS [  0.500 s]
+[INFO] rules-engine ....................................... SUCCESS [  0.048 s]
+[INFO] agent-engine ....................................... SUCCESS [  0.628 s]
+[INFO] knowledge-engine ................................... SUCCESS [  0.095 s]
+[INFO] workflow-engine .................................... SUCCESS [  0.685 s]
+[INFO] platform-migrations ................................ SUCCESS [  0.182 s]
+[INFO] workflow-boot ...................................... SUCCESS [ 19.019 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  22.972 s
+[INFO] Finished at: 2026-11-29T13:04:11+08:00
+[INFO] ------------------------------------------------------------------------

@@ -1,5 +1,9 @@
 # 开源 LangGraph 运行模块
 
+新增运行记忆 v2：部署、manifest、预算及兼容说明见[操作手册](../docs/operations/run-memory-v2.md)，真实模型验证见[远端验收](../docs/operations/remote-memory-evaluation.md)。旧策略不自动切换。
+
+业务版本现在可通过冻结的运行引擎配置选择 LANGGRAPH；未配置的旧版本仍为 NATIVE。配置与图部署指纹必须匹配，发布后不可原地切换。操作与未知调用核销见[版本运行引擎和对账手册](../docs/operations/version-runtime-and-call-reconciliation.md)。这表示接入路径已实现，不表示生产业务已切换或完整 G0–G3 验收完成。
+
 选择 **LangGraph 开源库 + 官方 PostgreSQL checkpointer**，不依赖商业 Agent Server、LangSmith 账号或许可。锁定依赖见 `pyproject.toml` / `uv.lock`。
 
 当前是 G0/G2 的可执行组件，**不是已经替换 Java 执行器的服务**。MODEL/TOOL/VALIDATE、V65/V66 持久层已有联调；V67 增加跨实例领取上限/等份轮转/调用隔离。认证 dispatch 客户端/Java 宿主、Worker CLI、artifact 领取、V68 全平台准入和账户配置/审计已接通。图宿主默认关闭，现有 AgentVersion 和业务运行没有切换。最新证据见[并发治理回归](../docs/quality/graph-capacity-regression.md)，环境变量和启动方式见[部署手册](../docs/operations/graph-dispatch-host.md)。
@@ -49,6 +53,8 @@ uv run pytest -q
 测试覆盖意图先提交、同租户双 Run、持久等待、连续预算让出、Worker 槽位/交接/失租、版本/权限/图互斥、进程强杀、有界 HTTP、认证派发协议、全平台准入、共享账户与 Registry 账本并发/丢 ACK。当前数量及独立 Spring 安全链回归见[并发治理记录](../docs/quality/graph-capacity-regression.md)。模型为确定性替身；不是 Flowable/P-17 联调，不将内嵌测试重复相加。
 
 ## 仍需完成的接入
+
+完整检查点历史的只读角色、内部服务配置、详情页分页与验收见 [检查点历史部署说明](../docs/operations/langgraph-checkpoint-history.md)。历史读取不触发图恢复或模型调用。
 
 1. V77 增量摘要/READ_RESULT、V78 最终格式修复、V79 显式路由投影已实现，见[路由与兼容边界](../docs/quality/graph-route-projection-regression.md)。继续补节点组合及完整 P-17 等价验收；已有确定性证据校验不等于通用语义 Grounding。
 2. 接通命令/未知外呼可信对账与 artifact 发布路由；V69 最终业务结果接纳已实现。认证宿主和准入已实现但默认未启用；业务 Attempt 与执行代次分开，只调度图实例，不复制图内部 nextStep。V1–V79 迁移与图端最终业务提交在隔离数据库验收；目标生产升级另验。

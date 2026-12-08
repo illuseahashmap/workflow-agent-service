@@ -10,6 +10,13 @@ public record AgentRunDetailView(
         List<AgentModelInvocationView> modelInvocations,
         List<AgentRunCheckpointView> checkpoints,
         List<AgentRunStateHistoryView> stateHistory,
-        List<AgentRecoveryDecisionView> recoveryDecisions
+        List<AgentRecoveryDecisionView> recoveryDecisions,
+        java.util.Map<String, Object> graphTrace
 ) {
+    public AgentRunDetailView(AgentRunView run, AgentRunPayloadView payload,
+            List<AgentRunAttemptView> attempts, List<AgentRunStepView> steps,
+            List<AgentModelInvocationView> modelInvocations, List<AgentRunCheckpointView> checkpoints,
+            List<AgentRunStateHistoryView> stateHistory, List<AgentRecoveryDecisionView> recoveryDecisions) {
+        this(run, payload, attempts, steps, modelInvocations, checkpoints, stateHistory, recoveryDecisions, null);
+    }
 }

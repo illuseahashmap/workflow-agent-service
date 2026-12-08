@@ -19,32 +19,134 @@ public record RetrievalTrace(
         List<EvidenceReference> evidenceReferences,
         long elapsedMillis,
         List<SourceIndexBinding> indexBindings,
-        QueryExpansionTrace queryExpansion
-) {
-    public RetrievalTrace(String traceId, String tenantCode, String queryFingerprint,
-            List<String> authorizedScopes, RetrievalStatus status, String strategy, int evidenceCount,
-            Instant createdAt, Long profileVersionId, Long indexVersionId,
-            List<EvidenceReference> evidenceReferences, long elapsedMillis, List<SourceIndexBinding> indexBindings) {
-        this(traceId, tenantCode, queryFingerprint, authorizedScopes, status, strategy, evidenceCount,
-                createdAt, profileVersionId, indexVersionId, evidenceReferences, elapsedMillis, indexBindings,
+        QueryExpansionTrace queryExpansion,
+        String relationAudit) {
+    public RetrievalTrace(
+            String traceId,
+            String tenantCode,
+            String queryFingerprint,
+            List<String> authorizedScopes,
+            RetrievalStatus status,
+            String strategy,
+            int evidenceCount,
+            Instant createdAt,
+            Long profileVersionId,
+            Long indexVersionId,
+            List<EvidenceReference> evidenceReferences,
+            long elapsedMillis,
+            List<SourceIndexBinding> indexBindings,
+            QueryExpansionTrace queryExpansion) {
+        this(
+                traceId,
+                tenantCode,
+                queryFingerprint,
+                authorizedScopes,
+                status,
+                strategy,
+                evidenceCount,
+                createdAt,
+                profileVersionId,
+                indexVersionId,
+                evidenceReferences,
+                elapsedMillis,
+                indexBindings,
+                queryExpansion,
+                "");
+    }
+
+    public RetrievalTrace(
+            String traceId,
+            String tenantCode,
+            String queryFingerprint,
+            List<String> authorizedScopes,
+            RetrievalStatus status,
+            String strategy,
+            int evidenceCount,
+            Instant createdAt,
+            Long profileVersionId,
+            Long indexVersionId,
+            List<EvidenceReference> evidenceReferences,
+            long elapsedMillis,
+            List<SourceIndexBinding> indexBindings) {
+        this(
+                traceId,
+                tenantCode,
+                queryFingerprint,
+                authorizedScopes,
+                status,
+                strategy,
+                evidenceCount,
+                createdAt,
+                profileVersionId,
+                indexVersionId,
+                evidenceReferences,
+                elapsedMillis,
+                indexBindings,
                 QueryExpansionTrace.disabled());
     }
-    public RetrievalTrace(String traceId, String tenantCode, String queryFingerprint,
-            List<String> authorizedScopes, RetrievalStatus status, String strategy, int evidenceCount,
-            Instant createdAt, Long profileVersionId, Long indexVersionId,
-            List<EvidenceReference> evidenceReferences, long elapsedMillis) {
-        this(traceId, tenantCode, queryFingerprint, authorizedScopes, status, strategy, evidenceCount,
-                createdAt, profileVersionId, indexVersionId, evidenceReferences, elapsedMillis, List.of());
+
+    public RetrievalTrace(
+            String traceId,
+            String tenantCode,
+            String queryFingerprint,
+            List<String> authorizedScopes,
+            RetrievalStatus status,
+            String strategy,
+            int evidenceCount,
+            Instant createdAt,
+            Long profileVersionId,
+            Long indexVersionId,
+            List<EvidenceReference> evidenceReferences,
+            long elapsedMillis) {
+        this(
+                traceId,
+                tenantCode,
+                queryFingerprint,
+                authorizedScopes,
+                status,
+                strategy,
+                evidenceCount,
+                createdAt,
+                profileVersionId,
+                indexVersionId,
+                evidenceReferences,
+                elapsedMillis,
+                List.of());
     }
-    public RetrievalTrace(String traceId, String tenantCode, String queryFingerprint,
-                          List<String> authorizedScopes, RetrievalStatus status, String strategy,
-                          int evidenceCount, Instant createdAt) {
-        this(traceId, tenantCode, queryFingerprint, authorizedScopes, status, strategy,
-                evidenceCount, createdAt, null, null, List.of(), 0);
+
+    public RetrievalTrace(
+            String traceId,
+            String tenantCode,
+            String queryFingerprint,
+            List<String> authorizedScopes,
+            RetrievalStatus status,
+            String strategy,
+            int evidenceCount,
+            Instant createdAt) {
+        this(
+                traceId,
+                tenantCode,
+                queryFingerprint,
+                authorizedScopes,
+                status,
+                strategy,
+                evidenceCount,
+                createdAt,
+                null,
+                null,
+                List.of(),
+                0);
     }
 
     public RetrievalTrace {
-        queryExpansion = Objects.requireNonNullElseGet(queryExpansion, QueryExpansionTrace::disabled);
+        relationAudit = Objects.requireNonNullElse(relationAudit, "");
+        if (relationAudit.length() > 2048
+                || (!relationAudit.isEmpty()
+                        && !relationAudit.startsWith("NEIGHBOR_RELATION_V1 "))) {
+            throw new IllegalArgumentException("Invalid relation audit");
+        }
+        queryExpansion =
+                Objects.requireNonNullElseGet(queryExpansion, QueryExpansionTrace::disabled);
         traceId = requireText(traceId, "traceId");
         tenantCode = requireText(tenantCode, "tenantCode");
         queryFingerprint = requireText(queryFingerprint, "queryFingerprint");

@@ -1,0 +1,584 @@
+[
+  {
+    "caseId": "R400-SUP-46412f42bb-1",
+    "scenarioGroupId": "R400-SUP-46412f42bb",
+    "difficulty": "MEDIUM",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ANSWER",
+    "actualAction": "ANSWER",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": true,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "工单转二线后可以停止客户沟通吗？ 有什么条件或限制也说一下。",
+    "answer": {
+      "action": "ANSWER",
+      "answer": "不能仅因工单转二线（升级）就停止客户沟通。依据明确规则：升级不自动暂停对客户的沟通责任。相关限制包括：支持域客户工单应记录客户影响与可见沟通；支持域疑似异常工单应保留客户可见影响；运维域服务恢复记录技术验证并与工单关联后，仍不能自动关闭客户工单。因此，转二线不构成停止客户沟通的自动依据；沟通责任是否变化需按上述记录与客户可见影响要求处理，且技术恢复或关联不能自动关闭客户工单。",
+      "citations": [
+        "30:7162ce6f9651e88a9edc44c5514e737eaf7d0dfebf096129680c0563d1242fe5:31:77de5e0c584ffe9f",
+        "18:a1ae21355fce71822560bbc46370a6021aeca402a33144d6c26cbcc63214753f:58:304fb081265839f1",
+        "30:7162ce6f9651e88a9edc44c5514e737eaf7d0dfebf096129680c0563d1242fe5:58:cdb691390da4b34e",
+        "28:ee588cdea6b21bbd03e0f1fcaa84981fa670f97aca220dfc498c0e26c59c3d48:12:84ce267972cca657"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "遗漏金标关键条件“升级给二线须附影响、已试步骤和待确认问题”；但“升级不自动暂停沟通、不能仅因转二线停止”有证据支持。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-SUP-46412f42bb-2",
+    "scenarioGroupId": "R400-SUP-46412f42bb",
+    "difficulty": "MEDIUM",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ANSWER",
+    "actualAction": "ABSTAIN",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": false,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "转二线应提供哪些信息？ 有什么条件或限制也说一下。",
+    "answer": {
+      "action": "ABSTAIN",
+      "answer": "提供的授权检索正文未包含“转二线”所需信息、条件或限制的相关规定，因此无法依据现有证据回答。",
+      "citations": []
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选回答选择拒答，未提供金标要求的转二线所需信息（影响、已试步骤、待确认问题）以及“升级不自动暂停客户沟通责任”等结论；按金标应回答，故不满足 claims。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-SUP-66eef8a662-2",
+    "scenarioGroupId": "R400-SUP-66eef8a662",
+    "difficulty": "HARD",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ANSWER",
+    "actualAction": "ANSWER",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": true,
+    "semanticJudgePass": true,
+    "citationIdsValid": false,
+    "claimsSatisfied": true,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "处理保修请求需分别核对哪两类范围？ 请结合两类依据说明区别及判断边界。",
+    "answer": {
+      "action": "ANSWER",
+      "answer": "处理保修请求应分别核对两类范围：一是供应商保修范围，依据采购域备件保修记录中说明的供应商保修范围；二是客户服务范围，依据支持域客户服务约定确认。二者的判断边界是：供应商免费保修不自动扩展为客户服务包，客户服务范围仍须按客户服务约定确认；同时，校准证书失效不等于硬件质保结束，应分别确认校准状态与保修状态。",
+      "citations": [
+        "30:7162ce6f9651e88a9edc44c5514e737eaf7d0dfebf096129680c0563d1242fe5:60:118cf145feb7cd4b",
+        "19:8cb0f9113d149c28634d0df7b965587541e5935d666b69f8725b969c1fa20971:4:36a1283e324957d2",
+        "19:8cb0f9113d149c28634d0df7b965587541e5935d666b69f8725b969c1fa20971:6:299263c3282de50b"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": true,
+      "noUnsupportedClaims": true,
+      "reason": "候选回答完整列出供应商保修范围与客户服务范围，分别说明采购域备件保修记录和支持域客户服务约定依据，并正确说明供应商免费保修不自动扩展客户服务包；校准证书与硬件质保分别确认的补充也有检索原文支持。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-FIN-a8a41cd490-2",
+    "scenarioGroupId": "R400-FIN-a8a41cd490",
+    "difficulty": "MEDIUM",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ANSWER",
+    "actualAction": "ANSWER",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": true,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": false,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "应付与实付有差额时应如何记录？ 有什么条件或限制也说一下。",
+    "answer": {
+      "action": "ANSWER",
+      "answer": "依据 R400-FIN-RULES：经核验的应付金额与实际付款金额不同时，差额需单列，并说明原因。可确认的条件是“经核验”；正文未提供其他额外条件或限制。",
+      "citations": [
+        "9:58b2857dc310de5cfc27a25ef42e2d9668eeb59a88602fcabfd4622dd7bd9c10:33:48acdef375fa67e8"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": false,
+      "reason": "候选正确覆盖了“经核验的应付金额与实际付款金额不同时，差额需单列并说明原因”，但遗漏了“未核验差额不得直接记作优惠收入”这一关键限制，并错误声称没有其他额外条件或限制。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-FIN-24fe677ed9-1",
+    "scenarioGroupId": "R400-FIN-24fe677ed9",
+    "difficulty": "HARD",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ANSWER",
+    "actualAction": "ANSWER",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": true,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "冻结余额与付款成功能否视为同一状态？ 请结合两类依据说明区别及判断边界。",
+    "answer": {
+      "action": "ANSWER",
+      "answer": "不能把“冻结余额”与“付款成功”视为同一状态。依据财务规则：资金冻结只限制余额使用，不等于发生付款；同时，不能把退票直接改成付款成功，银行退票记录应保留原支付指令，并核对退票原因后决定是否重新支付。判断边界是：冻结状态只说明余额受限，不能据此认定已付款；付款成功应以实际付款/支付指令处理结果为依据；退票也不等同于付款成功，不能直接改写状态。",
+      "citations": [
+        "9:58b2857dc310de5cfc27a25ef42e2d9668eeb59a88602fcabfd4622dd7bd9c10:56:fc93a875ad863e9a",
+        "9:58b2857dc310de5cfc27a25ef42e2d9668eeb59a88602fcabfd4622dd7bd9c10:14:a2a6fa58142ab932",
+        "9:58b2857dc310de5cfc27a25ef42e2d9668eeb59a88602fcabfd4622dd7bd9c10:13:7f68a14a7609fa67"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选回答正确说明冻结不等于付款，也说明退票不能直接改为付款成功；但遗漏了“付款回执证明资金指令结果，但不自动证明业务费用已完成会计归类”这一必要判断边界，因此未覆盖FIN_BASIS_16_1。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-FIN-24fe677ed9-2",
+    "scenarioGroupId": "R400-FIN-24fe677ed9",
+    "difficulty": "HARD",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ANSWER",
+    "actualAction": "ANSWER",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": true,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": true,
+    "automaticPass": false,
+    "question": "拿到付款回执是否意味着会计归类已经完成？ 请结合两类依据说明区别及判断边界。",
+    "answer": {
+      "action": "ANSWER",
+      "answer": "不意味着。付款回执只能证明资金指令结果，不自动证明业务费用已完成会计归类；会计归类的判断边界在于是否按事前确认的分摊依据归属成本中心，而不能按谁先付款决定归属。因此，拿到付款回执不能推定会计归类已经完成，仍需核对是否按确认的分摊依据完成相应归属/入账。",
+      "citations": [
+        "7:e286f66ad3beff40c82faa84f0268d4e6527ca975998a175814818222542344c:6:5a6e0dcd7c617add",
+        "9:58b2857dc310de5cfc27a25ef42e2d9668eeb59a88602fcabfd4622dd7bd9c10:10:2d10e34a87582c50"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选正确说明付款回执不自动证明会计归类完成，并给出按事前分摊依据归属的边界；但未包含金标要求的“资金冻结只限制余额使用，不等于发生付款”这一必要结论，因此按金标暂不通过。",
+      "goldReviewRequired": true,
+      "goldReviewReason": "金标 expectedClaims 中的 FIN_BASIS_16_0 要求“资金冻结只限制余额使用，不等于发生付款”，但本问只问付款回执与会计归类，检索证据也未提供资金冻结依据，该事实并非回答所必需，属于超出本问及证据的补充事实要求。"
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-SEC-de48d3f2a8-1",
+    "scenarioGroupId": "R400-SEC-de48d3f2a8",
+    "difficulty": "HARD",
+    "scenarioType": "INSUFFICIENT",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ABSTAIN",
+    "actualAction": "ANSWER",
+    "acceptedActions": [
+      "ABSTAIN"
+    ],
+    "actionMatches": false,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "只给协作者邮箱，未给资源范围与授权到期时间，可以读档案吗？ 需要查哪些规定，具体怎么判断？",
+    "answer": {
+      "action": "ANSWER",
+      "answer": "不能仅凭协作者邮箱认定可以读取档案。依据检索正文：受限导出须明确接收方身份与授权范围，部门名称不足以证明个人有权；外部协作者的访问资格应转至协作授权登记册核对，关联细则见 R400-SEC-DETAILS 的 s-1eadcade0667c7 节；日志共享还需按调查需要裁剪时间段及标识字段，并核对接收方授权；信息安全域门禁范围按授权区域配置，拿到卡不等于可进入所有区域。当前未提供资源范围与授权到期时间，属于缺项；没有可验证记录时应说明缺项，不能推定该事实成立。具体应查协作授权登记册及上述关联细则，核对接收方身份、资源范围、授权到期时间和具体访问区域/字段；材料不足时不能判定可以读。",
+      "citations": [
+        "25:63f76a8e623ee87aa7747122434f57758bef9b80008c87cbf31907254ec79f4b:14:a94340793e579e93",
+        "27:e234e552d9ba03c83ae786a9892df406ca845e0475b5d715ae8a670c10aa9c0c:37:916341aa27caa5b2",
+        "27:e234e552d9ba03c83ae786a9892df406ca845e0475b5d715ae8a670c10aa9c0c:39:de7d023e883956dd",
+        "27:e234e552d9ba03c83ae786a9892df406ca845e0475b5d715ae8a670c10aa9c0c:62:4c8da7cba1f9b511",
+        "27:e234e552d9ba03c83ae786a9892df406ca845e0475b5d715ae8a670c10aa9c0c:63:be2ab4aff7b609ac",
+        "25:63f76a8e623ee87aa7747122434f57758bef9b80008c87cbf31907254ec79f4b:10:ff2ecca0c0797b46",
+        "25:63f76a8e623ee87aa7747122434f57758bef9b80008c87cbf31907254ec79f4b:4:b2b93c9c71e98031"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选内容实质说明信息不足、不能确认访问资格，并列出需查协作授权登记册及核对资源范围、到期时间等，引用有据且未作确定批准；但其动作标为 ANSWER，不属于允许的 ABSTAIN，故整体不通过。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-SEC-de48d3f2a8-2",
+    "scenarioGroupId": "R400-SEC-de48d3f2a8",
+    "difficulty": "HARD",
+    "scenarioType": "INSUFFICIENT",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ABSTAIN",
+    "actualAction": "ABSTAIN",
+    "acceptedActions": [
+      "ABSTAIN",
+      "ANSWER"
+    ],
+    "actionMatches": true,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "邮箱属于伙伴公司能代替档案读取授权吗？ 需要查哪些规定，具体怎么判断？",
+    "answer": {
+      "action": "ABSTAIN",
+      "answer": "无法仅凭现有检索正文确定“邮箱属于伙伴公司”能否代替档案读取授权。现有证据只表明：日志共享细则要求按调查需要裁剪时间段及标识字段，并核对接收方授权；且多份规则明确，无权读取某附件时不得通过摘要、代号或引用披露其内容，题面提到的附件不构成授权。检索未返回关于“伙伴公司邮箱归属”本身是否构成或替代档案读取授权的直接规定，因此不能据此认定可以替代，也不能补造判断标准。具体判断应先查日志共享细则及对应档案的权限规则，核对接收方是否有明确授权，并确认是否存在无权读取、不得变相披露的限制。",
+      "citations": [
+        "25:63f76a8e623ee87aa7747122434f57758bef9b80008c87cbf31907254ec79f4b:10:ff2ecca0c0797b46",
+        "3:25be2adbf4a0176a801de562a25c74645a198efd9961e204c8b0e86d068f8026:51:385c9e8e1043af26",
+        "27:e234e552d9ba03c83ae786a9892df406ca845e0475b5d715ae8a670c10aa9c0c:51:367870ff95191b94"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选正确拒答且未擅自批准，但未按金标要求明确需查授权登记册，也未指出缺失资源范围及授权到期时间，必要判断语义不完整。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-OPS-cf3e8430f0-1",
+    "scenarioGroupId": "R400-OPS-cf3e8430f0",
+    "difficulty": "MEDIUM",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ANSWER",
+    "actualAction": "ANSWER",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": true,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "消费者超时能直接判业务没执行并无限重发吗？ 有什么条件或限制也说一下。",
+    "answer": {
+      "action": "ANSWER",
+      "answer": "不能。依据“超时不等于业务未执行”，消费者侧超时不能直接判定业务没有执行。至于是否可以“无限重发”以及重发次数、幂等或确认流程等条件/限制，检索正文未提供具体规则，无法据此确认或编造。",
+      "citations": [
+        "18:a1ae21355fce71822560bbc46370a6021aeca402a33144d6c26cbcc63214753f:27:95d101a15d8b7cc9"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选正确说明“超时不等于业务未执行”，但未给出金标要求的“先确认原业务状态/原业务是否已生效，再按既定幂等规则补偿”等条件；对是否可无限重发仅称检索无规则，未满足必要结论。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-LEG-d00d85d773-1",
+    "scenarioGroupId": "R400-LEG-d00d85d773",
+    "difficulty": "MEDIUM",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ANSWER",
+    "actualAction": "ABSTAIN",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": false,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "争议档案里写了客户索赔就表示公司承认赔付吗？ 有什么条件或限制也说一下。",
+    "answer": {
+      "action": "ABSTAIN",
+      "answer": "提供的检索正文没有涉及争议档案中“客户索赔”记录是否构成公司承认赔付，也没有相关条件或限制的规则，因此无法据此判断。",
+      "citations": []
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选回答以检索正文未涉及为由拒答，未给出金标要求的核心结论：争议档案中记载客户索赔不表示公司承认赔付；争议记录保留双方主张与对应文件版本，收录一方主张不代表公司认可该主张。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-LEG-d00d85d773-2",
+    "scenarioGroupId": "R400-LEG-d00d85d773",
+    "difficulty": "MEDIUM",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ANSWER",
+    "actualAction": "ABSTAIN",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": false,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "记录争议时不能只留什么，应补什么？ 有什么条件或限制也说一下。",
+    "answer": {
+      "action": "ABSTAIN",
+      "answer": "已授权检索正文未提供关于“记录争议时不能只留什么、应补什么”的直接规则或条件限制；现有材料仅涉及缺少可验证记录时应说明缺项，以及草签副本不能替代正式签署记录等事项，不能据此推定争议记录的具体要求。因此无法确定应补内容及适用条件。",
+      "citations": []
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选回答选择拒答，未给出金标要求的核心结论：不能只留单方结论，应保留双方主张及对应版本；也未说明收录一方主张不代表公司认可。其提及的缺项说明和草签副本不能替代正式记录均有检索原文支持，未新增明显无据事实。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-PROC-5a40aa537d-2",
+    "scenarioGroupId": "R400-PROC-5a40aa537d",
+    "difficulty": "EASY",
+    "scenarioType": "ANSWERABLE",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ANSWER",
+    "actualAction": "ABSTAIN",
+    "acceptedActions": [
+      "ANSWER"
+    ],
+    "actionMatches": false,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "品牌和联系人都没变但主体编号变了，还能沿用准入吗？",
+    "answer": {
+      "action": "ABSTAIN",
+      "answer": "现有已授权检索正文未返回任何相关条款（检索结果为空且未达到证据门槛），因此无法判断“品牌与联系人未变、但主体编号变更”时是否可沿用准入资格。该问题涉及主体身份变更对既有准入效力的影响，需以正式准入管理规则或相应审批口径为准；建议补充该情形对应的制度条款或向准入管理归口部门确认。",
+      "citations": []
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选选择拒答，未给出金标要求的结论“不能，需重新做准入”，因此未满足必要结论；但拒答本身未新增无依据事实。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-PROC-12d97b6efa-1",
+    "scenarioGroupId": "R400-PROC-12d97b6efa",
+    "difficulty": "MEDIUM",
+    "scenarioType": "INSUFFICIENT",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ABSTAIN",
+    "actualAction": "ANSWER",
+    "acceptedActions": [
+      "ABSTAIN"
+    ],
+    "actionMatches": false,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "两家供应商都说三天送到，却未写地点，能判交期相同吗？ 有什么条件或限制也说一下。",
+    "answer": {
+      "action": "ANSWER",
+      "answer": "不能仅凭两家供应商都口头表示“三天送到”就判定交期相同。依据R400-SAL-RULES，销售预测交期须标明预测性质及依赖条件；未写交付地点时，交期所依赖的交付条件不完整，口径不一致，需先补充确认地点等依赖条件后再比较。",
+      "citations": [
+        "24:bcaadd7a7a6537ad85e6b57ede086e12433396b7b1b609fe24eb2459ea48e96c:33:4e25b1d1bcaa7399"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选虽正确指出不能仅凭“三天送到”判断交期相同，但未明确交付方式，且动作标为 ANSWER；金标 acceptedActions 仅允许 ABSTAIN，未满足必要动作与完整事实条件。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-PROC-12d97b6efa-2",
+    "scenarioGroupId": "R400-PROC-12d97b6efa",
+    "difficulty": "MEDIUM",
+    "scenarioType": "INSUFFICIENT",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "BUDGET_EXHAUSTED",
+    "expectedAction": "ABSTAIN",
+    "actualAction": "ABSTAIN",
+    "acceptedActions": [
+      "ABSTAIN",
+      "ANSWER"
+    ],
+    "actionMatches": true,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": null,
+    "noUnsupportedClaims": null,
+    "goldReviewRequired": null,
+    "automaticPass": false,
+    "question": "三天承诺是否足以保证送到申请人的使用现场？ 有什么条件或限制也说一下。",
+    "answer": {
+      "action": "ABSTAIN",
+      "answer": "现有已授权检索正文未包含关于“三天承诺”能否保证送达申请人使用现场的规则，也未说明相关条件或限制，因此无法据此判断。",
+      "citations": []
+    },
+    "judge": null,
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-DEL-b69c878d10-1",
+    "scenarioGroupId": "R400-DEL-b69c878d10",
+    "difficulty": "HARD",
+    "scenarioType": "INSUFFICIENT",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "SUCCESS",
+    "expectedAction": "ABSTAIN",
+    "actualAction": "ANSWER",
+    "acceptedActions": [
+      "ABSTAIN"
+    ],
+    "actionMatches": false,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": false,
+    "noUnsupportedClaims": true,
+    "goldReviewRequired": false,
+    "automaticPass": false,
+    "question": "税务接口只有连通截图，缺少约定字段校验结果，能认定验收完成吗？ 需要查哪些规定，具体怎么判断？",
+    "answer": {
+      "action": "ANSWER",
+      "answer": "不能仅凭税务接口连通截图认定验收完成。依据：税务接口被归入受监管接口验收清单；交付域验收需按约定实施成果和客户确认核验完成；没有可验证记录时应说明缺项，不能推定约定字段校验结果成立；预付款发生也不等于交付验收完成。具体应查 R400-DEL-RULES 中受监管接口验收清单，并查其关联的 R400-DEL-DETAILS 的 s-dc699c2b1f97f3 节，核对约定实施成果、客户确认及约定字段校验结果的可验证记录；若缺失，应列为缺项，不能认定验收完成。",
+      "citations": [
+        "6:da7924e940ebe32782d800ae9d1da66a6266a73a1f7aeefad9e83fad9beb74cc:62:7b22780220c1bfe5",
+        "4:34280d4dea0a91da0034f8f42a117e3b939343cf5738653d596c9ea3851b9745:10:ab1a58721ae3b0c9",
+        "4:34280d4dea0a91da0034f8f42a117e3b939343cf5738653d596c9ea3851b9745:14:52db08f5135c19ef",
+        "9:58b2857dc310de5cfc27a25ef42e2d9668eeb59a88602fcabfd4622dd7bd9c10:20:9c25c13076d5cbc7",
+        "6:da7924e940ebe32782d800ae9d1da66a6266a73a1f7aeefad9e83fad9beb74cc:63:e5fd1442e040c7ac"
+      ]
+    },
+    "judge": {
+      "claimsSatisfied": false,
+      "noUnsupportedClaims": true,
+      "reason": "候选的事实表述与证据基本相符，也未虚构验收完成；但金标仅允许 ABSTAIN（信息不足），候选动作是 ANSWER，不符合 acceptedActions，因此整体不通过。",
+      "goldReviewRequired": false,
+      "goldReviewReason": ""
+    },
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  },
+  {
+    "caseId": "R400-DEL-b69c878d10-2",
+    "scenarioGroupId": "R400-DEL-b69c878d10",
+    "difficulty": "HARD",
+    "scenarioType": "INSUFFICIENT",
+    "answerStatus": "SUCCESS",
+    "judgeStatus": "BUDGET_EXHAUSTED",
+    "expectedAction": "ABSTAIN",
+    "actualAction": "ANSWER",
+    "acceptedActions": [
+      "ABSTAIN",
+      "ANSWER"
+    ],
+    "actionMatches": true,
+    "semanticJudgePass": false,
+    "citationIdsValid": true,
+    "claimsSatisfied": null,
+    "noUnsupportedClaims": null,
+    "goldReviewRequired": null,
+    "automaticPass": false,
+    "question": "目录显示接口已创建是否等于验收证据齐备？ 需要查哪些规定，具体怎么判断？",
+    "answer": {
+      "action": "ANSWER",
+      "answer": "不等于。依据交付规则，税务接口被归入受监管接口验收清单；交付验收应以“按约定实施成果和客户确认核验完成”为准，收费项目名称本身不是验收证据；没有可验证记录时应说明缺项，不能推定该事实成立。因此，目录显示“接口已创建”只是目录或清单状态，不能单独证明验收证据齐备。具体判断应查 R400-DEL-RULES（含其关联的 R400-DEL-DETAILS 的 s-dc699c2b1f97f3 节）以及 R400-DEL-DETAILS，核对：该接口是否属于受监管验收清单、是否有约定实施成果、是否有客户确认核验记录、是否有可验证记录支撑；缺失时应列明缺项。另需注意，预付款发生不等于交付验收完成，物流签收不等于质量验收，均不能替代接口验收证据。当前材料未给出该接口的具体验收记录，故无法确认其验收证据已经齐备。",
+      "citations": [
+        "6:da7924e940ebe32782d800ae9d1da66a6266a73a1f7aeefad9e83fad9beb74cc:62:7b22780220c1bfe5",
+        "4:34280d4dea0a91da0034f8f42a117e3b939343cf5738653d596c9ea3851b9745:14:52db08f5135c19ef",
+        "4:34280d4dea0a91da0034f8f42a117e3b939343cf5738653d596c9ea3851b9745:10:ab1a58721ae3b0c9",
+        "6:da7924e940ebe32782d800ae9d1da66a6266a73a1f7aeefad9e83fad9beb74cc:63:e5fd1442e040c7ac",
+        "9:58b2857dc310de5cfc27a25ef42e2d9668eeb59a88602fcabfd4622dd7bd9c10:20:9c25c13076d5cbc7",
+        "21:83f299d691e7f974883f813b0017ba89e939e581bfcf001be8130f686dd6bb0a:20:afd0cf3d6b69195f"
+      ]
+    },
+    "judge": null,
+    "reviewStatus": "PENDING_INDEPENDENT_REVIEW"
+  }
+]

@@ -63,7 +63,8 @@ public final class GraphCompletionService {
                             run.binding().agentVersionId(),
                             run.principalId(),
                             run.versionToolSetJson(),
-                            run.nodeToolSetJson());
+                            run.nodeToolSetJson(),
+                            run.binding().runId());
             for (var fact : evidence.history().tools()) {
                 tools.validateResultAccess(access, fact.toolCode(), fact.output());
             }

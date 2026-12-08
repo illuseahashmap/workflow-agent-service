@@ -1,0 +1,44 @@
+{
+  "DEV": {
+    "difficulty": {
+      "EASY": 74,
+      "MEDIUM": 62,
+      "HARD": 64
+    },
+    "scenario": {
+      "ANSWERABLE": 154,
+      "INSUFFICIENT": 16,
+      "OUT_OF_SCOPE": 10,
+      "FORBIDDEN": 10,
+      "CONFLICT": 10
+    }
+  },
+  "CALIBRATION": {
+    "difficulty": {
+      "EASY": 27,
+      "MEDIUM": 26,
+      "HARD": 27
+    },
+    "scenario": {
+      "ANSWERABLE": 62,
+      "FORBIDDEN": 4,
+      "CONFLICT": 4,
+      "OUT_OF_SCOPE": 4,
+      "INSUFFICIENT": 6
+    }
+  },
+  "LOCKED_TEST": {
+    "difficulty": {
+      "EASY": 36,
+      "MEDIUM": 43,
+      "HARD": 41
+    },
+    "scenario": {
+      "ANSWERABLE": 93,
+      "INSUFFICIENT": 9,
+      "FORBIDDEN": 6,
+      "CONFLICT": 6,
+      "OUT_OF_SCOPE": 6
+    }
+  }
+}

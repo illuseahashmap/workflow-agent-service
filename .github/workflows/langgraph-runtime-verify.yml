@@ -14,7 +14,7 @@ jobs:
     timeout-minutes: 25
     services:
       postgres:
-        image: postgres:18.1
+        image: pgvector/pgvector:pg18-trixie
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: isolated-test-only
@@ -25,11 +25,22 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 12
     env:
       WORKFLOW_LANGGRAPH_TEST_DATABASE_URL: postgresql://postgres:isolated-test-only@127.0.0.1:5432/langgraph_test
+      WORKFLOW_LANGGRAPH_JDBC_URL: jdbc:postgresql://127.0.0.1:5432/langgraph_test
+      WORKFLOW_LANGGRAPH_JDBC_USER: postgres
+      WORKFLOW_LANGGRAPH_JDBC_PASSWORD: isolated-test-only
+      WORKFLOW_TEST_DATABASE_URL: jdbc:postgresql://127.0.0.1:5432/langgraph_test
+      WORKFLOW_TEST_DATABASE_USER: postgres
+      WORKFLOW_TEST_DATABASE_PASSWORD: isolated-test-only
     defaults:
       run:
         working-directory: agent-runtime-langgraph
     steps:
       - uses: actions/checkout@v5
+      - name: Verify pgvector prerequisite
+        run: >-
+          docker exec ${{ job.services.postgres.id }}
+          psql -U postgres -d langgraph_test -v ON_ERROR_STOP=1
+          -c 'CREATE EXTENSION IF NOT EXISTS vector;'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
@@ -48,6 +59,22 @@ jobs:
           uv run ruff format --check .
           uv run pytest -q
 
+      - name: Verify version routing and real Flowable business lifecycle
+        working-directory: .
+        run: >-
+          bash ./mvnw --batch-mode --no-transfer-progress -pl workflow-boot -am
+          -Dsurefire.failIfNoSpecifiedTests=false -Dworkflow.p17.graph=true
+          '-Dtest=AgentRuntimeBindingIntegrationTest,AgentBusinessHttpIntegrationTest,GraphDualPurchaseFlowableIntegrationTest,GraphCallReconciliationControllerTest,P17JointRunTest#scriptedRunsExercisePublishedBindingsAndOutbox,P17GraphJointRunTest#graphRunsExercisePublishedBindingsAndOutbox'
+          test
+
+      - name: Verify opt-in evidence contracts on both execution backends
+        working-directory: .
+        run: >-
+          bash ./mvnw --batch-mode --no-transfer-progress -pl workflow-boot -am
+          -Dsurefire.failIfNoSpecifiedTests=false -Dworkflow.p17.graph=true -Dworkflow.p17.evidence=true
+          '-Dtest=P17JointRunTest#scriptedRunsExercisePublishedBindingsAndOutbox,P17GraphJointRunTest#graphRunsExercisePublishedBindingsAndOutbox'
+          test
+
       - name: Archive governance acceptance evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -57,5 +84,7 @@ jobs:
             **/target/site/jacoco/**
             **/target/surefire-reports/**
             **/target/checkstyle-result.xml
+            **/target/p17-runs/**
+            **/target/p17-graph-runs/**
           if-no-files-found: error
           retention-days: 14

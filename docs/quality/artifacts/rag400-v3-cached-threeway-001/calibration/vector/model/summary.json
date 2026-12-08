@@ -1,0 +1,65 @@
+{
+  "split": "calibration",
+  "total": 80,
+  "automaticPass": 60,
+  "semanticJudgePass": 60,
+  "semanticPassActionMismatch": 0,
+  "goldReviewRequired": 4,
+  "answerStatuses": {
+    "SUCCESS": 80
+  },
+  "judgeStatuses": {
+    "SUCCESS": 76,
+    "BUDGET_EXHAUSTED": 4
+  },
+  "usage": {
+    "prompt_tokens": 255001,
+    "completion_tokens": 125566,
+    "total_tokens": 380567
+  },
+  "facets": {
+    "difficulty": {
+      "EASY": {
+        "total": 27,
+        "automaticPass": 20
+      },
+      "MEDIUM": {
+        "total": 26,
+        "automaticPass": 18
+      },
+      "HARD": {
+        "total": 27,
+        "automaticPass": 22
+      }
+    },
+    "scenarioType": {
+      "ANSWERABLE": {
+        "total": 62,
+        "automaticPass": 47
+      },
+      "FORBIDDEN": {
+        "total": 4,
+        "automaticPass": 4
+      },
+      "CONFLICT": {
+        "total": 4,
+        "automaticPass": 3
+      },
+      "OUT_OF_SCOPE": {
+        "total": 4,
+        "automaticPass": 1
+      },
+      "INSUFFICIENT": {
+        "total": 6,
+        "automaticPass": 5
+      }
+    }
+  },
+  "limitations": [
+    "Automatic judge, no independent human adjudication; see manifest for model identities.",
+    "Draft synthetic versioned dataset, not blind holdout or production accuracy.",
+    "Fresh real SQL retrieval plus direct model answers; not platform Agent/LangGraph/MCP/Flowable E2E.",
+    "SQL scope filter tested; no HTTP principal/tenant authorization acceptance.",
+    "No vector, query expansion or model-selected tools. No retries; failed cases remain in denominator."
+  ]
+}

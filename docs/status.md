@@ -1,8 +1,26 @@
 # 下一步计划与当前状态
 
+2026-12-04 已完成[邻片后续方案](architecture/adjacent-evidence-followup-20261204.md)：V87超长候选持久回读、独立导航、Unicode去重分页、当前授权与原始AND/OR覆盖校验；V88保守关系观察审计。旧NATIVE/policy1保留，父小节及一般语义过滤未默认开启。334项Java/Flowable/PG、118项Python及82项脚本测试通过，未调用真实模型。见[回归与边界](quality/adjacent-followup-regression-20261204.md)、[固定远端执行说明](operations/remote-adjacent-evaluation.md)。前轮摘要预算退化仍独立待排查。
+
+2026-12-03 运行内历史搜索、动态上下文预算、Unicode分页、结构化工作笔记及配对评测入口已进入实现验收；增加检索后自动邻片返回，沿用现有分片和向量。旧策略保留，新增V86和显式policy2/部署manifest，不自动切换演示。实际取舍见[设计实施决议](architecture/run-memory-retrieval-design-20261203.md)，测试结果见[交付记录](quality/run-memory-v2-regression.md)，真实模型任务统一见[远端执行说明](operations/remote-memory-evaluation.md)。本机没有执行真实模型评测，不包含Worker停滞与进程回收。
+
+2026-11-29 客户故障演示新增独立 LangGraph 版本，保留原生版本。修复后真实三场景 3/3、受控暂停重启恢复、领取前取消人工交接通过；首轮 DSML 和无 Attempt 取消缺陷均保留并修复。范围和剩余限制见 [并行演示验收](quality/support-langgraph-demo-20261129.md)，不代表全量业务切换或生产可靠性验收。
+
+2026-11-29 v3 缓存真实三组评测回传（源提交 e9cd010，原版入口退出 0）：DEV keyword/vector/hybrid 完整证据覆盖 177/155/185（分母 200），严格自动通过 179/181/184；CALIBRATION 覆盖 72/56/73（分母 80），自动通过 71/60/65。RRF 相对关键词，DEV 检索新增 8、退步 0，回答新增 15、退步 10；CALIBRATION 检索新增 2、退步 1，回答新增 4、退步 10。因此不能宣称融合全面改善回答。真实向量缓存零补算，临时数据库已清理，保留集未运行，失败保留分母。第四组仍 NOT_RUN：尚缺真实辅助查询向量/Ark 凭据；已生成并交付 DEV/CALIBRATION 280 条扩展记录（279 成功、1 失败），供补算后新开完整四组批次。详见[成绩与配对案例](quality/artifacts/rag400-v3-cached-threeway-001/SUMMARY.md)，不与 v1/v2 计算提升率。
+
+2026-11-29 四组评测环境补齐：本机专用 PostgreSQL 17.5 已安装并实测 pgvector 0.8.2，随机库创建/扩展加载/运算/删除均成功，不连接业务库。题库结构校验及 47 项工具/适配器测试通过；现有聊天模型通过一次真实查询扩展预检。仍缺少实际可调用的 Embedding 模型/部署 ID、固定版本及对应授权配置，真实维度和生产适配器兼容性尚未验证。因此新四组批次全部 NOT_RUN，不拼接旧关键词成绩，不计算 RRF 提升或扩展融合比例。详见[环境说明](operations/remote-rag-evaluation-windows-native.md)和[预检证据](quality/artifacts/rag400-v2-matrix-preflight-001/report.json)。
+
+2026-11-29 rag400-v2 真实关键词基线（源提交 203ae03）：原版 run-remote.py 使用专用 PostgreSQL 17.5 实例的随机测试库，退出 0，临时库已清理。DEV 完整证据 Top10 152/200、自动通过 153/200，CALIBRATION 为 58/80、64/80；预算失败（回答/评分）为 1/8、0/2，金标待复核为 6、1。未恢复保留集，未调关键词/融合参数，未使用 fixture。**四组对照未完成**：缺少匹配 pgvector 和真实 Embedding 配置，vector/hybrid/hybrid-expansion 均 NOT_RUN；RRF 新增成功/失败及扩展 FUSED/回退数量不可计算，不填零或当作通过。不与旧 v1 成绩计算提升率。完整命令、环境、原始结果和阻塞项见[本轮汇总](quality/artifacts/rag400-v2-keyword-001/SUMMARY.md)及[执行记录](quality/artifacts/rag400-v2-keyword-001/execution-report.json)。
+
+2026-11-28 指定分支真实评测回传（源提交 ef333aa）：DEV 200 与 CALIBRATION 80 均完成，严格自动通过分别为 156/200、59/80；金标待复核分别为 12、8 条，预算失败（回答/评分）分别为 1/6、0/3。原保留集应用户要求中止：此前检索 120 条已完成、41 条回答已落盘，未评分，不报告其成绩。完成阶段退出码均 0，总任务因中止退出 1。依用户同意以本机 PostgreSQL 临时库替代 Docker，原评测脚本未修改；同模型自动裁判，不是人工准确率或 Agent 全链路验收。见[完整回传汇总](quality/artifacts/rag400-run-001/SUMMARY.md)、[中止记录](quality/artifacts/rag400-run-001/user-stop.json)和[文件校验清单](quality/artifacts/rag400-run-001/checksums.json)。下方 137/200 为此前旧批次历史，不覆盖其结果。
+
 2026-11-28 RAG400 DEV 真实模型分层评测：200 条新鲜项目 SQL 检索，必要章节正文 Top 10 为 176/200；`deepseek/deepseek-v4-flash` 返回完整可解析回答 192/200，同模型语义初评与固定规则自动通过 137/200。另有 30 条回答/评分未完整结束，且存在金标与裁判尺度争议，不作为人工确认准确率。运行未经过 Agent/LangGraph/MCP/Flowable；校准 80 条未调用模型，保留 120 条文件未在本机取得，不能称全 400 条完成。详情与下一步见[真实模型评测](quality/rag400-live-model-20261128.md)。
 
-文档更新时间：2026-11-26。V79 显式路由投影已实现，五种模式沿用原生能力契约，详见[路由专项](quality/graph-route-projection-regression.md)。当前拆分进展：V70 新契约与稳定工具意图、V71 Run 次数预算/持久停止/无模型收尾、V72 重复检测、V73 必要事实清单与循环触发的一次纠偏均已实现。旧版兼容保留，业务版本未切换，完整 G0–G3 仍未完成。随后完成 V74 PLANNED revision 1：显式规划/验收节点和工具条目绑定；V76 随后为显式策略 v2 增加一次安全计划切换，详见[修订记录](quality/graph-plan-revision-regression.md)。V74 实现范围与验证见[Plan 记录](quality/graph-v2-plan-regression.md)。
+2026-11-27 集成修复：本集成分支已合并 main 的 V80 与图分支 V81，并增加 V82 版本运行引擎冻结、V83 双人外部终态核销。手动提交/Flowable 使用同一原子路由，暂停/恢复/取消保持 Run 截止时间与单一 Attempt；原生默认兼容。新增真实 TCP 登录—发布—提交—查询验收及非超级用户 RLS 回归。此前“本分支不含 V80”的表述仅适用于历史图分支记录。真实 Provider 已恢复少量验收，曾暴露输出枚举未执行与正常生成未提供 Schema，已修复并增加回归；不能把确定性 P-17 通过等同真实模型通过。当前证据与剩余验收见[集成加固记录](quality/integration-hardening-20261127.md)。
+
+2026-11-27 P-17 收尾修复：图端与原生七场景均 7/7。V81 冻结稳定工具 intent 的物理尝试上限，持久化类型化失败和撤权停止，复用无模型终态/Outbox/Flowable 人工交接；旧版兼容保留。本分支未包含另一项工作的 V80。完整范围与证据见[持久收尾回归](quality/graph-tool-stop-regression.md)。同租户双采购、连续两次压缩与换代恢复已通过确定性模型/JDBC 组合验收，见[组合记录](quality/graph-dual-purchase-recovery-regression.md)。该组合已进一步接入真实 Flowable 提交、认证图派发及生产 Outbox/Inbox，并修复流程变量小数精度损失，见[Flowable 组合记录](quality/graph-dual-purchase-flowable-regression.md)。103 Python/257 Java 联合回归和 31 项兼容回归通过，均无跳过。下一步补齐未知调用对账、多实例故障/负载及真实 Provider/MCP 证据；完整 G1/G2 及业务版本切换仍未完成。
+
+文档更新时间：2026-11-27。V79 显式路由投影已实现，五种模式沿用原生能力契约，详见[路由专项](quality/graph-route-projection-regression.md)。当前拆分进展：V70 新契约与稳定工具意图、V71 Run 次数预算/持久停止/无模型收尾、V72 重复检测、V73 必要事实清单与循环触发的一次纠偏均已实现。旧版兼容保留，业务版本未切换，完整 G0–G3 仍未完成。随后完成 V74 PLANNED revision 1：显式规划/验收节点和工具条目绑定；V76 随后为显式策略 v2 增加一次安全计划切换，详见[修订记录](quality/graph-plan-revision-regression.md)。V74 实现范围与验证见[Plan 记录](quality/graph-v2-plan-regression.md)。
 
 2026-11-26 路由验收：103 项 Python 与 243 项 Java 联合测试通过，零失败、零跳过；后端构建和 7 组必需基础设施套件门禁通过。保留旧版兼容，业务版本未切换，下一步为 P-17 场景和节点组合验收。详见[路由验收记录](quality/graph-route-projection-regression.md)。
 
@@ -98,7 +116,7 @@ V75 根因修复：持久物理发送/返回事实与业务裁决分离，未发
 2026-11-20 当前节点迁移顺序：CHECKLIST、PLANNED revision 1 及 V76 显式策略 v2 的一次计划修订/共享纠偏已实现，见[修订验收](quality/graph-plan-revision-regression.md)。V77 已实现显式增量压缩与按需原文读取，见[压缩与回读验收](quality/graph-memory-regression.md)。V78 已实现最终答案的有限格式修复，见[格式修复验收](quality/graph-format-repair-regression.md)；V79 已实现显式路由投影及共享修复，见[路由验收](quality/graph-route-projection-regression.md)；接下来补齐图端 P-17 与节点组合等价验收。当前自动修订由循环触发，最多 revision 2；路由修复、最终格式修复与循环纠偏/计划修订共享同一 Run 唯一纠偏许可。运行治理与容量门禁继续按下面的 G0/G2 路线收口。
 
 1. **优先 G0/G2：收口运营与容量验收。** 认证派发、全平台准入、账户配置、artifact 领取与 ACK 最终业务接纳已实现；候选/回执不重答、终态与 Outbox 原子提交、Flowable 激活隔离见[结果交接记录](quality/graph-completion-regression.md)。下一步补未知外呼可信对账、未 ACK 图运行的取消/超时/暂停运维闭环、命令查询、拒绝/等待/隔离指标、加权/管理预留和多实例负载报告。原生在途并发及嵌套外呼不冒充图许可覆盖；同步 HTTP 未结束不能释放全部额度，业务版本切换仍受 G1/G3 门禁。
-2. **G1：补节点等价并复用治理跑 P-17。** 压缩和回读节点已实现，最终答案有限格式修复已实现，显式路由投影已实现，继续补完整业务联合验收；Java 保留模型/工具/知识 Gateway、回执、授权和 Flowable 最终验收。用同七场景和双采购压缩/恢复基线验收。本机脚本模型先行，方舟真实模型继续暂缓，不绕过出站保护。
+2. **G1：补节点等价并复用治理跑 P-17。** 压缩和回读节点已实现，最终答案有限格式修复已实现，显式路由投影已实现，继续补完整业务联合验收；Java 保留模型/工具/知识 Gateway、回执、授权和 Flowable 最终验收。七场景脚本验收和双采购压缩/恢复的真实 Flowable 组合基线已通过，见[组合记录](quality/graph-dual-purchase-flowable-regression.md)；继续补跨实例故障、未知调用对账与容量证据。本机脚本模型先行，方舟真实模型继续暂缓，不绕过出站保护。
 3. **G2：补完整多实例故障与容量报告。** 硬上限竞争和未知额度保留已有真实 PostgreSQL 回归，仍需加权/预留策略、异步/连接预算、持续负载和故障恢复报告；验证慢供应商不拖垮独立资源、挂起不占执行槽，不能把少量并发单测当吞吐验收。
 4. **G3：新版本切换、旧运行排空并删除重复代码。** AgentVersion 固定 backend/artifact/state schema；禁止把运行中 v5 改为图状态、双执行或修改已发布版本。只有验收通过才移除原生内部循环/Recovery。
 

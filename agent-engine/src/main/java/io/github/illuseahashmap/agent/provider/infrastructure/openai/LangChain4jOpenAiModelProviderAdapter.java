@@ -2,6 +2,7 @@ package io.github.illuseahashmap.agent.provider.infrastructure.openai;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+
 import dev.langchain4j.agent.tool.ToolExecutionRequest;
 import dev.langchain4j.agent.tool.ToolSpecification;
 import dev.langchain4j.data.message.AiMessage;
@@ -23,6 +24,7 @@ import dev.langchain4j.model.chat.response.ChatResponse;
 import dev.langchain4j.model.openai.OpenAiChatModel;
 import dev.langchain4j.model.openai.OpenAiResponsesChatModel;
 import dev.langchain4j.model.openai.OpenAiTokenUsage;
+
 import io.github.illuseahashmap.agent.provider.application.port.ModelProviderCapabilities;
 import io.github.illuseahashmap.agent.provider.application.port.ModelProviderException;
 import io.github.illuseahashmap.agent.provider.application.port.ModelProviderFailureKind;
@@ -30,19 +32,23 @@ import io.github.illuseahashmap.agent.provider.application.port.ModelProviderPor
 import io.github.illuseahashmap.agent.provider.application.port.ModelProviderRequest;
 import io.github.illuseahashmap.agent.provider.application.port.ModelProviderResponse;
 import io.github.illuseahashmap.agent.provider.domain.AgentProviderType;
-import java.net.URI;
-import java.time.Duration;
-import java.util.ArrayList;
-import java.util.List;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
+import java.net.URI;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+
 /** LangChain4j-backed OpenAI-compatible adapter; platform contracts stay framework-neutral. */
 @Component
-@ConditionalOnProperty(name = "workflow.agent.provider.openai.adapter",
-        havingValue = "langchain4j", matchIfMissing = true)
+@ConditionalOnProperty(
+        name = "workflow.agent.provider.openai.adapter",
+        havingValue = "langchain4j",
+        matchIfMissing = true)
 public class LangChain4jOpenAiModelProviderAdapter implements ModelProviderPort {
 
     private final ObjectMapper objectMapper;
@@ -52,11 +58,12 @@ public class LangChain4jOpenAiModelProviderAdapter implements ModelProviderPort 
     public LangChain4jOpenAiModelProviderAdapter(
             ObjectMapper objectMapper,
             ProviderEndpointValidator endpointValidator,
-            @Value("${workflow.agent.provider.egress.maximum-response-bytes:1048576}") int maximumResponseBytes
-    ) {
+            @Value("${workflow.agent.provider.egress.maximum-response-bytes:1048576}")
+                    int maximumResponseBytes) {
         this.objectMapper = objectMapper;
         this.endpointValidator = endpointValidator;
-        this.maximumResponseBytes = Math.max(1024, Math.min(maximumResponseBytes, 10 * 1024 * 1024));
+        this.maximumResponseBytes =
+                Math.max(1024, Math.min(maximumResponseBytes, 10 * 1024 * 1024));
     }
 
     @Override
@@ -69,7 +76,10 @@ public class LangChain4jOpenAiModelProviderAdapter implements ModelProviderPort 
         boolean responses = endpointUri(baseUrl).getPath().endsWith("/responses");
         return new ModelProviderCapabilities(
                 responses ? "OPENAI_RESPONSES_COMPATIBLE" : "OPENAI_CHAT_COMPLETIONS_COMPATIBLE",
-                !responses, true, false);
+                !responses,
+                true,
+                false,
+                true);
     }
 
     @Override
@@ -87,80 +97,118 @@ public class LangChain4jOpenAiModelProviderAdapter implements ModelProviderPort 
                 if (!isStructuredSchemaUnsupported(request, exception)) {
                     throw exception;
                 }
-                Duration remaining = request.timeout().minus(
-                        Duration.ofNanos(System.nanoTime() - startedNanos));
+                Duration remaining =
+                        request.timeout().minus(Duration.ofNanos(System.nanoTime() - startedNanos));
                 if (remaining.isZero() || remaining.isNegative()) {
-                    throw new TimeoutException("Structured-output compatibility fallback exceeded timeout");
+                    throw new TimeoutException(
+                            "Structured-output compatibility fallback exceeded timeout");
                 }
-                response = invokeProvider(withTimeout(request, remaining), endpoint, responsesApi, false);
+                response =
+                        invokeProvider(
+                                withTimeout(request, remaining), endpoint, responsesApi, false);
             }
             long latencyMillis = Duration.ofNanos(System.nanoTime() - startedNanos).toMillis();
             return toPlatformResponse(response, latencyMillis);
         } catch (BoundedLangChain4jHttpClientBuilder.ResponseTooLargeException exception) {
-            throw failure("PROVIDER_RESPONSE_TOO_LARGE", ModelProviderFailureKind.PERMANENT,
-                    exception.getMessage(), exception);
+            throw failure(
+                    "PROVIDER_RESPONSE_TOO_LARGE",
+                    ModelProviderFailureKind.PERMANENT,
+                    exception.getMessage(),
+                    exception);
         } catch (TimeoutException exception) {
-            throw failure("PROVIDER_TIMEOUT", ModelProviderFailureKind.TIMEOUT,
-                    "Model Provider request timed out", exception);
+            throw failure(
+                    "PROVIDER_TIMEOUT",
+                    ModelProviderFailureKind.TIMEOUT,
+                    "Model Provider request timed out",
+                    exception);
         } catch (RateLimitException exception) {
-            throw failure("PROVIDER_RATE_LIMITED", ModelProviderFailureKind.RETRYABLE,
-                    "Model Provider rate limit was reached", exception);
+            if (ProviderUsageLimit.exceeded(objectMapper, exception.getMessage())) {
+                throw failure(
+                        "PROVIDER_USAGE_LIMIT_EXCEEDED",
+                        ModelProviderFailureKind.PERMANENT,
+                        "Model Provider usage limit requires operator intervention",
+                        exception);
+            }
+            throw failure(
+                    "PROVIDER_RATE_LIMITED",
+                    ModelProviderFailureKind.RETRYABLE,
+                    "Model Provider rate limit was reached",
+                    exception);
         } catch (AuthenticationException exception) {
-            throw failure("PROVIDER_AUTHENTICATION_FAILED", ModelProviderFailureKind.PERMANENT,
-                    "Model Provider authentication failed", exception);
+            throw failure(
+                    "PROVIDER_AUTHENTICATION_FAILED",
+                    ModelProviderFailureKind.PERMANENT,
+                    "Model Provider authentication failed",
+                    exception);
         } catch (RetriableException exception) {
-            throw failure("PROVIDER_UNAVAILABLE", ModelProviderFailureKind.RETRYABLE,
-                    "Model Provider is unavailable", exception);
+            throw failure(
+                    "PROVIDER_UNAVAILABLE",
+                    ModelProviderFailureKind.RETRYABLE,
+                    "Model Provider is unavailable",
+                    exception);
         } catch (NonRetriableException exception) {
-            throw failure("PROVIDER_REQUEST_REJECTED", ModelProviderFailureKind.PERMANENT,
-                    "Model Provider rejected the request", exception);
+            throw failure(
+                    "PROVIDER_REQUEST_REJECTED",
+                    ModelProviderFailureKind.PERMANENT,
+                    "Model Provider rejected the request",
+                    exception);
         } catch (ModelProviderException exception) {
             throw exception;
         } catch (RuntimeException exception) {
-            throw failure("PROVIDER_INVALID_RESPONSE", ModelProviderFailureKind.PERMANENT,
-                    "Model Provider returned an invalid response", exception);
+            throw failure(
+                    "PROVIDER_INVALID_RESPONSE",
+                    ModelProviderFailureKind.PERMANENT,
+                    "Model Provider returned an invalid response",
+                    exception);
         }
     }
 
-    private ChatResponse invokeProvider(ModelProviderRequest request, URI endpoint,
-                                        boolean responsesApi, boolean strictSchema) {
+    private ChatResponse invokeProvider(
+            ModelProviderRequest request,
+            URI endpoint,
+            boolean responsesApi,
+            boolean strictSchema) {
         return responsesApi
                 ? invokeResponses(request, endpoint, strictSchema)
                 : invokeChatCompletions(request, endpoint, strictSchema);
     }
 
-    private ChatResponse invokeChatCompletions(ModelProviderRequest request, URI endpoint,
-                                               boolean strictSchema) {
-        OpenAiChatModel model = OpenAiChatModel.builder()
-                .baseUrl(apiRoot(endpoint, "/chat/completions"))
-                .apiKey(request.credential())
-                .modelName(request.model())
-                .timeout(request.timeout())
-                .maxRetries(0)
-                .httpClientBuilder(new BoundedLangChain4jHttpClientBuilder(maximumResponseBytes, endpointValidator))
-                .build();
+    private ChatResponse invokeChatCompletions(
+            ModelProviderRequest request, URI endpoint, boolean strictSchema) {
+        OpenAiChatModel model =
+                OpenAiChatModel.builder()
+                        .baseUrl(apiRoot(endpoint, "/chat/completions"))
+                        .apiKey(request.credential())
+                        .modelName(request.model())
+                        .timeout(request.timeout())
+                        .maxRetries(0)
+                        .httpClientBuilder(
+                                new BoundedLangChain4jHttpClientBuilder(
+                                        maximumResponseBytes, endpointValidator))
+                        .build();
         return model.chat(chatRequest(request, true, strictSchema));
     }
 
-    private ChatResponse invokeResponses(ModelProviderRequest request, URI endpoint,
-                                         boolean strictSchema) {
+    private ChatResponse invokeResponses(
+            ModelProviderRequest request, URI endpoint, boolean strictSchema) {
         BoundedLangChain4jHttpClientBuilder httpClient =
                 new BoundedLangChain4jHttpClientBuilder(maximumResponseBytes, endpointValidator);
         httpClient.readTimeout(request.timeout());
-        OpenAiResponsesChatModel model = OpenAiResponsesChatModel.builder()
-                .baseUrl(apiRoot(endpoint, "/responses"))
-                .apiKey(request.credential())
-                .modelName(request.model())
-                .httpClientBuilder(httpClient)
-                .build();
+        OpenAiResponsesChatModel model =
+                OpenAiResponsesChatModel.builder()
+                        .baseUrl(apiRoot(endpoint, "/responses"))
+                        .apiKey(request.credential())
+                        .modelName(request.model())
+                        .httpClientBuilder(httpClient)
+                        .build();
         // Ark's Responses-compatible endpoint does not currently provide dependable
         // native tool calling. The governed tool contract remains in the platform prompt,
         // while LangChain4j owns the Responses request/response protocol.
         return model.chat(chatRequest(request, false, strictSchema));
     }
 
-    private ChatRequest chatRequest(ModelProviderRequest request, boolean nativeTools,
-                                    boolean strictSchema) {
+    private ChatRequest chatRequest(
+            ModelProviderRequest request, boolean nativeTools, boolean strictSchema) {
         List<ChatMessage> messages = new ArrayList<>();
         if (StringUtils.hasText(request.systemPrompt())) {
             messages.add(SystemMessage.from(request.systemPrompt()));
@@ -168,68 +216,85 @@ public class LangChain4jOpenAiModelProviderAdapter implements ModelProviderPort 
         messages.add(UserMessage.from(request.userInput()));
         if (request.toolResult() != null) {
             if (!nativeTools) {
-                messages.add(UserMessage.from("Trusted tool result for "
-                        + request.toolResult().toolName() + ":\n" + request.toolResult().output()));
+                messages.add(
+                        UserMessage.from(
+                                "Trusted tool result for "
+                                        + request.toolResult().toolName()
+                                        + ":\n"
+                                        + request.toolResult().output()));
             } else {
-            ToolExecutionRequest call = ToolExecutionRequest.builder()
-                    .id(request.toolResult().callId())
-                    .name(request.toolResult().toolName())
-                    .arguments(request.toolResult().argumentsJson())
-                    .build();
-            messages.add(AiMessage.from(call));
-            messages.add(ToolExecutionResultMessage.from(call, request.toolResult().output()));
+                ToolExecutionRequest call =
+                        ToolExecutionRequest.builder()
+                                .id(request.toolResult().callId())
+                                .name(request.toolResult().toolName())
+                                .arguments(request.toolResult().argumentsJson())
+                                .build();
+                messages.add(AiMessage.from(call));
+                messages.add(ToolExecutionResultMessage.from(call, request.toolResult().output()));
             }
         }
-        List<ToolSpecification> tools = nativeTools
-                ? request.tools().stream().map(this::toolSpecification).toList()
-                : List.of();
-        ChatRequest.Builder builder = ChatRequest.builder().messages(messages).toolSpecifications(tools);
+        List<ToolSpecification> tools =
+                nativeTools
+                        ? request.tools().stream().map(this::toolSpecification).toList()
+                        : List.of();
+        ChatRequest.Builder builder =
+                ChatRequest.builder().messages(messages).toolSpecifications(tools);
+        if (request.maximumOutputTokens() != null) {
+            builder.maxOutputTokens(request.maximumOutputTokens());
+        }
         if (request.structuredOutput() != null) {
-            builder.responseFormat(strictSchema
-                    ? strictResponseFormat(request.structuredOutput()) : ResponseFormat.JSON);
+            builder.responseFormat(
+                    strictSchema
+                            ? strictResponseFormat(request.structuredOutput())
+                            : ResponseFormat.JSON);
         }
         return builder.build();
     }
 
     private ResponseFormat strictResponseFormat(ModelProviderRequest.StructuredOutput output) {
         if (!StringUtils.hasText(output.jsonSchema())) {
-            throw failure("PROVIDER_OUTPUT_SCHEMA_INVALID", ModelProviderFailureKind.PERMANENT,
-                    "Structured output JSON Schema is required", null);
+            throw failure(
+                    "PROVIDER_OUTPUT_SCHEMA_INVALID",
+                    ModelProviderFailureKind.PERMANENT,
+                    "Structured output JSON Schema is required",
+                    null);
         }
         String name = StringUtils.hasText(output.name()) ? output.name().trim() : "agent_output";
-        JsonSchema schema = JsonSchema.builder()
-                .name(name)
-                .rootElement(JsonRawSchema.from(output.jsonSchema()))
-                .build();
-        return ResponseFormat.builder()
-                .type(ResponseFormatType.JSON)
-                .jsonSchema(schema)
-                .build();
+        JsonSchema schema =
+                JsonSchema.builder()
+                        .name(name)
+                        .rootElement(JsonRawSchema.from(output.jsonSchema()))
+                        .build();
+        return ResponseFormat.builder().type(ResponseFormatType.JSON).jsonSchema(schema).build();
     }
 
-    private boolean isStructuredSchemaUnsupported(ModelProviderRequest request, RuntimeException exception) {
+    private boolean isStructuredSchemaUnsupported(
+            ModelProviderRequest request, RuntimeException exception) {
         if (request.structuredOutput() == null) {
             return false;
         }
         StringBuilder messages = new StringBuilder();
         for (Throwable current = exception; current != null; current = current.getCause()) {
             if (current.getMessage() != null) {
-                messages.append(' ').append(current.getMessage().toLowerCase(java.util.Locale.ROOT));
+                messages.append(' ')
+                        .append(current.getMessage().toLowerCase(java.util.Locale.ROOT));
             }
         }
         String value = messages.toString();
-        boolean namesSchemaFeature = value.contains("json_schema")
-                || value.contains("response_format") || value.contains("structured output");
-        boolean explicitlyUnsupported = value.contains("unsupported") || value.contains("not support")
-                || value.contains("unknown") || value.contains("invalid");
+        boolean namesSchemaFeature =
+                value.contains("json_schema")
+                        || value.contains("response_format")
+                        || value.contains("structured output");
+        boolean explicitlyUnsupported =
+                value.contains("unsupported")
+                        || value.contains("not support")
+                        || value.contains("unknown")
+                        || value.contains("invalid");
         return namesSchemaFeature && explicitlyUnsupported;
     }
 
     private ModelProviderRequest withTimeout(ModelProviderRequest request, Duration timeout) {
-        return new ModelProviderRequest(
-                request.baseUrl(), request.credential(), request.model(), request.systemPrompt(),
-                request.userInput(), timeout, request.traceId(), request.tools(),
-                request.toolResult(), request.structuredOutput());
+        return request.withTimeout(timeout);
     }
 
     private ToolSpecification toolSpecification(ModelProviderRequest.ToolDefinition tool) {
@@ -240,8 +305,11 @@ public class LangChain4jOpenAiModelProviderAdapter implements ModelProviderPort 
             specification.set("parameters", objectMapper.readTree(tool.inputSchema()));
             return ToolSpecification.fromJson(objectMapper.writeValueAsString(specification));
         } catch (Exception exception) {
-            throw failure("PROVIDER_TOOL_SCHEMA_INVALID", ModelProviderFailureKind.PERMANENT,
-                    "Agent tool schema is invalid", exception);
+            throw failure(
+                    "PROVIDER_TOOL_SCHEMA_INVALID",
+                    ModelProviderFailureKind.PERMANENT,
+                    "Agent tool schema is invalid",
+                    exception);
         }
     }
 
@@ -254,8 +322,11 @@ public class LangChain4jOpenAiModelProviderAdapter implements ModelProviderPort 
         }
         String content = message == null ? null : message.text();
         if (!StringUtils.hasText(content) && toolCall == null) {
-            throw failure("PROVIDER_EMPTY_RESPONSE", ModelProviderFailureKind.PERMANENT,
-                    "Model Provider returned an empty response", null);
+            throw failure(
+                    "PROVIDER_EMPTY_RESPONSE",
+                    ModelProviderFailureKind.PERMANENT,
+                    "Model Provider returned an empty response",
+                    null);
         }
         var usage = response.tokenUsage();
         int reasoningTokens = 0;
@@ -294,22 +365,32 @@ public class LangChain4jOpenAiModelProviderAdapter implements ModelProviderPort 
 
     private void validate(ModelProviderRequest request) {
         if (!StringUtils.hasText(request.baseUrl())) {
-            throw failure("PROVIDER_BASE_URL_MISSING", ModelProviderFailureKind.PERMANENT,
-                    "Model Provider Base URL is required", null);
+            throw failure(
+                    "PROVIDER_BASE_URL_MISSING",
+                    ModelProviderFailureKind.PERMANENT,
+                    "Model Provider Base URL is required",
+                    null);
         }
         if (!StringUtils.hasText(request.credential())) {
-            throw failure("PROVIDER_CREDENTIAL_MISSING", ModelProviderFailureKind.PERMANENT,
-                    "Model Provider credential is required", null);
+            throw failure(
+                    "PROVIDER_CREDENTIAL_MISSING",
+                    ModelProviderFailureKind.PERMANENT,
+                    "Model Provider credential is required",
+                    null);
         }
         if (!StringUtils.hasText(request.model())) {
-            throw failure("PROVIDER_MODEL_MISSING", ModelProviderFailureKind.PERMANENT,
-                    "Model name is required", null);
+            throw failure(
+                    "PROVIDER_MODEL_MISSING",
+                    ModelProviderFailureKind.PERMANENT,
+                    "Model name is required",
+                    null);
         }
     }
 
-    private ModelProviderException failure(String code, ModelProviderFailureKind kind,
-                                           String message, Throwable cause) {
-        return cause == null ? new ModelProviderException(code, kind, message)
+    private ModelProviderException failure(
+            String code, ModelProviderFailureKind kind, String message, Throwable cause) {
+        return cause == null
+                ? new ModelProviderException(code, kind, message)
                 : new ModelProviderException(code, kind, message, cause);
     }
 }

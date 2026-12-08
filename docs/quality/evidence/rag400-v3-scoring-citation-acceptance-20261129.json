@@ -1,0 +1,96 @@
+{
+  "sourceCommit": "93b19a4",
+  "entrypoint": "scripts/rag400/run-fourway.py",
+  "exitCode": 0,
+  "pythonTests": 50,
+  "nodeTests": 10,
+  "windowsDefaultEncodingTests": 50,
+  "originalArtifactChecksumsVerified": 84,
+  "scoringAmendments": 32,
+  "uniqueFailedCasesReviewed": 66,
+  "retrievalExecutions": 1120,
+  "cacheOnly": true,
+  "newlyEmbeddedTexts": 0,
+  "modelAnswerOrJudgeCalls": 0,
+  "completeEvidenceAt10": {
+    "dev": {
+      "keyword": 177,
+      "vector": 155,
+      "hybrid": 185,
+      "hybrid-expansion": 185
+    },
+    "calibration": {
+      "keyword": 72,
+      "vector": 56,
+      "hybrid": 73,
+      "hybrid-expansion": 74
+    }
+  },
+  "expansionOutcomes": {
+    "FUSED": 266,
+    "AUXILIARY_REJECTED_CONDITIONS_TOPIC_V1": 13,
+    "NO_AUXILIARY": 1
+  },
+  "checksumsSha256": "d5f8e243351e7d2c4f7d3217e6d7c90fb6d11439916192bb7db2b7a1f651cb7b",
+  "run": {
+    "frozen": {
+      "sourceCommit": "93b19a4fbb895665c10f8e80c405d88b596be497",
+      "dataset": "rag400-v3",
+      "splits": [
+        "dev",
+        "calibration"
+      ],
+      "modes": [
+        "keyword",
+        "vector",
+        "hybrid",
+        "hybrid-expansion"
+      ],
+      "fixtureOnly": false,
+      "exportEmbeddingTexts": false,
+      "seedEmbeddingCacheSha256": "1698c1de98f87f73929ea073565f062fb1c4810f7ff10f72bd650a8a6e236f04",
+      "preparedExpansionFiles": {
+        "dev/expansion/manifest.json": "ca1ef6c1478cd565f3bb127896be5d5a3ba41bc476435e05b7eb8e8acf80ec0d",
+        "dev/expansion/queries.jsonl": "bdbf8667d4235e9543c6d0665479031924622a31894460e8cbaf50f9b3d3c6b9",
+        "calibration/expansion/manifest.json": "308eef11a695646993cd0b2024d6c847933adf30e7d73ecbab5a9947350934f8",
+        "calibration/expansion/queries.jsonl": "b707bce282bb5ab73a2a075af115813bc1fa86b31260670b323404e821574bf2"
+      },
+      "databaseMode": {
+        "mode": "DOCKER"
+      },
+      "embeddingConfig": null,
+      "expansionConfig": {
+        "baseUrl": "https://sigen-api.sigenergy.com/v1",
+        "model": "deepseek/deepseek-v4-flash"
+      },
+      "datasetFiles": {
+        "calibration.cases.jsonl": "5a28b9861cc76200f0989721df5ab74130400dba8e9f57a54e0f0d9d0bd7f878",
+        "calibration.queries.jsonl": "4bd0d95e35f1b9a2a6c016f426d83ff5215fb0fd9740f0c5695693e4ad425ab3",
+        "dev.cases.jsonl": "2e5c4ae0a29f6ddaf1e791e874989041bff6b7ec942aa650b0acf4c42ba38942",
+        "dev.queries.jsonl": "a814db71dd5ac823137624c358febccbebfc27084ffa4846f71e4686f02a03c6",
+        "gold-review.json": "007ff8e29d63b12b5c0bd72ec0f200aeeb7c26437c60c324913573c5e1884236",
+        "holdout\\holdout-candidate.cases.jsonl": "a730916d3838d90fe4f425703a54d6076ec2ca5cd10d957bb8fe5c2ea6e53fb4",
+        "holdout\\holdout-candidate.queries.jsonl": "e81f59ae8a5bb2e30ece3dcae29869b5b677273640e7863fd5036c6530497a5d",
+        "knowledge-snapshot.json": "68aeb3e6f0edfdecccdd721d1dcd8ef2afad6f9fa1c1234cd152513eeccecabe",
+        "scoring-review-v1.json": "8b4882462f0b037dfb55ef458515c6292ae0d0ac0847a2541d9c172a399ad631"
+      },
+      "mode": "production keyword/vector/RRF/query-expansion matrix; NOT Agent E2E",
+      "retrievalImage": "pgvector/pgvector:pg18-trixie"
+    },
+    "retrieval": {
+      "dev/keyword": "ed1d331906534e4993eb98719618d4d9b76d07361f6cac23ba64c562142ddbc9",
+      "dev/vector": "6a0460bfcfa52abdf98d8cebaa9bf6d5e44e1861cb4794402a2f8f0a4011901a",
+      "dev/hybrid": "125426751268ce8b5808a010b1d23b5b371fd00d7170331918f4b12c18f17c24",
+      "dev/hybrid-expansion": "961e1176fd35a4dd08698b855a9af4a6c566c2beccc13b040936f021b9fa9dc6",
+      "calibration/keyword": "7a2cccf205dd011c27c7d619ab1ac44f0873abbe676db2eccdfda6bd59dd1769",
+      "calibration/vector": "d06cd722af7ada312d643076d6956f3c4c61dd6be9226bdf61d01ea30720136a",
+      "calibration/hybrid": "d6bce8150e14584d2d808cda3e9f49b608b7f1532502aa75ecab7200cf697c42",
+      "calibration/hybrid-expansion": "d292365c6b19394acd43219e0b20492d62be1d5f443dca33e3defdad6cfe7321"
+    },
+    "auxiliary": {
+      "dev": "bdbf8667d4235e9543c6d0665479031924622a31894460e8cbaf50f9b3d3c6b9",
+      "calibration": "b707bce282bb5ab73a2a075af115813bc1fa86b31260670b323404e821574bf2"
+    }
+  },
+  "limitations": "Preflight and mocked model contracts; no real answer/judge quality score for the new protocol."
+}

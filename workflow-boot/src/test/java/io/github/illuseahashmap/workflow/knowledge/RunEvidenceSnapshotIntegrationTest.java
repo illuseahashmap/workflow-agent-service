@@ -1,0 +1,429 @@
+package io.github.illuseahashmap.workflow.knowledge;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import io.github.illuseahashmap.knowledge.ingestion.application.DocumentIngestionService;
+import io.github.illuseahashmap.knowledge.ingestion.domain.TextChunker;
+import io.github.illuseahashmap.knowledge.retrieval.application.port.RunEvidenceStorePort;
+import io.github.illuseahashmap.knowledge.retrieval.domain.ChunkEvidence;
+import io.github.illuseahashmap.knowledge.retrieval.domain.Citation;
+import io.github.illuseahashmap.knowledge.retrieval.domain.EvidenceReference;
+import io.github.illuseahashmap.knowledge.retrieval.domain.EvidenceType;
+import io.github.illuseahashmap.knowledge.retrieval.domain.KnowledgeNeighborRelation;
+import io.github.illuseahashmap.knowledge.retrieval.domain.RetrievalProfileVersion;
+import io.github.illuseahashmap.knowledge.retrieval.domain.RetrievalRequest;
+import io.github.illuseahashmap.knowledge.retrieval.domain.RetrievalResult;
+import io.github.illuseahashmap.knowledge.retrieval.domain.RetrievalStatus;
+import io.github.illuseahashmap.knowledge.retrieval.domain.RunEvidenceContext;
+
+import org.flywaydb.core.Flyway;
+import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+
+class RunEvidenceSnapshotIntegrationTest extends KnowledgeDatabaseFixture {
+    @Test
+    void oversizedCandidatesRemainDiscoverableAcrossReplayAndAuthorizationChanges()
+            throws Exception {
+        withScratchDatabase(
+                url -> {
+                    Flyway.configure()
+                            .dataSource(url, databaseUser, databasePassword)
+                            .locations(
+                                    "classpath:db/migration/platform",
+                                    "classpath:db/migration/vector")
+                            .load()
+                            .migrate();
+                    var ds = new DriverManagerDataSource(url, databaseUser, databasePassword);
+                    var jdbc = new NamedParameterJdbcTemplate(ds);
+                    var sql = jdbc.getJdbcTemplate();
+                    var json = new ObjectMapper();
+                    var nativeStore =
+                            new NativeEvidenceStore(
+                                    jdbc, new PostgresKnowledgeManagementAdapter(jdbc), json);
+                    String body = "适用😀".repeat(1100) + "。但偏远地区禁止自动承诺。";
+                    var doc =
+                            nativeStore.ingest(
+                                    "default",
+                                    "knowledge/snapshot",
+                                    "SNAPSHOT",
+                                    1,
+                                    "MD",
+                                    ("# 适用\n" + body + "\n# 例外\n必须人工确认。")
+                                            .getBytes(StandardCharsets.UTF_8));
+                    var indexes = new PostgresKnowledgeIndexAdapter(jdbc);
+                    var ingestion =
+                            new DocumentIngestionService(
+                                            new PostgresKnowledgeDocumentStore(jdbc),
+                                            indexes,
+                                            new TextChunker(1200, 120))
+                                    .ingest(
+                                            "default",
+                                            "knowledge/snapshot",
+                                            doc.documentVersionId());
+                    indexes.activate(ingestion.indexVersion());
+                    long definition =
+                            sql.queryForObject(
+                                    "INSERT INTO"
+                                        + " agent_definition(tenant_code,agent_code,agent_name)"
+                                        + " VALUES('default','snapshot','snapshot') RETURNING id",
+                                    Long.class);
+                    long version =
+                            sql.queryForObject(
+                                    "INSERT INTO"
+                                        + " agent_definition_version(tenant_code,definition_id,version)"
+                                        + " VALUES('default',?,1) RETURNING id",
+                                    Long.class,
+                                    definition);
+                    long run =
+                            sql.queryForObject(
+                                    "INSERT INTO"
+                                        + " agent_run(tenant_code,idempotency_key,agent_version_id,status,deadline_at,execution_backend)"
+                                        + " VALUES('default','snapshot-run',?,'RUNNING',clock_timestamp()+interval"
+                                        + " '1 hour','LANGGRAPH') RETURNING id",
+                                    Long.class,
+                                    version);
+                    sql.update(
+                            "INSERT INTO"
+                                + " agent_graph_execution(tenant_code,run_id,binding_json,binding_digest,input_json,principal_id,version_tools_json)"
+                                + " VALUES('default',?,'{}','digest','{}','alice','[\"knowledge_search\"]')",
+                            run);
+                    sql.update(
+                            "INSERT INTO"
+                                + " agent_graph_run_budget(tenant_code,run_id,logical_limit,physical_limit,validation_limit)"
+                                + " VALUES('default',?,100,100,10)",
+                            run);
+                    sql.update(
+                            "INSERT INTO agent_graph_memory_policy(tenant_code,run_id,policy_json)"
+                                    + " VALUES('default',?,'{\"version\":2}')",
+                            run);
+                    sql.update(
+                            "INSERT INTO"
+                                + " knowledge_principal_scope_grant(tenant_code,principal_id,scope_code)"
+                                + " VALUES('default','alice','knowledge/snapshot')");
+                    var profile =
+                            new RetrievalProfileVersion(
+                                    1,
+                                    "default",
+                                    "snapshot",
+                                    1,
+                                    RetrievalRequest.StrategyHint.KEYWORD,
+                                    10,
+                                    0,
+                                    ingestion.indexVersion().id(),
+                                    "PUBLISHED",
+                                    List.of("knowledge/snapshot"),
+                                    Instant.now());
+                    var store =
+                            new PostgresRunEvidenceStore(
+                                    jdbc,
+                                    json,
+                                    (t, v) -> Optional.of(1L),
+                                    (t, p) -> Optional.of(profile),
+                                    new PostgresKnowledgeAccessPolicy(jdbc),
+                                    new PostgresEvidenceVisibilityAdapter(jdbc));
+                    var access = new RunEvidenceStorePort.Access("default", run, version, "alice");
+                    assertThat(store.available(access)).isTrue();
+                    assertThat(
+                                    store.available(
+                                            new RunEvidenceStorePort.Access(
+                                                    "default", run, version, "bob")))
+                            .isFalse();
+                    var request =
+                            new RetrievalRequest(
+                                            "偏远地区条件",
+                                            List.of("knowledge/snapshot"),
+                                            List.of(),
+                                            null,
+                                            10,
+                                            RetrievalRequest.StrategyHint.KEYWORD,
+                                            0,
+                                            List.of(),
+                                            ingestion.indexVersion().id())
+                                    .withRunEvidenceContext(
+                                            new RunEvidenceContext(
+                                                    run, version, "alice", "tool-1"));
+                    var chunk =
+                            ingestion.chunks().stream()
+                                    .filter(c -> c.text().contains("适用😀"))
+                                    .findFirst()
+                                    .orElseThrow();
+                    var ref =
+                            new EvidenceReference(
+                                    EvidenceType.CHUNK, "SNAPSHOT", "1", chunk.chunkId());
+                    var evidence =
+                            ChunkEvidence.scored(ref, chunk.text(), 1, "snapshot", "KEYWORD");
+                    var raw =
+                            new RetrievalResult(
+                                    RetrievalStatus.SUCCESS,
+                                    List.of(evidence),
+                                    List.of(new Citation("c", ref, chunk.text())),
+                                    "snapshot-trace",
+                                    "KEYWORD",
+                                    List.of(),
+                                    false,
+                                    List.of(List.of(ref)));
+                    var adapter =
+                            new PostgresAdjacentEvidenceAdapter(
+                                    jdbc, 4096, store, KnowledgeNeighborRelation.Policy.observe());
+                    var expanded = adapter.expand("default", request, raw);
+                    assertThat(expanded.evidence()).isEmpty();
+                    assertThat(expanded.continuation()).isNotNull();
+                    assertThat(json.writeValueAsString(expanded)).doesNotContain(body);
+                    var next = expanded.continuation();
+                    assertThat(next.omittedGroups()).isEqualTo(1);
+                    assertThat(next.requiredIncomplete()).isTrue();
+                    assertThat(store.find("default", request)).contains(next);
+                    var resumed = adapter.resume("default", request).orElseThrow();
+                    assertThat(resumed.continuation()).isEqualTo(next);
+                    var first = store.read(access, next.snapshotRef(), next.directoryCursor());
+                    assertThat(store.read(access, next.snapshotRef(), next.directoryCursor()))
+                            .isEqualTo(first);
+                    var entry = json.readTree(first.contentJson());
+                    assertThat(entry.path("pointer").asText()).endsWith("/0");
+                    assertThat(entry.path("parts")).isNotEmpty();
+                    assertThatThrownBy(
+                                    () -> store.assertRequiredCovered(access, next.snapshotRef()))
+                            .hasMessageContaining("KNOWLEDGE_REQUIRED_EVIDENCE_UNREAD");
+                    String cursor = entry.path("textCursor").asText();
+                    var assembled = new StringBuilder();
+                    int pageNumber = 0;
+                    var tx = new TransactionTemplate(new DataSourceTransactionManager(ds));
+                    while (cursor != null) {
+                        var page = store.read(access, next.snapshotRef(), cursor);
+                        var content = json.readTree(page.contentJson());
+                        assembled.append(content.path("content").asText());
+                        int start = content.path("startCodePoint").asInt();
+                        int end = content.path("endCodePoint").asInt();
+                        String op = "page-" + pageNumber++;
+                        if (start == 0) {
+                            assertThatThrownBy(
+                                            () ->
+                                                    tx.execute(
+                                                            status -> {
+                                                                store.recordDelivered(
+                                                                        access,
+                                                                        next.snapshotRef(),
+                                                                        "0",
+                                                                        start,
+                                                                        end,
+                                                                        "rolled-back");
+                                                                throw new IllegalStateException(
+                                                                        "rollback");
+                                                            }))
+                                    .hasMessage("rollback");
+                            assertThat(store.coveredReferences(access, next.snapshotRef()))
+                                    .isEmpty();
+                        }
+                        tx.executeWithoutResult(
+                                status ->
+                                        store.recordDelivered(
+                                                access, next.snapshotRef(), "0", start, end, op));
+                        tx.executeWithoutResult(
+                                status ->
+                                        store.recordDelivered(
+                                                access, next.snapshotRef(), "0", start, end, op));
+                        cursor = page.nextCursor();
+                    }
+                    assertThat(assembled.toString())
+                            .isEqualTo(store.text(access, next.snapshotRef(), "0"))
+                            .contains("禁止自动承诺");
+                    assertThat(pageNumber).isGreaterThan(2);
+                    store.assertRequiredCovered(access, next.snapshotRef());
+                    assertThat(store.coveredReferences(access, next.snapshotRef())).contains(ref);
+                    assertThat(
+                                    sql.queryForObject(
+                                            "SELECT count(*) FROM knowledge_run_evidence_delivery",
+                                            Integer.class))
+                            .isEqualTo(pageNumber);
+                    var alternativeChunk =
+                            ingestion.chunks().stream()
+                                    .filter(c -> !c.chunkId().equals(chunk.chunkId()))
+                                    .findFirst()
+                                    .orElseThrow();
+                    var alternativeRef =
+                            new EvidenceReference(
+                                    EvidenceType.CHUNK,
+                                    "SNAPSHOT",
+                                    "1",
+                                    alternativeChunk.chunkId());
+                    var candidateA =
+                            new RunEvidenceStorePort.Group(
+                                    1,
+                                    ref,
+                                    List.of(
+                                            new RunEvidenceStorePort.Part(
+                                                    ref,
+                                                    "digest",
+                                                    "A",
+                                                    chunk.text(),
+                                                    0,
+                                                    chunk.text().length())),
+                                    false,
+                                    true);
+                    var candidateB =
+                            new RunEvidenceStorePort.Group(
+                                    2,
+                                    alternativeRef,
+                                    List.of(
+                                            new RunEvidenceStorePort.Part(
+                                                    alternativeRef,
+                                                    "digest",
+                                                    "B",
+                                                    alternativeChunk.text(),
+                                                    0,
+                                                    alternativeChunk.text().length())),
+                                    false,
+                                    true);
+                    var orRequest =
+                            request.withRunEvidenceContext(
+                                    new RunEvidenceContext(
+                                            run, version, "alice", "or-alternatives"));
+                    var orSnapshot =
+                            store.save(
+                                    "default",
+                                    orRequest,
+                                    List.of(candidateA, candidateB),
+                                    List.of(List.of(ref, alternativeRef)));
+                    String bText = store.text(access, orSnapshot.snapshotRef(), "1");
+                    store.recordDelivered(
+                            access,
+                            orSnapshot.snapshotRef(),
+                            "1",
+                            0,
+                            bText.codePointCount(0, bText.length()),
+                            "read-alternative");
+                    store.assertRequiredCovered(access, orSnapshot.snapshotRef());
+                    assertThat(store.coveredReferences(access, orSnapshot.snapshotRef()))
+                            .containsExactly(alternativeRef);
+                    var andRequest =
+                            request.withRunEvidenceContext(
+                                    new RunEvidenceContext(
+                                            run, version, "alice", "and-obligations"));
+                    var andSnapshot =
+                            store.save(
+                                    "default",
+                                    andRequest,
+                                    List.of(candidateA, candidateB),
+                                    List.of(List.of(ref), List.of(alternativeRef)));
+                    store.recordDelivered(
+                            access,
+                            andSnapshot.snapshotRef(),
+                            "1",
+                            0,
+                            bText.codePointCount(0, bText.length()),
+                            "read-one");
+                    assertThatThrownBy(
+                                    () ->
+                                            store.assertRequiredCovered(
+                                                    access, andSnapshot.snapshotRef()))
+                            .hasMessageContaining("UNREAD");
+                    var optionalRequest =
+                            request.withRunEvidenceContext(
+                                    new RunEvidenceContext(
+                                            run, version, "alice", "no-obligations"));
+                    var optionalSnapshot =
+                            store.save(
+                                    "default",
+                                    optionalRequest,
+                                    List.of(candidateA, candidateB),
+                                    List.of());
+                    store.assertRequiredCovered(access, optionalSnapshot.snapshotRef());
+                    sql.update(
+                            "UPDATE agent_graph_execution SET generation=generation+1 WHERE"
+                                    + " run_id=?",
+                            run);
+                    assertThat(store.read(access, next.snapshotRef(), next.directoryCursor()))
+                            .isEqualTo(first);
+                    assertThatThrownBy(
+                                    () ->
+                                            store.read(
+                                                    access,
+                                                    next.snapshotRef(),
+                                                    next.directoryCursor() + "x"))
+                            .isInstanceOf(IllegalStateException.class);
+                    assertThatThrownBy(
+                                    () ->
+                                            store.read(
+                                                    new RunEvidenceStorePort.Access(
+                                                            "foreign", run, version, "alice"),
+                                                    next.snapshotRef(),
+                                                    next.directoryCursor()))
+                            .isInstanceOf(IllegalStateException.class);
+                    sql.update(
+                            "DELETE FROM knowledge_principal_scope_grant WHERE"
+                                    + " principal_id='alice'");
+                    assertThatThrownBy(() -> store.validate(access, next.snapshotRef()))
+                            .isInstanceOf(IllegalStateException.class);
+                    assertThatThrownBy(
+                                    () ->
+                                            store.read(
+                                                    access,
+                                                    next.snapshotRef(),
+                                                    next.directoryCursor()))
+                            .isInstanceOf(IllegalStateException.class);
+                    sql.update(
+                            "INSERT INTO"
+                                + " knowledge_principal_scope_grant(tenant_code,principal_id,scope_code)"
+                                + " VALUES('default','alice','knowledge/snapshot')");
+                    sql.update(
+                            "UPDATE knowledge_source SET enabled=false WHERE"
+                                    + " source_code='knowledge/snapshot'");
+                    assertThatThrownBy(() -> store.coveredReferences(access, next.snapshotRef()))
+                            .isInstanceOf(IllegalStateException.class);
+                    sql.update(
+                            "UPDATE knowledge_source SET enabled=true WHERE"
+                                    + " source_code='knowledge/snapshot'");
+                    assertThatThrownBy(
+                                    () ->
+                                            sql.update(
+                                                    "UPDATE knowledge_run_evidence_snapshot SET"
+                                                            + " body='{}'"))
+                            .hasMessageContaining("immutable");
+                    assertThatThrownBy(
+                                    () -> sql.update("DELETE FROM knowledge_run_evidence_snapshot"))
+                            .hasMessageContaining("expired terminal");
+                    String expired = java.util.UUID.randomUUID().toString();
+                    sql.update(
+                            "INSERT INTO knowledge_run_evidence_snapshot SELECT"
+                                + " tenant_code,run_id,?::uuid,'expired',request_digest,content_digest,body,created_at,clock_timestamp()-interval"
+                                + " '1 second' FROM knowledge_run_evidence_snapshot LIMIT 1",
+                            expired);
+                    assertThatThrownBy(
+                                    () -> store.validate(access, "knowledge-snapshot:" + expired))
+                            .isInstanceOf(IllegalStateException.class);
+                    String huge = "x".repeat(PostgresRunEvidenceStore.MAX_RUN_BYTES);
+                    var oversize =
+                            new RunEvidenceStorePort.Group(
+                                    1,
+                                    ref,
+                                    List.of(
+                                            new RunEvidenceStorePort.Part(
+                                                    ref,
+                                                    "digest",
+                                                    "too-large",
+                                                    huge,
+                                                    0,
+                                                    huge.length())),
+                                    false,
+                                    true);
+                    var capacityRequest =
+                            request.withRunEvidenceContext(
+                                    new RunEvidenceContext(run, version, "alice", "capacity"));
+                    assertThatThrownBy(
+                                    () -> store.save("default", capacityRequest, List.of(oversize)))
+                            .hasMessageContaining("KNOWLEDGE_SNAPSHOT_CAPACITY_EXCEEDED");
+                    assertThat(store.find("default", capacityRequest)).isEmpty();
+                });
+    }
+}

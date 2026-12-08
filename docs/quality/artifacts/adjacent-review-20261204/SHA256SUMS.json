@@ -1,0 +1,20 @@
+{
+  "adjacent-followup-apply-001/generation.jsonl": "727ebb513a89b3c62be14d723ed96d353632ec3e9e7bdcc6f6cdef29b88b466b",
+  "adjacent-followup-apply-001/manifest.json": "cf58faea6c3f7057dffdade038db78e9dc6cc6391093b3d7d1d22840373d15d5",
+  "adjacent-followup-apply-001/report.json": "55b16447a112eebbf29b3f3f181190053fb7f726a93c3775e30396d2316bfb6e",
+  "adjacent-followup-apply-001/scored.jsonl": "19b7f993e853bd1e7b49ce0663329a97ac067cdef268e3ee0f1194c1e61e3a72",
+  "adjacent-followup-observe-001/generation.jsonl": "6becf25325860a315b7b89c541a25fea48e89c51363692884fa671fd3dc2a5e0",
+  "adjacent-followup-observe-001/manifest.json": "a84187256a5cf4f097f26f82cb5562a6477a77ff45eccea2be29c62fb142f6e2",
+  "adjacent-followup-observe-001/report.json": "d159d1387b44672062f1dde602260447bddec9824fb880e3266e50a1578d75a3",
+  "adjacent-followup-observe-001/scored.jsonl": "1dfcc34ff188308f5eaf01b75f4b0fda3c04cbbc928d47b735813ca33f8723a0",
+  "adjacent-followup-preflight-002/manifest.json": "7f07abb974c44bd4f4f19e872673e2170cad2d7856626a3e77c58c27a8aad490",
+  "apply.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "dependencies.log": "78794fed859f2740cc581e9c7a0028cc055e84f38038e9b7ab637e5ce20e3675",
+  "environment.json": "8a1bf93078612184723f9f0c2b1c7d9a6dfa10aabd2fbe951b4bd30bcf25b951",
+  "execution.json": "14ede50375b66adf30e039de3b2b0d21914f1a0a333807adf16427f423de297f",
+  "metrics-and-failures.json": "ec43d6116f5917452a73147b9dffd29bcf1d896b7ff28145bde9b0cd4d3bba91",
+  "observe.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "preflight.log": "4fe74874d944f24d922a05809e61a657bc25babaaf11b3590517c5a9a366c30b",
+  "README.md": "8b1c96a9a554b3ca95333d1bbb0a40d396cc5a022f30a5f5ed96718a0531fec5",
+  "tool-tests.log": "75bf95a8d8a3903dc693d21877adbb38571b472af5a78994cfbf77c8152d1dad"
+}

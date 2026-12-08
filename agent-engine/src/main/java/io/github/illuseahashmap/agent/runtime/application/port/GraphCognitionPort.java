@@ -46,6 +46,15 @@ public interface GraphCognitionPort {
         throw new UnsupportedOperationException();
     }
 
+    default Receipt finishMemoryIntent(
+            AuthorizedRun run,
+            Invocation request,
+            io.github.illuseahashmap.agent.runtime.application.graph.GraphMemory.Action action) {
+        throw new UnsupportedOperationException();
+    }
+
+    default void recordDelivery(AuthorizedRun run, Invocation request, String manifest) {}
+
     Receipt finishValidation(
             AuthorizedRun run, Invocation request, boolean accepted, String reasonCode);
 

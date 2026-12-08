@@ -562,4 +562,4 @@ EvaluationDatasetVersion
 
 ### 2026-11-28 Query Expansion 首版状态
 
-已实现可选 `auxiliaryQueries`、版本化 Profile 策略 `DISABLED/RRF_V1`、同权限和索引快照下两路检索、按排名融合、Trace 及原操作重放。V81 默认保持旧版关闭；不新增 LangGraph 节点。1500/2000 独立开发回归样例的检索与引用溯源通过，原模型因 `SetLimitExceeded` 暂停后，使用用户指定的 `deepseek-v4-1-flash-261017` 完成两题真实答案与引用验收（2/2）；此前辅助查询新增“以下”的问题已采用主题词扩展与执行侧条件拒绝规则修复；使用 economy 模型重跑两题答案与引用均通过，91 项专项测试通过。标准版曾输出 DSML 文本、被平台正常拒绝，模型协议稳定性仍需后续评测，不能据此通过全量质量门禁。启用和复测见[验收记录](../quality/rag-query-expansion-20261128.md)。本轮未读取、修改或评分盲测集。
+已实现可选 `auxiliaryQueries`、版本化 Profile 策略 `DISABLED/RRF_V1`、同权限和索引快照下两路检索、按排名融合、Trace 及原操作重放。V84 默认保持旧版关闭；不新增 LangGraph 节点。1500/2000 独立开发回归样例的检索与引用溯源通过，原模型因 `SetLimitExceeded` 暂停后，使用用户指定的 `deepseek-v4-1-flash-261017` 完成两题真实答案与引用验收（2/2）；此前辅助查询新增“以下”的问题已采用主题词扩展与执行侧条件拒绝规则修复；使用 economy 模型重跑两题答案与引用均通过，91 项专项测试通过。标准版曾输出 DSML 文本、被平台正常拒绝，模型协议稳定性仍需后续评测，不能据此通过全量质量门禁。启用和复测见[验收记录](../quality/rag-query-expansion-20261128.md)。本轮未读取、修改或评分盲测集。

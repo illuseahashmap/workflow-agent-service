@@ -1,0 +1,19 @@
+test_apply_only_affects_valid_decisions_never_seed (test_compare.CompareTest.test_apply_only_affects_valid_decisions_never_seed) ... ok
+test_direct_omits_oversize_group_readback_reassembles_exactly (test_compare.CompareTest.test_direct_omits_oversize_group_readback_reassembles_exactly) ... ok
+test_failed_answer_remains_in_denominator (test_compare.CompareTest.test_failed_answer_remains_in_denominator) ... ok
+test_fixture_identity_and_gold_are_separate (test_compare.CompareTest.test_fixture_identity_and_gold_are_separate) ... ok
+test_gold_shaped_extra_input_is_rejected (test_compare.CompareTest.test_gold_shaped_extra_input_is_rejected) ... ok
+test_invalid_quote_unknown_id_and_duplicate_rejected (test_compare.CompareTest.test_invalid_quote_unknown_id_and_duplicate_rejected) ... ok
+test_invalid_relation_falls_back_without_filtering (test_compare.CompareTest.test_invalid_relation_falls_back_without_filtering) ... ok
+test_observe_retains_even_unsafe_model_recommendation (test_compare.CompareTest.test_observe_retains_even_unsafe_model_recommendation) ... ok
+test_partial_page_group_never_becomes_complete_evidence (test_compare.CompareTest.test_partial_page_group_never_becomes_complete_evidence) ... ok
+test_relation_call_consumes_same_budget_and_can_deny_answer (test_compare.CompareTest.test_relation_call_consumes_same_budget_and_can_deny_answer) ... ok
+test_scorer_flags_required_proposed_deletion_without_gold_in_generation (test_compare.CompareTest.test_scorer_flags_required_proposed_deletion_without_gold_in_generation) ... ok
+test_secret_redaction_nested_and_usage_overshoot (test_compare.CompareTest.test_secret_redaction_nested_and_usage_overshoot) ... ok
+test_timeout_keeps_neighbors_and_no_retry (test_compare.CompareTest.test_timeout_keeps_neighbors_and_no_retry) ... ok
+test_unicode_pages_preserve_codepoints (test_compare.CompareTest.test_unicode_pages_preserve_codepoints) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.040s
+
+OK

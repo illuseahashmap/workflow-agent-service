@@ -12,6 +12,8 @@
 
 ## 支撑资料
 
+- [运行记忆v2交付](quality/run-memory-v2-regression.md)：历史检索、分页、预算、工作笔记及自动邻片；[部署](operations/run-memory-v2.md)、[远端真实验证](operations/remote-memory-evaluation.md)。
+
 - [RAG400 开发集真实模型评测](quality/rag400-live-model-20261128.md)：200 条真实检索与模型回答、自动初评、失败原始记录及校准争议；不是全 400 条或 Agent 全链路验收。
 
 - [API 契约](api/README.md)：机器可读接口契约和兼容性规则，不承担产品路线。

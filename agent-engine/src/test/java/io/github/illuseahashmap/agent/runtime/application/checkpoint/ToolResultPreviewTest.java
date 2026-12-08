@@ -3,6 +3,7 @@ package io.github.illuseahashmap.agent.runtime.application.checkpoint;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+
 import org.junit.jupiter.api.Test;
 
 class ToolResultPreviewTest {
@@ -45,7 +46,8 @@ class ToolResultPreviewTest {
 
     @Test
     void smallLegacyResultsAreUnchangedAndLargeTextRemainsValidUnicodeJson() throws Exception {
-        assertThat(ToolResultPreview.render("receipt", "{\"ok\":true}", 256)).isEqualTo("{\"ok\":true}");
+        assertThat(ToolResultPreview.render("receipt", "{\"ok\":true}", 256))
+                .isEqualTo("{\"ok\":true}");
         String original = "😀\"\n".repeat(1000);
         String result = ToolResultPreview.render("receipt", original, 256);
         assertThat(result.length()).isLessThanOrEqualTo(256);

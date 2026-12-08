@@ -42,12 +42,26 @@ public final class JdbcGraphCognitionStore implements GraphCognitionPort {
             NamedParameterJdbcTemplate jdbc,
             JdbcGraphExecutionStore executions,
             GraphGatewayCodec codec) {
+        this(
+                jdbc,
+                executions,
+                codec,
+                io.github.illuseahashmap.agent.runtime.application.port.GraphExternalEvidencePort
+                        .NONE);
+    }
+
+    public JdbcGraphCognitionStore(
+            NamedParameterJdbcTemplate jdbc,
+            JdbcGraphExecutionStore executions,
+            GraphGatewayCodec codec,
+            io.github.illuseahashmap.agent.runtime.application.port.GraphExternalEvidencePort
+                    external) {
         executions.requireSameDataSource(jdbc);
         this.jdbc = jdbc;
         this.executions = executions;
         this.references = new JdbcGraphReferenceStore(jdbc, executions, codec);
         this.codec = codec;
-        this.v2 = new JdbcGraphV2CognitionStore(jdbc, executions, codec);
+        this.v2 = new JdbcGraphV2CognitionStore(jdbc, executions, codec, external);
     }
 
     @Override
@@ -70,6 +84,20 @@ public final class JdbcGraphCognitionStore implements GraphCognitionPort {
     public Receipt readResult(AuthorizedRun run, Invocation request) {
         require(run.binding().stateSchemaVersion() == 2);
         return v2.readResult(run, request);
+    }
+
+    @Override
+    public Receipt finishMemoryIntent(
+            AuthorizedRun run,
+            Invocation request,
+            io.github.illuseahashmap.agent.runtime.application.graph.GraphMemory.Action action) {
+        require(run.binding().stateSchemaVersion() == 2);
+        return v2.finishMemoryIntent(run, request, action);
+    }
+
+    @Override
+    public void recordDelivery(AuthorizedRun run, Invocation request, String manifest) {
+        v2.recordDelivery(run, request, manifest);
     }
 
     @Override

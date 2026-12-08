@@ -38,11 +38,28 @@ final class JdbcGraphV2CognitionStore implements GraphCognitionPort {
     private final JdbcGraphExecutionStore executions;
     private final JdbcGraphReferenceStore references;
     private final GraphGatewayCodec codec;
+    private final io.github.illuseahashmap.agent.runtime.application.port.GraphExternalEvidencePort
+            external;
 
     JdbcGraphV2CognitionStore(
             NamedParameterJdbcTemplate jdbc,
             JdbcGraphExecutionStore executions,
             GraphGatewayCodec codec) {
+        this(
+                jdbc,
+                executions,
+                codec,
+                io.github.illuseahashmap.agent.runtime.application.port.GraphExternalEvidencePort
+                        .NONE);
+    }
+
+    JdbcGraphV2CognitionStore(
+            NamedParameterJdbcTemplate jdbc,
+            JdbcGraphExecutionStore executions,
+            GraphGatewayCodec codec,
+            io.github.illuseahashmap.agent.runtime.application.port.GraphExternalEvidencePort
+                    external) {
+        this.external = external;
         this.jdbc = jdbc;
         this.executions = executions;
         this.codec = codec;
@@ -163,7 +180,7 @@ final class JdbcGraphV2CognitionStore implements GraphCognitionPort {
         require(
                 tools != null
                         && tools.size() <= 16
-                        && tools.stream().noneMatch(t -> GraphMemory.READ_TOOL.equals(t.name())));
+                        && tools.stream().noneMatch(t -> GraphMemory.localTool(t.name())));
         return executions.withCurrentRun(
                 run,
                 () -> {
@@ -198,8 +215,7 @@ final class JdbcGraphV2CognitionStore implements GraphCognitionPort {
                                                                     .filter(
                                                                             t ->
                                                                                     !GraphMemory
-                                                                                            .READ_TOOL
-                                                                                            .equals(
+                                                                                            .localTool(
                                                                                                     t
                                                                                                             .toolCode()))
                                                                     .count())
@@ -325,12 +341,187 @@ final class JdbcGraphV2CognitionStore implements GraphCognitionPort {
     }
 
     public Receipt readResult(AuthorizedRun run, Invocation request) {
+        if (request.tool() != null && !GraphMemory.READ_TOOL.equals(request.tool().toolCode())) {
+            var operations = new JdbcGraphMemoryOperations(jdbc, codec);
+            var history = history(run, request);
+            var action =
+                    executions.withCurrentRun(
+                            run,
+                            () -> {
+                                require(
+                                        history.memory() != null
+                                                && history.memory().policy().version() == 2);
+                                var intent = operations.intent(run, request, history.tools());
+                                var resolved =
+                                        operations.resolveCursor(
+                                                run, intent.action(), history.tools());
+                                if (intent.action().cursor() == null
+                                        && GraphMemory.PAGE_TOOL.equals(resolved.toolCode())) {
+                                    return new GraphMemory.Action(
+                                            resolved.action(),
+                                            resolved.reference(),
+                                            resolved.pointer(),
+                                            null,
+                                            null,
+                                            0,
+                                            resolved.startCodePoint(),
+                                            Math.min(
+                                                    resolved.pageCodePoints(),
+                                                    Math.max(1, (intent.byteLimit() - 1024) / 8)));
+                                }
+                                return resolved;
+                            });
+            var prior = executions.withCurrentRun(run, () -> operations.existing(run, request));
+            if (prior != null) {
+                return prior;
+            }
+            // Bounded parsing/ranking is outside the Run lock. Original history authorization
+            // remains in the gateway.
+            int byteLimit =
+                    executions.withCurrentRun(
+                            run,
+                            () -> operations.intent(run, request, history.tools()).byteLimit());
+            var cache =
+                    GraphMemory.SEARCH_TOOL.equals(action.toolCode())
+                            ? executions.withCurrentRun(
+                                    run, () -> operations.projections(run, history.tools()))
+                            : java.util.Map.<String, String>of();
+            var source =
+                    history.tools().stream()
+                            .filter(f -> f.receiptRef().equals(action.reference()))
+                            .findFirst()
+                            .orElse(null);
+            boolean externalRead = source != null && external.supports(source, action.pointer());
+            var computed =
+                    externalRead
+                            ? computeExternal(run, source, action)
+                            : operations.compute(action, history.tools(), byteLimit, cache);
+            return executions.withCurrentRun(
+                    run,
+                    () -> {
+                        var current = historyLocked(run, request);
+                        operations.intent(run, request, current.tools());
+                        operations.saveProjections(run, current.tools(), computed.projections());
+                        var receipt = operations.publish(run, request, action, computed.result());
+                        if (externalRead
+                                && computed.result()
+                                        instanceof
+                                        io.github.illuseahashmap.agent.runtime.application.graph
+                                                        .RunMemoryContent.Page
+                                                page
+                                && operations.deliveredSuccessfully(run, request)) {
+                            external.delivered(run, source, request.operationId(), page);
+                        }
+                        return receipt;
+                    });
+        }
         return executions.withCurrentRun(
                 run,
                 () -> {
                     var history = historyLocked(run, request);
                     return new JdbcGraphMemoryStore(jdbc, codec)
                             .readResult(run, request, history.tools());
+                });
+    }
+
+    private JdbcGraphMemoryOperations.Computation computeExternal(
+            AuthorizedRun run, ToolFact source, GraphMemory.Action action) {
+        try {
+            return new JdbcGraphMemoryOperations.Computation(
+                    external.read(run, source, action), Map.of());
+        } catch (IllegalArgumentException invalid) {
+            String status = invalid.getMessage();
+            require(
+                    java.util.Set.of(
+                                    "INVALID_OFFSET",
+                                    "INVALID_PAGE_SIZE",
+                                    "CONTEXT_DENIED",
+                                    "INDEX_LIMIT_EXCEEDED")
+                            .contains(status));
+            return new JdbcGraphMemoryOperations.Computation(
+                    Map.of("status", status, "complete", false), Map.of());
+        }
+    }
+
+    public Receipt finishMemoryIntent(
+            AuthorizedRun run, Invocation request, GraphMemory.Action action) {
+        return executions.withCurrentRun(
+                run,
+                () -> {
+                    var history = historyLocked(run, request);
+                    var call = find(run, request);
+                    require(
+                            history.memory() != null
+                                    && history.memory().policy().version() == 2
+                                    && call != null
+                                    && call.response() != null);
+                    if (call.receipt() != null) {
+                        return call.receipt();
+                    }
+                    String args = json(action);
+                    String id = "intent:" + UUID.randomUUID();
+                    String ref =
+                            references.recordArgumentsInTransaction(
+                                    run, id, action.toolCode(), args);
+                    var intent =
+                            new ToolIntent(action.toolCode(), ref, GraphGatewayCodec.sha256(args));
+                    new JdbcGraphMemoryOperations(jdbc, codec)
+                            .saveIntent(run, request, intent, action, history.tools());
+                    var receipt =
+                            new Receipt(
+                                    codec.fingerprint(run.binding()),
+                                    request.operationId(),
+                                    codec.fingerprint(request),
+                                    "model-receipt:" + UUID.randomUUID(),
+                                    new Decision(List.of(intent), null),
+                                    null);
+                    saveContextReceipt(run, request, receipt);
+                    new JdbcGraphCorrectionStore(jdbc, codec).complete(run, request, receipt);
+                    return receipt;
+                });
+    }
+
+    public void recordDelivery(AuthorizedRun run, Invocation request, String manifest) {
+        executions.withCurrentRun(
+                run,
+                () -> {
+                    var key =
+                            key(run).addValue("op", request.operationId())
+                                    .addValue("digest", GraphGatewayCodec.sha256(manifest))
+                                    .addValue("manifest", manifest);
+                    jdbc.update(
+                            "INSERT INTO agent_graph_memory_delivery"
+                                    + " VALUES(:tenant,:run,:op,:digest,:manifest) ON CONFLICT DO"
+                                    + " NOTHING",
+                            key);
+                    var digest =
+                            jdbc.queryForObject(
+                                    "SELECT request_digest FROM agent_graph_memory_delivery WHERE"
+                                            + " tenant_code=:tenant AND run_id=:run AND"
+                                            + " operation_id=:op",
+                                    key,
+                                    String.class);
+                    require(GraphGatewayCodec.sha256(manifest).equals(digest));
+                    var body = read(manifest, com.fasterxml.jackson.databind.JsonNode.class);
+                    var state =
+                            java.util.Map.of(
+                                    "associated_sources",
+                                    body.path("associated_sources"),
+                                    "delivered_ranges",
+                                    body.path("ranges"),
+                                    "required_facts",
+                                    body.path("required_facts"),
+                                    "obligations",
+                                    body.path("obligations"),
+                                    "open_questions",
+                                    body.path("open_questions"),
+                                    "delivery_state",
+                                    "ASSEMBLED_DELIVERY_UNKNOWN");
+                    jdbc.update(
+                            "INSERT INTO agent_graph_memory_state_event"
+                                    + " VALUES(:tenant,:run,:op,:state) ON CONFLICT DO NOTHING",
+                            key.addValue("state", json(state)));
+                    return null;
                 });
     }
 
@@ -569,9 +760,14 @@ final class JdbcGraphV2CognitionStore implements GraphCognitionPort {
                 continue;
             }
             for (var tool : call.receipt().decision().tools()) {
-                if (GraphMemory.READ_TOOL.equals(tool.toolCode())) {
+                if (GraphMemory.localTool(tool.toolCode())) {
                     if (!localRead || !tool.equals(request.tool())) {
-                        expected.add(new JdbcGraphMemoryStore(jdbc, codec).readReceipt(run, tool));
+                        expected.add(
+                                GraphMemory.READ_TOOL.equals(tool.toolCode())
+                                        ? new JdbcGraphMemoryStore(jdbc, codec)
+                                                .readReceipt(run, tool)
+                                        : new JdbcGraphMemoryOperations(jdbc, codec)
+                                                .readReceipt(run, tool));
                     }
                     continue;
                 }

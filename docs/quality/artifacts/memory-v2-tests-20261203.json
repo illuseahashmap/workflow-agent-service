@@ -1,0 +1,348 @@
+{
+  "status": "PASS",
+  "realModelCalls": 0,
+  "java": {
+    "total": 294,
+    "suites": [
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "class": "io.github.illuseahashmap.agent.architecture.AgentArchitectureTest"
+      },
+      {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "class": "io.github.illuseahashmap.agent.provider.infrastructure.openai.ModelOutputBudgetTest"
+      },
+      {
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "class": "io.github.illuseahashmap.agent.runtime.application.AgentToolRegistryTest"
+      },
+      {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "class": "io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayIntegrationTest"
+      },
+      {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "class": "io.github.illuseahashmap.agent.runtime.application.graph.GraphLoopDetectorTest"
+      },
+      {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "class": "io.github.illuseahashmap.agent.runtime.application.graph.GraphMemoryTest"
+      },
+      {
+        "tests": 160,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "class": "io.github.illuseahashmap.agent.runtime.application.graph.GraphPersistenceIntegrationTest"
+      },
+      {
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "class": "io.github.illuseahashmap.agent.runtime.application.graph.GraphPlanTest"
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "class": "io.github.illuseahashmap.agent.runtime.application.graph.GraphPythonRecoveryIntegrationTest"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "class": "io.github.illuseahashmap.agent.runtime.application.graph.GraphRouteTest"
+      },
+      {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "class": "io.github.illuseahashmap.agent.runtime.application.graph.GraphTaskContractTest"
+      },
+      {
+        "tests": 19,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "class": "io.github.illuseahashmap.agent.runtime.application.graph.GraphToolGatewayTest"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "class": "io.github.illuseahashmap.agent.runtime.application.graph.GraphWorkingMemoryTest"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "class": "io.github.illuseahashmap.agent.runtime.application.graph.MemoryContextAssemblerTest"
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "class": "io.github.illuseahashmap.agent.runtime.application.graph.MemoryContextLimitTest"
+      },
+      {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "class": "io.github.illuseahashmap.agent.runtime.application.graph.RunMemoryContentTest"
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "class": "io.github.illuseahashmap.agent.runtime.infrastructure.persistence.JdbcGraphMemoryOperationsTest"
+      },
+      {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "class": "io.github.illuseahashmap.workflow.process.application.AgentCompletionRecoveryServiceTest"
+      },
+      {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "class": "io.github.illuseahashmap.workflow.process.application.AgentOutputMappingResolverTest"
+      },
+      {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "class": "io.github.illuseahashmap.workflow.agent.graph.GraphCallRecoveryWorkerTest"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "class": "io.github.illuseahashmap.workflow.agent.graph.GraphHostConfigurationTest"
+      },
+      {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "class": "io.github.illuseahashmap.workflow.agent.graph.GraphHostControllerTest"
+      },
+      {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "class": "io.github.illuseahashmap.workflow.agent.GraphCompletionFlowableIntegrationTest"
+      },
+      {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "class": "io.github.illuseahashmap.workflow.agent.GraphDualPurchaseFlowableIntegrationTest"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "class": "io.github.illuseahashmap.workflow.knowledge.AdjacentEvidenceCoordinatesTest"
+      },
+      {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "class": "io.github.illuseahashmap.workflow.knowledge.AdjacentEvidenceIntegrationTest"
+      }
+    ],
+    "governanceCoverage": {
+      "GraphCognitionGateway": {
+        "BRANCH": {
+          "covered": 234,
+          "missed": 60
+        },
+        "LINE": {
+          "covered": 503,
+          "missed": 25
+        }
+      },
+      "JdbcGraphCallCapacityStore": {
+        "BRANCH": {
+          "covered": 71,
+          "missed": 23
+        },
+        "LINE": {
+          "covered": 225,
+          "missed": 1
+        }
+      },
+      "JdbcGraphCompletionStore": {
+        "BRANCH": {
+          "covered": 37,
+          "missed": 9
+        },
+        "LINE": {
+          "covered": 108,
+          "missed": 9
+        }
+      },
+      "JdbcGraphExecutionStore": {
+        "BRANCH": {
+          "covered": 154,
+          "missed": 42
+        },
+        "LINE": {
+          "covered": 434,
+          "missed": 10
+        }
+      },
+      "JdbcGraphReservationStore": {
+        "BRANCH": {
+          "covered": 74,
+          "missed": 20
+        },
+        "LINE": {
+          "covered": 187,
+          "missed": 6
+        }
+      }
+    }
+  },
+  "pythonTotal": 118,
+  "pythonSkipped": 0,
+  "frontend": {
+    "unit": 59,
+    "chromium": {
+      "passedFirstAttempt": 22,
+      "passedAfterRetry": 1
+    },
+    "lint": "PASS",
+    "types": "PASS",
+    "build": "PASS",
+    "bundleBudget": "PASS"
+  },
+  "ragScripts": 57,
+  "pairedScripts": 11,
+  "note": "Java/Python joint run uses isolated PostgreSQL and controlled provider fixtures; not model quality.",
+  "javaBridgePytest": 1,
+  "executionProtocol": "Java bridge passed with 294 Java tests; 118 other Python tests passed in a new isolated database in a separate invocation.",
+  "intermediateFailures": [
+    "Parallel compilation caused JaCoCo class mismatch; serial Java run passed without weakening thresholds.",
+    "Reusing the same test database across pytest invocations retained four fixed Run checkpoints; fresh isolated database passed all 118 non-Java tests.",
+    "One Chromium case encountered local ERR_ADDRESS_IN_USE and passed on retry."
+  ],
+  "additionalKnowledgeRegression": {
+    "tests": 52,
+    "suites": [
+      {
+        "name": "io.github.illuseahashmap.knowledge.retrieval.application.KeywordRetrieverTest",
+        "tests": "3",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "io.github.illuseahashmap.knowledge.retrieval.application.KnowledgeResultAccessTest",
+        "tests": "1",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "io.github.illuseahashmap.knowledge.retrieval.application.KnowledgeRetrievalServiceTest",
+        "tests": "4",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "io.github.illuseahashmap.knowledge.retrieval.application.QueryExpansionRetrievalTest",
+        "tests": "14",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "io.github.illuseahashmap.knowledge.retrieval.application.RetrievalEvaluationTest",
+        "tests": "3",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "io.github.illuseahashmap.knowledge.retrieval.application.StrategyRetrieverTest",
+        "tests": "4",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "io.github.illuseahashmap.knowledge.retrieval.domain.EvidenceGroundingPolicyTest",
+        "tests": "6",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "io.github.illuseahashmap.knowledge.retrieval.domain.PolicyComparisonTest",
+        "tests": "12",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "io.github.illuseahashmap.workflow.agent.graph.GraphCheckpointHistoryControllerTest",
+        "tests": "2",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "io.github.illuseahashmap.workflow.knowledge.AdjacentEvidenceIntegrationTest",
+        "tests": "2",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "io.github.illuseahashmap.workflow.knowledge.Rag400ProjectRetrievalTest",
+        "tests": "1",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      }
+    ]
+  }
+}

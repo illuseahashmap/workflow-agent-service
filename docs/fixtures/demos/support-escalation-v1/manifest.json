@@ -1,0 +1,35 @@
+{
+  "code": "support_escalation_demo_v1",
+  "name": "客户故障升级预检（RAG 演示）",
+  "sourceCode": "support-escalation-demo-v1",
+  "documents": [
+    "policy.md",
+    "service-agreement.md"
+  ],
+  "executionMode": "PLATFORM_AGENT",
+  "toolCodes": [
+    "knowledge_search"
+  ],
+  "strategy": "KEYWORD",
+  "maxResults": 10,
+  "minimumScore": 0,
+  "timeoutSeconds": 120,
+  "failurePolicy": "MANUAL_REVIEW",
+  "runtime": {
+    "backend": "NATIVE",
+    "stateSchemaVersion": 2,
+    "maxModelCalls": 8,
+    "maxToolCalls": 4
+  },
+  "roles": {
+    "L1_SUPPLEMENT": "firstLineOwner",
+    "L2_ACCEPT": "secondLineOwner",
+    "SERVICE_REVIEW": "serviceOwner"
+  },
+  "evaluationCaseIds": [
+    "R400-SUP-46412f42bb-1",
+    "R400-SUP-60e18fadf1-1",
+    "R400-SUP-66eef8a662-1"
+  ],
+  "synthetic": true
+}

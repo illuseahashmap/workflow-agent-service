@@ -618,6 +618,29 @@ public class JdbcAgentRunExecutionRepository implements AgentRunExecutionReposit
                         "createdAt", timestamp(decision.createdAt())));
     }
 
+    @Override
+    public void saveRejectedResponse(String tenantCode, long runId, long attemptId, long stepId,
+            ModelProviderResponse response, String diagnosticJson, Instant now) {
+        var params = with(identity(tenantCode, runId, attemptId, stepId),
+                "actual", response.actualModel(), "request", response.providerRequestId(),
+                "finish", response.finishReason(), "input", response.inputTokens(),
+                "output", response.outputTokens(), "reasoning", response.reasoningTokens(),
+                "latency", response.latencyMillis());
+        jdbcTemplate.update("""
+                UPDATE agent_model_invocation SET actual_model=:actual, provider_request_id=:request,
+                    finish_reason=:finish, input_tokens=:input, output_tokens=:output,
+                    reasoning_tokens=:reasoning, latency_ms=:latency
+                WHERE tenant_code=:tenantCode AND agent_run_id=:runId AND attempt_id=:attemptId
+                    AND step_id=:stepId AND status='FAILED'
+                """, params);
+        Integer sequence = jdbcTemplate.queryForObject("""
+                SELECT COALESCE(MAX(sequence_no),0)+1 FROM agent_run_checkpoint
+                WHERE tenant_code=:tenantCode AND agent_run_id=:runId AND attempt_id=:attemptId
+                """, params, Integer.class);
+        insertCheckpoint(tenantCode, runId, attemptId, sequence,
+                "MODEL_REJECTED_DIAGNOSTIC", diagnosticJson, now);
+    }
+
     private void insertInvocation(
             Map<String, Object> identity,
             long providerId,

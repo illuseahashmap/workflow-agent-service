@@ -1,0 +1,42 @@
+[
+  {
+    "name": "rag-tools",
+    "command": [
+      "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\evaluation-v2-env\\Scripts\\python.exe",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "scripts/rag400",
+      "-p",
+      "test_*.py"
+    ],
+    "exitCode": 0,
+    "output": "{\"cache\": \"C:\\\\Users\\\\101710\\\\AppData\\\\Local\\\\Temp\\\\tmp1ygl06xt\\\\cache\\\\embedding-cache.json.gz\", \"vectors\": 2, \"totalTokens\": 22}\n{\"cache\": \"C:\\\\Users\\\\101710\\\\AppData\\\\Local\\\\Temp\\\\tmp1ygl06xt\\\\cache\\\\embedding-cache.json.gz\", \"vectors\": 2, \"totalTokens\": 22}\n{\"cases\": 400, \"intents\": {\"LOOKUP\": 66, \"PROCESS\": 114, \"EXCEPTION\": 40, \"CHECKLIST\": 77, \"STATUS\": 32, \"CALCULATION\": 11, \"LIVE_LOOKUP\": 18, \"DOCUMENT_LOOKUP\": 11, \"SUMMARY\": 10, \"CONFLICT_CHECK\": 20, \"PROFESSIONAL_JUDGMENT\": 1}, \"scenarioChanges\": 29}\nOwned evaluation container: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n.........................................................\n----------------------------------------------------------------------\nRan 57 tests in 0.886s\n\nOK\n"
+  },
+  {
+    "name": "memory-tools",
+    "command": [
+      "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\evaluation-v2-env\\Scripts\\python.exe",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "scripts/memory-evaluation",
+      "-p",
+      "test_*.py"
+    ],
+    "exitCode": 0,
+    "output": "...........\n----------------------------------------------------------------------\nRan 11 tests in 0.022s\n\nOK\n"
+  },
+  {
+    "name": "dataset-validator",
+    "command": [
+      "C:/Program Files/nodejs/node.exe",
+      "--test",
+      "scripts/rag400/test-validator.mjs"
+    ],
+    "exitCode": 0,
+    "output": "✔ all public development cases satisfy semantic reference checks (9.4802ms)\n✔ a forged document digest is rejected (0.5366ms)\n✔ a nonexistent source section is rejected (0.1784ms)\n✔ a required evidence group cannot cite an unknown anchor (0.1799ms)\n✔ an answer cannot silently require forbidden evidence (0.2807ms)\n✔ claims cannot cite an out-of-range dependency (0.2172ms)\n✔ a single-section case cannot be relabeled as cross-domain (0.2345ms)\n✔ difficulty cannot be raised without changing evidence or reasoning (0.1804ms)\n✔ impossible calendar dates are rejected (0.1881ms)\n✔ drafts cannot masquerade as independently reviewed (0.2406ms)\nℹ tests 10\nℹ suites 0\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 340.3524\n"
+  }
+]

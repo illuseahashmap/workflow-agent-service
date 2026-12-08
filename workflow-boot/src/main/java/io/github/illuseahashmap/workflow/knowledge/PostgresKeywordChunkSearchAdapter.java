@@ -148,7 +148,8 @@ public final class PostgresKeywordChunkSearchAdapter implements ChunkSearchPort 
                                         ? List.of(-1L)
                                         : request.frozenIndexIds())
                         .addValue("limit", Math.max(1, Math.min(limit, request.maxResults())));
-        parameters.addValue("seedLimit", Math.min(200, Math.max(32, request.maxResults() * 8)))
+        parameters
+                .addValue("seedLimit", Math.min(200, Math.max(32, request.maxResults() * 8)))
                 .addValue("sectionBodyLimit", 4);
         List<String> lexicalScores = new ArrayList<>();
         List<String> lexicalPredicates = new ArrayList<>();
@@ -209,15 +210,21 @@ public final class PostgresKeywordChunkSearchAdapter implements ChunkSearchPort 
         String action =
                 condition
                         ? ", substring(r.content from"
-                              + " '(?:必要时|视情况)([^。；;|[:space:]]{4,24})(?:[。；;]|$)') AS action"
+                                + " '(?:必要时|视情况)([^。；;|[:space:]]{4,24})(?:[。；;]|$)') AS action"
                         : "";
         String sql =
                 ELIGIBLE
                         + (comparison.isPresent()
                                 ? ApplicabilitySearch.SQL.formatted(rank)
-                                : SCOPED.formatted(rank, lexicalPredicate, action,
-                                        SectionKeywordSearch.SQL.formatted(rank, lexicalPredicate), rank, role));
-        return DeadlineQuery.query(jdbcTemplate,
+                                : SCOPED.formatted(
+                                        rank,
+                                        lexicalPredicate,
+                                        action,
+                                        SectionKeywordSearch.SQL.formatted(rank, lexicalPredicate),
+                                        rank,
+                                        role));
+        return DeadlineQuery.query(
+                jdbcTemplate,
                 sql,
                 parameters,
                 (row, rowNumber) -> {
@@ -267,9 +274,7 @@ public final class PostgresKeywordChunkSearchAdapter implements ChunkSearchPort 
                 if (token.length() == 1) {
                     terms.add(token);
                 } else {
-                    for (int index = 0;
-                            index < token.length() - 1;
-                            index++) {
+                    for (int index = 0; index < token.length() - 1; index++) {
                         terms.add(token.substring(index, index + 2));
                     }
                 }

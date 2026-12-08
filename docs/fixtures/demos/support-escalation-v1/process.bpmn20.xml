@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:flowable="http://flowable.org/bpmn" xmlns:workflow="http://workflow-agent.local/bpmn" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="urn:workflow:demo:support:v1">
+ <process id="support_escalation_demo_v1" name="客户故障升级预检（RAG 演示）" isExecutable="true">
+  <startEvent id="start" name="提交合成工单"/>
+  <receiveTask id="rag_precheck" name="检索规范，核对升级材料">
+   <extensionElements>
+    <workflow:agentTask agentVersionId="__AGENT_VERSION_ID__" inputMapping='{"ticket":"ticket"}' outputMapping='{"decision":"precheckDecision","summary":"precheckSummary","missingItems":"missingItems","citations":"policyCitations","customerCommunication":"customerCommunication"}' processFailurePolicy="MANUAL_REVIEW" processWaitTimeoutSeconds="120"/>
+    <flowable:executionListener event="start" delegateExpression="${agentTaskExecutionListener}"/>
+   </extensionElements>
+  </receiveTask>
+  <exclusiveGateway id="gate" default="to_review"/>
+  <userTask id="L1_SUPPLEMENT" name="一线补充材料并更新客户" flowable:assignee="__FIRST_LINE_OWNER__"/>
+  <userTask id="L2_ACCEPT" name="二线人工核对并接单" flowable:assignee="__SECOND_LINE_OWNER__"/>
+  <userTask id="SERVICE_REVIEW" name="服务负责人核实范围或异常" flowable:assignee="__SERVICE_OWNER__"/>
+  <endEvent id="end" name="本轮预检与交接结束"/>
+  <sequenceFlow id="to_rag" sourceRef="start" targetRef="rag_precheck"/>
+  <sequenceFlow id="to_gate" sourceRef="rag_precheck" targetRef="gate"/>
+  <sequenceFlow id="to_l1" sourceRef="gate" targetRef="L1_SUPPLEMENT"><conditionExpression xsi:type="tFormalExpression">${execution.getVariable('agentReviewRequired') == false and execution.getVariable('precheckDecision') == 'NEED_INFORMATION'}</conditionExpression></sequenceFlow>
+  <sequenceFlow id="to_l2" sourceRef="gate" targetRef="L2_ACCEPT"><conditionExpression xsi:type="tFormalExpression">${execution.getVariable('agentReviewRequired') == false and execution.getVariable('precheckDecision') == 'READY_FOR_L2'}</conditionExpression></sequenceFlow>
+  <sequenceFlow id="to_review" sourceRef="gate" targetRef="SERVICE_REVIEW"/>
+  <sequenceFlow id="l1_end" sourceRef="L1_SUPPLEMENT" targetRef="end"/>
+  <sequenceFlow id="l2_end" sourceRef="L2_ACCEPT" targetRef="end"/>
+  <sequenceFlow id="review_end" sourceRef="SERVICE_REVIEW" targetRef="end"/>
+ </process>
+ <bpmndi:BPMNDiagram id="diagram"><bpmndi:BPMNPlane id="plane" bpmnElement="support_escalation_demo_v1">
+  <bpmndi:BPMNShape id="start_di" bpmnElement="start"><dc:Bounds x="70" y="180" width="36" height="36"/></bpmndi:BPMNShape>
+  <bpmndi:BPMNShape id="rag_precheck_di" bpmnElement="rag_precheck"><dc:Bounds x="160" y="158" width="180" height="80"/></bpmndi:BPMNShape>
+  <bpmndi:BPMNShape id="gate_di" bpmnElement="gate"><dc:Bounds x="400" y="173" width="50" height="50"/></bpmndi:BPMNShape>
+  <bpmndi:BPMNShape id="L1_SUPPLEMENT_di" bpmnElement="L1_SUPPLEMENT"><dc:Bounds x="520" y="40" width="190" height="80"/></bpmndi:BPMNShape>
+  <bpmndi:BPMNShape id="L2_ACCEPT_di" bpmnElement="L2_ACCEPT"><dc:Bounds x="520" y="158" width="190" height="80"/></bpmndi:BPMNShape>
+  <bpmndi:BPMNShape id="SERVICE_REVIEW_di" bpmnElement="SERVICE_REVIEW"><dc:Bounds x="520" y="276" width="190" height="80"/></bpmndi:BPMNShape>
+  <bpmndi:BPMNShape id="end_di" bpmnElement="end"><dc:Bounds x="810" y="180" width="36" height="36"/></bpmndi:BPMNShape>
+  <bpmndi:BPMNEdge id="to_rag_di" bpmnElement="to_rag"><di:waypoint x="106" y="198"/><di:waypoint x="160" y="198"/></bpmndi:BPMNEdge>
+  <bpmndi:BPMNEdge id="to_gate_di" bpmnElement="to_gate"><di:waypoint x="340" y="198"/><di:waypoint x="400" y="198"/></bpmndi:BPMNEdge>
+  <bpmndi:BPMNEdge id="to_l1_di" bpmnElement="to_l1"><di:waypoint x="425" y="173"/><di:waypoint x="425" y="80"/><di:waypoint x="520" y="80"/></bpmndi:BPMNEdge>
+  <bpmndi:BPMNEdge id="to_l2_di" bpmnElement="to_l2"><di:waypoint x="450" y="198"/><di:waypoint x="520" y="198"/></bpmndi:BPMNEdge>
+  <bpmndi:BPMNEdge id="to_review_di" bpmnElement="to_review"><di:waypoint x="425" y="223"/><di:waypoint x="425" y="316"/><di:waypoint x="520" y="316"/></bpmndi:BPMNEdge>
+  <bpmndi:BPMNEdge id="l1_end_di" bpmnElement="l1_end"><di:waypoint x="710" y="80"/><di:waypoint x="828" y="80"/><di:waypoint x="828" y="180"/></bpmndi:BPMNEdge>
+  <bpmndi:BPMNEdge id="l2_end_di" bpmnElement="l2_end"><di:waypoint x="710" y="198"/><di:waypoint x="810" y="198"/></bpmndi:BPMNEdge>
+  <bpmndi:BPMNEdge id="review_end_di" bpmnElement="review_end"><di:waypoint x="710" y="316"/><di:waypoint x="828" y="316"/><di:waypoint x="828" y="216"/></bpmndi:BPMNEdge>
+ </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+</definitions>

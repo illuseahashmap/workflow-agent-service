@@ -1,3 +1,22 @@
 # Evaluation provenance hashes refer to exact artifact bytes.
 docs/quality/artifacts/rag400-live-20261128/** -text
+docs/quality/artifacts/rag400-run-001/** -text
+docs/quality/artifacts/rag400-v2-keyword-001/** -text
+docs/quality/artifacts/rag400-v2-matrix-preflight-001/** -text
+docs/quality/artifacts/rag400-v3-cached-threeway-001/** -text
 scripts/rag400/live-answers.py text eol=lf
+
+# Dataset provenance hashes must survive Windows/Linux fresh clones.
+docs/fixtures/knowledge/rag400-v1/** text eol=lf
+docs/fixtures/knowledge/rag400-v2/** text eol=lf
+docs/fixtures/knowledge/rag400-v3/** text eol=lf
+scripts/rag400/business-questions-v3.txt text eol=lf
+
+# Preserve exact bytes for memory evaluation evidence.
+docs/quality/artifacts/memory-neighbors-calibration-20261203/** -text whitespace=cr-at-eol
+docs/quality/artifacts/memory-v2-tests-20261203.json -text whitespace=cr-at-eol
+docs/quality/artifacts/memory-review-20261203/** -text whitespace=cr-at-eol
+docs/quality/artifacts/adjacent-review-20261204/** -text whitespace=cr-at-eol
+
+# Frozen adjacent evaluation identity hashes use exact bytes on all platforms.
+scripts/adjacent-evaluation/fixtures/** -text whitespace=cr-at-eol

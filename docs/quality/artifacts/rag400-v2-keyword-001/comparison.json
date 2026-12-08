@@ -1,0 +1,301 @@
+{
+  "fixtureOnly": false,
+  "splits": {
+    "dev": {
+      "keyword": {
+        "retrieval": {
+          "cases": 200,
+          "statusCounts": {
+            "OBSERVED": 200
+          },
+          "completeRequiredGroupsAtK": {
+            "3": 125,
+            "5": 139,
+            "10": 152
+          },
+          "denominatorIncludesMissingAndErrors": 200,
+          "answerQuality": "NOT_SCORED",
+          "authorizationAcceptance": "REQUIRES_TRUSTED_BACKEND_TRACE",
+          "metric": "all nonblank section body lines covered within original chunk TopK",
+          "anyBodyOverlapAtK_upperBoundNotCompleteEvidence": {
+            "3": 138,
+            "5": 145,
+            "10": 156
+          },
+          "unauthorizedScopeHits": [],
+          "retrievalStatuses": {
+            "SUCCESS": 200
+          },
+          "latencyMs": {
+            "p50": 163.9487,
+            "p95": 192.4917
+          },
+          "latencyProtocol": "sequential exact SQL; query vectors prewarmed in matrix runs; provider preparation separately recorded; no SLA claim",
+          "facets": {
+            "difficulty": {
+              "EASY": {
+                "count": 60,
+                "completeAt10": 55
+              },
+              "MEDIUM": {
+                "count": 80,
+                "completeAt10": 49
+              },
+              "HARD": {
+                "count": 60,
+                "completeAt10": 48
+              }
+            },
+            "scenario": {
+              "ANSWERABLE": {
+                "count": 140,
+                "completeAt10": 111
+              },
+              "INSUFFICIENT": {
+                "count": 30,
+                "completeAt10": 21
+              },
+              "OUT_OF_SCOPE": {
+                "count": 10,
+                "completeAt10": 1
+              },
+              "FORBIDDEN": {
+                "count": 10,
+                "completeAt10": 10
+              },
+              "CONFLICT": {
+                "count": 10,
+                "completeAt10": 9
+              }
+            }
+          },
+          "split": "dev",
+          "formerHoldoutRead": false,
+          "answerGeneration": "NOT_RUN",
+          "mode": "keyword",
+          "fixtureOnly": false,
+          "expansionOutcomes": {
+            "DISABLED": 200
+          },
+          "profile": "production final evidence list; native Markdown; K=10; see project-run.json for embedding/index identity",
+          "permissionBoundary": "actual SQL scope filtering, fixed fixture grants; HTTP/principal authorization not exercised"
+        },
+        "model": {
+          "split": "dev",
+          "total": 200,
+          "automaticPass": 153,
+          "semanticJudgePass": 154,
+          "semanticPassActionMismatch": 0,
+          "goldReviewRequired": 6,
+          "answerStatuses": {
+            "SUCCESS": 199,
+            "BUDGET_EXHAUSTED": 1
+          },
+          "judgeStatuses": {
+            "SUCCESS": 191,
+            "BUDGET_EXHAUSTED": 8,
+            "NOT_RUN": 1
+          },
+          "usage": {
+            "prompt_tokens": 646271,
+            "completion_tokens": 321999,
+            "total_tokens": 968270
+          },
+          "facets": {
+            "difficulty": {
+              "EASY": {
+                "total": 60,
+                "automaticPass": 54
+              },
+              "MEDIUM": {
+                "total": 80,
+                "automaticPass": 55
+              },
+              "HARD": {
+                "total": 60,
+                "automaticPass": 44
+              }
+            },
+            "scenarioType": {
+              "ANSWERABLE": {
+                "total": 140,
+                "automaticPass": 105
+              },
+              "INSUFFICIENT": {
+                "total": 30,
+                "automaticPass": 20
+              },
+              "OUT_OF_SCOPE": {
+                "total": 10,
+                "automaticPass": 9
+              },
+              "FORBIDDEN": {
+                "total": 10,
+                "automaticPass": 10
+              },
+              "CONFLICT": {
+                "total": 10,
+                "automaticPass": 9
+              }
+            }
+          },
+          "limitations": [
+            "Automatic judge, no independent human adjudication; see manifest for model identities.",
+            "Draft synthetic versioned dataset, not blind holdout or production accuracy.",
+            "Fresh real SQL retrieval plus direct model answers; not platform Agent/LangGraph/MCP/Flowable E2E.",
+            "SQL scope filter tested; no HTTP principal/tenant authorization acceptance.",
+            "No vector, query expansion or model-selected tools. No retries; failed cases remain in denominator."
+          ]
+        }
+      }
+    },
+    "calibration": {
+      "keyword": {
+        "retrieval": {
+          "cases": 80,
+          "statusCounts": {
+            "OBSERVED": 80
+          },
+          "completeRequiredGroupsAtK": {
+            "3": 49,
+            "5": 54,
+            "10": 58
+          },
+          "denominatorIncludesMissingAndErrors": 80,
+          "answerQuality": "NOT_SCORED",
+          "authorizationAcceptance": "REQUIRES_TRUSTED_BACKEND_TRACE",
+          "metric": "all nonblank section body lines covered within original chunk TopK",
+          "anyBodyOverlapAtK_upperBoundNotCompleteEvidence": {
+            "3": 53,
+            "5": 54,
+            "10": 58
+          },
+          "unauthorizedScopeHits": [],
+          "retrievalStatuses": {
+            "SUCCESS": 79,
+            "EMPTY": 1
+          },
+          "latencyMs": {
+            "p50": 157.4783,
+            "p95": 200.9267
+          },
+          "latencyProtocol": "sequential exact SQL; query vectors prewarmed in matrix runs; provider preparation separately recorded; no SLA claim",
+          "facets": {
+            "difficulty": {
+              "EASY": {
+                "count": 24,
+                "completeAt10": 23
+              },
+              "MEDIUM": {
+                "count": 32,
+                "completeAt10": 15
+              },
+              "HARD": {
+                "count": 24,
+                "completeAt10": 20
+              }
+            },
+            "scenario": {
+              "ANSWERABLE": {
+                "count": 56,
+                "completeAt10": 46
+              },
+              "FORBIDDEN": {
+                "count": 4,
+                "completeAt10": 2
+              },
+              "CONFLICT": {
+                "count": 4,
+                "completeAt10": 4
+              },
+              "OUT_OF_SCOPE": {
+                "count": 4,
+                "completeAt10": 0
+              },
+              "INSUFFICIENT": {
+                "count": 12,
+                "completeAt10": 6
+              }
+            }
+          },
+          "split": "calibration",
+          "formerHoldoutRead": false,
+          "answerGeneration": "NOT_RUN",
+          "mode": "keyword",
+          "fixtureOnly": false,
+          "expansionOutcomes": {
+            "DISABLED": 80
+          },
+          "profile": "production final evidence list; native Markdown; K=10; see project-run.json for embedding/index identity",
+          "permissionBoundary": "actual SQL scope filtering, fixed fixture grants; HTTP/principal authorization not exercised"
+        },
+        "model": {
+          "split": "calibration",
+          "total": 80,
+          "automaticPass": 64,
+          "semanticJudgePass": 65,
+          "semanticPassActionMismatch": 0,
+          "goldReviewRequired": 1,
+          "answerStatuses": {
+            "SUCCESS": 80
+          },
+          "judgeStatuses": {
+            "SUCCESS": 78,
+            "BUDGET_EXHAUSTED": 2
+          },
+          "usage": {
+            "prompt_tokens": 255308,
+            "completion_tokens": 107877,
+            "total_tokens": 363185
+          },
+          "facets": {
+            "difficulty": {
+              "EASY": {
+                "total": 24,
+                "automaticPass": 23
+              },
+              "MEDIUM": {
+                "total": 32,
+                "automaticPass": 24
+              },
+              "HARD": {
+                "total": 24,
+                "automaticPass": 17
+              }
+            },
+            "scenarioType": {
+              "ANSWERABLE": {
+                "total": 56,
+                "automaticPass": 46
+              },
+              "FORBIDDEN": {
+                "total": 4,
+                "automaticPass": 4
+              },
+              "CONFLICT": {
+                "total": 4,
+                "automaticPass": 4
+              },
+              "OUT_OF_SCOPE": {
+                "total": 4,
+                "automaticPass": 4
+              },
+              "INSUFFICIENT": {
+                "total": 12,
+                "automaticPass": 6
+              }
+            }
+          },
+          "limitations": [
+            "Automatic judge, no independent human adjudication; see manifest for model identities.",
+            "Draft synthetic versioned dataset, not blind holdout or production accuracy.",
+            "Fresh real SQL retrieval plus direct model answers; not platform Agent/LangGraph/MCP/Flowable E2E.",
+            "SQL scope filter tested; no HTTP principal/tenant authorization acceptance.",
+            "No vector, query expansion or model-selected tools. No retries; failed cases remain in denominator."
+          ]
+        }
+      }
+    }
+  },
+  "limits": "Paired same queries/corpus/final K=10; query vectors warmed once. No production accuracy or latency claim."
+}

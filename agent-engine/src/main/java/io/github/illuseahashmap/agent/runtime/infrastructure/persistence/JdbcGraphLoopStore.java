@@ -45,7 +45,7 @@ final class JdbcGraphLoopStore {
         var old =
                 jdbc.query(
                         "SELECT request_digest,pattern FROM agent_graph_loop_verdict WHERE"
-                            + " tenant_code=:tenant AND run_id=:run AND operation_id=:op",
+                                + " tenant_code=:tenant AND run_id=:run AND operation_id=:op",
                         key,
                         (rs, n) -> Map.entry(rs.getString(1), rs.getString(2)));
         if (!old.isEmpty()) {
@@ -55,7 +55,7 @@ final class JdbcGraphLoopStore {
         var policy =
                 jdbc.queryForObject(
                         "SELECT policy_json FROM agent_graph_loop_policy WHERE tenant_code=:tenant"
-                            + " AND run_id=:run AND policy_version=1",
+                                + " AND run_id=:run AND policy_version=1",
                         key,
                         (rs, n) -> read(rs.getString(1), GraphLoopPolicy.class));
         var models =
@@ -112,8 +112,7 @@ final class JdbcGraphLoopStore {
                             .allMatch(
                                     t ->
                                             io.github.illuseahashmap.agent.runtime.application.graph
-                                                    .GraphMemory.READ_TOOL
-                                                    .equals(t.toolCode()))) {
+                                                    .GraphMemory.localTool(t.toolCode()))) {
                 continue;
             } // Answers/summaries do not reset observable tool history.
             var actions = new ArrayList<String>();
@@ -124,7 +123,7 @@ final class JdbcGraphLoopStore {
                         facts.fact(
                                 run,
                                 tool); // Trusted successful audit output, bound args and immutable
-                                       // receipt.
+                // receipt.
                 String priorAction =
                         detector.action(binding, tool.toolCode(), fact.argumentsJson(), policy);
                 actions.add(priorAction);

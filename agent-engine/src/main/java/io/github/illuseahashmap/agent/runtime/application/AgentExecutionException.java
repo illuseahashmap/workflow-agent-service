@@ -6,6 +6,17 @@ import io.github.illuseahashmap.agent.runtime.domain.AgentFailure;
 public final class AgentExecutionException extends RuntimeException {
 
     private final AgentFailure failure;
+    private io.github.illuseahashmap.agent.provider.application.port.ModelProviderResponse rejectedResponse;
+
+    public AgentExecutionException withResponse(
+            io.github.illuseahashmap.agent.provider.application.port.ModelProviderResponse response) {
+        this.rejectedResponse = response;
+        return this;
+    }
+
+    public io.github.illuseahashmap.agent.provider.application.port.ModelProviderResponse rejectedResponse() {
+        return rejectedResponse;
+    }
 
     public AgentExecutionException(AgentFailure failure) {
         super(failure.safeMessage());

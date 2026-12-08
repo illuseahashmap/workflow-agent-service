@@ -1,0 +1,42 @@
+{
+  "date": "2026-11-29",
+  "sourceCommit": "ce48a647ae7ff396fccf3782f344a3fe08011053",
+  "dataset": "rag400-v3",
+  "scope": "Dataset, evaluation tooling, production keyword retrieval wiring; not full backend regression",
+  "pythonTests": 36,
+  "nodeTests": 10,
+  "structuralAndReferenceCases": 400,
+  "keywordRetrievalCases": 400,
+  "splits": [
+    {
+      "split": "dev",
+      "cases": 200,
+      "queryHashMatches": 200,
+      "rawSha256": "324ef09adc6d060e9b035f34e75a3253dfc825b40c9d82bebf74d93e8a860b78"
+    },
+    {
+      "split": "calibration",
+      "cases": 80,
+      "queryHashMatches": 80,
+      "rawSha256": "e2155bd04c0a32e0b7ba2bf9d1982509a3be802e86728a1f3951172c9690b2a5"
+    },
+    {
+      "split": "holdout-candidate",
+      "cases": 120,
+      "queryHashMatches": 120,
+      "rawSha256": "a1d9de68fd98056da44aeea4d957bfa38ff4b54299a9646911cbee2709de64b6"
+    }
+  ],
+  "runnerExitCode": 0,
+  "verifiedOutputHashes": 20,
+  "paidModelCalls": 0,
+  "temporarySourcesAndClassesRemoved": true,
+  "ownedContainerRemoved": true,
+  "originalV1V2AndRemoteArtifactsUnchanged": true,
+  "limits": [
+    "Author review, not independent human gold adjudication.",
+    "New questions are authored business scenarios, not production user logs.",
+    "Published former holdout was exercised only without models; no stopped paid run resumed.",
+    "Fixture-marked wiring output is not a live model answer quality result."
+  ]
+}

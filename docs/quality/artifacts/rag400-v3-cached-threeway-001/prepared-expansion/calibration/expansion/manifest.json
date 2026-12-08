@@ -1,0 +1,8 @@
+{
+  "queriesSha256": "4bd0d95e35f1b9a2a6c016f426d83ff5215fb0fd9740f0c5695693e4ad425ab3",
+  "prompt": "只从用户问题提取一个简短的检索主题短语，可用自然同义表达。不得回答问题、添加事实或推断规则。不含数字、日期、金额、否定、条件、比较、必须/可以等判定词；原问题会完整保留在主检索通道。只输出 JSON 对象 {\"auxiliaryQuery\":\"主题短语\"}。",
+  "model": "deepseek/deepseek-v4-flash",
+  "baseUrl": "https://sigen-api.sigenergy.com/v1",
+  "fixtureOnly": false,
+  "maxTokens": 4096
+}

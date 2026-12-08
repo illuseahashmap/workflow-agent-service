@@ -183,6 +183,19 @@ class AgentCompletionRecoveryServiceTest {
                         org.mockito.ArgumentMatchers.anyString());
     }
 
+    @Test
+    void queuedCancellationWithoutAttemptStillHandsOffToHuman() {
+        var run = new AgentCompletionRunPort.CompletedAgentRun(10, "tenant-a", "process-a", "execution-a",
+                "agent-task", "activation-a", null, "CANCELLED", "FAILED", "OPERATOR_CANCELLED", null, "{}", "MANUAL_REVIEW");
+        when(runPort.lockCompletedRun("tenant-a", 10)).thenReturn(Optional.of(run));
+        when(executionPort.lockWaitingExecution("process-a", "execution-a", "agent-task"))
+                .thenReturn(Optional.of(new AgentWorkflowExecutionPort.WaitingExecution("execution-a", "agent-task", "activation-a")));
+        service.recover(new AgentCompletionCommand("tenant-a", 10, 0, "activation-a", "trace"));
+        verify(executionPort).trigger("execution-a", Map.of("agentRunId", 10L, "agentRunStatus", "CANCELLED",
+                "agentResultStatus", "FAILED", "agentRunErrorCode", "OPERATOR_CANCELLED", "agentReviewRequired", true));
+        verify(runPort).markWorkflowHandled("tenant-a", 10);
+    }
+
     private AgentCompletionRunPort.CompletedAgentRun run(Long attemptId) {
         return new AgentCompletionRunPort.CompletedAgentRun(
                 10,

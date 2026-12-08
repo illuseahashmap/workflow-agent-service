@@ -1,0 +1,47 @@
+{
+  "frozen": {
+    "sourceCommit": "e9cd01017dc5427b75debf3e584a069e3ff027b7",
+    "dataset": "rag400-v3",
+    "splits": [
+      "dev",
+      "calibration"
+    ],
+    "modes": [
+      "keyword",
+      "vector",
+      "hybrid"
+    ],
+    "fixtureOnly": false,
+    "exportEmbeddingTexts": false,
+    "seedEmbeddingCacheSha256": "d4fe6966ad9856ff66c6ff25506ac767939dd20498f466e64f1a4f53dfa9cd2a",
+    "preparedExpansionFiles": {},
+    "databaseMode": {
+      "mode": "NATIVE",
+      "jdbcUrl": "jdbc:postgresql://127.0.0.1:15433/postgres",
+      "username": "postgres"
+    },
+    "embeddingConfig": null,
+    "expansionConfig": null,
+    "datasetFiles": {
+      "calibration.cases.jsonl": "5a28b9861cc76200f0989721df5ab74130400dba8e9f57a54e0f0d9d0bd7f878",
+      "calibration.queries.jsonl": "4bd0d95e35f1b9a2a6c016f426d83ff5215fb0fd9740f0c5695693e4ad425ab3",
+      "dev.cases.jsonl": "2e5c4ae0a29f6ddaf1e791e874989041bff6b7ec942aa650b0acf4c42ba38942",
+      "dev.queries.jsonl": "a814db71dd5ac823137624c358febccbebfc27084ffa4846f71e4686f02a03c6",
+      "gold-review.json": "007ff8e29d63b12b5c0bd72ec0f200aeeb7c26437c60c324913573c5e1884236",
+      "holdout\\holdout-candidate.cases.jsonl": "a730916d3838d90fe4f425703a54d6076ec2ca5cd10d957bb8fe5c2ea6e53fb4",
+      "holdout\\holdout-candidate.queries.jsonl": "e81f59ae8a5bb2e30ece3dcae29869b5b677273640e7863fd5036c6530497a5d",
+      "knowledge-snapshot.json": "68aeb3e6f0edfdecccdd721d1dcd8ef2afad6f9fa1c1234cd152513eeccecabe"
+    },
+    "mode": "production keyword/vector/RRF/query-expansion matrix; NOT Agent E2E",
+    "retrievalImage": "pgvector/pgvector:pg18-trixie"
+  },
+  "retrieval": {
+    "dev/keyword": "2ef2899c799b75166644949e2993c040db0f98abe010c5c78e73af315616f7ab",
+    "dev/vector": "b21e41c2b0f1a056b46680dd34b94f182bf359cc213b161a5195a755a1b5caf9",
+    "dev/hybrid": "46cc44c0fc45c5d93f5c03f3bffbdc93cc85cbfd9e54df1be25cc1a2bfb6ca0d",
+    "calibration/keyword": "93dad12f64e24c3d5f5fd7ccf50aa070ab26ab7b49ab294d0975e08425dd7402",
+    "calibration/vector": "21a2aadf4e7109037f63d5340452c3ef6e6bdc44d93ffdd20f21ba6763e7a88d",
+    "calibration/hybrid": "2f3d0c561657e7dd8d16cc32f30ec3d2be8290ad1e4ae368aeeca285b5e95c2e"
+  },
+  "auxiliary": {}
+}

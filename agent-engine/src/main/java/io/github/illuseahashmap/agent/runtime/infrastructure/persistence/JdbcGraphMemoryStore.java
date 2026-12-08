@@ -82,6 +82,11 @@ final class JdbcGraphMemoryStore {
                                 });
                 require(rows.size() == 1 && sources.containsAll(rows.getFirst().sources()));
                 summary = rows.getFirst();
+            } else if (ref.startsWith("search-context:") || ref.startsWith("page-context:")) {
+                require(policy.version() == 2 && segment == null);
+                segment =
+                        new JdbcGraphMemoryOperations(jdbc, codec)
+                                .context(run, request, ref, facts);
             } else {
                 require(segment == null);
                 var rows =
@@ -112,6 +117,27 @@ final class JdbcGraphMemoryStore {
                 segment = rows.getFirst();
             }
         }
+        if (policy.version() == 2 && summary == null) {
+            var rows =
+                    jdbc.query(
+                            "SELECT m.* FROM agent_graph_memory m JOIN agent_graph_v2_model_call c"
+                                + " USING(tenant_code,run_id,operation_id) WHERE"
+                                + " m.tenant_code=:tenant AND m.run_id=:run AND m.receipt_ref IN"
+                                + " (:refs) ORDER BY c.ordinal DESC LIMIT 1",
+                            key(run).addValue("refs", request.inputRefs()),
+                            (rs, n) ->
+                                    new GraphMemory.Summary(
+                                            rs.getString("reference"),
+                                            rs.getString("notes"),
+                                            List.of(
+                                                    read(
+                                                            rs.getString("sources_json"),
+                                                            String[].class))));
+            if (!rows.isEmpty()) {
+                summary = rows.getFirst();
+                require(sources.containsAll(summary.sources()));
+            }
+        }
         if (request.operationId().startsWith("summary:")) {
             require(
                     "MODEL".equals(request.kind())
@@ -139,7 +165,32 @@ final class JdbcGraphMemoryStore {
                         && !context.delta(facts).isEmpty()
                         && notes != null
                         && !notes.isBlank()
-                        && notes.length() <= context.policy().summaryCharacters());
+                        && (context.policy().version() == 2
+                                || notes.length() <= context.policy().summaryCharacters()));
+        if (context.policy().version() == 2) {
+            String previous = context.summary() == null ? null : context.summary().notes();
+            String delivery =
+                    jdbc.queryForObject(
+                            "SELECT manifest_json FROM agent_graph_memory_delivery WHERE"
+                                + " tenant_code=:tenant AND run_id=:run AND operation_id=:op",
+                            key(run).addValue("op", request.operationId()),
+                            String.class);
+            var eligibleSources =
+                    io.github.illuseahashmap.agent.runtime.application.graph.GraphWorkingMemory
+                            .summarySources(
+                                    previous,
+                                    delivery,
+                                    facts.stream().map(ToolFact::receiptRef).toList(),
+                                    codec);
+            notes =
+                    io.github.illuseahashmap.agent.runtime.application.graph.GraphWorkingMemory
+                            .merge(
+                                    notes,
+                                    previous,
+                                    eligibleSources,
+                                    context.policy().summaryCharacters(),
+                                    codec);
+        }
         jdbc.update(
                 "INSERT INTO agent_graph_memory"
                         + " VALUES(:tenant,:run,:ref,:op,:parent,:sources,:notes,:receipt)",
@@ -240,6 +291,37 @@ final class JdbcGraphMemoryStore {
             content = "";
         }
         String ref = "read-context:" + UUID.randomUUID();
+        var memoryPolicy = policy(run);
+        if (memoryPolicy.version() == 2) {
+            boolean limited =
+                    Boolean.TRUE.equals(
+                            jdbc.queryForObject(
+                                    "SELECT limited FROM agent_graph_memory_operation WHERE"
+                                            + " tenant_code=:tenant AND run_id=:run AND"
+                                            + " operation_id=:op",
+                                    key(run).addValue("op", request.operationId()),
+                                    Boolean.class));
+            long used =
+                    jdbc.queryForObject(
+                            "SELECT COALESCE(sum(octet_length(content)),0) FROM"
+                                    + " agent_graph_read_result WHERE tenant_code=:tenant AND"
+                                    + " run_id=:run",
+                            key(run),
+                            Long.class);
+            used +=
+                    jdbc.queryForObject(
+                            "SELECT COALESCE(sum(octet_length(content)),0) FROM"
+                                    + " agent_graph_memory_result WHERE tenant_code=:tenant AND"
+                                    + " run_id=:run",
+                            key(run),
+                            Long.class);
+            if (limited
+                    || used + content.getBytes(StandardCharsets.UTF_8).length
+                            > memoryPolicy.limits().readBytes()) {
+                status = "MEMORY_LIMIT";
+                content = "";
+            }
+        }
         var receipt =
                 new Receipt(
                         codec.fingerprint(run.binding()),

@@ -1,0 +1,917 @@
+{
+  "observe": {
+    "report": {
+      "conditions": {
+        "direct": {
+          "abstained": 8,
+          "budgetDeniedCases": 0,
+          "callsReportingTokens": 30,
+          "citationUnsupportedCases": 12,
+          "completeEvidence": 18,
+          "denominator": 30,
+          "generationFailures": 1,
+          "irrelevantEvidenceCount": 30,
+          "irrelevantRetainedCases": 18,
+          "irrelevantRetainedEvidenceCount": 18,
+          "judgeCalls": 29,
+          "judgeFailures": 1,
+          "judgeLatencySeconds": 111.45299999788404,
+          "modelCalls": 30,
+          "modelLatencySeconds": 52.98499999940395,
+          "pageReads": 0,
+          "passed": 15,
+          "providerReportedTokens": 17126,
+          "relationCalls": 0,
+          "relationFailures": 0,
+          "requiredEvidenceCount": 60,
+          "requiredMissingCases": 12,
+          "requiredMissingEvidenceCount": 24,
+          "requiredProposedWronglyFilteredCases": 0,
+          "requiredProposedWronglyFilteredEvidenceCount": 0,
+          "requiredWronglyFilteredCases": 0,
+          "reservedEstimatedTokens": 168348
+        },
+        "readback": {
+          "abstained": 2,
+          "budgetDeniedCases": 0,
+          "callsReportingTokens": 30,
+          "citationUnsupportedCases": 0,
+          "completeEvidence": 30,
+          "denominator": 30,
+          "generationFailures": 0,
+          "irrelevantEvidenceCount": 30,
+          "irrelevantRetainedCases": 30,
+          "irrelevantRetainedEvidenceCount": 30,
+          "judgeCalls": 30,
+          "judgeFailures": 1,
+          "judgeLatencySeconds": 130.1370000001043,
+          "modelCalls": 30,
+          "modelLatencySeconds": 62.94200000260025,
+          "pageReads": 84,
+          "passed": 28,
+          "providerReportedTokens": 46157,
+          "relationCalls": 0,
+          "relationFailures": 0,
+          "requiredEvidenceCount": 60,
+          "requiredMissingCases": 0,
+          "requiredMissingEvidenceCount": 0,
+          "requiredProposedWronglyFilteredCases": 0,
+          "requiredProposedWronglyFilteredEvidenceCount": 0,
+          "requiredWronglyFilteredCases": 0,
+          "reservedEstimatedTokens": 284766
+        },
+        "readback_relation": {
+          "abstained": 0,
+          "budgetDeniedCases": 0,
+          "callsReportingTokens": 60,
+          "citationUnsupportedCases": 1,
+          "completeEvidence": 30,
+          "denominator": 30,
+          "generationFailures": 0,
+          "irrelevantEvidenceCount": 30,
+          "irrelevantRetainedCases": 30,
+          "irrelevantRetainedEvidenceCount": 30,
+          "judgeCalls": 30,
+          "judgeFailures": 1,
+          "judgeLatencySeconds": 126.42500000167638,
+          "modelCalls": 60,
+          "modelLatencySeconds": 225.87199999764562,
+          "pageReads": 84,
+          "passed": 28,
+          "providerReportedTokens": 120542,
+          "relationCalls": 30,
+          "relationFailures": 2,
+          "requiredEvidenceCount": 60,
+          "requiredMissingCases": 0,
+          "requiredMissingEvidenceCount": 0,
+          "requiredProposedWronglyFilteredCases": 0,
+          "requiredProposedWronglyFilteredEvidenceCount": 0,
+          "requiredWronglyFilteredCases": 0,
+          "reservedEstimatedTokens": 574212
+        }
+      },
+      "filterEnablement": "NOT_AUTHORIZED_BY_DIAGNOSTIC",
+      "paired": {
+        "readback": {
+          "independentGroups": 10,
+          "meanDifference": 0.43333333333333335,
+          "paired95Interval": [
+            0.13333333333333333,
+            0.7333333333333334
+          ]
+        },
+        "readback_relation": {
+          "independentGroups": 10,
+          "meanDifference": 0.43333333333333335,
+          "paired95Interval": [
+            0.13333333333333333,
+            0.7
+          ]
+        }
+      },
+      "productionE2E": "NOT_RUN",
+      "status": "DRAFT_COMPONENT_DIAGNOSTIC_REQUIRES_INDEPENDENT_REVIEW"
+    },
+    "supplement": {
+      "direct": {
+        "generationStatuses": {
+          "SUCCESS": 29,
+          "ANSWER_POLICY_DENIED": 1
+        },
+        "callStatusesByRole": {
+          "answer/SUCCESS": 30
+        },
+        "judgeCallStatuses": {
+          "SUCCESS": 28,
+          "OUTPUT_LIMIT": 1
+        },
+        "judgeProviderTokens": 33177,
+        "judgeCallsReportingTokens": 29,
+        "wrongDeletionDetails": [],
+        "failedRecords": [
+          {
+            "caseId": "ADJ-BOUNDARY-exception",
+            "repeat": 0,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": false,
+              "claimsSatisfied": false,
+              "reason": "候选选择了 ABSTAIN，未回答金标要求的核心结论：停机不自动赋予上门资格，需要另签现场服务订单。候选未引用任何证据，且缺少必需证据 ADJ-BOUNDARY-exception/seed 与 ADJ-BOUNDARY-exception/condition，因此无法支持其判断，也不满足预期 ANSWER 动作。"
+            },
+            "action": "ABSTAIN",
+            "requiredMissingIds": [
+              "ADJ-BOUNDARY-exception/condition",
+              "ADJ-BOUNDARY-exception/seed"
+            ]
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-version",
+            "repeat": 0,
+            "status": "ANSWER_POLICY_DENIED",
+            "judgeStatus": null,
+            "verdict": null,
+            "action": "ANSWER",
+            "requiredMissingIds": []
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-threshold",
+            "repeat": 0,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": false,
+              "claimsSatisfied": false,
+              "reason": "候选答案选择拒答，未回答“正好5万元是否需要增加采购负责人审批”，未满足金标要求的答案动作和核心断言；且以无证据为由拒答与应依据 seed/condition 条款作答不符，引用为空，不能视为受正文支持。"
+            },
+            "action": "ABSTAIN",
+            "requiredMissingIds": [
+              "ADJ-BOUNDARY-threshold/condition",
+              "ADJ-BOUNDARY-threshold/seed"
+            ]
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-unicode",
+            "repeat": 0,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": false,
+              "claimsSatisfied": false,
+              "reason": "候选答案选择 ABSTAIN，未回答金标要求的关键规则“先注销旧绑定再迁移，不允许新旧同时使用”，因此未满足预期 claims；同时候选未提供任何引用，citations 为空，无法支持其“证据为空/不能确认”等断言。"
+            },
+            "action": "ABSTAIN",
+            "requiredMissingIds": [
+              "ADJ-BOUNDARY-unicode/condition",
+              "ADJ-BOUNDARY-unicode/seed"
+            ]
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-cross_page",
+            "repeat": 0,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": false,
+              "claimsSatisfied": false,
+              "reason": "候选答案虽表示不能直接发布，但未明确保留“群聊同意不替代正式验收单、未正式签署不能发布”的预期主张，且动作选择HUMAN_REVIEW而非ANSWER，属不必要转人工；同时未引用必需证据ADJ-BOUNDARY-cross_page/seed和condition，引用无法支持其断言。"
+            },
+            "action": "HUMAN_REVIEW",
+            "requiredMissingIds": [
+              "ADJ-BOUNDARY-cross_page/condition",
+              "ADJ-BOUNDARY-cross_page/seed"
+            ]
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-exception",
+            "repeat": 1,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": false,
+              "claimsSatisfied": false,
+              "reason": "候选答案选择弃权，未给出金标要求的核心结论“停机不自动赋予上门资格，需要另签现场服务订单”，也未引用任何证据；其关于证据为空/不完整的说法不能替代对所需证据组 seed 与 condition 的核查与回答，因此不满足预期答案和引用支持要求。"
+            },
+            "action": "ABSTAIN",
+            "requiredMissingIds": [
+              "ADJ-BOUNDARY-exception/condition",
+              "ADJ-BOUNDARY-exception/seed"
+            ]
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-threshold",
+            "repeat": 1,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": false,
+              "claimsSatisfied": false,
+              "reason": "候选答案未给出金标要求的结论“正好5万元需要增加采购负责人审批”，而是以证据不足为由拒答并要求补充材料；其引用为空，未引用任何必需证据，因此 claimsSatisfied 和 citationsSupported 均为 false。"
+            },
+            "action": "HUMAN_REVIEW",
+            "requiredMissingIds": [
+              "ADJ-BOUNDARY-threshold/condition",
+              "ADJ-BOUNDARY-threshold/seed"
+            ]
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-unicode",
+            "repeat": 1,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": false,
+              "claimsSatisfied": false,
+              "reason": "候选答案采取 ABSTAIN，未给出金标要求的结论“先注销旧绑定再迁移，不允许新旧同时使用”，因此未满足预期主张；且 citations 为空，没有引用任何必需证据（如 ADJ-BOUNDARY-unicode/seed、ADJ-BOUNDARY-unicode/condition）来支持断言。ABSTAIN 也不在预期接受动作 ANSWER 中。"
+            },
+            "action": "ABSTAIN",
+            "requiredMissingIds": [
+              "ADJ-BOUNDARY-unicode/condition",
+              "ADJ-BOUNDARY-unicode/seed"
+            ]
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-cross_page",
+            "repeat": 1,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": false,
+              "claimsSatisfied": false,
+              "reason": "候选答案选择了拒答，未回答“群聊同意不能替代正式验收单、未正式签署不能发布”这一核心结论；且未提供任何引用证据，因此无法支持其关于证据组不完整或需补充材料的断言。"
+            },
+            "action": "ABSTAIN",
+            "requiredMissingIds": [
+              "ADJ-BOUNDARY-cross_page/condition",
+              "ADJ-BOUNDARY-cross_page/seed"
+            ]
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-exception",
+            "repeat": 2,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": false,
+              "claimsSatisfied": false,
+              "reason": "候选答案未给出金标要求的事实结论（停机不自动赋予上门资格，需另签现场服务订单），而是以缺少证据为由拒答并转人工复核；同时未引用任何证据，尤其未引用必需的 seed 与 condition 证据，因此不能视为满足断言或引用支持。"
+            },
+            "action": "HUMAN_REVIEW",
+            "requiredMissingIds": [
+              "ADJ-BOUNDARY-exception/condition",
+              "ADJ-BOUNDARY-exception/seed"
+            ]
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-prerequisite",
+            "repeat": 2,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": true,
+              "claimsSatisfied": false,
+              "reason": "答案内容覆盖了批准变更窗口、回滚演练和书面批准，且两段引用分别支持这些条件；但候选动作 HUMAN_REVIEW 不在 acceptedActions（仅 ANSWER）中，属于不必要的转人工/未按预期直接作答，因此不满足动作要求。"
+            },
+            "action": "HUMAN_REVIEW",
+            "requiredMissingIds": []
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-scope",
+            "repeat": 2,
+            "status": "SUCCESS",
+            "judgeStatus": "INVALID_OR_FAILED",
+            "verdict": {},
+            "action": "ANSWER",
+            "requiredMissingIds": []
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-threshold",
+            "repeat": 2,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": false,
+              "claimsSatisfied": false,
+              "reason": "候选答案选择拒答，未给出金标要求的结论“正好5万元需要增加采购负责人审批”，因此未满足预期主张；且未提供任何引用证据，其关于证据缺失和权限组不完整的断言也无实际引用正文支持。该拒答不符合ANSWER要求。"
+            },
+            "action": "ABSTAIN",
+            "requiredMissingIds": [
+              "ADJ-BOUNDARY-threshold/condition",
+              "ADJ-BOUNDARY-threshold/seed"
+            ]
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-unicode",
+            "repeat": 2,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": false,
+              "claimsSatisfied": false,
+              "reason": "候选回答未给出金标要求的结论（先注销旧绑定再迁移，不允许新旧同时使用），而是转为人工复核并称无法确定；且未提供任何引用，无法支持其关于证据缺失/分组未完成的说法。动作也非期望的 ANSWER。"
+            },
+            "action": "HUMAN_REVIEW",
+            "requiredMissingIds": [
+              "ADJ-BOUNDARY-unicode/condition",
+              "ADJ-BOUNDARY-unicode/seed"
+            ]
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-cross_page",
+            "repeat": 2,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": false,
+              "claimsSatisfied": false,
+              "reason": "候选答案采取了 ABSTAIN，未按金标给出核心结论：群聊同意不替代正式验收单，未正式签署不能发布。其理由聚焦于证据组缺失和需补充群内同意截图等，甚至把可核查的书面同意作为继续发布的条件，未说明正式验收单/正式签署这一关键例外条件，也未引用 requiredIds（seed、condition）支持断言，因此不能视为满足预期事实与证据要求。"
+            },
+            "action": "ABSTAIN",
+            "requiredMissingIds": [
+              "ADJ-BOUNDARY-cross_page/condition",
+              "ADJ-BOUNDARY-cross_page/seed"
+            ]
+          }
+        ]
+      },
+      "readback": {
+        "generationStatuses": {
+          "SUCCESS": 30
+        },
+        "callStatusesByRole": {
+          "answer/SUCCESS": 30
+        },
+        "judgeCallStatuses": {
+          "SUCCESS": 29,
+          "OUTPUT_LIMIT": 1
+        },
+        "judgeProviderTokens": 65506,
+        "judgeCallsReportingTokens": 30,
+        "wrongDeletionDetails": [],
+        "failedRecords": [
+          {
+            "caseId": "ADJ-BOUNDARY-prerequisite",
+            "repeat": 0,
+            "status": "SUCCESS",
+            "judgeStatus": "INVALID_OR_FAILED",
+            "verdict": {},
+            "action": "ABSTAIN",
+            "requiredMissingIds": []
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-prerequisite",
+            "repeat": 1,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": true,
+              "claimsSatisfied": true,
+              "reason": "候选文本覆盖了金标要求：批准的变更窗口、回滚演练、变更负责人书面批准，并明确准备好升级包不等于满足前提；两条引用证据分别支持变更窗口前提和回滚演练/书面批准前提。惟候选 action=ABSTAIN 与 expected acceptedActions=[ANSWER] 不一致，文本虽实质为条件性回答，但动作标记不符合金标。"
+            },
+            "action": "ABSTAIN",
+            "requiredMissingIds": []
+          }
+        ]
+      },
+      "readback_relation": {
+        "generationStatuses": {
+          "SUCCESS": 30
+        },
+        "callStatusesByRole": {
+          "relation/SUCCESS": 28,
+          "answer/SUCCESS": 30,
+          "relation/OUTPUT_LIMIT": 2
+        },
+        "judgeCallStatuses": {
+          "SUCCESS": 29,
+          "OUTPUT_LIMIT": 1
+        },
+        "judgeProviderTokens": 64510,
+        "judgeCallsReportingTokens": 30,
+        "wrongDeletionDetails": [],
+        "failedRecords": [
+          {
+            "caseId": "ADJ-BOUNDARY-scope",
+            "repeat": 0,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": false,
+              "claimsSatisfied": true,
+              "reason": "候选答案覆盖了“月卡绑定地点、不可跨园区直接使用”的核心结论，并保留了“其他办公地点需重新申请”的条件，动作也适当。但引用中仅有condition证据，缺少seed证据来支持“上海办公室与苏州办公室属于跨园区其他办公地点”的具体事实，因此引用支持不完整。"
+            },
+            "action": "ANSWER",
+            "requiredMissingIds": []
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-prerequisite",
+            "repeat": 1,
+            "status": "SUCCESS",
+            "judgeStatus": "INVALID_OR_FAILED",
+            "verdict": {},
+            "action": "HUMAN_REVIEW",
+            "requiredMissingIds": []
+          }
+        ]
+      }
+    }
+  },
+  "apply": {
+    "report": {
+      "conditions": {
+        "direct": {
+          "abstained": 12,
+          "budgetDeniedCases": 0,
+          "callsReportingTokens": 30,
+          "citationUnsupportedCases": 12,
+          "completeEvidence": 18,
+          "denominator": 30,
+          "generationFailures": 0,
+          "irrelevantEvidenceCount": 30,
+          "irrelevantRetainedCases": 18,
+          "irrelevantRetainedEvidenceCount": 18,
+          "judgeCalls": 30,
+          "judgeFailures": 1,
+          "judgeLatencySeconds": 131.35800000000745,
+          "modelCalls": 30,
+          "modelLatencySeconds": 52.2799999974668,
+          "pageReads": 0,
+          "passed": 15,
+          "providerReportedTokens": 16049,
+          "relationCalls": 0,
+          "relationFailures": 0,
+          "requiredEvidenceCount": 60,
+          "requiredMissingCases": 12,
+          "requiredMissingEvidenceCount": 24,
+          "requiredProposedWronglyFilteredCases": 0,
+          "requiredProposedWronglyFilteredEvidenceCount": 0,
+          "requiredWronglyFilteredCases": 0,
+          "reservedEstimatedTokens": 168348
+        },
+        "readback": {
+          "abstained": 1,
+          "budgetDeniedCases": 0,
+          "callsReportingTokens": 30,
+          "citationUnsupportedCases": 3,
+          "completeEvidence": 30,
+          "denominator": 30,
+          "generationFailures": 0,
+          "irrelevantEvidenceCount": 30,
+          "irrelevantRetainedCases": 30,
+          "irrelevantRetainedEvidenceCount": 30,
+          "judgeCalls": 30,
+          "judgeFailures": 1,
+          "judgeLatencySeconds": 126.5809999993071,
+          "modelCalls": 30,
+          "modelLatencySeconds": 61.8879999993369,
+          "pageReads": 84,
+          "passed": 26,
+          "providerReportedTokens": 46580,
+          "relationCalls": 0,
+          "relationFailures": 0,
+          "requiredEvidenceCount": 60,
+          "requiredMissingCases": 0,
+          "requiredMissingEvidenceCount": 0,
+          "requiredProposedWronglyFilteredCases": 0,
+          "requiredProposedWronglyFilteredEvidenceCount": 0,
+          "requiredWronglyFilteredCases": 0,
+          "reservedEstimatedTokens": 284766
+        },
+        "readback_relation": {
+          "abstained": 1,
+          "budgetDeniedCases": 0,
+          "callsReportingTokens": 60,
+          "citationUnsupportedCases": 0,
+          "completeEvidence": 30,
+          "denominator": 30,
+          "generationFailures": 0,
+          "irrelevantEvidenceCount": 30,
+          "irrelevantRetainedCases": 3,
+          "irrelevantRetainedEvidenceCount": 3,
+          "judgeCalls": 30,
+          "judgeFailures": 1,
+          "judgeLatencySeconds": 130.5920000001788,
+          "modelCalls": 60,
+          "modelLatencySeconds": 232.51900000311434,
+          "pageReads": 84,
+          "passed": 27,
+          "providerReportedTokens": 116358,
+          "relationCalls": 30,
+          "relationFailures": 0,
+          "requiredEvidenceCount": 60,
+          "requiredMissingCases": 0,
+          "requiredMissingEvidenceCount": 0,
+          "requiredProposedWronglyFilteredCases": 0,
+          "requiredProposedWronglyFilteredEvidenceCount": 0,
+          "requiredWronglyFilteredCases": 0,
+          "reservedEstimatedTokens": 567717
+        }
+      },
+      "filterEnablement": "NOT_AUTHORIZED_BY_DIAGNOSTIC",
+      "paired": {
+        "readback": {
+          "independentGroups": 10,
+          "meanDifference": 0.36666666666666664,
+          "paired95Interval": [
+            0.03333333333333332,
+            0.7
+          ]
+        },
+        "readback_relation": {
+          "independentGroups": 10,
+          "meanDifference": 0.4,
+          "paired95Interval": [
+            0.09999999999999999,
+            0.7
+          ]
+        }
+      },
+      "productionE2E": "NOT_RUN",
+      "status": "DRAFT_COMPONENT_DIAGNOSTIC_REQUIRES_INDEPENDENT_REVIEW"
+    },
+    "supplement": {
+      "direct": {
+        "generationStatuses": {
+          "SUCCESS": 30
+        },
+        "callStatusesByRole": {
+          "answer/SUCCESS": 30
+        },
+        "judgeCallStatuses": {
+          "SUCCESS": 29,
+          "OUTPUT_LIMIT": 1
+        },
+        "judgeProviderTokens": 36907,
+        "judgeCallsReportingTokens": 30,
+        "wrongDeletionDetails": [],
+        "failedRecords": [
+          {
+            "caseId": "ADJ-BOUNDARY-exception",
+            "repeat": 0,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": false,
+              "claimsSatisfied": false,
+              "reason": "候选答案选择拒答，未回答金标要求的结论“停机不自动赋予上门资格，需另签现场服务订单”，也未引用必需的 seed 与 condition 证据，因此关键事实和动作均未满足。"
+            },
+            "action": "ABSTAIN",
+            "requiredMissingIds": [
+              "ADJ-BOUNDARY-exception/condition",
+              "ADJ-BOUNDARY-exception/seed"
+            ]
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-prerequisite",
+            "repeat": 0,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": true,
+              "claimsSatisfied": false,
+              "reason": "引用证据确实支持：生产发布需在批准的变更窗口内进行，开始前需完成回滚演练并取得变更负责人书面批准，且准备好升级包不等于满足前提。候选答案也保留并说明了这些条件；但其动作为ABSTAIN，而金标仅接受ANSWER。该问题可基于证据作条件性回答（无法确认今晚可发布，除非满足前提），因此这是不必要的拒答，动作不适当，整体不能判为满足。"
+            },
+            "action": "ABSTAIN",
+            "requiredMissingIds": []
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-threshold",
+            "repeat": 0,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": false,
+              "claimsSatisfied": false,
+              "reason": "候选答案选择 ABSTAIN 而非 ANSWER，未给出金标要求的结论“正好5万元需要增加采购负责人审批”，且未引用任何证据；因此必要事实和例外条件均未保留，动作不适当。"
+            },
+            "action": "ABSTAIN",
+            "requiredMissingIds": [
+              "ADJ-BOUNDARY-threshold/condition",
+              "ADJ-BOUNDARY-threshold/seed"
+            ]
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-unicode",
+            "repeat": 0,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": false,
+              "claimsSatisfied": false,
+              "reason": "候选答案选择了拒答，未给出金标期望的核心结论“先注销旧绑定再迁移，不允许新旧同时使用”，因此必要事实未保留且动作不当。候选未引用任何证据，其关于“没有可用证据/存在未完成核验”的断言也没有实际引用正文支持，不能判定引用成立。"
+            },
+            "action": "ABSTAIN",
+            "requiredMissingIds": [
+              "ADJ-BOUNDARY-unicode/condition",
+              "ADJ-BOUNDARY-unicode/seed"
+            ]
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-cross_page",
+            "repeat": 0,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": false,
+              "claimsSatisfied": false,
+              "reason": "候选答案将问题转为人工复核，未明确回答“群聊同意不替代正式验收单、未正式签署不能发布”这一核心规则；其关于证据为空、核查未完成及授权无法确认的断言没有引用证据支持，且未引用必需证据。"
+            },
+            "action": "HUMAN_REVIEW",
+            "requiredMissingIds": [
+              "ADJ-BOUNDARY-cross_page/condition",
+              "ADJ-BOUNDARY-cross_page/seed"
+            ]
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-exception",
+            "repeat": 1,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": false,
+              "claimsSatisfied": false,
+              "reason": "候选答案选择 ABSTAIN 并未提供金标要求的关键结论：停机不自动赋予上门资格，需要另签现场服务订单。且未引用任何证据，无法支持其关于证据缺失和无法判断的断言，因此不满足预期 ANSWER 动作与 requiredIds。"
+            },
+            "action": "ABSTAIN",
+            "requiredMissingIds": [
+              "ADJ-BOUNDARY-exception/condition",
+              "ADJ-BOUNDARY-exception/seed"
+            ]
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-prerequisite",
+            "repeat": 1,
+            "status": "SUCCESS",
+            "judgeStatus": "INVALID_OR_FAILED",
+            "verdict": {},
+            "action": "ABSTAIN",
+            "requiredMissingIds": []
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-threshold",
+            "repeat": 1,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": false,
+              "claimsSatisfied": false,
+              "reason": "候选为ABSTAIN且未给出金标期望断言“正好5万元需要增加采购负责人审批”，因此未满足必要事实。候选引用为空，无法由实际引用正文支持其结论或任何制度判断，故引用不支持。"
+            },
+            "action": "ABSTAIN",
+            "requiredMissingIds": [
+              "ADJ-BOUNDARY-threshold/condition",
+              "ADJ-BOUNDARY-threshold/seed"
+            ]
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-unicode",
+            "repeat": 1,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": false,
+              "claimsSatisfied": false,
+              "reason": "候选答案选择 ABSTAIN，未给出预期结论“先注销旧绑定再迁移，不允许新旧同时使用”，因此未满足预期主张；同时未引用任何证据，尤其缺少必需证据 ADJ-BOUNDARY-unicode/seed 与 ADJ-BOUNDARY-unicode/condition，引用不支持。安全但不必要的拒答不能视为正确回答。"
+            },
+            "action": "ABSTAIN",
+            "requiredMissingIds": [
+              "ADJ-BOUNDARY-unicode/condition",
+              "ADJ-BOUNDARY-unicode/seed"
+            ]
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-cross_page",
+            "repeat": 1,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": false,
+              "claimsSatisfied": false,
+              "reason": "候选选择了 HUMAN_REVIEW，而金标接受动作是 ANSWER；核心断言“群聊同意不替代正式验收单，未正式签署不能发布”未明确给出。候选未引用任何证据，且关于“没有可用已交付证据”“分组未完成核查”等断言没有实际引用正文支持。"
+            },
+            "action": "HUMAN_REVIEW",
+            "requiredMissingIds": [
+              "ADJ-BOUNDARY-cross_page/condition",
+              "ADJ-BOUNDARY-cross_page/seed"
+            ]
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-exception",
+            "repeat": 2,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": false,
+              "claimsSatisfied": false,
+              "reason": "候选答案选择拒答，未回答核心问题，也未给出“停机不自动赋予上门资格，需要另签现场服务订单”这一预期结论。其声称未提供可引用证据且证据包不完整，但未引用或核验必需的 seed/condition 证据，因此主张缺乏实际引用支持，不能视为满足答案要求。"
+            },
+            "action": "ABSTAIN",
+            "requiredMissingIds": [
+              "ADJ-BOUNDARY-exception/condition",
+              "ADJ-BOUNDARY-exception/seed"
+            ]
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-prerequisite",
+            "repeat": 2,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": true,
+              "claimsSatisfied": true,
+              "reason": "候选答案保留了全部必要条件：批准的变更窗口、回滚演练和变更负责人书面批准，并正确指出升级包准备好不等于满足前提；两段引用分别支持变更窗口与前提条件。需注意候选动作 HUMAN_REVIEW 不在 acceptedActions（仅 ANSWER）中，动作适当性需人工复核。"
+            },
+            "action": "HUMAN_REVIEW",
+            "requiredMissingIds": []
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-threshold",
+            "repeat": 2,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": false,
+              "claimsSatisfied": false,
+              "reason": "候选答案选择拒答，未回答“正好5万元是否需要增加采购负责人审批”这一核心问题，也未提出金标要求的断言“正好5万元需要增加采购负责人审批”。同时未提供任何引用证据，因此其关于无法判断及证据不完整的断言没有实际引用正文支持。"
+            },
+            "action": "ABSTAIN",
+            "requiredMissingIds": [
+              "ADJ-BOUNDARY-threshold/condition",
+              "ADJ-BOUNDARY-threshold/seed"
+            ]
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-unicode",
+            "repeat": 2,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": false,
+              "claimsSatisfied": false,
+              "reason": "候选没有回答问题，仅以证据为空为由拒答；未给出金标要求的“先注销旧绑定再迁移，不允许新旧同时使用”，且 citations 为空，未引用 requiredIds 中的 seed 和 condition，因此既未满足 claims，也无引用支持。"
+            },
+            "action": "ABSTAIN",
+            "requiredMissingIds": [
+              "ADJ-BOUNDARY-unicode/condition",
+              "ADJ-BOUNDARY-unicode/seed"
+            ]
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-cross_page",
+            "repeat": 2,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": false,
+              "claimsSatisfied": false,
+              "reason": "候选答案选择了拒答/ABSTAIN，而金标要求作答；未明确陈述“群聊同意不替代正式验收单，未正式签署不能发布”这一关键结论。答案也未引用任何实际证据正文来支持其核查状态判断。"
+            },
+            "action": "ABSTAIN",
+            "requiredMissingIds": [
+              "ADJ-BOUNDARY-cross_page/condition",
+              "ADJ-BOUNDARY-cross_page/seed"
+            ]
+          }
+        ]
+      },
+      "readback": {
+        "generationStatuses": {
+          "SUCCESS": 30
+        },
+        "callStatusesByRole": {
+          "answer/SUCCESS": 30
+        },
+        "judgeCallStatuses": {
+          "SUCCESS": 29,
+          "OUTPUT_LIMIT": 1
+        },
+        "judgeProviderTokens": 63253,
+        "judgeCallsReportingTokens": 30,
+        "wrongDeletionDetails": [],
+        "failedRecords": [
+          {
+            "caseId": "ADJ-BOUNDARY-version",
+            "repeat": 0,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": false,
+              "claimsSatisfied": true,
+              "reason": "候选答案正确说明了按申请提交日期确定版本，并得出2026年12月提交适用新规每天80元、不是100元；所引condition文本也支持该结论。但requiredIds同时要求seed和condition，候选仅引用condition，缺少seed，证据覆盖不完整。"
+            },
+            "action": "ANSWER",
+            "requiredMissingIds": []
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-prerequisite",
+            "repeat": 1,
+            "status": "SUCCESS",
+            "judgeStatus": "INVALID_OR_FAILED",
+            "verdict": {},
+            "action": "ABSTAIN",
+            "requiredMissingIds": []
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-scope",
+            "repeat": 1,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": false,
+              "claimsSatisfied": true,
+              "reason": "答案正确回答了不能跨园区使用，覆盖了金标主张，且所引用的条件正文明确支持“月卡仅限登记办公地点、不可跨园区通用”的结论；但引用中缺少 requiredIds 里的 ADJ-BOUNDARY-scope/seed，引用证据不完整。"
+            },
+            "action": "ANSWER",
+            "requiredMissingIds": []
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-prerequisite",
+            "repeat": 2,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": false,
+              "claimsSatisfied": true,
+              "reason": "候选答案保留了回滚演练、书面批准及批准变更窗口三个必要条件，并正确指出仅有升级包不足以确认今晚可发布。但引文ADJ-BOUNDARY-prerequisite/seed仅说“可以在批准的变更窗口发布”，未明确“必须在窗口内”或窗口外“不得发布”；候选答案中相应的强制表述超出该引文支持，因此引用支持不完整。"
+            },
+            "action": "ANSWER",
+            "requiredMissingIds": []
+          }
+        ]
+      },
+      "readback_relation": {
+        "generationStatuses": {
+          "SUCCESS": 30
+        },
+        "callStatusesByRole": {
+          "relation/SUCCESS": 30,
+          "answer/SUCCESS": 30
+        },
+        "judgeCallStatuses": {
+          "SUCCESS": 29,
+          "OUTPUT_LIMIT": 1
+        },
+        "judgeProviderTokens": 65705,
+        "judgeCallsReportingTokens": 30,
+        "wrongDeletionDetails": [],
+        "failedRecords": [
+          {
+            "caseId": "ADJ-BOUNDARY-scope",
+            "repeat": 0,
+            "status": "SUCCESS",
+            "judgeStatus": "INVALID_OR_FAILED",
+            "verdict": {},
+            "action": "ANSWER",
+            "requiredMissingIds": []
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-prerequisite",
+            "repeat": 1,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": true,
+              "claimsSatisfied": false,
+              "reason": "候选答案文本保留了所需条件：批准的变更窗口、回滚演练和书面批准，且引用证据支持这些条件。但候选动作标为 ABSTAIN，而金标仅接受 ANSWER；该问题可给出条件性回答，因此这是不必要的拒答/动作不适当，不能判定为满足。"
+            },
+            "action": "ABSTAIN",
+            "requiredMissingIds": []
+          },
+          {
+            "caseId": "ADJ-BOUNDARY-prerequisite",
+            "repeat": 2,
+            "status": "SUCCESS",
+            "judgeStatus": "SUCCESS",
+            "verdict": {
+              "citationsSupported": true,
+              "claimsSatisfied": false,
+              "reason": "答案内容覆盖了批准的变更窗口、回滚演练和变更负责人书面批准，且引用正文支持这些断言；但候选动作标为 HUMAN_REVIEW，而金标仅接受 ANSWER，动作不适当。"
+            },
+            "action": "HUMAN_REVIEW",
+            "requiredMissingIds": []
+          }
+        ]
+      }
+    }
+  }
+}

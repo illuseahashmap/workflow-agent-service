@@ -1,0 +1,67 @@
+import importlib.util,json,os,unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+import xml.etree.ElementTree as ET
+
+spec=importlib.util.spec_from_file_location('demo',Path(__file__).with_name('install-support-demo.py'))
+m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+CONFIG=dict(baseUrl='http://localhost:8080',username='operator',passwordEnv='DEMO_TEST_PASSWORD',providerId=7,model='configured-model',firstLineOwner='alice',secondLineOwner='bob',serviceOwner='carol')
+
+class FakeApi:
+    calls=[]
+    def __init__(self,c):pass
+    def close(self):pass
+    def call(self,method,path,body=None):
+        self.calls.append((method,path,body))
+        if path=='/auth/login':return {}
+        if path=='/auth/me':return dict(userId='u0',tenantCode='demo')
+        if path.startswith('/auth/directory/users'):
+            name=path.split('keyword=')[1];return {'records':[dict(userId='u-'+name,username=name)]}
+        if path=='/agent-providers/enabled':return [dict(id=7,type='OPENAI_COMPATIBLE')]
+        if path.startswith('/agents?'):return {'records':[]}
+        if path=='/knowledge/documents':return dict(id=1,ingestionJobId=1)
+        if path.startswith('/knowledge/index-versions'):return [dict(id=4,version=1,sourceCode='support-escalation-demo-v1')]
+        if path.startswith('/knowledge/ingestion-jobs'):return {'records':[dict(id=1,status='SUCCEEDED')]}
+        if path=='/knowledge/retrieval-profiles':return {'id':5}
+        if path=='/agents':return {'id':6}
+        if path=='/agents/6/versions':return [{'id':8}]
+        if path.endswith('/deploy'):return dict(processDefinitionId='p:1:x',version=1)
+        if path.endswith('/process/start'):return {'processInstanceId':body['businessKey']}
+        return {}
+
+class DemoContract(unittest.TestCase):
+    def test_fixed_assignees_and_safe_xml(self):
+        xml=m.render(9,{**CONFIG,'firstLineOwner':'A&B"C'})
+        root=ET.fromstring(xml);ns={'b':'http://www.omg.org/spec/BPMN/20100524/MODEL'}
+        tasks={t.attrib['id']:t.attrib['{http://flowable.org/bpmn}assignee'] for t in root.findall('.//b:userTask',ns)}
+        self.assertEqual(tasks,{'L1_SUPPLEMENT':'A&B"C','L2_ACCEPT':'bob','SERVICE_REVIEW':'carol'})
+        for owner in ('${evil}','#{evil}',''):
+            with self.assertRaises(ValueError):m.render(9,{**CONFIG,'serviceOwner':owner})
+
+    def test_install_resume_and_start_once_without_secrets_in_state(self):
+        FakeApi.calls=[]
+        with TemporaryDirectory() as tmp,patch.object(m,'Api',FakeApi),patch.dict(os.environ,{'DEMO_TEST_PASSWORD':'secret-do-not-persist'}):
+            state=Path(tmp)/'state.json'
+            m.install(CONFIG,state,True)
+            writes=len([x for x in FakeApi.calls if x[1]=='/agents' or x[1].endswith('/deploy') or x[1].endswith('/process/start')])
+            m.install(CONFIG,state,True)
+            self.assertEqual(writes,7)
+            self.assertEqual(writes,len([x for x in FakeApi.calls if x[1]=='/agents' or x[1].endswith('/deploy') or x[1].endswith('/process/start')]))
+            self.assertNotIn('secret-do-not-persist',state.read_text(encoding='utf-8'))
+            with self.assertRaisesRegex(ValueError,'configuration changed'):m.install({**CONFIG,'secondLineOwner':'someone-else'},state)
+            starts=[x[2] for x in FakeApi.calls if x[1].endswith('/process/start')]
+            self.assertTrue(all(set(x['variables'])=={'ticket'} for x in starts))
+            # Gold expectations never become model inputs or process variables.
+            self.assertNotIn('expectedDecision',json.dumps(starts))
+
+    def test_sample_schemas_and_gold_are_separate(self):
+        schema=m.read(m.PACK/'input.schema.json')
+        cases=m.read(m.PACK/'cases.json')
+        self.assertEqual(len(cases),5)
+        for c in cases:
+            self.assertEqual(set(c['ticket']),set(schema['properties']['ticket']['required']))
+            self.assertTrue(all(isinstance(v,str) for v in c['ticket'].values()))
+        self.assertEqual({c['expectedTask'] for c in cases},{'L1_SUPPLEMENT','L2_ACCEPT','SERVICE_REVIEW'})
+
+if __name__=='__main__':unittest.main()

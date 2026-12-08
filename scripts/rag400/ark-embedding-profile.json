@@ -1,0 +1,9 @@
+{
+  "provider": "VOLCENGINE_ARK",
+  "baseUrl": "https://ark.cn-beijing.volces.com/api/v3",
+  "model": "doubao-embedding-vision-251215",
+  "modelVersion": "doubao-embedding-vision-251215",
+  "dimension": 2048,
+  "queryInstruction": "Target_modality: text.\nInstruction:为这个句子生成表示以用于检索相关文章\nQuery:",
+  "corpusInstruction": "Instruction:Compress the text into one word.\nQuery:"
+}

@@ -117,286 +117,16 @@ public final class JdbcGraphExecutionStore
             int schemaVersion,
             Policy budget,
             GraphLoopPolicy loopPolicy) {
-        Objects.requireNonNull(loopPolicy);
-        Objects.requireNonNull(budget);
-        require(schemaVersion == 1 || schemaVersion == 2);
-        reference(tenant);
-        digest(artifact);
-        require(
-                run > 0
-                        && modelBudget > 0
-                        && modelBudget <= 100
-                        && toolBudget >= 0
-                        && toolBudget <= 200);
-        return atomic(
-                () -> {
-                    var policy = GraphCapacityLock.lock(jdbc);
-                    lockRun(tenant, run);
-                    var key = Map.of("tenant", tenant, "run", run);
-                    var existing =
-                            jdbc.query(
-                                    "SELECT binding_json FROM agent_graph_execution WHERE"
-                                            + " tenant_code=:tenant AND run_id=:run",
-                                    key,
-                                    (rs, n) -> decode(rs.getString(1)));
-                    if (!existing.isEmpty()) {
-                        Binding old = existing.getFirst();
-                        require(
-                                old.stateSchemaVersion() == schemaVersion
-                                        && old.graphArtifactDigest().equals(artifact)
-                                        && old.maxModelCalls() == modelBudget
-                                        && old.maxToolCalls() == toolBudget);
-                        if (schemaVersion == 2) {
-                            require(budget.equals(budgetPolicy(tenant, run)));
-                            var frozen =
-                                    jdbc.queryForObject(
-                                            "SELECT policy_json FROM agent_graph_loop_policy WHERE"
-                                                    + " tenant_code=:tenant AND run_id=:run",
-                                            key,
-                                            String.class);
-                            require(
-                                    codec.fingerprint(loopPolicy)
-                                            .equals(
-                                                    codec.fingerprint(
-                                                            codec.read(
-                                                                    frozen.getBytes(
-                                                                            StandardCharsets.UTF_8),
-                                                                    GraphLoopPolicy.class))));
-                        }
-                        return old;
-                    }
-                    long outstanding = countOutstanding(null);
-                    long tenantOutstanding = countOutstanding(tenant);
-                    if (outstanding >= policy.outstanding()
-                            || tenantOutstanding >= GraphCapacityLock.tenant(jdbc, policy, tenant).tenantOutstanding()) {
-                        throw new GraphGatewayException(
-                                GraphGatewayException.Code.CAPACITY_EXHAUSTED);
-                    }
-                    var source =
-                            jdbc.query(
-                                    """
-                                    SELECT r.*, v.tool_set_json::text AS tools, v.output_schema AS output_schema, r.input_snapshot_json::text AS input,
-                                           (r.input_snapshot_json->'nodeToolSet')::text AS node_tools
-                                    FROM agent_run r JOIN agent_definition_version v ON v.id=r.agent_version_id AND v.tenant_code=r.tenant_code
-                                    WHERE r.tenant_code=:tenant AND r.id=:run AND r.status='QUEUED' AND r.execution_backend='NATIVE'
-                                      AND r.current_attempt_id IS NULL AND r.deadline_at>clock_timestamp() AND v.status='PUBLISHED'
-                                      AND NOT EXISTS (SELECT 1 FROM agent_run_attempt a WHERE a.tenant_code=r.tenant_code AND a.agent_run_id=r.id)
-                                    """,
-                                    key,
-                                    (rs, n) ->
-                                            new Source(
-                                                    rs.getLong("agent_version_id"),
-                                                    rs.getString("input"),
-                                                    rs.getString("requested_by"),
-                                                    rs.getString("process_instance_id"),
-                                                    rs.getString("tools"),
-                                                    rs.getString("node_tools"),
-                                                    rs.getObject(
-                                                                    "deadline_at",
-                                                                    OffsetDateTime.class)
-                                                            .toInstant(),
-                                                    rs.getString("output_schema")));
-                    if (source.size() != 1) {
-                        throw denied();
-                    }
-                    Source s = source.getFirst();
-                    require(s.principal() != null && !s.principal().isBlank() && s.input() != null);
-                    codec.arguments(s.input());
-                    String scope = tenant + ":" + run + ":";
-                    var binding =
-                            new Binding(
-                                    tenant,
-                                    run,
-                                    s.version(),
-                                    artifact,
-                                    schemaVersion,
-                                    "input:" + GraphGatewayCodec.sha256(scope + s.input()),
-                                    "subject:" + GraphGatewayCodec.sha256(scope + s.principal()),
-                                    s.deadline().toEpochMilli(),
-                                    modelBudget,
-                                    toolBudget);
-                    var params =
-                            new org.springframework.jdbc.core.namedparam.MapSqlParameterSource(key)
-                                    .addValue("binding", json(binding))
-                                    .addValue("digest", codec.fingerprint(binding))
-                                    .addValue("input", s.input())
-                                    .addValue("principal", s.principal())
-                                    .addValue("process", s.process())
-                                    .addValue("tools", s.tools())
-                                    .addValue(
-                                            "nodeTools",
-                                            "null".equals(s.nodeTools()) ? null : s.nodeTools())
-                                    .addValue("command", UUID.randomUUID());
-                    jdbc.update(
-                            """
-                            INSERT INTO agent_graph_execution(tenant_code,run_id,binding_json,binding_digest,input_json,principal_id,
-                                process_instance_id,version_tools_json,node_tools_json,business_identity)
-                            SELECT :tenant,:run,:binding,:digest,:input,:principal,:process,:tools,:nodeTools,
-                            """
-                                    + GraphRunPersistence.IDENTITY
-                                    + " FROM agent_run r WHERE r.tenant_code=:tenant AND r.id=:run",
-                            params);
-                    if (schemaVersion == 2) {
-                        jdbc.update(
-                                "INSERT INTO agent_graph_run_budget"
-                                        + " VALUES(:tenant,:run,:logical,:physical,:validation)",
-                                new org.springframework.jdbc.core.namedparam.MapSqlParameterSource(
-                                                key)
-                                        .addValue("logical", budget.logicalCalls())
-                                        .addValue("physical", budget.physicalCalls())
-                                        .addValue("validation", budget.validationCalls()));
-                        jdbc.update(
-                                "INSERT INTO agent_graph_loop_policy"
-                                        + " VALUES(:tenant,:run,1,:policy)",
-                                new org.springframework.jdbc.core.namedparam.MapSqlParameterSource(
-                                                key)
-                                        .addValue("policy", json(loopPolicy)));
-                        var task =
-                                io.github.illuseahashmap.agent.runtime.application.graph
-                                        .GraphTaskContract.parseSchema(s.outputSchema(), codec);
-                        com.fasterxml.jackson.databind.JsonNode planning =
-                                s.outputSchema() == null || s.outputSchema().isBlank()
-                                        ? null
-                                        : codec.read(
-                                                        s.outputSchema()
-                                                                .getBytes(StandardCharsets.UTF_8),
-                                                        com.fasterxml.jackson.databind.JsonNode
-                                                                .class)
-                                                .get("x-graph-planning");
-                        require(planning == null || task != null);
-                        if (task != null) {
-                            var allowed = new java.util.HashSet<String>();
-                            codec.read(
-                                            s.tools().getBytes(StandardCharsets.UTF_8),
-                                            com.fasterxml.jackson.databind.JsonNode.class)
-                                    .forEach(t -> allowed.add(t.asText()));
-                            if (s.nodeTools() != null && !"null".equals(s.nodeTools())) {
-                                var node = new java.util.HashSet<String>();
-                                codec.read(
-                                                s.nodeTools().getBytes(StandardCharsets.UTF_8),
-                                                com.fasterxml.jackson.databind.JsonNode.class)
-                                        .forEach(t -> node.add(t.asText()));
-                                allowed.retainAll(node);
-                            }
-                            require(
-                                    task.requiredFacts().stream()
-                                            .allMatch(f -> allowed.contains(f.tool())));
-                            task.evaluate(s.input(), java.util.List.of(), codec);
-                            jdbc.update(
-                                    "INSERT INTO agent_graph_task_contract"
-                                            + " VALUES(:tenant,:run,:contract,:digest)",
-                                    new org.springframework.jdbc.core.namedparam
-                                                    .MapSqlParameterSource(key)
-                                            .addValue("contract", json(task))
-                                            .addValue("digest", codec.fingerprint(task)));
-                        }
-                    }
-                    if (schemaVersion == 2
-                            && s.outputSchema() != null
-                            && !s.outputSchema().isBlank()) {
-                        var planning =
-                                codec.read(
-                                                s.outputSchema().getBytes(StandardCharsets.UTF_8),
-                                                com.fasterxml.jackson.databind.JsonNode.class)
-                                        .get("x-graph-planning");
-                        if (planning != null) {
-                            var planPolicy =
-                                    codec.read(
-                                            codec.write(planning),
-                                            io.github.illuseahashmap.agent.runtime.application.graph
-                                                    .GraphPlan.Policy.class);
-                            jdbc.update(
-                                    "INSERT INTO agent_graph_plan_policy"
-                                            + " VALUES(:tenant,:run,:policy)",
-                                    new org.springframework.jdbc.core.namedparam
-                                                    .MapSqlParameterSource(key)
-                                            .addValue("policy", json(planPolicy)));
-                        }
-                    }
-                    if (schemaVersion == 2
-                            && s.outputSchema() != null
-                            && !s.outputSchema().isBlank()) {
-                        var memory =
-                                codec.read(
-                                                s.outputSchema().getBytes(StandardCharsets.UTF_8),
-                                                com.fasterxml.jackson.databind.JsonNode.class)
-                                        .get("x-graph-memory");
-                        if (memory != null) {
-                            var memoryPolicy =
-                                    codec.read(
-                                            codec.write(memory),
-                                            io.github.illuseahashmap.agent.runtime.application.graph
-                                                    .GraphMemory.Policy.class);
-                            jdbc.update(
-                                    "INSERT INTO agent_graph_memory_policy"
-                                            + " VALUES(:tenant,:run,:policy)",
-                                    new org.springframework.jdbc.core.namedparam
-                                                    .MapSqlParameterSource(key)
-                                            .addValue("policy", json(memoryPolicy)));
-                        }
-                    }
-                    if (schemaVersion == 2
-                            && s.outputSchema() != null
-                            && !s.outputSchema().isBlank()) {
-                        var format =
-                                codec.read(
-                                                s.outputSchema().getBytes(StandardCharsets.UTF_8),
-                                                com.fasterxml.jackson.databind.JsonNode.class)
-                                        .get("x-graph-format");
-                        if (format != null) {
-                            var formatPolicy =
-                                    codec.read(
-                                            codec.write(format),
-                                            io.github.illuseahashmap.agent.runtime.application.graph
-                                                    .GraphFormatRepair.Policy.class);
-                            var task =
-                                    io.github.illuseahashmap.agent.runtime.application.graph
-                                            .GraphTaskContract.parseSchema(s.outputSchema(), codec);
-                            require(task != null && task.allowCorrection());
-                            jdbc.update(
-                                    "INSERT INTO agent_graph_format_policy"
-                                            + " VALUES(:tenant,:run,:policy)",
-                                    new org.springframework.jdbc.core.namedparam
-                                                    .MapSqlParameterSource(key)
-                                            .addValue("policy", json(formatPolicy)));
-                        }
-                    }
-                    if (schemaVersion == 2
-                            && s.outputSchema() != null
-                            && !s.outputSchema().isBlank()) {
-                        var route =
-                                codec.read(
-                                                s.outputSchema().getBytes(StandardCharsets.UTF_8),
-                                                com.fasterxml.jackson.databind.JsonNode.class)
-                                        .get("x-graph-routing");
-                        if (route != null) {
-                            var routePolicy =
-                                    codec.read(
-                                            codec.write(route),
-                                            io.github.illuseahashmap.agent.runtime.application.graph
-                                                    .GraphRoute.Policy.class);
-                            jdbc.update(
-                                    "INSERT INTO agent_graph_route_policy"
-                                            + " VALUES(:tenant,:run,:policy)",
-                                    new org.springframework.jdbc.core.namedparam
-                                                    .MapSqlParameterSource(key)
-                                            .addValue("policy", json(routePolicy)));
-                        }
-                    }
-                    jdbc.update(
-                            "INSERT INTO agent_graph_dispatch(tenant_code,run_id,command_id,status)"
-                                    + " VALUES (:tenant,:run,:command,'READY')",
-                            params);
-                    jdbc.update(
-                            "UPDATE agent_run SET execution_backend='LANGGRAPH' WHERE"
-                                    + " tenant_code=:tenant AND id=:run",
-                            key);
-                    jdbc.update(
-                            "INSERT INTO agent_graph_tenant_turn(tenant_code) VALUES(:tenant) ON"
-                                    + " CONFLICT DO NOTHING",
-                            key);
-                    return binding;
-                });
+        return new JdbcGraphReservationStore(jdbc, codec)
+                .reserve(
+                        tenant,
+                        run,
+                        artifact,
+                        modelBudget,
+                        toolBudget,
+                        schemaVersion,
+                        budget,
+                        loopPolicy);
     }
 
     @Override
@@ -899,13 +629,16 @@ public final class JdbcGraphExecutionStore
                             }
                             var policy =
                                     budgetPolicy(run.binding().tenantCode(), run.binding().runId());
+                            var memoryPolicy = new JdbcGraphMemoryStore(jdbc, codec).policy(run);
+                            boolean memoryV2 = memoryPolicy != null && memoryPolicy.version() == 2;
+                            key.addValue("memoryV2", memoryV2);
                             if (old.isEmpty()) {
                                 long kindCount =
                                         jdbc.queryForObject(
                                                 "SELECT count(*) FROM agent_graph_budget_operation"
                                                     + " WHERE tenant_code=:tenant AND run_id=:run"
-                                                    + " AND (kind=:kind OR (:kind IN"
-                                                    + " ('VALIDATE','READ_RESULT') AND kind IN"
+                                                    + " AND (kind=:kind OR (NOT :memoryV2 AND :kind"
+                                                    + " IN ('VALIDATE','READ_RESULT') AND kind IN"
                                                     + " ('VALIDATE','READ_RESULT')))",
                                                 key,
                                                 Long.class);
@@ -920,8 +653,11 @@ public final class JdbcGraphExecutionStore
                                         switch (request.kind()) {
                                             case "MODEL" -> run.binding().maxModelCalls();
                                             case "TOOL" -> run.binding().maxToolCalls();
-                                            case "VALIDATE", "READ_RESULT" ->
-                                                    policy.validationCalls();
+                                            case "READ_RESULT" ->
+                                                    memoryV2
+                                                            ? policy.logicalCalls()
+                                                            : policy.validationCalls();
+                                            case "VALIDATE" -> policy.validationCalls();
                                             default ->
                                                     throw new GraphGatewayException(
                                                             GraphGatewayException.Code
@@ -937,6 +673,12 @@ public final class JdbcGraphExecutionStore
                                         "INSERT INTO agent_graph_budget_operation"
                                                 + " VALUES(:tenant,:run,:op,:kind,:digest)",
                                         key);
+                            }
+                            if (memoryV2
+                                    && !new JdbcGraphMemoryOperations(jdbc, codec)
+                                            .admit(run, request, memoryPolicy)) {
+                                recordStop(key, "GRAPH_MEMORY_BUDGET_EXHAUSTED");
+                                return "STOP";
                             }
                             if (!physical) {
                                 return "ADMITTED";
@@ -964,6 +706,11 @@ public final class JdbcGraphExecutionStore
                                             : run.binding().maxToolCalls();
                             if (total >= policy.physicalCalls() || kindCount >= limit) {
                                 recordStop(key, "GRAPH_PHYSICAL_BUDGET_EXHAUSTED");
+                                return "STOP";
+                            }
+                            if ("TOOL".equals(request.kind())
+                                    && toolAttempts(key) >= toolAttemptLimit(key)) {
+                                recordStop(key, "GRAPH_TOOL_RETRY_EXHAUSTED");
                                 return "STOP";
                             }
                             String id = UUID.randomUUID().toString();
@@ -1024,13 +771,106 @@ public final class JdbcGraphExecutionStore
                                         .addValue("output", outputTokens)));
     }
 
+    private int toolAttemptLimit(
+            org.springframework.jdbc.core.namedparam.MapSqlParameterSource key) {
+        return jdbc.queryForObject(
+                "SELECT attempt_limit FROM agent_graph_tool_retry_policy WHERE tenant_code=:tenant"
+                        + " AND run_id=:run",
+                key,
+                Integer.class);
+    }
+
+    private int toolAttempts(org.springframework.jdbc.core.namedparam.MapSqlParameterSource key) {
+        return jdbc.queryForObject(
+                "SELECT count(*) FROM agent_graph_budget_call WHERE tenant_code=:tenant AND"
+                        + " run_id=:run AND operation_id=:op",
+                key,
+                Integer.class);
+    }
+
+    @Override
+    public boolean toolFailed(
+            AuthorizedRun run,
+            Invocation request,
+            String callAttempt,
+            String errorCode,
+            boolean retryable) {
+        if (run.binding().stateSchemaVersion() == 1) {
+            return false;
+        }
+        require(errorCode != null && errorCode.matches("[A-Z][A-Z0-9_]{0,63}"));
+        return atomic(
+                () -> {
+                    lockRun(run.binding().tenantCode(), run.binding().runId());
+                    // Fenced callers cannot stop a successor, even if their external call failed.
+                    verifyCurrent(run);
+                    var key =
+                            new org.springframework.jdbc.core.namedparam.MapSqlParameterSource(
+                                            "tenant", run.binding().tenantCode())
+                                    .addValue("run", run.binding().runId())
+                                    .addValue("op", request.operationId())
+                                    .addValue("id", callAttempt)
+                                    .addValue("code", errorCode)
+                                    .addValue("retryable", retryable);
+                    if (callAttempt != null) {
+                        require("TOOL".equals(request.kind()));
+                        require(
+                                jdbc.queryForObject(
+                                                """
+                                                SELECT count(*) FROM agent_graph_budget_call c JOIN agent_graph_budget_operation o
+                                                USING(tenant_code,run_id,operation_id) WHERE c.tenant_code=:tenant AND c.run_id=:run AND c.operation_id=:op
+                                                AND c.call_attempt_id=CAST(:id AS uuid) AND c.generation=:generation AND o.request_digest=:digest AND
+                                                o.kind='TOOL'
+                                                """,
+                                                key.addValue("generation", run.generation())
+                                                        .addValue(
+                                                                "digest",
+                                                                codec.fingerprint(request)),
+                                                Integer.class)
+                                        == 1);
+                        int inserted =
+                                jdbc.update(
+                                        """
+                                        INSERT INTO agent_graph_tool_failure(tenant_code,run_id,call_attempt_id,error_code,retryable)
+                                        VALUES(:tenant,:run,CAST(:id AS uuid),:code,:retryable) ON CONFLICT DO NOTHING
+                                        """,
+                                        key);
+                        require(
+                                jdbc.queryForObject(
+                                        """
+                                        SELECT error_code=:code AND retryable=:retryable FROM agent_graph_tool_failure WHERE tenant_code=:tenant AND
+                                        run_id=:run AND call_attempt_id=CAST(:id AS uuid)
+                                        """,
+                                        key,
+                                        Boolean.class));
+                        if (inserted == 0) {
+                            return false;
+                        }
+                    }
+                    if (!retryable
+                            || (callAttempt != null
+                                    && toolAttempts(key) >= toolAttemptLimit(key))) {
+                        recordStop(key, errorCode);
+                        return true;
+                    }
+                    return false;
+                });
+    }
+
     @Override
     public void stop(AuthorizedRun run, String reason) {
         if (run.binding().stateSchemaVersion() == 1) {
             return;
         }
         require(
-                java.util.Set.of("GRAPH_MODEL_BUDGET_EXHAUSTED", "GRAPH_TOOL_BUDGET_EXHAUSTED")
+                java.util.Set.of(
+                                "GRAPH_MODEL_BUDGET_EXHAUSTED",
+                                "GRAPH_MODEL_REJECTED",
+                                "GRAPH_TOOL_BUDGET_EXHAUSTED",
+                                "KNOWLEDGE_RESULT_ACCESS_REVOKED",
+                                "AGENT_TOOL_NOT_AUTHORIZED",
+                                "AGENT_TOOL_NOT_BOUND_TO_VERSION",
+                                "AGENT_TOOL_POLICY_INVALID")
                         .contains(reason));
         atomic(
                 () -> {
@@ -1168,18 +1008,6 @@ public final class JdbcGraphExecutionStore
         GraphRunPersistence.history(jdbc, run.stateHistory().getLast());
     }
 
-    private long countOutstanding(String tenant) {
-        return jdbc.queryForObject(
-                """
-                SELECT count(*) FROM agent_graph_execution e JOIN agent_run r ON r.tenant_code=e.tenant_code AND r.id=e.run_id
-                WHERE r.status IN ('QUEUED','RUNNING','WAITING','PAUSED')
-                    AND (:tenant IS NULL OR e.tenant_code=:tenant)
-                """,
-                new org.springframework.jdbc.core.namedparam.MapSqlParameterSource()
-                        .addValue("tenant", tenant, java.sql.Types.VARCHAR),
-                Long.class);
-    }
-
     private <T> T atomic(Supplier<T> work) {
         return transaction.execute(status -> work.get());
     }
@@ -1199,14 +1027,4 @@ public final class JdbcGraphExecutionStore
     private static GraphGatewayException denied() {
         return new GraphGatewayException(AUTHORITY_DENIED);
     }
-
-    private record Source(
-            long version,
-            String input,
-            String principal,
-            String process,
-            String tools,
-            String nodeTools,
-            Instant deadline,
-            String outputSchema) {}
 }

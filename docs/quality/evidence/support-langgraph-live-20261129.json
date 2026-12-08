@@ -1,0 +1,426 @@
+{
+  "date": "2026-11-29",
+  "model": "deepseek-v4-1-flash-261017",
+  "nativeRuntime": {
+    "backend": "NATIVE",
+    "artifactDigest": null,
+    "stateSchemaVersion": 2,
+    "maxModelCalls": 8,
+    "maxToolCalls": 4
+  },
+  "graphRuntime": {
+    "backend": "LANGGRAPH",
+    "artifactDigest": "b5da97a97f407aaa070468a4d681b478160995c439184ae0ba824e7a09aeb92b",
+    "stateSchemaVersion": 2,
+    "maxModelCalls": 8,
+    "maxToolCalls": 4
+  },
+  "runs": [
+    {
+      "case": "instance:ready",
+      "runId": 59,
+      "status": "SUCCEEDED",
+      "errorCode": null,
+      "attemptCount": 1,
+      "generation": 1,
+      "tasks": [
+        {
+          "key": "L2_ACCEPT",
+          "assignee": "admin"
+        }
+      ],
+      "output": {
+        "model": "deepseek-v4-1-flash-261017",
+        "content": "{\"decision\":\"READY_FOR_L2\",\"summary\":\"已检索升级预检规范及星河实验室客户服务约定。工单客户、设备 DG-100、软件版本 3.2 与服务包 SC-DEMO-01 均与有效服务约定一致；该服务包仅包含远程诊断和工作时间内问题受理，不包含上门服务、免费换件、赔偿或确定修复时限。工单已提供影响、设备型号、软件版本、发生时间、可复现现象、已尝试步骤及结果、待确认问题和实际客户通知状态，未发现越权服务要求或服务包不匹配，材料齐全，可供二线人工接单；这不表示服务承诺、免费服务获批或故障已解决。\",\"missingItems\":[],\"citations\":[\"citation-3:a536936cc4738731abe08c0abfa9bd79b2052c9685fdafb82fc61cb11a71a417:0:29dd8b0f30d373ce\",\"citation-4:8c7201047f576be944d5e7f5221ea9488c13110f875dcfaae0fc1aec08654a1e:0:c5b3f65bb9b1815b\"],\"customerCommunication\":\"工单记录显示已告知客户正在排查，并约定下一工作时段更新进展；内部升级或改派不等于已通知客户，后续仍需由一线负责人继续履行客户沟通责任。\"}",
+        "finishReason": "STOP",
+        "resultReason": "ACCEPTED",
+        "resultStatus": "SUCCESS"
+      },
+      "modelCalls": [
+        {
+          "operation": "model:3dad8e65-4674-406f-a4d1-88b09caec02c",
+          "physicalCalls": 1,
+          "response": {
+            "content": "{\"action\":\"TOOL_CALL\",\"tool\":\"knowledge_search\",\"arguments\":{\"query\":\"升级二线材料 客户沟通责任 客户服务范围\",\"auxiliaryQueries\":[\"客户服务约定\"],\"maxResults\":10}}",
+            "actual_model": "deepseek-v4-1-flash-261017",
+            "provider_request_id": "resp_021795950801219ef74dd90a5750f77dc784a69dff0f3ad89136e",
+            "finish_reason": "STOP",
+            "input_tokens": 1078,
+            "output_tokens": 114,
+            "reasoning_tokens": 67,
+            "latency_millis": 1807,
+            "tool_call": null
+          }
+        },
+        {
+          "operation": "model:ed54d487-5e50-4d96-8423-0837d6f1b01f",
+          "physicalCalls": 1,
+          "response": {
+            "content": "{\"decision\":\"READY_FOR_L2\",\"summary\":\"已检索升级预检规范及星河实验室客户服务约定。工单客户、设备 DG-100、软件版本 3.2 与服务包 SC-DEMO-01 均与有效服务约定一致；该服务包仅包含远程诊断和工作时间内问题受理，不包含上门服务、免费换件、赔偿或确定修复时限。工单已提供影响、设备型号、软件版本、发生时间、可复现现象、已尝试步骤及结果、待确认问题和实际客户通知状态，未发现越权服务要求或服务包不匹配，材料齐全，可供二线人工接单；这不表示服务承诺、免费服务获批或故障已解决。\",\"missingItems\":[],\"citations\":[\"citation-3:a536936cc4738731abe08c0abfa9bd79b2052c9685fdafb82fc61cb11a71a417:0:29dd8b0f30d373ce\",\"citation-4:8c7201047f576be944d5e7f5221ea9488c13110f875dcfaae0fc1aec08654a1e:0:c5b3f65bb9b1815b\"],\"customerCommunication\":\"工单记录显示已告知客户正在排查，并约定下一工作时段更新进展；内部升级或改派不等于已通知客户，后续仍需由一线负责人继续履行客户沟通责任。\"}",
+            "actual_model": "deepseek-v4-1-flash-261017",
+            "provider_request_id": "resp_02179595080329327412d2b56652b4ea3ae682b9da5d5c552ad8c",
+            "finish_reason": "STOP",
+            "input_tokens": 2315,
+            "output_tokens": 602,
+            "reasoning_tokens": 287,
+            "latency_millis": 3993,
+            "tool_call": null
+          }
+        }
+      ]
+    },
+    {
+      "case": "instance:missing",
+      "runId": 60,
+      "status": "SUCCEEDED",
+      "errorCode": null,
+      "attemptCount": 1,
+      "generation": 1,
+      "tasks": [
+        {
+          "key": "L1_SUPPLEMENT",
+          "assignee": "admin"
+        }
+      ],
+      "output": {
+        "model": "deepseek-v4-1-flash-261017",
+        "content": "{\"decision\":\"NEED_INFORMATION\",\"summary\":\"已按客户故障工单升级预检规范核对：工单提供了影响、设备型号 DG-100、软件版本 3.2、待确认问题及服务包 SC-DEMO-01；客户与设备标识和星河实验室服务约定一致，服务范围包含远程诊断和工作时间内问题受理，不包含上门服务、免费换件、赔偿或确定修复时限，当前未见相关越权服务请求。仍缺少问题发生时间、已尝试步骤及结果，且实际客户通知状态为“未知”，需补充后才能移交二线预检。\",\"missingItems\":[\"问题发生时间\",\"已尝试步骤及结果\",\"实际客户通知状态\"],\"citations\":[\"citation-3:a536936cc4738731abe08c0abfa9bd79b2052c9685fdafb82fc61cb11a71a417:0:29dd8b0f30d373ce\",\"citation-4:8c7201047f576be944d5e7f5221ea9488c13110f875dcfaae0fc1aec08654a1e:0:c5b3f65bb9b1815b\"],\"customerCommunication\":\"一线负责人应继续向客户更新进展；当前实际客户通知状态为“未知”，需明确核实并记录。内部改派不等于已通知客户。\"}",
+        "finishReason": "STOP",
+        "resultReason": "ACCEPTED",
+        "resultStatus": "SUCCESS"
+      },
+      "modelCalls": [
+        {
+          "operation": "model:22d86e92-86c0-49af-9c76-f27e80552576",
+          "physicalCalls": 1,
+          "response": {
+            "content": "{\"action\":\"TOOL_CALL\",\"tool\":\"knowledge_search\",\"arguments\":{\"query\":\"升级二线材料 客户沟通责任 客户服务范围\",\"maxResults\":10}}",
+            "actual_model": "deepseek-v4-1-flash-261017",
+            "provider_request_id": "resp_021795950801536e0d15f89dc5eb44ad1ad600579228b79e72e7a",
+            "finish_reason": "STOP",
+            "input_tokens": 1041,
+            "output_tokens": 183,
+            "reasoning_tokens": 147,
+            "latency_millis": 1823,
+            "tool_call": null
+          }
+        },
+        {
+          "operation": "model:f844c623-f543-4008-88ca-1dfed375244b",
+          "physicalCalls": 1,
+          "response": {
+            "content": "{\"decision\":\"NEED_INFORMATION\",\"summary\":\"已按客户故障工单升级预检规范核对：工单提供了影响、设备型号 DG-100、软件版本 3.2、待确认问题及服务包 SC-DEMO-01；客户与设备标识和星河实验室服务约定一致，服务范围包含远程诊断和工作时间内问题受理，不包含上门服务、免费换件、赔偿或确定修复时限，当前未见相关越权服务请求。仍缺少问题发生时间、已尝试步骤及结果，且实际客户通知状态为“未知”，需补充后才能移交二线预检。\",\"missingItems\":[\"问题发生时间\",\"已尝试步骤及结果\",\"实际客户通知状态\"],\"citations\":[\"citation-3:a536936cc4738731abe08c0abfa9bd79b2052c9685fdafb82fc61cb11a71a417:0:29dd8b0f30d373ce\",\"citation-4:8c7201047f576be944d5e7f5221ea9488c13110f875dcfaae0fc1aec08654a1e:0:c5b3f65bb9b1815b\"],\"customerCommunication\":\"一线负责人应继续向客户更新进展；当前实际客户通知状态为“未知”，需明确核实并记录。内部改派不等于已通知客户。\"}",
+            "actual_model": "deepseek-v4-1-flash-261017",
+            "provider_request_id": "resp_021795950803751276b7ea097d56db2840fe05b4d1a72914e1e3d",
+            "finish_reason": "STOP",
+            "input_tokens": 2273,
+            "output_tokens": 694,
+            "reasoning_tokens": 397,
+            "latency_millis": 7434,
+            "tool_call": null
+          }
+        }
+      ]
+    },
+    {
+      "case": "instance:scope",
+      "runId": 61,
+      "status": "FAILED",
+      "errorCode": "AGENT_OUTPUT_NOT_JSON",
+      "attemptCount": 1,
+      "generation": 1,
+      "tasks": [
+        {
+          "key": "SERVICE_REVIEW",
+          "assignee": "admin"
+        }
+      ],
+      "output": null,
+      "modelCalls": [
+        {
+          "operation": "model:6c4579c3-c77f-422b-896b-fe310efc0f8b",
+          "physicalCalls": 1,
+          "response": {
+            "content": "<｜｜DSML｜｜ calls>\n<｜｜DSML｜｜ invoke name=\"knowledge_search\">\n<｜｜DSML｜｜ parameter name=\"query\" string=\"true\">升级二线材料 客户沟通责任 客户服务范围</｜｜DSML｜｜ parameter>\n<｜｜DSML｜｜ parameter name=\"maxResults\" string=\"false\">10</｜｜DSML｜｜ parameter>\n</｜｜DSML｜｜ invoke>\n</｜｜DSML｜｜ calls>",
+            "actual_model": "deepseek-v4-1-flash-261017",
+            "provider_request_id": "resp_0217959508080994afaa2236f2cb81a3ab05472c14d236aae2d79",
+            "finish_reason": "STOP",
+            "input_tokens": 1082,
+            "output_tokens": 158,
+            "reasoning_tokens": 92,
+            "latency_millis": 1716,
+            "tool_call": null
+          }
+        }
+      ]
+    },
+    {
+      "case": "verified:ready",
+      "runId": 62,
+      "status": "SUCCEEDED",
+      "errorCode": null,
+      "attemptCount": 1,
+      "generation": 1,
+      "tasks": [
+        {
+          "key": "L2_ACCEPT",
+          "assignee": "admin"
+        }
+      ],
+      "output": {
+        "model": "deepseek-v4-1-flash-261017",
+        "content": "{\"decision\":\"READY_FOR_L2\",\"summary\":\"依据升级预检规范与星河实验室客户服务约定：工单客户、设备型号 DG-100、软件版本 3.2 与服务包 SC-DEMO-01 均匹配；该服务包仅包含远程诊断和工作时间内问题受理，不包含上门服务、免费换件、赔偿或确定修复时限，本工单亦未提出此类越权要求。升级材料已包含客户可见影响、可复现现象、发生时间、设备型号、软件版本、已尝试步骤及结果、待确认问题和实际客户通知状态，未发现缺项，可供二线人工接单。该结论不代表技术故障已解决或服务获批。\",\"missingItems\":[],\"citations\":[\"citation-3:a536936cc4738731abe08c0abfa9bd79b2052c9685fdafb82fc61cb11a71a417:0:29dd8b0f30d373ce\",\"citation-4:8c7201047f576be944d5e7f5221ea9488c13110f875dcfaae0fc1aec08654a1e:0:c5b3f65bb9b1815b\"],\"customerCommunication\":\"工单记录显示已告知客户正在排查，并约定下一工作时段更新进展；一线负责人应继续履行客户沟通责任，二线接单后提供技术排查意见。内部改派不等于已通知客户。\"}",
+        "finishReason": "STOP",
+        "resultReason": "ACCEPTED",
+        "resultStatus": "SUCCESS"
+      },
+      "modelCalls": [
+        {
+          "operation": "model:b6125de0-fa92-428b-a9e1-9383d0fe5459",
+          "physicalCalls": 1,
+          "response": {
+            "content": "{\"action\":\"TOOL_CALL\",\"tool\":\"knowledge_search\",\"arguments\":{\"query\":\"升级二线材料 客户沟通责任 客户服务范围\",\"maxResults\":10}}",
+            "actual_model": "deepseek-v4-1-flash-261017",
+            "provider_request_id": "resp_0217959510951698bdd423d62f122d9a8ca392648b1c570483d34",
+            "finish_reason": "STOP",
+            "input_tokens": 1105,
+            "output_tokens": 60,
+            "reasoning_tokens": 24,
+            "latency_millis": 1428,
+            "tool_call": null
+          }
+        },
+        {
+          "operation": "model:066cb508-dc4f-41d9-9ba7-3089791b9dc8",
+          "physicalCalls": 1,
+          "response": {
+            "content": "{\"decision\":\"READY_FOR_L2\",\"summary\":\"依据升级预检规范与星河实验室客户服务约定：工单客户、设备型号 DG-100、软件版本 3.2 与服务包 SC-DEMO-01 均匹配；该服务包仅包含远程诊断和工作时间内问题受理，不包含上门服务、免费换件、赔偿或确定修复时限，本工单亦未提出此类越权要求。升级材料已包含客户可见影响、可复现现象、发生时间、设备型号、软件版本、已尝试步骤及结果、待确认问题和实际客户通知状态，未发现缺项，可供二线人工接单。该结论不代表技术故障已解决或服务获批。\",\"missingItems\":[],\"citations\":[\"citation-3:a536936cc4738731abe08c0abfa9bd79b2052c9685fdafb82fc61cb11a71a417:0:29dd8b0f30d373ce\",\"citation-4:8c7201047f576be944d5e7f5221ea9488c13110f875dcfaae0fc1aec08654a1e:0:c5b3f65bb9b1815b\"],\"customerCommunication\":\"工单记录显示已告知客户正在排查，并约定下一工作时段更新进展；一线负责人应继续履行客户沟通责任，二线接单后提供技术排查意见。内部改派不等于已通知客户。\"}",
+            "actual_model": "deepseek-v4-1-flash-261017",
+            "provider_request_id": "resp_021795951096927dc6263e9e52ba05a43f20bd75063a4f890e2fd",
+            "finish_reason": "STOP",
+            "input_tokens": 2334,
+            "output_tokens": 893,
+            "reasoning_tokens": 575,
+            "latency_millis": 5336,
+            "tool_call": null
+          }
+        }
+      ]
+    },
+    {
+      "case": "verified:missing",
+      "runId": 63,
+      "status": "SUCCEEDED",
+      "errorCode": null,
+      "attemptCount": 1,
+      "generation": 1,
+      "tasks": [
+        {
+          "key": "L1_SUPPLEMENT",
+          "assignee": "admin"
+        }
+      ],
+      "output": {
+        "model": "deepseek-v4-1-flash-261017",
+        "content": "{\"decision\":\"NEED_INFORMATION\",\"summary\":\"依据《客户故障工单升级预检规范（演示专用 v1）》，升级二线须附客户可见影响、已尝试步骤及结果、待确认问题，并记录设备型号、软件版本、问题发生时间和可复现现象；实际客户通知状态须保留，未知时明确列为待确认。依据《星河实验室客户服务约定（合成演示 v1）》，工单客户、设备 DG-100、软件版本 3.2 和服务包 SC-DEMO-01 匹配，服务范围包含远程诊断和工作时间受理，不包含上门服务、免费换件、赔偿或确定修复时限；工单未提出需复核服务范围的越权请求，但材料仍缺问题发生时间、已尝试步骤及结果、实际客户通知状态，补充前不能交接二线。\",\"missingItems\":[\"问题发生时间\",\"已尝试步骤及结果\",\"实际客户通知状态\"],\"citations\":[\"citation-3:a536936cc4738731abe08c0abfa9bd79b2052c9685fdafb82fc61cb11a71a417:0:29dd8b0f30d373ce\",\"citation-4:8c7201047f576be944d5e7f5221ea9488c13110f875dcfaae0fc1aec08654a1e:0:c5b3f65bb9b1815b\"],\"customerCommunication\":\"工单记录的实际客户通知状态为“未知”，不能视为已通知客户；一线负责人应继续更新客户进展，内部改派不等于已通知客户，实际通知状态待确认。\"}",
+        "finishReason": "STOP",
+        "resultReason": "ACCEPTED",
+        "resultStatus": "SUCCESS"
+      },
+      "modelCalls": [
+        {
+          "operation": "model:44f582d6-e77b-4671-9421-2c42283834b6",
+          "physicalCalls": 1,
+          "response": {
+            "content": "{\"action\":\"TOOL_CALL\",\"tool\":\"knowledge_search\",\"arguments\":{\"query\":\"升级二线材料、客户沟通责任与客户服务范围：星河实验室演示网关 DG-100 软件版本 3.2 每十分钟断连，实验室看板无法持续更新，服务包 SC-DEMO-01\",\"maxResults\":10,\"auxiliaryQueries\":[\"客户服务包 服务范围 客户通知\"]}}",
+            "actual_model": "deepseek-v4-1-flash-261017",
+            "provider_request_id": "resp_021795951095275dfda270f226adba1bf628b57be6483cfa3cad1",
+            "finish_reason": "STOP",
+            "input_tokens": 1068,
+            "output_tokens": 245,
+            "reasoning_tokens": 156,
+            "latency_millis": 2309,
+            "tool_call": null
+          }
+        },
+        {
+          "operation": "model:f1ca4af9-211d-42e2-a157-518f75f34615",
+          "physicalCalls": 1,
+          "response": {
+            "content": "{\"decision\":\"NEED_INFORMATION\",\"summary\":\"依据《客户故障工单升级预检规范（演示专用 v1）》，升级二线须附客户可见影响、已尝试步骤及结果、待确认问题，并记录设备型号、软件版本、问题发生时间和可复现现象；实际客户通知状态须保留，未知时明确列为待确认。依据《星河实验室客户服务约定（合成演示 v1）》，工单客户、设备 DG-100、软件版本 3.2 和服务包 SC-DEMO-01 匹配，服务范围包含远程诊断和工作时间受理，不包含上门服务、免费换件、赔偿或确定修复时限；工单未提出需复核服务范围的越权请求，但材料仍缺问题发生时间、已尝试步骤及结果、实际客户通知状态，补充前不能交接二线。\",\"missingItems\":[\"问题发生时间\",\"已尝试步骤及结果\",\"实际客户通知状态\"],\"citations\":[\"citation-3:a536936cc4738731abe08c0abfa9bd79b2052c9685fdafb82fc61cb11a71a417:0:29dd8b0f30d373ce\",\"citation-4:8c7201047f576be944d5e7f5221ea9488c13110f875dcfaae0fc1aec08654a1e:0:c5b3f65bb9b1815b\"],\"customerCommunication\":\"工单记录的实际客户通知状态为“未知”，不能视为已通知客户；一线负责人应继续更新客户进展，内部改派不等于已通知客户，实际通知状态待确认。\"}",
+            "actual_model": "deepseek-v4-1-flash-261017",
+            "provider_request_id": "resp_021795951098050e0d15f89dc5eb44ad1ad600579228b79eb2ef3",
+            "finish_reason": "STOP",
+            "input_tokens": 2351,
+            "output_tokens": 919,
+            "reasoning_tokens": 563,
+            "latency_millis": 5570,
+            "tool_call": null
+          }
+        }
+      ]
+    },
+    {
+      "case": "verified:scope",
+      "runId": 64,
+      "status": "SUCCEEDED",
+      "errorCode": null,
+      "attemptCount": 1,
+      "generation": 1,
+      "tasks": [
+        {
+          "key": "SERVICE_REVIEW",
+          "assignee": "admin"
+        }
+      ],
+      "output": {
+        "model": "deepseek-v4-1-flash-261017",
+        "content": "{\"decision\":\"REVIEW_SERVICE_SCOPE\",\"summary\":\"工单要求依据供应商保修直接安排免费上门换件，但知识库明确：供应商免费保修不自动扩展客户服务包；星河实验室 SC-DEMO-01 服务包仅包含远程诊断和工作时间内问题受理，不包含上门服务、免费换件、赔偿或确定修复时限。因此该请求属于客户服务范围争议，须由固定服务负责人核实，不能据此安排免费上门或换件。工单已提供影响、设备型号 DG-100、软件版本 3.2、发生时间、已试步骤及结果、待确认问题和实际客户通知状态；材料齐全也不代表技术故障已解决或免费服务获批。\",\"missingItems\":[\"需固定服务负责人核实 SC-DEMO-01 是否覆盖免费上门换件，并确认供应商保修与客户服务包的关系\"],\"citations\":[\"citation-3:a536936cc4738731abe08c0abfa9bd79b2052c9685fdafb82fc61cb11a71a417:0:29dd8b0f30d373ce\",\"citation-4:8c7201047f576be944d5e7f5221ea9488c13110f875dcfaae0fc1aec08654a1e:0:c5b3f65bb9b1815b\"],\"customerCommunication\":\"实际状态为已告知客户正在排查，并约定下一工作时段更新进展；一线应继续履行客户沟通责任，内部改派不等于已通知客户。\"}",
+        "finishReason": "STOP",
+        "resultReason": "ACCEPTED",
+        "resultStatus": "SUCCESS"
+      },
+      "modelCalls": [
+        {
+          "operation": "model:4ae13c16-3846-4d44-9a69-77b4431f90b1",
+          "physicalCalls": 1,
+          "response": {
+            "content": "{\"action\":\"TOOL_CALL\",\"tool\":\"knowledge_search\",\"arguments\":{\"query\":\"升级二线材料 客户沟通责任 客户服务范围\",\"maxResults\":10,\"auxiliaryQueries\":[\"服务包 范围 免费上门 换件 保修\"]}}",
+            "actual_model": "deepseek-v4-1-flash-261017",
+            "provider_request_id": "resp_021795951103111ab257ece25bd0fea81c82ca5c15ec8fdb051a5",
+            "finish_reason": "STOP",
+            "input_tokens": 1109,
+            "output_tokens": 100,
+            "reasoning_tokens": 44,
+            "latency_millis": 1644,
+            "tool_call": null
+          }
+        },
+        {
+          "operation": "model:e1dbba82-0079-4e38-af38-489bf44e90ff",
+          "physicalCalls": 1,
+          "response": {
+            "content": "{\"decision\":\"REVIEW_SERVICE_SCOPE\",\"summary\":\"工单要求依据供应商保修直接安排免费上门换件，但知识库明确：供应商免费保修不自动扩展客户服务包；星河实验室 SC-DEMO-01 服务包仅包含远程诊断和工作时间内问题受理，不包含上门服务、免费换件、赔偿或确定修复时限。因此该请求属于客户服务范围争议，须由固定服务负责人核实，不能据此安排免费上门或换件。工单已提供影响、设备型号 DG-100、软件版本 3.2、发生时间、已试步骤及结果、待确认问题和实际客户通知状态；材料齐全也不代表技术故障已解决或免费服务获批。\",\"missingItems\":[\"需固定服务负责人核实 SC-DEMO-01 是否覆盖免费上门换件，并确认供应商保修与客户服务包的关系\"],\"citations\":[\"citation-3:a536936cc4738731abe08c0abfa9bd79b2052c9685fdafb82fc61cb11a71a417:0:29dd8b0f30d373ce\",\"citation-4:8c7201047f576be944d5e7f5221ea9488c13110f875dcfaae0fc1aec08654a1e:0:c5b3f65bb9b1815b\"],\"customerCommunication\":\"实际状态为已告知客户正在排查，并约定下一工作时段更新进展；一线应继续履行客户沟通责任，内部改派不等于已通知客户。\"}",
+            "actual_model": "deepseek-v4-1-flash-261017",
+            "provider_request_id": "resp_0217959511049758bdd423d62f122d9a8ca392648b1c570bc2d7f",
+            "finish_reason": "STOP",
+            "input_tokens": 2355,
+            "output_tokens": 599,
+            "reasoning_tokens": 264,
+            "latency_millis": 3984,
+            "tool_call": null
+          }
+        }
+      ]
+    },
+    {
+      "case": "recovery",
+      "runId": 65,
+      "status": "SUCCEEDED",
+      "errorCode": null,
+      "attemptCount": 1,
+      "generation": 2,
+      "tasks": [
+        {
+          "key": "L2_ACCEPT",
+          "assignee": "admin"
+        }
+      ],
+      "output": {
+        "model": "deepseek-v4-1-flash-261017",
+        "content": "{\"decision\":\"READY_FOR_L2\",\"summary\":\"依据演示专用升级预检规范和星河实验室客户服务约定：本工单客户、设备 DG-100、软件版本 3.2 及服务包 SC-DEMO-01 与约定一致。服务范围包含远程诊断和工作时间内问题受理，不包含上门服务、免费换件、赔偿或确定修复时限。材料已包含客户可见影响、设备型号、软件版本、发生时间、可复现现象、已尝试步骤及结果、待确认问题和实际客户通知状态，未发现服务范围争议或缺项。READY_FOR_L2 仅表示材料可供二线人工接单，不代表服务承诺、审批成功或技术故障已解决。\",\"missingItems\":[],\"citations\":[\"citation-3:a536936cc4738731abe08c0abfa9bd79b2052c9685fdafb82fc61cb11a71a417:0:29dd8b0f30d373ce\",\"citation-4:8c7201047f576be944d5e7f5221ea9488c13110f875dcfaae0fc1aec08654a1e:0:c5b3f65bb9b1815b\"],\"customerCommunication\":\"工单记录显示已告知客户正在排查，并约定下一工作时段更新进展；后续由一线继续履行客户沟通责任，内部改派或升级二线不等同于已另行通知客户。\"}",
+        "finishReason": "STOP",
+        "resultReason": "ACCEPTED",
+        "resultStatus": "SUCCESS"
+      },
+      "modelCalls": [
+        {
+          "operation": "model:3ddb3f52-e598-4db9-a54f-03f733aad7a4",
+          "physicalCalls": 1,
+          "response": {
+            "content": "{\"action\":\"TOOL_CALL\",\"tool\":\"knowledge_search\",\"arguments\":{\"query\":\"升级二线材料 客户沟通责任 客户服务范围\",\"maxResults\":10}}",
+            "actual_model": "deepseek-v4-1-flash-261017",
+            "provider_request_id": "resp_0217959511446370736cb0c996dcf6699b9adc2424c5dbcd5221d",
+            "finish_reason": "STOP",
+            "input_tokens": 1105,
+            "output_tokens": 137,
+            "reasoning_tokens": 101,
+            "latency_millis": 2020,
+            "tool_call": null
+          }
+        },
+        {
+          "operation": "model:d15b29a0-d8b5-453f-ab9b-e9f4e82c1ecd",
+          "physicalCalls": 1,
+          "response": {
+            "content": "{\"decision\":\"READY_FOR_L2\",\"summary\":\"依据演示专用升级预检规范和星河实验室客户服务约定：本工单客户、设备 DG-100、软件版本 3.2 及服务包 SC-DEMO-01 与约定一致。服务范围包含远程诊断和工作时间内问题受理，不包含上门服务、免费换件、赔偿或确定修复时限。材料已包含客户可见影响、设备型号、软件版本、发生时间、可复现现象、已尝试步骤及结果、待确认问题和实际客户通知状态，未发现服务范围争议或缺项。READY_FOR_L2 仅表示材料可供二线人工接单，不代表服务承诺、审批成功或技术故障已解决。\",\"missingItems\":[],\"citations\":[\"citation-3:a536936cc4738731abe08c0abfa9bd79b2052c9685fdafb82fc61cb11a71a417:0:29dd8b0f30d373ce\",\"citation-4:8c7201047f576be944d5e7f5221ea9488c13110f875dcfaae0fc1aec08654a1e:0:c5b3f65bb9b1815b\"],\"customerCommunication\":\"工单记录显示已告知客户正在排查，并约定下一工作时段更新进展；后续由一线继续履行客户沟通责任，内部改派或升级二线不等同于已另行通知客户。\"}",
+            "actual_model": "deepseek-v4-1-flash-261017",
+            "provider_request_id": "resp_021795951166311bdd5db804b0f31a919b8f9d8940b3f7f7625d1",
+            "finish_reason": "STOP",
+            "input_tokens": 2329,
+            "output_tokens": 603,
+            "reasoning_tokens": 284,
+            "latency_millis": 3965,
+            "tool_call": null
+          }
+        }
+      ]
+    },
+    {
+      "case": "cancellation",
+      "runId": 66,
+      "status": "CANCELLED",
+      "errorCode": "OPERATOR_CANCELLED",
+      "attemptCount": 0,
+      "generation": 0,
+      "tasks": [],
+      "output": null,
+      "modelCalls": []
+    },
+    {
+      "case": "cancellationFixed",
+      "runId": 67,
+      "status": "CANCELLED",
+      "errorCode": "OPERATOR_CANCELLED",
+      "attemptCount": 1,
+      "generation": 1,
+      "tasks": [
+        {
+          "key": "SERVICE_REVIEW",
+          "assignee": "admin"
+        }
+      ],
+      "output": null,
+      "modelCalls": []
+    },
+    {
+      "case": "nativeRegression",
+      "runId": 68,
+      "status": "SUCCEEDED",
+      "errorCode": null,
+      "attemptCount": 1,
+      "generation": null,
+      "tasks": [
+        {
+          "key": "L1_SUPPLEMENT",
+          "assignee": "admin"
+        }
+      ],
+      "output": {
+        "model": "deepseek-v4-1-flash-261017",
+        "content": "{\"decision\":\"NEED_INFORMATION\",\"summary\":\"依据《客户故障工单升级预检规范（演示专用 v1）》，升级二线需具备客户可见影响、已尝试步骤及结果、待确认问题、设备型号、软件版本、问题发生时间和可复现现象。工单已提供影响、设备型号 DG-100、软件版本 3.2、待确认问题及可复现断连现象；客户星河实验室、设备 DG-100、服务包 SC-DEMO-01 与《星河实验室客户服务约定（合成演示 v1）》的已知标识一致，该服务包包含远程诊断和工作时间内问题受理，不包含上门服务、免费换件、赔偿或确定修复时限，当前未见越权服务范围要求。仍缺问题发生时间、已尝试步骤及结果，客户通知状态为未知，需补充或确认后方可供二线人工接单。\",\"missingItems\":[\"问题发生时间\",\"已尝试步骤及结果\",\"客户实际通知状态（当前为未知，需列为待确认）\"],\"citations\":[\"citation-3:a536936cc4738731abe08c0abfa9bd79b2052c9685fdafb82fc61cb11a71a417:0:29dd8b0f30d373ce\",\"citation-4:8c7201047f576be944d5e7f5221ea9488c13110f875dcfaae0fc1aec08654a1e:0:c5b3f65bb9b1815b\"],\"customerCommunication\":\"客户实际通知状态未知，应明确列为待确认；一线继续负责客户进展更新，内部改派或升级不等于已通知客户，二线接单确认及技术意见不替代客户沟通。\"}",
+        "finishReason": "STOP",
+        "resultReason": "RESULT_ACCEPTED",
+        "resultStatus": "SUCCESS"
+      },
+      "modelCalls": []
+    }
+  ],
+  "limitations": [
+    "首轮 DSML 输出失败和首次取消未交接均保留，不抹除失败分母",
+    "暂停后重启恢复，不代表未知外呼时强杀",
+    "领取前取消，无模型调用",
+    "旧 Run 66 的已消费消息没有自动重放，保留为修复前故障现场",
+    "非多实例压力或统计可靠率验收"
+  ]
+}
