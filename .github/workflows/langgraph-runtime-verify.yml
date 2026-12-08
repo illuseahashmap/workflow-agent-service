@@ -14,7 +14,7 @@ jobs:
     timeout-minutes: 25
     services:
       postgres:
-        image: postgres:18.1
+        image: pgvector/pgvector:pg18-trixie
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: isolated-test-only
@@ -36,6 +36,11 @@ jobs:
         working-directory: agent-runtime-langgraph
     steps:
       - uses: actions/checkout@v5
+      - name: Verify pgvector prerequisite
+        run: >-
+          docker exec ${{ job.services.postgres.id }}
+          psql -U postgres -d langgraph_test -v ON_ERROR_STOP=1
+          -c 'CREATE EXTENSION IF NOT EXISTS vector;'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
