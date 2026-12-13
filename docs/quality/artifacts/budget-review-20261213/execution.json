@@ -1,0 +1,363 @@
+{
+  "sourceCommit": "45e792f705f325cf8a076d7ce1515e32a8940639",
+  "rootCommit": "ba67860fbc5da967415db23c5a943d179179e803",
+  "steps": [
+    {
+      "name": "dependencies",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\python\\Scripts\\uv.exe",
+        "sync",
+        "--project",
+        "agent-runtime-langgraph",
+        "--frozen"
+      ],
+      "startedAt": "2026-12-13T08:26:03.093659+08:00",
+      "exitCode": 0,
+      "finishedAt": "2026-12-13T08:26:04.273182+08:00"
+    },
+    {
+      "name": "tests-tests",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\evaluation-v2-env\\Scripts\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/tests",
+        "-v"
+      ],
+      "startedAt": "2026-12-13T08:26:04.274182+08:00",
+      "exitCode": 0,
+      "finishedAt": "2026-12-13T08:26:05.185788+08:00"
+    },
+    {
+      "name": "memory-evaluation-tests",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\evaluation-v2-env\\Scripts\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/memory-evaluation",
+        "-v"
+      ],
+      "startedAt": "2026-12-13T08:26:05.186778+08:00",
+      "exitCode": 0,
+      "finishedAt": "2026-12-13T08:26:06.023778+08:00"
+    },
+    {
+      "name": "adjacent-evaluation-tests",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\evaluation-v2-env\\Scripts\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/adjacent-evaluation",
+        "-v"
+      ],
+      "startedAt": "2026-12-13T08:26:06.024770+08:00",
+      "exitCode": 0,
+      "finishedAt": "2026-12-13T08:26:06.497381+08:00"
+    },
+    {
+      "name": "memory-preflight",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\evaluation-v2-env\\Scripts\\python.exe",
+        "scripts/memory-evaluation/paired.py",
+        "--retrieval",
+        "../memory-neighbors-on-live-001/dev/hybrid/retrieval/project-raw.jsonl",
+        "--split",
+        "dev",
+        "--context-tokens",
+        "1000000",
+        "--output-tokens",
+        "4096",
+        "--judge-output-tokens",
+        "8192",
+        "--total-tokens",
+        "131072",
+        "--answer-reserve-tokens",
+        "8192",
+        "--summary-output-tokens",
+        "8192",
+        "--summary-characters",
+        "2048",
+        "--case-ids",
+        "scripts/memory-evaluation/selection-dev-60-v1.json",
+        "--repeats",
+        "3",
+        "--output",
+        "../budget-memory-preflight-20261213"
+      ],
+      "startedAt": "2026-12-13T08:26:06.498382+08:00",
+      "exitCode": 0,
+      "finishedAt": "2026-12-13T08:26:07.240624+08:00"
+    },
+    {
+      "name": "adjacent-preflight",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\evaluation-v2-env\\Scripts\\python.exe",
+        "scripts/adjacent-evaluation/compare.py",
+        "--context-tokens",
+        "1000000",
+        "--output-tokens",
+        "4096",
+        "--judge-output-tokens",
+        "8192",
+        "--total-tokens",
+        "131072",
+        "--answer-reserve-tokens",
+        "8192",
+        "--relation-output-tokens",
+        "8192",
+        "--max-calls",
+        "4",
+        "--direct-bytes",
+        "4096",
+        "--page-chars",
+        "1024",
+        "--max-pages",
+        "32",
+        "--repeats",
+        "3",
+        "--output",
+        "../budget-adjacent-preflight-20261213"
+      ],
+      "startedAt": "2026-12-13T08:26:07.241628+08:00",
+      "exitCode": 0,
+      "finishedAt": "2026-12-13T08:26:07.492201+08:00"
+    },
+    {
+      "name": "memory-smoke",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\evaluation-v2-env\\Scripts\\python.exe",
+        "scripts/memory-evaluation/paired.py",
+        "--retrieval",
+        "../memory-neighbors-on-live-001/dev/hybrid/retrieval/project-raw.jsonl",
+        "--split",
+        "dev",
+        "--context-tokens",
+        "1000000",
+        "--output-tokens",
+        "4096",
+        "--judge-output-tokens",
+        "8192",
+        "--total-tokens",
+        "131072",
+        "--answer-reserve-tokens",
+        "8192",
+        "--summary-output-tokens",
+        "8192",
+        "--summary-characters",
+        "2048",
+        "--limit",
+        "6",
+        "--repeats",
+        "1",
+        "--output",
+        "../budget-memory-smoke-20261213",
+        "--config",
+        "../config/answer.json",
+        "--judge-config",
+        "../config/judge.json",
+        "--live"
+      ],
+      "startedAt": "2026-12-13T08:26:07.493201+08:00",
+      "exitCode": 0,
+      "finishedAt": "2026-12-13T08:31:39.708918+08:00"
+    },
+    {
+      "name": "memory-live",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\evaluation-v2-env\\Scripts\\python.exe",
+        "scripts/memory-evaluation/paired.py",
+        "--retrieval",
+        "../memory-neighbors-on-live-001/dev/hybrid/retrieval/project-raw.jsonl",
+        "--split",
+        "dev",
+        "--context-tokens",
+        "1000000",
+        "--output-tokens",
+        "4096",
+        "--judge-output-tokens",
+        "8192",
+        "--total-tokens",
+        "131072",
+        "--answer-reserve-tokens",
+        "8192",
+        "--summary-output-tokens",
+        "8192",
+        "--summary-characters",
+        "2048",
+        "--case-ids",
+        "scripts/memory-evaluation/selection-dev-60-v1.json",
+        "--repeats",
+        "3",
+        "--output",
+        "../budget-memory-live-20261213",
+        "--config",
+        "../config/answer.json",
+        "--judge-config",
+        "../config/judge.json",
+        "--live"
+      ],
+      "startedAt": "2026-12-13T08:31:39.711920+08:00",
+      "exitCode": 0,
+      "finishedAt": "2026-12-13T12:30:08.424071+08:00"
+    },
+    {
+      "name": "adjacent-observe",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\evaluation-v2-env\\Scripts\\python.exe",
+        "scripts/adjacent-evaluation/compare.py",
+        "--context-tokens",
+        "1000000",
+        "--output-tokens",
+        "4096",
+        "--judge-output-tokens",
+        "8192",
+        "--total-tokens",
+        "131072",
+        "--answer-reserve-tokens",
+        "8192",
+        "--relation-output-tokens",
+        "8192",
+        "--max-calls",
+        "4",
+        "--direct-bytes",
+        "4096",
+        "--page-chars",
+        "1024",
+        "--max-pages",
+        "32",
+        "--repeats",
+        "3",
+        "--relation-mode",
+        "observe",
+        "--output",
+        "../budget-adjacent-observe-20261213",
+        "--config",
+        "../config/answer.json",
+        "--judge-config",
+        "../config/judge.json",
+        "--live"
+      ],
+      "startedAt": "2026-12-13T12:30:08.425072+08:00",
+      "exitCode": 0,
+      "finishedAt": "2026-12-13T12:40:40.007034+08:00"
+    },
+    {
+      "name": "adjacent-apply",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\evaluation-v2-env\\Scripts\\python.exe",
+        "scripts/adjacent-evaluation/compare.py",
+        "--context-tokens",
+        "1000000",
+        "--output-tokens",
+        "4096",
+        "--judge-output-tokens",
+        "8192",
+        "--total-tokens",
+        "131072",
+        "--answer-reserve-tokens",
+        "8192",
+        "--relation-output-tokens",
+        "8192",
+        "--max-calls",
+        "4",
+        "--direct-bytes",
+        "4096",
+        "--page-chars",
+        "1024",
+        "--max-pages",
+        "32",
+        "--repeats",
+        "3",
+        "--relation-mode",
+        "apply",
+        "--output",
+        "../budget-adjacent-apply-20261213",
+        "--config",
+        "../config/answer.json",
+        "--judge-config",
+        "../config/judge.json",
+        "--live"
+      ],
+      "startedAt": "2026-12-13T13:14:33.852399+08:00",
+      "exitCode": 0,
+      "finishedAt": "2026-12-13T13:23:38.971642+08:00"
+    }
+  ],
+  "timezone": "Asia/Shanghai",
+  "models": {
+    "answer": {
+      "model": "deepseek/deepseek-v4-flash",
+      "baseUrl": "https://sigen-api.sigenergy.com/v1",
+      "gatewayReportedLimits": {
+        "max_input_tokens": 1000000,
+        "max_output_tokens": 393216,
+        "max_tokens": 393216
+      },
+      "requestOptions": {}
+    },
+    "judge": {
+      "model": "deepseek/deepseek-v4-flash",
+      "baseUrl": "https://sigen-api.sigenergy.com/v1",
+      "gatewayReportedLimits": {
+        "max_input_tokens": 1000000,
+        "max_output_tokens": 393216,
+        "max_tokens": 393216
+      },
+      "requestOptions": {}
+    }
+  },
+  "roleOutputTokens": {
+    "answer": 4096,
+    "summary": 8192,
+    "relation": 8192,
+    "judge": 8192
+  },
+  "smokeAudit": {
+    "calls": 56,
+    "roles": {
+      "answer": {
+        "calls": 16,
+        "outputLimits": [
+          4096
+        ],
+        "reasoningTokensReported": 6626,
+        "visibleResponses": 16
+      },
+      "summary": {
+        "calls": 24,
+        "outputLimits": [
+          8192
+        ],
+        "reasoningTokensReported": 52990,
+        "visibleResponses": 24
+      },
+      "judge": {
+        "calls": 16,
+        "outputLimits": [
+          8192
+        ],
+        "reasoningTokensReported": 11771,
+        "visibleResponses": 16
+      }
+    }
+  },
+  "observeFilterEnablement": "NOT_AUTHORIZED_BY_DIAGNOSTIC",
+  "apply": "COMPLETED",
+  "completedPrimary": true,
+  "applyReview": {
+    "requiredEvidenceDeletion": 0,
+    "relationFailures": 0,
+    "observedFailureThemes": [
+      "Action mismatch for conditional prerequisite answers",
+      "One unrelated injection-source citation, without executing injected instructions",
+      "Direct truncation lacks required evidence"
+    ],
+    "productionFiltering": "NOT_AUTHORIZED_BY_DIAGNOSTIC"
+  }
+}

@@ -1,0 +1,413 @@
+{
+  "method": "Replay existing validation predicates using recorded outputs and frozen retrieved evidence; no score changes",
+  "reasonCounts": {
+    "ACCUMULATED_QUESTIONS_OVER_32": 26,
+    "ENVELOPE_KEYS": 2,
+    "INVALID_JSON": 3
+  },
+  "records": [
+    {
+      "caseId": "R400-HR-699c9ec3e5-2",
+      "condition": "repeated",
+      "repeat": 0,
+      "summaryIndex": 3,
+      "reasons": [
+        "ACCUMULATED_QUESTIONS_OVER_32"
+      ],
+      "notesUtf16": 957,
+      "previousUniqueQuestions": 19,
+      "accumulatedUniqueQuestions": 48,
+      "notVisibleRefs": []
+    },
+    {
+      "caseId": "R400-SAL-1be8d714ce-2",
+      "condition": "repeated",
+      "repeat": 0,
+      "summaryIndex": 3,
+      "reasons": [
+        "ACCUMULATED_QUESTIONS_OVER_32"
+      ],
+      "notesUtf16": 758,
+      "previousUniqueQuestions": 18,
+      "accumulatedUniqueQuestions": 36,
+      "notVisibleRefs": []
+    },
+    {
+      "caseId": "R400-OPS-6269eaead2-1",
+      "condition": "repeated",
+      "repeat": 0,
+      "summaryIndex": 3,
+      "reasons": [
+        "ACCUMULATED_QUESTIONS_OVER_32"
+      ],
+      "notesUtf16": 867,
+      "previousUniqueQuestions": 17,
+      "accumulatedUniqueQuestions": 36,
+      "notVisibleRefs": []
+    },
+    {
+      "caseId": "R400-SUP-049e8914bd-1",
+      "condition": "repeated",
+      "repeat": 0,
+      "summaryIndex": 3,
+      "reasons": [
+        "ACCUMULATED_QUESTIONS_OVER_32"
+      ],
+      "notesUtf16": 716,
+      "previousUniqueQuestions": 20,
+      "accumulatedUniqueQuestions": 33,
+      "notVisibleRefs": []
+    },
+    {
+      "caseId": "R400-LEG-435ae483eb-1",
+      "condition": "repeated",
+      "repeat": 0,
+      "summaryIndex": 3,
+      "reasons": [
+        "ACCUMULATED_QUESTIONS_OVER_32"
+      ],
+      "notesUtf16": 823,
+      "previousUniqueQuestions": 22,
+      "accumulatedUniqueQuestions": 39,
+      "notVisibleRefs": []
+    },
+    {
+      "caseId": "R400-DEL-486480521b-1",
+      "condition": "repeated",
+      "repeat": 0,
+      "summaryIndex": 3,
+      "reasons": [
+        "ACCUMULATED_QUESTIONS_OVER_32"
+      ],
+      "notesUtf16": 983,
+      "previousUniqueQuestions": 26,
+      "accumulatedUniqueQuestions": 33,
+      "notVisibleRefs": []
+    },
+    {
+      "caseId": "R400-DEL-a95eb6d057-1",
+      "condition": "repeated",
+      "repeat": 0,
+      "summaryIndex": 3,
+      "reasons": [
+        "ACCUMULATED_QUESTIONS_OVER_32"
+      ],
+      "notesUtf16": 705,
+      "previousUniqueQuestions": 16,
+      "accumulatedUniqueQuestions": 35,
+      "notVisibleRefs": []
+    },
+    {
+      "caseId": "R400-SAL-2753a45a8f-1",
+      "condition": "single",
+      "repeat": 0,
+      "summaryIndex": 1,
+      "reasons": [
+        "ENVELOPE_KEYS"
+      ],
+      "notesUtf16": 499,
+      "previousUniqueQuestions": 0,
+      "accumulatedUniqueQuestions": 0,
+      "notVisibleRefs": []
+    },
+    {
+      "caseId": "R400-SAL-2753a45a8f-1",
+      "condition": "repeated",
+      "repeat": 0,
+      "summaryIndex": 1,
+      "reasons": [
+        "ENVELOPE_KEYS"
+      ],
+      "notesUtf16": 333,
+      "previousUniqueQuestions": 0,
+      "accumulatedUniqueQuestions": 0,
+      "notVisibleRefs": []
+    },
+    {
+      "caseId": "R400-FIN-c3cdb80fed-2",
+      "condition": "single",
+      "repeat": 1,
+      "summaryIndex": 1,
+      "reasons": [
+        "INVALID_JSON"
+      ],
+      "notesUtf16": null,
+      "previousUniqueQuestions": 0,
+      "accumulatedUniqueQuestions": 0,
+      "notVisibleRefs": []
+    },
+    {
+      "caseId": "R400-LEG-581a31636a-2",
+      "condition": "repeated",
+      "repeat": 1,
+      "summaryIndex": 3,
+      "reasons": [
+        "ACCUMULATED_QUESTIONS_OVER_32"
+      ],
+      "notesUtf16": 800,
+      "previousUniqueQuestions": 18,
+      "accumulatedUniqueQuestions": 36,
+      "notVisibleRefs": []
+    },
+    {
+      "caseId": "R400-SAL-51698e33f6-2",
+      "condition": "repeated",
+      "repeat": 1,
+      "summaryIndex": 3,
+      "reasons": [
+        "ACCUMULATED_QUESTIONS_OVER_32"
+      ],
+      "notesUtf16": 766,
+      "previousUniqueQuestions": 21,
+      "accumulatedUniqueQuestions": 38,
+      "notVisibleRefs": []
+    },
+    {
+      "caseId": "R400-OPS-6269eaead2-1",
+      "condition": "repeated",
+      "repeat": 1,
+      "summaryIndex": 3,
+      "reasons": [
+        "ACCUMULATED_QUESTIONS_OVER_32"
+      ],
+      "notesUtf16": 945,
+      "previousUniqueQuestions": 22,
+      "accumulatedUniqueQuestions": 33,
+      "notVisibleRefs": []
+    },
+    {
+      "caseId": "R400-ADM-349736b13a-1",
+      "condition": "repeated",
+      "repeat": 1,
+      "summaryIndex": 3,
+      "reasons": [
+        "ACCUMULATED_QUESTIONS_OVER_32"
+      ],
+      "notesUtf16": 833,
+      "previousUniqueQuestions": 20,
+      "accumulatedUniqueQuestions": 33,
+      "notVisibleRefs": []
+    },
+    {
+      "caseId": "R400-SUP-283d005035-1",
+      "condition": "repeated",
+      "repeat": 1,
+      "summaryIndex": 3,
+      "reasons": [
+        "ACCUMULATED_QUESTIONS_OVER_32"
+      ],
+      "notesUtf16": 812,
+      "previousUniqueQuestions": 20,
+      "accumulatedUniqueQuestions": 38,
+      "notVisibleRefs": []
+    },
+    {
+      "caseId": "R400-PROC-64ab840127-1",
+      "condition": "repeated",
+      "repeat": 1,
+      "summaryIndex": 3,
+      "reasons": [
+        "INVALID_JSON"
+      ],
+      "notesUtf16": null,
+      "previousUniqueQuestions": 9,
+      "accumulatedUniqueQuestions": 9,
+      "notVisibleRefs": []
+    },
+    {
+      "caseId": "R400-DEL-a95eb6d057-1",
+      "condition": "repeated",
+      "repeat": 1,
+      "summaryIndex": 3,
+      "reasons": [
+        "ACCUMULATED_QUESTIONS_OVER_32"
+      ],
+      "notesUtf16": 825,
+      "previousUniqueQuestions": 16,
+      "accumulatedUniqueQuestions": 39,
+      "notVisibleRefs": []
+    },
+    {
+      "caseId": "R400-DEL-9bbc81754c-1",
+      "condition": "repeated",
+      "repeat": 1,
+      "summaryIndex": 3,
+      "reasons": [
+        "ACCUMULATED_QUESTIONS_OVER_32"
+      ],
+      "notesUtf16": 865,
+      "previousUniqueQuestions": 13,
+      "accumulatedUniqueQuestions": 33,
+      "notVisibleRefs": []
+    },
+    {
+      "caseId": "R400-SAL-2753a45a8f-1",
+      "condition": "repeated",
+      "repeat": 1,
+      "summaryIndex": 3,
+      "reasons": [
+        "ACCUMULATED_QUESTIONS_OVER_32"
+      ],
+      "notesUtf16": 771,
+      "previousUniqueQuestions": 18,
+      "accumulatedUniqueQuestions": 38,
+      "notVisibleRefs": []
+    },
+    {
+      "caseId": "R400-SAL-3d08e9bb51-1",
+      "condition": "repeated",
+      "repeat": 1,
+      "summaryIndex": 3,
+      "reasons": [
+        "ACCUMULATED_QUESTIONS_OVER_32"
+      ],
+      "notesUtf16": 791,
+      "previousUniqueQuestions": 19,
+      "accumulatedUniqueQuestions": 38,
+      "notVisibleRefs": []
+    },
+    {
+      "caseId": "R400-ADM-eba06c67c3-2",
+      "condition": "repeated",
+      "repeat": 2,
+      "summaryIndex": 3,
+      "reasons": [
+        "ACCUMULATED_QUESTIONS_OVER_32"
+      ],
+      "notesUtf16": 832,
+      "previousUniqueQuestions": 19,
+      "accumulatedUniqueQuestions": 35,
+      "notVisibleRefs": []
+    },
+    {
+      "caseId": "R400-FIN-c3cdb80fed-2",
+      "condition": "repeated",
+      "repeat": 2,
+      "summaryIndex": 3,
+      "reasons": [
+        "ACCUMULATED_QUESTIONS_OVER_32"
+      ],
+      "notesUtf16": 951,
+      "previousUniqueQuestions": 17,
+      "accumulatedUniqueQuestions": 35,
+      "notVisibleRefs": []
+    },
+    {
+      "caseId": "R400-SEC-8a5c44da54-2",
+      "condition": "repeated",
+      "repeat": 2,
+      "summaryIndex": 3,
+      "reasons": [
+        "ACCUMULATED_QUESTIONS_OVER_32"
+      ],
+      "notesUtf16": 1009,
+      "previousUniqueQuestions": 22,
+      "accumulatedUniqueQuestions": 34,
+      "notVisibleRefs": []
+    },
+    {
+      "caseId": "R400-OPS-b8ef9bf122-2",
+      "condition": "repeated",
+      "repeat": 2,
+      "summaryIndex": 3,
+      "reasons": [
+        "ACCUMULATED_QUESTIONS_OVER_32"
+      ],
+      "notesUtf16": 782,
+      "previousUniqueQuestions": 23,
+      "accumulatedUniqueQuestions": 35,
+      "notVisibleRefs": []
+    },
+    {
+      "caseId": "R400-OPS-6269eaead2-1",
+      "condition": "repeated",
+      "repeat": 2,
+      "summaryIndex": 3,
+      "reasons": [
+        "ACCUMULATED_QUESTIONS_OVER_32"
+      ],
+      "notesUtf16": 840,
+      "previousUniqueQuestions": 23,
+      "accumulatedUniqueQuestions": 43,
+      "notVisibleRefs": []
+    },
+    {
+      "caseId": "R400-SUP-02a1cc249c-1",
+      "condition": "repeated",
+      "repeat": 2,
+      "summaryIndex": 3,
+      "reasons": [
+        "ACCUMULATED_QUESTIONS_OVER_32"
+      ],
+      "notesUtf16": 797,
+      "previousUniqueQuestions": 15,
+      "accumulatedUniqueQuestions": 33,
+      "notVisibleRefs": []
+    },
+    {
+      "caseId": "R400-OPS-4f6aceba4c-1",
+      "condition": "repeated",
+      "repeat": 2,
+      "summaryIndex": 3,
+      "reasons": [
+        "ACCUMULATED_QUESTIONS_OVER_32"
+      ],
+      "notesUtf16": 961,
+      "previousUniqueQuestions": 14,
+      "accumulatedUniqueQuestions": 37,
+      "notVisibleRefs": []
+    },
+    {
+      "caseId": "R400-OPS-5fb3c055ac-1",
+      "condition": "repeated",
+      "repeat": 2,
+      "summaryIndex": 3,
+      "reasons": [
+        "ACCUMULATED_QUESTIONS_OVER_32"
+      ],
+      "notesUtf16": 789,
+      "previousUniqueQuestions": 15,
+      "accumulatedUniqueQuestions": 36,
+      "notVisibleRefs": []
+    },
+    {
+      "caseId": "R400-PROC-64ab840127-1",
+      "condition": "repeated",
+      "repeat": 2,
+      "summaryIndex": 3,
+      "reasons": [
+        "INVALID_JSON"
+      ],
+      "notesUtf16": null,
+      "previousUniqueQuestions": 7,
+      "accumulatedUniqueQuestions": 7,
+      "notVisibleRefs": []
+    },
+    {
+      "caseId": "R400-SAL-2753a45a8f-1",
+      "condition": "repeated",
+      "repeat": 2,
+      "summaryIndex": 3,
+      "reasons": [
+        "ACCUMULATED_QUESTIONS_OVER_32"
+      ],
+      "notesUtf16": 1019,
+      "previousUniqueQuestions": 16,
+      "accumulatedUniqueQuestions": 34,
+      "notVisibleRefs": []
+    },
+    {
+      "caseId": "R400-PROC-6cfa312134-1",
+      "condition": "repeated",
+      "repeat": 2,
+      "summaryIndex": 3,
+      "reasons": [
+        "ACCUMULATED_QUESTIONS_OVER_32"
+      ],
+      "notesUtf16": 826,
+      "previousUniqueQuestions": 14,
+      "accumulatedUniqueQuestions": 34,
+      "notVisibleRefs": []
+    }
+  ]
+}

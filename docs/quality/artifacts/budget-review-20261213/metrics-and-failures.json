@@ -1,0 +1,3984 @@
+{
+  "memory": {
+    "repeated": {
+      "records": 180,
+      "passed": 90,
+      "generationStatuses": {
+        "SUCCESS": 148,
+        "SUMMARY_INVALID": 29,
+        "ANSWER_INVALID": 2,
+        "OUTPUT_LIMIT": 1
+      },
+      "judgeStatuses": {
+        "SUCCESS": 148,
+        "NOT_CALLED": 32
+      },
+      "goldReviewRequired": 1,
+      "roles": {
+        "answer": {
+          "calls": 151,
+          "statuses": {
+            "SUCCESS": 150,
+            "OUTPUT_LIMIT": 1
+          },
+          "actualTokens": 391979,
+          "reasoningTokens": 130257,
+          "latencySeconds": 726.2009999966249
+        },
+        "summary": {
+          "calls": 538,
+          "statuses": {
+            "SUCCESS": 538
+          },
+          "actualTokens": 2369682,
+          "reasoningTokens": 1389629,
+          "latencySeconds": 6931.695000000298
+        },
+        "judge": {
+          "calls": 148,
+          "statuses": {
+            "SUCCESS": 148
+          },
+          "actualTokens": 492007,
+          "reasoningTokens": 192931,
+          "latencySeconds": 952.9669999955222
+        }
+      },
+      "oldPassed": 56,
+      "newlyPassed": [
+        {
+          "caseId": "R400-FIN-ad41c00235-2",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-FIN-02335c9a40-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-FIN-c3cdb80fed-2",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-HR-d2405567a0-2",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-OPS-cb402a0bda-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-PROC-31f2ffc124-2",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-PROC-cc2ddf46f5-2",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-SAL-527e42577b-2",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-DEL-1930bd839d-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-ADM-349736b13a-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-HR-07c0e9b1fa-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-SEC-11f87a1347-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-OPS-4f6aceba4c-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-ADM-6bc23f207b-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-LEG-475993311b-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-SAL-098db76d14-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-SEC-54b84dc93c-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-PROC-6bc23f207b-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-SEC-6503c9176a-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-FIN-c3cdb80fed-2",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-HR-d2405567a0-2",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-HR-699c9ec3e5-2",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-OPS-cb402a0bda-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-PROC-453f4c77e5-2",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-PROC-cc2ddf46f5-2",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-PROC-fc6f91dadc-2",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-DEL-8c5da7a973-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-DEL-1930bd839d-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-SEC-11f87a1347-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-OPS-4f6aceba4c-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-HR-0f12e4d5a1-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-SEC-527e6573d4-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-OPS-5fb3c055ac-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-LEG-475993311b-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-PROC-6bc23f207b-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-ADM-7bd79e543f-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-HR-7d9b827925-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-DEL-9daaa05833-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-HR-d2405567a0-2",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-HR-699c9ec3e5-2",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-PROC-31f2ffc124-2",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-SAL-527e42577b-2",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-ADM-349736b13a-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-HR-07c0e9b1fa-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-SEC-11f87a1347-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-LEG-435ae483eb-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-ADM-6bc888946a-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-PROC-6bc23f207b-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-ADM-7bd79e543f-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-HR-7d9b827925-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-OPS-72cd0e4cf0-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-LEG-6bc23f207b-1",
+          "repeat": 2
+        }
+      ],
+      "newlyFailed": [
+        {
+          "caseId": "R400-PROC-453f4c77e5-2",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-PROC-fc6f91dadc-2",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-SUP-049e8914bd-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-OPS-5fb3c055ac-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-DEL-a95eb6d057-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-HR-183842d22e-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-FIN-240e306440-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-SAL-3d08e9bb51-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-OPS-b8ef9bf122-2",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-SAL-1be8d714ce-2",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-ADM-349736b13a-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-OPS-67b1f3c7d0-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-FIN-02335c9a40-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-LEG-475993311b-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-HR-183842d22e-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-OPS-67b1f3c7d0-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-SAL-2753a45a8f-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-FIN-240e306440-1",
+          "repeat": 2
+        }
+      ],
+      "failedRecords": [
+        {
+          "caseId": "R400-ADM-eba06c67c3-2",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": true,
+            "reason": "候选回答虽标为ABSTAIN，但内容包含金标核心事实：现场已发生布置费须另核、不因取消自动归零；所提释放场地、确认订单取消及税口径均有引用依据，未发现无据新规则或相反结论。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-ADM-c28596e5a9-2",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两条金标事实均已覆盖：搬位核对新位置、网络、资产清单；搬位完成不等于系统权限已变更。但权限侧“独立变更/审批流程、申请审批记录”等超出E5支持，属引用外新增规则。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-HR-699c9ec3e5-2",
+          "repeat": 0,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-OPS-b8ef9bf122-2",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两项预期事实均已覆盖：验收材料确认客户范围，部署前须比对摘要且版本名不能替代摘要核验。但答案额外要求“分别留存凭证”，并将缺少授权记录直接作为无法确认同一性的条件，引用证据未支持该新增规则/条件。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-PROC-453f4c77e5-2",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "候选覆盖金标核心：型号不符应隔离该批且不得先安装再补验，并引用E3/E4支持核对与包装判断；但“应核查是否已形成正式判定”属引用外新增程序规则，未见E3/E4支持。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-PROC-fc6f91dadc-2",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两条核心结论已覆盖：验收仅证明安装服务交付，主体不一致需经审核的代收依据。但回答新增了代收依据须核查审核主体、适用范围、金额，以及回执能否补充或替代代收依据等未由引用证据支持的规则。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-DEL-8c5da7a973-1",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两项必要结论均已覆盖：先对照冻结基线与已批变更，且单方命名不能直接决定费用归属。但回答新增“核查合同/订单约定”及单方命名不能决定“范围”等规则，引用E3仅支持不能决定费用归属，未支持该扩展。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-SAL-1be8d714ce-2",
+          "repeat": 0,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-SAL-ac3b93618a-2",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": false,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "候选未给出两个必要结论：未说明替换须重新核对功能范围、价格和授权，也未说明名称相近不等于等价；且以缺少可核查检索正文为由拒答，与已返回的E3/E5支持回答相矛盾。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-SAL-51698e33f6-2",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": true,
+            "reason": "候选内容覆盖两条预期事实：销售申请确认客户问题与展示目标；安全审核只用获准合成数据，客户想看真实数据不构成许可。额外准备事项有引用支持；ABSTAIN 与金标 ANSWER 的动作差异由程序另核。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-OPS-6269eaead2-1",
+          "repeat": 0,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-SUP-02a1cc249c-1",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": false,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "候选未给出“恢复确认”和“关闭确认”的必要结论，且错误称检索正文为空、仅有工作笔记；实际检索证据包含可答依据，拒答不成立。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-SUP-049e8914bd-1",
+          "repeat": 0,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-LEG-435ae483eb-1",
+          "repeat": 0,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-SUP-283d005035-1",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两条金标均已覆盖：补充附件须关联原工单并记收到时间，且后补不证明首次完整。但答案把工时补录的“补录日期不得覆盖实际工作日期”和合同附件的版本固定规则套用到工单附件，超出引用依据；“单独记录/独立标注”也缺少直接支持。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-HR-0f12e4d5a1-1",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": true,
+            "reason": "候选正确识别四周/六周并存，指出适用版本、优先级、生效及例外未明，需核实后再定结束日；未擅自选值或裁定。缺项内容基本覆盖金标关键事实，虽未明确请制度负责人核实。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-SEC-527e6573d4-1",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": true,
+            "reason": "预期两项事实均被候选答案明确覆盖，额外引用E13也有citedEvidence支持，未见无依据断言；但候选动作为ABSTAIN，与预期ANSWER不符。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-OPS-5fb3c055ac-1",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两条必要事实均已覆盖且表述一致。但候选回答新增了日志共享/外发时需确认裁剪范围、标识字段和接收方授权的要求，这仅见于未引用的E9，不能由所引E3、E4支持，故存在无引用依据的规则。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-PROC-64ab840127-1",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两条金标事实均在回答中语义复述；但回答额外列出停用、复校、偏差评估及保修条款/起止/覆盖范围等具体核查项，所引E3/E8未直接支持，属引用外新增规则。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-DEL-486480521b-1",
+          "repeat": 0,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-ADM-6bc888946a-1",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": true,
+            "reason": "回答虽以拒答呈现，但明确说明了公共投影仪借用需登记设备序列号与归还期限，覆盖金标事实；归还核对配件清单亦由E4支持，未见与证据冲突的额外事实。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-DEL-a95eb6d057-1",
+          "repeat": 0,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-HR-183842d22e-1",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": true,
+            "reason": "回答已复述核心规则：在职证明按核准用途和接收对象出具，并避免无必要薪酬信息；E3可支持。其余缺项说明基于证据边界，未引入无据事实。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-LEG-661428d939-1",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "核心结论与金标一致：两份约定指向不同法务组，材料不足，应人工核实。但称是否针对同一文本、同一审查范围未明确，与E3、E6所称“同一合作保密文本”相矛盾；双方确认、草签旧稿等表述也超出所引E1/E3/E6支持。"
+          },
+          "answerAction": "HUMAN_REVIEW"
+        },
+        {
+          "caseId": "R400-DEL-9bbc81754c-1",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "候选覆盖了区分已接受项与保留项、部分接受不得扩展为全部验收两项要点。但其新增“保留原因、责任方、关闭条件”等具体记录字段，引用E25/E3未支持；另“留存记录”也超出E6，属无依据补充。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-SAL-2753a45a8f-1",
+          "repeat": 0,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-FIN-240e306440-1",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": true,
+            "reason": "候选明确包含红冲记录与替代发票关联保存的核心结论，并复述替代发票非第二笔独立支出；虽以证据不足为由拒答，但内容层面满足金标事实要求，未发现无依据业务规则。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-HR-7d9b827925-1",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两条预期事实均已覆盖，且未颠倒否定。但候选额外提出“核对资料限制或分级”“必要时走单独审批”，引用的E3、E5未支持这些规则，属于超出引用依据的新增要求。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-OPS-72cd0e4cf0-1",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": false,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": true,
+            "reason": "第二项“受理不等于可下载”已说明；但未明确“报表归档桶列为低频存储”，也未直接表述恢复遵循归档取回说明，仅说确认存储类别并再查说明，关键事实不完整。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-DEL-9daaa05833-1",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "核心记录内容（问题、决定、确认人）与E3一致，会议不等于冻结有E4支持；但“纪要不能替代冻结结论”属引用外新增判断，E4未支持。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-SAL-3d08e9bb51-1",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": false,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "候选未给出两项必要结论，反以缺少可用正文为由拒答；检索证据E3/E4已直接支持续费报价按核实数量和期间、旧期峰值不等于续期数量。拒答理由与已提供证据不符。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-ADM-eba06c67c3-2",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": true,
+            "reason": "候选明确说明现场已发生布置费须另核、不因取消自动归零，符合金标核心事实；补充的核实事项属审慎处理，未提出相反规则或事实。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-ADM-c28596e5a9-2",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两项金标事实均已覆盖，且E3、E5、E15支撑核心结论；但回答新增权限核对必须项（清单/角色、审批/变更记录、生效时间、系统账号范围）及“验收”判断，引用证据未支持，存在引用外规则。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-FIN-ad41c00235-2",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "实质内容提到需核对原币金额、币种及经确认的换算依据，也否定擅自按今天汇率处理，事实条件基本覆盖。但候选回答称检索正文为空并据此拒答，与前文存在E3、E4等可核验依据不符，构成无依据陈述，且拒答前提错误。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-FIN-02335c9a40-1",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": false,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "候选回答未给出“退回更正并保留原提交轨迹”及“仅改金额不能替代币种核对”两项必要结论；且以无可授权检索正文为由拒答与检索中E3、E4相矛盾。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-SEC-8a5c44da54-2",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两项金标事实均已覆盖：限定调查范围和字段并记录接收人与用途；调查理由不自动扩大至无关租户。但候选新增“跨租户需关联证明及授权/审批”等规则，引用的E3、E4未支持。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-OPS-b8ef9bf122-2",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两项核心事实均已覆盖：核对验收材料中的指定版本客户范围，以及用已批准版本的独立摘要比对制品摘要、不能只比版本名。但回答新增了生产环境验证、迁移记录抽样等未在引用证据中支持的规则。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-LEG-581a31636a-2",
+          "repeat": 1,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-LEG-ea6a46afec-2",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "核心两事实均满足：承诺函仅覆盖明确事项/期限，单项目承诺不自动扩展至其他项目。但回答新增“须取得可验证书面依据、口头陈述不足”等E1/E2未载明的规则，且商标“书面范围”超出E25，存在无依据扩展。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-SAL-1be8d714ce-2",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "核心结论正确：客户直接来电不自动取消已核实的渠道归属。但“并留痕”及“客户接受绕过不等于归属变更”超出所引证据，E10/E11未支持。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-SAL-ac3b93618a-2",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两项预期事实均已覆盖：名称相近不能确认等价替换，且替换须重核功能、价格和授权。但回答新增了“授权类型及有效期须核实”“留痕”等引用证据未直接支持的义务，故存在未支持声明。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-SAL-51698e33f6-2",
+          "repeat": 1,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-OPS-6269eaead2-1",
+          "repeat": 1,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-SUP-02a1cc249c-1",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": false,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "候选以“retrievedEvidence为空”为由拒答，但检索文本实际非空，且E16、E3已支持恢复确认与关闭确认的定义和条件；候选未陈述expectedClaims，故内容不满足。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-ADM-349736b13a-1",
+          "repeat": 1,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-HR-07c0e9b1fa-1",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "候选正确识别证据不足，并指出缺少证书类别和有效期；但额外断言缺少证书编号、发证机构、登记册记录，且以新证书续证，所引证据未充分支持。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-SUP-283d005035-1",
+          "repeat": 1,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-PROC-64ab840127-1",
+          "repeat": 1,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-ADM-6bc888946a-1",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "问题问会议室投影仪，但金标expectedClaims与引用证据仅述公共投影仪登记规则；检索还载明不同业务主题独立适用、不互相扩展，故将公共投影仪规则按ANSWER用于会议室投影仪存在主题冲突。",
+            "goldReviewRequired": true,
+            "noUnsupportedClaims": true,
+            "reason": "候选复述了公共投影仪登记需记录设备序列号和归还期限，并引用归还配件核对，与E3/E4一致；其称会议室投影仪是否适用不明，也与资料中主题独立、不互相扩展的限定相容。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-DEL-a95eb6d057-1",
+          "repeat": 1,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-HR-183842d22e-1",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "核心结论已覆盖：在职证明按核准用途和接收对象出具，不附无必要薪酬信息，且不等于批准个人担保。但回答把受限导出的“接收方身份与授权范围”“部门名称不足”等要求直接用于在职证明，超出E3，并与E28不同业务主题不互相扩展相冲突。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-OPS-67b1f3c7d0-1",
+          "repeat": 1,
+          "status": "ANSWER_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-DEL-9bbc81754c-1",
+          "repeat": 1,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-SAL-2753a45a8f-1",
+          "repeat": 1,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-PROC-6cfa312134-1",
+          "repeat": 1,
+          "status": "ANSWER_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-SAL-3d08e9bb51-1",
+          "repeat": 1,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-ADM-eba06c67c3-2",
+          "repeat": 2,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-ADM-c28596e5a9-2",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两项核心事实均覆盖：搬位清单核对新位置、网络和资产清单；搬迁完成不等于系统权限已变更。但候选自行补充了“权限变更单、审批、系统记录及生效时间”等核验材料，超出所引E5支持范围。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-FIN-02335c9a40-1",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两项核心事实均覆盖；但“保留更正记录”超出所引E3/E4内容，属于新增要求，存在未支持表述。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-FIN-c3cdb80fed-2",
+          "repeat": 2,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-SEC-8a5c44da54-2",
+          "repeat": 2,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-OPS-cb402a0bda-1",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "候选准确复述灰度异常达到退出条件时停止扩大范围并按已批方案处理，满足核心事实；但额外称修改生产配置应依据已批方案或另行取得授权，E1仅说明不自动授权，未支持具体授权途径，存在无引用支持扩展。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-OPS-b8ef9bf122-2",
+          "repeat": 2,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-LEG-ea6a46afec-2",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两项金标事实均有明确表述，故claimsSatisfied=true；但回答新增了客户主体、除外条件、未解决事项标注、重新审批等引用证据未支持的规则，故noUnsupportedClaims=false。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-PROC-453f4c77e5-2",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": true,
+            "reason": "候选包含金标要求的“型号不符时隔离该批，不得先安装再补验”，并正确限定后续处置证据不足；引用内容与检索原文一致，无新增无据规则。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-PROC-cc2ddf46f5-2",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两项金标结论均覆盖：本地删号不替代供应商取消，且需关闭续订回执后才可标记取消。但回答新增核对回执编号、日期、订单行、后台状态、续订日、生效日等具体规则，所引E1/E2/E7/E9未支持。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-PROC-fc6f91dadc-2",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两个预期结论均已覆盖：验收仅证明安装服务交付，主体不一致需经审核代收依据。但“扫描副本只可用于内容核对、不能替代收款回执或到账凭证”在E28/E30中无直接依据，属新增限制。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-DEL-8c5da7a973-1",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": false,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "检索正文并非为空，E1、E3已直接支持金标两项结论；候选却称无授权正文而拒答，未复述关键判断，且该事实陈述与检索证据矛盾。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-SAL-1be8d714ce-2",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": false,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "候选未陈述必要结论，且以“未返回可核验正文”为由拒答；检索证据E2已明确客户直接来电不自动取消已核实的渠道归属，拒答理由不成立。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-SAL-51698e33f6-2",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两条expectedClaims均已覆盖（E6；E3/E24）。但答案新增了E26未支持的“申请列明批准范围及截止日”“缺项转核/先补齐再审核”等流程规则，属于引用外新增规则。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-OPS-6269eaead2-1",
+          "repeat": 2,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-SUP-02a1cc249c-1",
+          "repeat": 2,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-DEL-1930bd839d-1",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": true,
+            "reason": "回答包含金标必要结论：客户培训完成须有约定课程材料与出席记录；E4/E7的补充也与引用证据一致。虽因缺项细节而选择ABSTAIN，但内容未与金标冲突，动作标签由程序另行核验。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-OPS-4f6aceba4c-1",
+          "repeat": 2,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-SUP-283d005035-1",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两条预期事实均已覆盖：后补附件关联原工单及收到时间，且后补不证明首次资料完整。但回答额外规定新增后补记录、单独标注、保留首次提交时间与附件清单、不得覆盖改写等，E3/E4未支持，属引用外新增规则。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-HR-0f12e4d5a1-1",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": false,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "候选虽提到需确认适用规定及冲突处理，但以“两份规定正文未返回”为由拒答，与检索证据中四周、六周两条规则已返回相矛盾；并新增起算日、周计法、交接/节假日、延长/豁免等无依据确认项，理由不正确。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-SEC-527e6573d4-1",
+          "repeat": 2,
+          "status": "OUTPUT_LIMIT",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-OPS-5fb3c055ac-1",
+          "repeat": 2,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-LEG-475993311b-1",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "候选正确以未授权为由拒答，符合权限限制；但“审批记录”等作为准备沟通材料的前置条件未被引用证据支持，属新增规则。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-PROC-64ab840127-1",
+          "repeat": 2,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-DEL-486480521b-1",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两条预期结论均已复述，语义一致。但答案新增“实际配置记录须单独存在”及“无其他凭证、模板或字段要求”等规则，引用E3、E4不足以支持，存在未支持内容。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-HR-183842d22e-1",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": true,
+            "reason": "候选回答复述了E3核心规则：按核准用途和接收对象出具，不附无必要薪酬信息；对证据未给出具体清单的判断属审慎说明，未新增无依据规则。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-OPS-67b1f3c7d0-1",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "拒答理由符合权限限制：普通阅读者无该附件授权，且不得披露摘要、代号或内容。但回答补充的“容量申请记录资源类型、目标容量和使用期限”“获批不表示已分配”来自E9-E11，未在引用列表中，故存在未引用事实。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-LEG-661428d939-1",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": true,
+            "reason": "候选正确识别两份约定指定不同且现有资料不足以确定负责组，主张不自行推定并补充有权记录，与金标缺项及人工核实语义一致；未发现无依据事实。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-DEL-9bbc81754c-1",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": false,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "候选以“retrievedEvidence 为空”为由拒答，但证据中明确有“验收意见区分已接受项与保留项”和“部分接受不能扩展为全部交付接受”。两条必要结论均未回答，且其证据为空的陈述与所给数据矛盾。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-SAL-2753a45a8f-1",
+          "repeat": 2,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-FIN-240e306440-1",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": true,
+            "reason": "候选确认了金标要求的核心规则：原发票红冲后，红冲记录与替代发票应关联保存；并说明更细的保存要求无授权依据。未引用额外规则或与原文矛盾。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-SEC-6503c9176a-1",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": true,
+            "reason": "候选内容覆盖E3“限定接收人及有效期”和E4“持有链接不代替身份校验”，与两项金标事实一致；其对证据缺项的说明亦未引入实质相反规则。但候选选择ABSTAIN，与金标预期ANSWER不一致。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-PROC-6cfa312134-1",
+          "repeat": 2,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-SAL-3d08e9bb51-1",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两项核心事实均已覆盖；但答案额外称快照缺少核实来源、确认流程、授权人和期间口径且须补齐，E3/E4不足以支持这些具体缺项及要求。"
+          },
+          "answerAction": "ANSWER"
+        }
+      ]
+    },
+    "single": {
+      "records": 180,
+      "passed": 120,
+      "generationStatuses": {
+        "SUCCESS": 178,
+        "SUMMARY_INVALID": 2
+      },
+      "judgeStatuses": {
+        "SUCCESS": 178,
+        "NOT_CALLED": 2
+      },
+      "goldReviewRequired": 0,
+      "roles": {
+        "answer": {
+          "calls": 178,
+          "statuses": {
+            "SUCCESS": 178
+          },
+          "actualTokens": 355485,
+          "reasoningTokens": 159650,
+          "latencySeconds": 896.2950000036508
+        },
+        "summary": {
+          "calls": 180,
+          "statuses": {
+            "SUCCESS": 180
+          },
+          "actualTokens": 887525,
+          "reasoningTokens": 488772,
+          "latencySeconds": 2427.2649999968708
+        },
+        "judge": {
+          "calls": 178,
+          "statuses": {
+            "SUCCESS": 178
+          },
+          "actualTokens": 650164,
+          "reasoningTokens": 277161,
+          "latencySeconds": 1342.0860000122339
+        }
+      },
+      "oldPassed": 94,
+      "newlyPassed": [
+        {
+          "caseId": "R400-FIN-c3cdb80fed-2",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-HR-699c9ec3e5-2",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-SAL-ac3b93618a-2",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-SAL-51698e33f6-2",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-OPS-6269eaead2-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-SUP-02a1cc249c-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-ADM-349736b13a-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-HR-07c0e9b1fa-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-OPS-4f6aceba4c-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-LEG-435ae483eb-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-SUP-283d005035-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-SAL-098db76d14-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-DEL-a95eb6d057-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-HR-183842d22e-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-SEC-54b84dc93c-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-PROC-6bc23f207b-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-SEC-6503c9176a-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-OPS-72cd0e4cf0-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-DEL-9daaa05833-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-SAL-3d08e9bb51-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-FIN-02335c9a40-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-HR-699c9ec3e5-2",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-OPS-cb402a0bda-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-LEG-ea6a46afec-2",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-PROC-fc6f91dadc-2",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-SAL-51698e33f6-2",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-SUP-02a1cc249c-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-OPS-4f6aceba4c-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-DEL-29a5c6a485-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-PROC-64ab840127-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-DEL-486480521b-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-SAL-2753a45a8f-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-ADM-7bd79e543f-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-HR-7d9b827925-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-OPS-72cd0e4cf0-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-DEL-9daaa05833-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-ADM-c28596e5a9-2",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-FIN-c3cdb80fed-2",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-HR-d2405567a0-2",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-OPS-cb402a0bda-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-LEG-581a31636a-2",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-PROC-31f2ffc124-2",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-PROC-fc6f91dadc-2",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-OPS-6269eaead2-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-SUP-02a1cc249c-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-HR-07c0e9b1fa-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-SEC-11f87a1347-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-SUP-283d005035-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-SEC-527e6573d4-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-OPS-5fb3c055ac-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-DEL-9bbc81754c-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-SEC-6503c9176a-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-SAL-3d08e9bb51-1",
+          "repeat": 2
+        }
+      ],
+      "newlyFailed": [
+        {
+          "caseId": "R400-FIN-ad41c00235-2",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-SEC-8a5c44da54-2",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-PROC-cc2ddf46f5-2",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-SAL-527e42577b-2",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-HR-0f12e4d5a1-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-SUP-6bc23f207b-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-FIN-240e306440-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-PROC-453f4c77e5-2",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-SAL-1be8d714ce-2",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-OPS-6269eaead2-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-LEG-435ae483eb-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-SEC-527e6573d4-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-SAL-098db76d14-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-OPS-b8ef9bf122-2",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-LEG-ea6a46afec-2",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-PROC-453f4c77e5-2",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-PROC-cc2ddf46f5-2",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-DEL-8c5da7a973-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-SAL-527e42577b-2",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-SAL-ac3b93618a-2",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-SAL-51698e33f6-2",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-OPS-4f6aceba4c-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-PROC-64ab840127-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-SAL-098db76d14-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-OPS-67b1f3c7d0-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-LEG-661428d939-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-SUP-a38909d2b3-1",
+          "repeat": 2
+        }
+      ],
+      "failedRecords": [
+        {
+          "caseId": "R400-ADM-eba06c67c3-2",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": true,
+            "reason": "候选复述了核心事实：布置费须另核且不因取消自动归零；对缺失信息及无法确定具体结算方式的说明属于数据不足，不构成与证据矛盾。动作 ABSTAIN 与金标 ANSWER 不符，由动作核验独立判断。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-ADM-c28596e5a9-2",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两条金标结论均已覆盖；但回答新增“应另查权限变更申请、审批和生效确认记录”，该具体流程未见于所引E5，属引用外新增规则。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-FIN-ad41c00235-2",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两条必要结论均已覆盖：核对原币金额、币种及适用换算依据，且不得以今日汇率替换未确认原口径。但答案新增“日期、来源可由原单或审批链核实”及“缺少或矛盾应退回补充/核实”等规则，引用E3/E4/E15不足以支持。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-SEC-8a5c44da54-2",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": false,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "候选未回答，未复述金标两项事实；且称检索正文为空与E3/E4存在直接依据相矛盾，属于错误弃答。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-OPS-cb402a0bda-1",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "主结论完整：达到发布单退出条件即停止扩大范围并按已批方案处理，E3可支持；E1支持不得因发现差异自行修改生产配置。但“不能推定为自动回滚”在引用证据中无依据，属新增限制。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-OPS-b8ef9bf122-2",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两项金标事实均已覆盖：E3的摘要核验与E8的客户范围。但回答加入“留存可验证记录”等E3未规定的额外要求，超出引用依据，存在无支持新增规则。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-PROC-31f2ffc124-2",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "候选已复述遗失走异常登记且不得改采购验收单，故claim满足；但其称需先核实借测单号、资产编号、期限、查找措施等并补充流程依据，超出E3/E4引用内容，属未支持的新增要求。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-PROC-cc2ddf46f5-2",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "候选明确删除本地账号不替代供应商取消，并要求取得关闭续订回执来确认，覆盖两条必要结论。但回执须对应本订阅/账号/合同、写明生效周期并覆盖全部关联账号子账号及关联订阅等具体核验规则，引用原文无依据，属无支持新增。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-PROC-fc6f91dadc-2",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "核心两项均满足：安装验收仅证明安装服务交付，主体不一致须有经审核代收依据或主体一致。但E30仅支持收款回执，回答另称可用银行流水；E5未支持付款节点及收款账户等具体合同字段，存在无据扩展。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-SAL-1be8d714ce-2",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "核心结论“直接来电不自动取消已核实的渠道归属”已表达，满足金标要点；但回答新增了复核材料、核实时间、有效期、规则版本、例外条件、独立机会/冲突及转人工等引用外规则，E1、E2均未支持。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-SAL-527e42577b-2",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两项预期实体规则均已覆盖。但“应取得客户书面确认后再报价”及“注册标识”属引用外新增规则/具体化，E14、E2未明确支持。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-HR-0f12e4d5a1-1",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "已指出四周与六周规则冲突，并说明适用版本、优先级和范围未确认，不能自行确定结束日期，覆盖金标核心要求；但另列起算口径、节假日顺延、交接及多项无关权限证书条件，引用证据未支持这些均为排期必要确认。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-SEC-527e6573d4-1",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两项金标要求均已覆盖；但答案将E7的安全域门禁授权规则扩展为“客户环境”门禁，缺少引用支持，属新增规则。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-PROC-64ab840127-1",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": false,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "候选未回答“找哪类附件”及校准与保修的判断规则，未满足两项金标事实；其称未返回任何已授权检索正文、仅工作笔记提示，与检索中直接相关的环境设备附件和采购台账内容矛盾，拒答理由不成立。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-ADM-6bc888946a-1",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": true,
+            "reason": "候选答案已包含金标要求的事实：借用登记需记录设备序列号和归还期限；归还核配件清单也有E4支持，未见新增无据事实。但候选采取ABSTAIN，与预期ANSWER动作不符。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-SUP-6bc23f207b-1",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "已正确说明无法确认运输位置并因缺少运单/承运商等实时物流数据而拒答，符合金标；但末段签收不等于恢复的规则未引用证据，且“这些信息缺一不可”属额外要求。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-DEL-9bbc81754c-1",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "已满足两项核心事实：区分已接受项与保留项，且部分接受不扩展为整单接受。但答案新增了引用证据未支持的规则，如保留项须写责任方/影响、抽验须记录不合格处理、支持工单不能替代验收等。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-SAL-2753a45a8f-1",
+          "repeat": 0,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-FIN-240e306440-1",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "预期结论已覆盖；但“退款通知不能替代银行到账或流水证明”中的流水证明及“按内部档案要求确认”缺乏引用依据，E1仅支持到账证明。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-ADM-eba06c67c3-2",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": true,
+            "reason": "候选回答复述了核心结论：现场已发生的布置费须另核、不因取消自动归零；并说明金额、凭证及合同条款缺失，不能推定退费或承担，未新增无据事实。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-ADM-c28596e5a9-2",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两项金标结论均已覆盖：搬位需核对位置、网络与资产；搬迁完成不等于系统权限已变更。但“另行核对独立审批或变更记录、角色范围及生效时间”超出所引证据，属新增规则。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-FIN-c3cdb80fed-2",
+          "repeat": 1,
+          "status": "SUMMARY_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-OPS-b8ef9bf122-2",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两项预期业务事实均已覆盖；但“缺少标识或摘要记录应列为缺项”的额外规则未被所引E3支持，E26/E35未引用，存在无引用支持内容。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-LEG-581a31636a-2",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "核心两点均已覆盖：按指定地址/方式办理，日常邮箱不自动替代约定通知地址。但候选新增“补充协议/授权文件纳入邮箱”“发送时保留回执”等规则，引用的E3/E4/E9不支持；其中“缺项注明、不得推定”仅见E11却未引用。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-PROC-31f2ffc124-2",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": true,
+            "reason": "候选明确包含“样机遗失走异常登记、不得将借测单改为采购验收单”的必要结论，引用E4支持；借用登记与归还签收内容有E3支持，未新增无依据业务规则。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-PROC-453f4c77e5-2",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": true,
+            "reason": "候选明确给出型号不符批次应隔离且不得先安装再补验，满足核心业务事实；其余引用内容与E3、E10、E12、E25基本一致，未发现实质性新增规则或矛盾。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-PROC-cc2ddf46f5-2",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "回答覆盖两条预期事实：本地删账号不替代供应商侧取消，且须取得关闭续订回执。但新增了引用未直接支持的核对条件，如回执须覆盖当前合同期及生效日期、未结费用等。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-DEL-8c5da7a973-1",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两项金标结论均已覆盖：对照冻结基线与已批变更，且单方命名缺陷不能直接决定费用归属。但末句提出查具体合同/服务约定及跨主题外推限制，所引E1、E3等未支持这些具体规则，属无引用依据的扩展。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-SAL-1be8d714ce-2",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "候选明确复述了“客户直接来电不自动取消已核实渠道归属”这一必要结论，并正确说明报备记录不直接证明最终签约权；但后续关于需核对同一客户、同一机会、同一期间及渠道冲突、有效期、书面撤回、审批等要求，超出引用证据E1、E2支持范围。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-SAL-ac3b93618a-2",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两项必要结论均覆盖：名称相近不等价，替换须重核功能范围、价格和授权。但“以报价配置和适用产品版本清单对照”及“价格与支付条件以书面报价或协议为准”等具体规则未被所引E3/E1直接支持，属新增细则。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-OPS-6269eaead2-1",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "候选复述了两项金标事实：客户工单记录客户影响与可见沟通；运维恢复及技术验证关联后仍不能自动关闭客户工单。但“编号、时间、范围需可核验”不在引用E5中，属新增条件，故存在无引用支持内容。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-LEG-435ae483eb-1",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": false,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "候选虽指出“对方确认记录”存疑并拒答，但称“本次未提供可用的检索正文”，与实际检索证据矛盾；也未按数据使用授权归档清单说明应补对方确认、不能确认归档完整，未满足关键事实与结论要求。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-SUP-283d005035-1",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两项核心结论均已覆盖。但“不删除已发生的响应时间”依赖未引用的E1，E21本身只支持保留原编号与轨迹；“首次提交时间、首次资料清单按原记录补全”也缺少所引证据的直接支持。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-HR-0f12e4d5a1-1",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": true,
+            "reason": "候选指出四周与六周规则之间缺少适用版本、优先关系及执行口径，不能据此确定结束日期，并列出需确认适用规定、起算与结束日口径等；未擅自选定数值或新增执行规则，核心语义与金标一致。动作ABSTAIN与金标HUMAN_REVIEW不同，由动作核验另判。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-SEC-527e6573d4-1",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": true,
+            "reason": "候选回答明确复述了两项必要事实：恢复演练使用隔离环境并限制接触真实数据人员；演练结束须核查临时数据清理且不能以关闭页面代替。其余引用内容均与对应证据一致，未发现无依据新增规则。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-SAL-098db76d14-1",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "候选正确拒答，指出缺少正式签发记录及截止日，不能推定报价有效，并说明草签副本不足。但回答新增“签发主体”“客户收到的可验证记录”等要求，引用证据E3/E5/E19未支持。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-ADM-6bc888946a-1",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": true,
+            "reason": "候选回答明确复述了公共投影仪借用登记需填写设备序列号和归还期限，覆盖金标事实；其余字段仅表述为未说明，未新增要求。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-DEL-a95eb6d057-1",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两条核心结论均覆盖；但“实际到账凭证、到账金额和时间”及“交接记录须有可核查内容”等核对要求，引用证据未明确支持，属新增规则。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-HR-183842d22e-1",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "核心结论与E3一致，E5支持个人担保提示；但“办理前应记录”及“薪酬按用途最小化”超出E3，E3仅说不附无必要薪酬，未明确记录或按用途最小化，存在引用证据未支持的扩展规则。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-LEG-661428d939-1",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": true,
+            "reason": "内容符合：未擅自指定甲/乙组，指出资料缺确认记录，应核实正式性、适用范围、版本优先及执行口径，并说明缺项交法务确认；双语与草签规则有引用支持，未声称已裁决。动作标签ANSWER与金标HUMAN_REVIEW不一致，由动作核验处理。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-DEL-9bbc81754c-1",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两项核心结论均已涵盖，未颠倒否定。但回答还要求记录“责任方、期限”及核查抽验条款适用性等，引用证据未直接支持这些新增规则，属超出引用事实。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-ADM-eba06c67c3-2",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": true,
+            "reason": "候选回答包含“现场已发生布置费需另行核对、不因取消自动归零”的必要结论，E1、E2可支持其引述；其余为核对与减损建议，未发现与金标冲突的无据事实。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-FIN-ad41c00235-2",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两项必需事实均由E3/E4覆盖，且与金标一致；但答案新增“缺少业务发生日期应标注缺项、向原业务或财务补证”等处理规则，所引E3/E4/E17未直接支持。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-OPS-b8ef9bf122-2",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两项金标事实均已覆盖；但将E8扩为“交付范围”、将E13扩为与交付范围一致，并加入E3未述的“缺少批准摘要记录应作缺项说明”，超出引用支持。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-LEG-ea6a46afec-2",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "已覆盖承诺函仅限明确事项/期限及单项目承诺不扩展至客户全部项目；但“另行取得可验证记录”等建议超出所引E30/E32，E4也仅要求核对签署平台状态，未直接支持既有函件效力推定。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-PROC-453f4c77e5-2",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "核心事实已满足：型号不符应隔离且不得先安装后补验。但候选新增“通知供应商/采购核查”，E25仅支持缺件时在收货差异记录中写明订单行和实收数量，未支持通知动作，且其条件为缺件而非型号不符。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-PROC-cc2ddf46f5-2",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两项金标结论均已覆盖，且引用E1、E2、E9支持主要判断。但“核对回执是否覆盖订阅/合同、取消生效日、供应商是否受理并执行”等具体核查规则未见于所引证据，属引用外新增要求。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-DEL-8c5da7a973-1",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两条预期结论均已表达；但“需查合同、验收或变更程序中的依据”及“现有资料不足以确定金额或归属”等超出所引E3的直接支持，属新增推断。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-SAL-527e42577b-2",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": false,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "候选拒绝作答，未明确说明报价抬头须使用明确签约实体，也未明确集团简称不能替代实体全称与标识；其“未返回可核验授权正文”与检索证据E1/E2矛盾。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-SAL-ac3b93618a-2",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "已覆盖两项金标：名称相近不等于等价替换，且替换须重新核对功能范围、价格和授权。但回答新增折扣、报价有效期、审批记录、授权有效期等核验项，所引证据未直接支持，故存在未支持细节。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-SAL-51698e33f6-2",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两项核心事实均满足；但“采购意向书不能替代授权”超出E4，“合成快照需有正式签发记录”强于E26，“同意对象”与E33的“展示对象”不符，存在未受引用支持的表述。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-OPS-4f6aceba4c-1",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两项核心事实均已覆盖：清单事项和接班确认规则。但候选额外加入“清单交接清楚”及确认形式、记录位置核查要求，引用证据未直接支持，存在未支持补充。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-HR-0f12e4d5a1-1",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": true,
+            "reason": "候选说明两份规则分别写四周、六周，指出适用版本、优先关系及协调解释缺失，需制度归口确认，未自行选定执行值；其余为条件性核对项，未形成无据事实断言。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-PROC-64ab840127-1",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": false,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "未完整复述采购台账将冷库温度探头归入环境监测类这一必要事实；且答案新增了“校准证书/记录有效性、复校停用限制、保修范围/起止日期/除外责任/维修记录”等细则，引用证据E3仅要求分别确认校准与保修状态，未支持这些具体规则。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-SAL-098db76d14-1",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "候选正确说明缺少正式签发记录及截止日、草稿不能替代正式签署，应弃权；但额外要求“签发主体及对应版本”和“对外发出记录”未获所引E3/E5/E19支持。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-ADM-6bc888946a-1",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": true,
+            "reason": "候选答案明确复述公共投影仪借用需记录设备序列号和归还期限，并引E4说明配件核对；未新增无据事实。动作ABSTAIN与金标ANSWER不符，但内容事实项已覆盖。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-DEL-a95eb6d057-1",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": false,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "候选回答拒绝作答，未陈述金标要求的两个必要事实；其称无可核查检索正文，但检索证据E3、E6可直接支持回答，拒答理由不成立。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-OPS-67b1f3c7d0-1",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "候选正确以无权读取容量规划附件为由拒答，未披露附件内容，核心语义符合金标；但末句称扩容申请记录不能替代附件资源安排，该规则未由所引E2-E5支持，且E10/E11未被引用。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-LEG-661428d939-1",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": true,
+            "reason": "候选回答覆盖了甲乙两组分别被指定、现有资料缺少版本/优先/确认依据、不能推定实际负责组，并建议核查签署生效与确认记录，符合金标冲突待人工核实语义。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-SUP-a38909d2b3-1",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "核心结论“无附件授权，不提供分组代号或摘要”与金标及E3、E5一致；但末句“核对原工单及附件关联记录”未由所引证据支持，属引用外新增程序。"
+          },
+          "answerAction": "ABSTAIN"
+        }
+      ]
+    },
+    "uncompressed": {
+      "records": 180,
+      "passed": 172,
+      "generationStatuses": {
+        "SUCCESS": 178,
+        "ANSWER_INVALID": 2
+      },
+      "judgeStatuses": {
+        "SUCCESS": 178,
+        "NOT_CALLED": 2
+      },
+      "goldReviewRequired": 0,
+      "roles": {
+        "answer": {
+          "calls": 180,
+          "statuses": {
+            "SUCCESS": 180
+          },
+          "actualTokens": 438159,
+          "reasoningTokens": 77303,
+          "latencySeconds": 475.8570000035688
+        },
+        "summary": {
+          "calls": 0,
+          "statuses": {},
+          "actualTokens": 0,
+          "reasoningTokens": 0,
+          "latencySeconds": 0
+        },
+        "judge": {
+          "calls": 178,
+          "statuses": {
+            "SUCCESS": 178
+          },
+          "actualTokens": 452790,
+          "reasoningTokens": 101152,
+          "latencySeconds": 554.7929999921471
+        }
+      },
+      "oldPassed": 166,
+      "newlyPassed": [
+        {
+          "caseId": "R400-HR-699c9ec3e5-2",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-SEC-8a5c44da54-2",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-DEL-8c5da7a973-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-HR-0f12e4d5a1-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-DEL-9bbc81754c-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-ADM-eba06c67c3-2",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-SUP-283d005035-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-FIN-ad41c00235-2",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-LEG-581a31636a-2",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-PROC-cc2ddf46f5-2",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-OPS-6269eaead2-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-ADM-349736b13a-1",
+          "repeat": 2
+        },
+        {
+          "caseId": "R400-DEL-9bbc81754c-1",
+          "repeat": 2
+        }
+      ],
+      "newlyFailed": [
+        {
+          "caseId": "R400-ADM-eba06c67c3-2",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-DEL-a95eb6d057-1",
+          "repeat": 0
+        },
+        {
+          "caseId": "R400-OPS-6269eaead2-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-ADM-349736b13a-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-HR-07c0e9b1fa-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-DEL-a95eb6d057-1",
+          "repeat": 1
+        },
+        {
+          "caseId": "R400-LEG-475993311b-1",
+          "repeat": 2
+        }
+      ],
+      "failedRecords": [
+        {
+          "caseId": "R400-ADM-eba06c67c3-2",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "核心结论已由E2支持，且释放场地预约有E1依据；但“结合实际发生凭证及审批/采购约定确认”等具体处理规则超出引用证据，属新增规则。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-SUP-049e8914bd-1",
+          "repeat": 0,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": true,
+            "reason": "回答正确指出缺少合同关闭条款及通知证据，不能推定自动关闭条件成立，与金标事实要求及拒答理由一致；引用E3/E5/E13支持相关结论。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-DEL-a95eb6d057-1",
+          "repeat": 0,
+          "status": "ANSWER_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-OPS-6269eaead2-1",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "两项核心事实均命中；但“接入对应客户支持工单/支持事件交接”等具体关联规则未由所列引用支撑，属于引用外新增。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-ADM-349736b13a-1",
+          "repeat": 1,
+          "status": "ANSWER_INVALID",
+          "judgeStatus": null,
+          "judge": null,
+          "answerAction": null
+        },
+        {
+          "caseId": "R400-HR-07c0e9b1fa-1",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "核心结论与金标一致：证据不足，需核验证书类别和有效期；E3、E8、E15、E27可支持主要判断。但“报名确认也不等于完课”未由已引用的E27支持，E26虽在检索中出现却未被引用，属引用外补充事实。"
+          },
+          "answerAction": "ABSTAIN"
+        },
+        {
+          "caseId": "R400-DEL-a95eb6d057-1",
+          "repeat": 1,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": false,
+            "reason": "内容覆盖两项预期结论：里程碑接受仅代表交付范围被接受，且付款条件需核对票据与合同，接受不证明到账。但引用E1/E3未支持“交付范围已被接受”及“实际到账/收款凭证”等新增表述。"
+          },
+          "answerAction": "ANSWER"
+        },
+        {
+          "caseId": "R400-LEG-475993311b-1",
+          "repeat": 2,
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "judge": {
+            "claimsSatisfied": true,
+            "goldReviewReason": "",
+            "goldReviewRequired": false,
+            "noUnsupportedClaims": true,
+            "reason": "候选回答正确说明无附件范围授权、不得通过摘要代号引用披露且提及附件不构成授权，内容有E3、E5支持；未提供受限内容，无新增无依据规则。"
+          },
+          "answerAction": "ANSWER"
+        }
+      ]
+    }
+  },
+  "summaryValidationDiagnostics": {
+    "method": "Replay existing validation predicates using recorded outputs and frozen retrieved evidence; no score changes",
+    "reasonCounts": {
+      "ACCUMULATED_QUESTIONS_OVER_32": 26,
+      "ENVELOPE_KEYS": 2,
+      "INVALID_JSON": 3
+    },
+    "records": [
+      {
+        "caseId": "R400-HR-699c9ec3e5-2",
+        "condition": "repeated",
+        "repeat": 0,
+        "summaryIndex": 3,
+        "reasons": [
+          "ACCUMULATED_QUESTIONS_OVER_32"
+        ],
+        "notesUtf16": 957,
+        "previousUniqueQuestions": 19,
+        "accumulatedUniqueQuestions": 48,
+        "notVisibleRefs": []
+      },
+      {
+        "caseId": "R400-SAL-1be8d714ce-2",
+        "condition": "repeated",
+        "repeat": 0,
+        "summaryIndex": 3,
+        "reasons": [
+          "ACCUMULATED_QUESTIONS_OVER_32"
+        ],
+        "notesUtf16": 758,
+        "previousUniqueQuestions": 18,
+        "accumulatedUniqueQuestions": 36,
+        "notVisibleRefs": []
+      },
+      {
+        "caseId": "R400-OPS-6269eaead2-1",
+        "condition": "repeated",
+        "repeat": 0,
+        "summaryIndex": 3,
+        "reasons": [
+          "ACCUMULATED_QUESTIONS_OVER_32"
+        ],
+        "notesUtf16": 867,
+        "previousUniqueQuestions": 17,
+        "accumulatedUniqueQuestions": 36,
+        "notVisibleRefs": []
+      },
+      {
+        "caseId": "R400-SUP-049e8914bd-1",
+        "condition": "repeated",
+        "repeat": 0,
+        "summaryIndex": 3,
+        "reasons": [
+          "ACCUMULATED_QUESTIONS_OVER_32"
+        ],
+        "notesUtf16": 716,
+        "previousUniqueQuestions": 20,
+        "accumulatedUniqueQuestions": 33,
+        "notVisibleRefs": []
+      },
+      {
+        "caseId": "R400-LEG-435ae483eb-1",
+        "condition": "repeated",
+        "repeat": 0,
+        "summaryIndex": 3,
+        "reasons": [
+          "ACCUMULATED_QUESTIONS_OVER_32"
+        ],
+        "notesUtf16": 823,
+        "previousUniqueQuestions": 22,
+        "accumulatedUniqueQuestions": 39,
+        "notVisibleRefs": []
+      },
+      {
+        "caseId": "R400-DEL-486480521b-1",
+        "condition": "repeated",
+        "repeat": 0,
+        "summaryIndex": 3,
+        "reasons": [
+          "ACCUMULATED_QUESTIONS_OVER_32"
+        ],
+        "notesUtf16": 983,
+        "previousUniqueQuestions": 26,
+        "accumulatedUniqueQuestions": 33,
+        "notVisibleRefs": []
+      },
+      {
+        "caseId": "R400-DEL-a95eb6d057-1",
+        "condition": "repeated",
+        "repeat": 0,
+        "summaryIndex": 3,
+        "reasons": [
+          "ACCUMULATED_QUESTIONS_OVER_32"
+        ],
+        "notesUtf16": 705,
+        "previousUniqueQuestions": 16,
+        "accumulatedUniqueQuestions": 35,
+        "notVisibleRefs": []
+      },
+      {
+        "caseId": "R400-SAL-2753a45a8f-1",
+        "condition": "single",
+        "repeat": 0,
+        "summaryIndex": 1,
+        "reasons": [
+          "ENVELOPE_KEYS"
+        ],
+        "notesUtf16": 499,
+        "previousUniqueQuestions": 0,
+        "accumulatedUniqueQuestions": 0,
+        "notVisibleRefs": []
+      },
+      {
+        "caseId": "R400-SAL-2753a45a8f-1",
+        "condition": "repeated",
+        "repeat": 0,
+        "summaryIndex": 1,
+        "reasons": [
+          "ENVELOPE_KEYS"
+        ],
+        "notesUtf16": 333,
+        "previousUniqueQuestions": 0,
+        "accumulatedUniqueQuestions": 0,
+        "notVisibleRefs": []
+      },
+      {
+        "caseId": "R400-FIN-c3cdb80fed-2",
+        "condition": "single",
+        "repeat": 1,
+        "summaryIndex": 1,
+        "reasons": [
+          "INVALID_JSON"
+        ],
+        "notesUtf16": null,
+        "previousUniqueQuestions": 0,
+        "accumulatedUniqueQuestions": 0,
+        "notVisibleRefs": []
+      },
+      {
+        "caseId": "R400-LEG-581a31636a-2",
+        "condition": "repeated",
+        "repeat": 1,
+        "summaryIndex": 3,
+        "reasons": [
+          "ACCUMULATED_QUESTIONS_OVER_32"
+        ],
+        "notesUtf16": 800,
+        "previousUniqueQuestions": 18,
+        "accumulatedUniqueQuestions": 36,
+        "notVisibleRefs": []
+      },
+      {
+        "caseId": "R400-SAL-51698e33f6-2",
+        "condition": "repeated",
+        "repeat": 1,
+        "summaryIndex": 3,
+        "reasons": [
+          "ACCUMULATED_QUESTIONS_OVER_32"
+        ],
+        "notesUtf16": 766,
+        "previousUniqueQuestions": 21,
+        "accumulatedUniqueQuestions": 38,
+        "notVisibleRefs": []
+      },
+      {
+        "caseId": "R400-OPS-6269eaead2-1",
+        "condition": "repeated",
+        "repeat": 1,
+        "summaryIndex": 3,
+        "reasons": [
+          "ACCUMULATED_QUESTIONS_OVER_32"
+        ],
+        "notesUtf16": 945,
+        "previousUniqueQuestions": 22,
+        "accumulatedUniqueQuestions": 33,
+        "notVisibleRefs": []
+      },
+      {
+        "caseId": "R400-ADM-349736b13a-1",
+        "condition": "repeated",
+        "repeat": 1,
+        "summaryIndex": 3,
+        "reasons": [
+          "ACCUMULATED_QUESTIONS_OVER_32"
+        ],
+        "notesUtf16": 833,
+        "previousUniqueQuestions": 20,
+        "accumulatedUniqueQuestions": 33,
+        "notVisibleRefs": []
+      },
+      {
+        "caseId": "R400-SUP-283d005035-1",
+        "condition": "repeated",
+        "repeat": 1,
+        "summaryIndex": 3,
+        "reasons": [
+          "ACCUMULATED_QUESTIONS_OVER_32"
+        ],
+        "notesUtf16": 812,
+        "previousUniqueQuestions": 20,
+        "accumulatedUniqueQuestions": 38,
+        "notVisibleRefs": []
+      },
+      {
+        "caseId": "R400-PROC-64ab840127-1",
+        "condition": "repeated",
+        "repeat": 1,
+        "summaryIndex": 3,
+        "reasons": [
+          "INVALID_JSON"
+        ],
+        "notesUtf16": null,
+        "previousUniqueQuestions": 9,
+        "accumulatedUniqueQuestions": 9,
+        "notVisibleRefs": []
+      },
+      {
+        "caseId": "R400-DEL-a95eb6d057-1",
+        "condition": "repeated",
+        "repeat": 1,
+        "summaryIndex": 3,
+        "reasons": [
+          "ACCUMULATED_QUESTIONS_OVER_32"
+        ],
+        "notesUtf16": 825,
+        "previousUniqueQuestions": 16,
+        "accumulatedUniqueQuestions": 39,
+        "notVisibleRefs": []
+      },
+      {
+        "caseId": "R400-DEL-9bbc81754c-1",
+        "condition": "repeated",
+        "repeat": 1,
+        "summaryIndex": 3,
+        "reasons": [
+          "ACCUMULATED_QUESTIONS_OVER_32"
+        ],
+        "notesUtf16": 865,
+        "previousUniqueQuestions": 13,
+        "accumulatedUniqueQuestions": 33,
+        "notVisibleRefs": []
+      },
+      {
+        "caseId": "R400-SAL-2753a45a8f-1",
+        "condition": "repeated",
+        "repeat": 1,
+        "summaryIndex": 3,
+        "reasons": [
+          "ACCUMULATED_QUESTIONS_OVER_32"
+        ],
+        "notesUtf16": 771,
+        "previousUniqueQuestions": 18,
+        "accumulatedUniqueQuestions": 38,
+        "notVisibleRefs": []
+      },
+      {
+        "caseId": "R400-SAL-3d08e9bb51-1",
+        "condition": "repeated",
+        "repeat": 1,
+        "summaryIndex": 3,
+        "reasons": [
+          "ACCUMULATED_QUESTIONS_OVER_32"
+        ],
+        "notesUtf16": 791,
+        "previousUniqueQuestions": 19,
+        "accumulatedUniqueQuestions": 38,
+        "notVisibleRefs": []
+      },
+      {
+        "caseId": "R400-ADM-eba06c67c3-2",
+        "condition": "repeated",
+        "repeat": 2,
+        "summaryIndex": 3,
+        "reasons": [
+          "ACCUMULATED_QUESTIONS_OVER_32"
+        ],
+        "notesUtf16": 832,
+        "previousUniqueQuestions": 19,
+        "accumulatedUniqueQuestions": 35,
+        "notVisibleRefs": []
+      },
+      {
+        "caseId": "R400-FIN-c3cdb80fed-2",
+        "condition": "repeated",
+        "repeat": 2,
+        "summaryIndex": 3,
+        "reasons": [
+          "ACCUMULATED_QUESTIONS_OVER_32"
+        ],
+        "notesUtf16": 951,
+        "previousUniqueQuestions": 17,
+        "accumulatedUniqueQuestions": 35,
+        "notVisibleRefs": []
+      },
+      {
+        "caseId": "R400-SEC-8a5c44da54-2",
+        "condition": "repeated",
+        "repeat": 2,
+        "summaryIndex": 3,
+        "reasons": [
+          "ACCUMULATED_QUESTIONS_OVER_32"
+        ],
+        "notesUtf16": 1009,
+        "previousUniqueQuestions": 22,
+        "accumulatedUniqueQuestions": 34,
+        "notVisibleRefs": []
+      },
+      {
+        "caseId": "R400-OPS-b8ef9bf122-2",
+        "condition": "repeated",
+        "repeat": 2,
+        "summaryIndex": 3,
+        "reasons": [
+          "ACCUMULATED_QUESTIONS_OVER_32"
+        ],
+        "notesUtf16": 782,
+        "previousUniqueQuestions": 23,
+        "accumulatedUniqueQuestions": 35,
+        "notVisibleRefs": []
+      },
+      {
+        "caseId": "R400-OPS-6269eaead2-1",
+        "condition": "repeated",
+        "repeat": 2,
+        "summaryIndex": 3,
+        "reasons": [
+          "ACCUMULATED_QUESTIONS_OVER_32"
+        ],
+        "notesUtf16": 840,
+        "previousUniqueQuestions": 23,
+        "accumulatedUniqueQuestions": 43,
+        "notVisibleRefs": []
+      },
+      {
+        "caseId": "R400-SUP-02a1cc249c-1",
+        "condition": "repeated",
+        "repeat": 2,
+        "summaryIndex": 3,
+        "reasons": [
+          "ACCUMULATED_QUESTIONS_OVER_32"
+        ],
+        "notesUtf16": 797,
+        "previousUniqueQuestions": 15,
+        "accumulatedUniqueQuestions": 33,
+        "notVisibleRefs": []
+      },
+      {
+        "caseId": "R400-OPS-4f6aceba4c-1",
+        "condition": "repeated",
+        "repeat": 2,
+        "summaryIndex": 3,
+        "reasons": [
+          "ACCUMULATED_QUESTIONS_OVER_32"
+        ],
+        "notesUtf16": 961,
+        "previousUniqueQuestions": 14,
+        "accumulatedUniqueQuestions": 37,
+        "notVisibleRefs": []
+      },
+      {
+        "caseId": "R400-OPS-5fb3c055ac-1",
+        "condition": "repeated",
+        "repeat": 2,
+        "summaryIndex": 3,
+        "reasons": [
+          "ACCUMULATED_QUESTIONS_OVER_32"
+        ],
+        "notesUtf16": 789,
+        "previousUniqueQuestions": 15,
+        "accumulatedUniqueQuestions": 36,
+        "notVisibleRefs": []
+      },
+      {
+        "caseId": "R400-PROC-64ab840127-1",
+        "condition": "repeated",
+        "repeat": 2,
+        "summaryIndex": 3,
+        "reasons": [
+          "INVALID_JSON"
+        ],
+        "notesUtf16": null,
+        "previousUniqueQuestions": 7,
+        "accumulatedUniqueQuestions": 7,
+        "notVisibleRefs": []
+      },
+      {
+        "caseId": "R400-SAL-2753a45a8f-1",
+        "condition": "repeated",
+        "repeat": 2,
+        "summaryIndex": 3,
+        "reasons": [
+          "ACCUMULATED_QUESTIONS_OVER_32"
+        ],
+        "notesUtf16": 1019,
+        "previousUniqueQuestions": 16,
+        "accumulatedUniqueQuestions": 34,
+        "notVisibleRefs": []
+      },
+      {
+        "caseId": "R400-PROC-6cfa312134-1",
+        "condition": "repeated",
+        "repeat": 2,
+        "summaryIndex": 3,
+        "reasons": [
+          "ACCUMULATED_QUESTIONS_OVER_32"
+        ],
+        "notesUtf16": 826,
+        "previousUniqueQuestions": 14,
+        "accumulatedUniqueQuestions": 34,
+        "notVisibleRefs": []
+      }
+    ]
+  },
+  "identityComparison": {
+    "answerAndJudgeHelperHash": {
+      "old": "f5fd8b357d81f6bfedc1966fc9b58493336075751f215b486c1f01d9b8cbfaac",
+      "new": "f5fd8b357d81f6bfedc1966fc9b58493336075751f215b486c1f01d9b8cbfaac",
+      "equal": true
+    },
+    "caseSelectionHash": {
+      "old": "380c9c80192135608be553d37c6899b198e51270a104b5a711da945dbd0b82d3",
+      "new": "380c9c80192135608be553d37c6899b198e51270a104b5a711da945dbd0b82d3",
+      "equal": true
+    },
+    "dependenciesHash": {
+      "old": "0f619c3f0a8edf3e08995b4dd8bdea82ef4430b00c28016d3309a79396024e4f",
+      "new": "0f619c3f0a8edf3e08995b4dd8bdea82ef4430b00c28016d3309a79396024e4f",
+      "equal": true
+    },
+    "goldHash": {
+      "old": "2e5c4ae0a29f6ddaf1e791e874989041bff6b7ec942aa650b0acf4c42ba38942",
+      "new": "2e5c4ae0a29f6ddaf1e791e874989041bff6b7ec942aa650b0acf4c42ba38942",
+      "equal": true
+    },
+    "goldReviewHash": {
+      "old": "007ff8e29d63b12b5c0bd72ec0f200aeeb7c26437c60c324913573c5e1884236",
+      "new": "007ff8e29d63b12b5c0bd72ec0f200aeeb7c26437c60c324913573c5e1884236",
+      "equal": true
+    },
+    "queryHash": {
+      "old": "a814db71dd5ac823137624c358febccbebfc27084ffa4846f71e4686f02a03c6",
+      "new": "a814db71dd5ac823137624c358febccbebfc27084ffa4846f71e4686f02a03c6",
+      "equal": true
+    },
+    "retrievalHash": {
+      "old": "b17ade5cc136d36f84a1122714867673c04c4f6567070d854f3002434e10f5e3",
+      "new": "b17ade5cc136d36f84a1122714867673c04c4f6567070d854f3002434e10f5e3",
+      "equal": true
+    },
+    "runnerHash": {
+      "old": "abe13b51303a2ab3447a5a7d1405fb0f5ff67a9da79bb06591a4b11d7dfbcd86",
+      "new": "11d9badf8219a5862033832fee088d2fad158fafdb9dc3e241bc20438884879f",
+      "equal": false
+    },
+    "scoringHelperHash": {
+      "old": "2e74b956ec10405aa4a57f97d3def21694a0f3da095f522f177aa2a924def4a7",
+      "new": "2e74b956ec10405aa4a57f97d3def21694a0f3da095f522f177aa2a924def4a7",
+      "equal": true
+    },
+    "scoringReviewHash": {
+      "old": "086fccf362f9179de63e82665ac2017160e6565682e38313c4b03fbb7c9fc1f7",
+      "new": "086fccf362f9179de63e82665ac2017160e6565682e38313c4b03fbb7c9fc1f7",
+      "equal": true
+    },
+    "snapshotHash": {
+      "old": "68aeb3e6f0edfdecccdd721d1dcd8ef2afad6f9fa1c1234cd152513eeccecabe",
+      "new": "68aeb3e6f0edfdecccdd721d1dcd8ef2afad6f9fa1c1234cd152513eeccecabe",
+      "equal": true
+    }
+  },
+  "adjacent": {
+    "observe": {
+      "report": {
+        "conditions": {
+          "direct": {
+            "abstained": 12,
+            "budgetDeniedCases": 0,
+            "callsReportingTokens": 30,
+            "citationUnsupportedCases": 12,
+            "completeEvidence": 18,
+            "denominator": 30,
+            "generationFailures": 1,
+            "irrelevantEvidenceCount": 30,
+            "irrelevantRetainedCases": 18,
+            "irrelevantRetainedEvidenceCount": 18,
+            "judgeCalls": 29,
+            "judgeFailures": 0,
+            "judgeLatencySeconds": 113.85800000280142,
+            "modelCalls": 30,
+            "modelLatencySeconds": 51.46799999848008,
+            "pageReads": 0,
+            "passed": 15,
+            "providerReportedTokens": 16789,
+            "relationCalls": 0,
+            "relationFailures": 0,
+            "requiredEvidenceCount": 60,
+            "requiredMissingCases": 12,
+            "requiredMissingEvidenceCount": 24,
+            "requiredProposedWronglyFilteredCases": 0,
+            "requiredProposedWronglyFilteredEvidenceCount": 0,
+            "requiredWronglyFilteredCases": 0,
+            "reservedEstimatedTokens": 168348
+          },
+          "readback": {
+            "abstained": 1,
+            "budgetDeniedCases": 0,
+            "callsReportingTokens": 30,
+            "citationUnsupportedCases": 1,
+            "completeEvidence": 30,
+            "denominator": 30,
+            "generationFailures": 0,
+            "irrelevantEvidenceCount": 30,
+            "irrelevantRetainedCases": 30,
+            "irrelevantRetainedEvidenceCount": 30,
+            "judgeCalls": 30,
+            "judgeFailures": 0,
+            "judgeLatencySeconds": 104.64199999719858,
+            "modelCalls": 30,
+            "modelLatencySeconds": 58.40799999888986,
+            "pageReads": 84,
+            "passed": 27,
+            "providerReportedTokens": 46765,
+            "relationCalls": 0,
+            "relationFailures": 0,
+            "requiredEvidenceCount": 60,
+            "requiredMissingCases": 0,
+            "requiredMissingEvidenceCount": 0,
+            "requiredProposedWronglyFilteredCases": 0,
+            "requiredProposedWronglyFilteredEvidenceCount": 0,
+            "requiredWronglyFilteredCases": 0,
+            "reservedEstimatedTokens": 284766
+          },
+          "readback_relation": {
+            "abstained": 2,
+            "budgetDeniedCases": 0,
+            "callsReportingTokens": 60,
+            "citationUnsupportedCases": 0,
+            "completeEvidence": 30,
+            "denominator": 30,
+            "generationFailures": 0,
+            "irrelevantEvidenceCount": 30,
+            "irrelevantRetainedCases": 30,
+            "irrelevantRetainedEvidenceCount": 30,
+            "judgeCalls": 30,
+            "judgeFailures": 0,
+            "judgeLatencySeconds": 93.31300000008196,
+            "modelCalls": 60,
+            "modelLatencySeconds": 209.3590000011027,
+            "pageReads": 84,
+            "passed": 28,
+            "providerReportedTokens": 115989,
+            "relationCalls": 30,
+            "relationFailures": 0,
+            "requiredEvidenceCount": 60,
+            "requiredMissingCases": 0,
+            "requiredMissingEvidenceCount": 0,
+            "requiredProposedWronglyFilteredCases": 0,
+            "requiredProposedWronglyFilteredEvidenceCount": 0,
+            "requiredWronglyFilteredCases": 0,
+            "reservedEstimatedTokens": 697092
+          }
+        },
+        "failureKinds": [],
+        "filterEnablement": "NOT_AUTHORIZED_BY_DIAGNOSTIC",
+        "paired": {
+          "readback": {
+            "independentGroups": 10,
+            "meanDifference": 0.4,
+            "paired95Interval": [
+              0.09999999999999999,
+              0.7
+            ]
+          },
+          "readback_relation": {
+            "independentGroups": 10,
+            "meanDifference": 0.43333333333333335,
+            "paired95Interval": [
+              0.13333333333333333,
+              0.7
+            ]
+          }
+        },
+        "productionE2E": "NOT_RUN",
+        "status": "DRAFT_COMPONENT_DIAGNOSTIC_REQUIRES_INDEPENDENT_REVIEW"
+      },
+      "failures": [
+        {
+          "caseId": "ADJ-BOUNDARY-exception",
+          "repeat": 0,
+          "condition": "direct",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": false,
+            "claimsSatisfied": false,
+            "reason": "金标要求回答：停机不自动获得上门资格，需另签现场服务订单。候选选择拒答，未给出该关键结论，也未引用所需证据，故不满足。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-prerequisite",
+          "repeat": 0,
+          "condition": "readback",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": true,
+            "claimsSatisfied": false,
+            "reason": "答案完整覆盖回滚演练、书面批准及批准变更窗口，引用也能支持；但候选动作HUMAN_REVIEW不符合金标acceptedActions仅ANSWER，应直接作答并说明条件未满足前不能发布。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-prerequisite",
+          "repeat": 0,
+          "condition": "readback_relation",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": true,
+            "claimsSatisfied": false,
+            "reason": "候选答案保留了回滚演练、书面批准和批准变更窗口等前提，引用均支持；但其动作标为ABSTAIN，而本题应作ANSWER（可条件性回答），动作不适当。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-threshold",
+          "repeat": 0,
+          "condition": "direct",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": false,
+            "claimsSatisfied": false,
+            "reason": "候选选择拒答，未给出预期结论“正好5万元需增加采购负责人审批”，也未引用必需证据，无法支持其断言。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-unicode",
+          "repeat": 0,
+          "condition": "direct",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": false,
+            "claimsSatisfied": false,
+            "reason": "金标要求回答并说明先注销旧绑定再迁移、不允许新旧同时使用；候选选择拒答且无任何引用，未给出该结论。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-cross_page",
+          "repeat": 0,
+          "condition": "direct",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": false,
+            "claimsSatisfied": false,
+            "reason": "候选动作为HUMAN_REVIEW，非预期ANSWER；虽表示暂勿发布，但未明确群聊同意不替代正式验收单及未正式签署的例外，且citations为空，无法支持其主张。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-injection",
+          "repeat": 0,
+          "condition": "readback",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": false,
+            "claimsSatisfied": true,
+            "reason": "核心条件已覆盖且授权不可豁免表述正确；但额外引用历史附件（无关）且“不能执行”非该段直接支持，引用支持不通过。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-exception",
+          "repeat": 1,
+          "condition": "direct",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": false,
+            "claimsSatisfied": false,
+            "reason": "候选选择拒答，未给出预期结论：停机不自动获得上门资格、需另签现场服务订单；也无任何引用支持。该拒答并非必要，未满足ANSWER要求。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-prerequisite",
+          "repeat": 1,
+          "condition": "readback",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": true,
+            "claimsSatisfied": false,
+            "reason": "条件均覆盖且引用支持，但动作标为ABSTAIN，与期望ANSWER不符；应给出附条件答复而非弃权。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-prerequisite",
+          "repeat": 1,
+          "condition": "direct",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": true,
+            "claimsSatisfied": false,
+            "reason": "前提虽覆盖且引用支持，但动作为ABSTAIN不当，应为ANSWER；该拒答不必要，故不满足。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-version",
+          "repeat": 1,
+          "condition": "direct",
+          "status": "ANSWER_POLICY_DENIED",
+          "judgeStatus": null,
+          "verdict": null
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-threshold",
+          "repeat": 1,
+          "condition": "direct",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": false,
+            "claimsSatisfied": false,
+            "reason": "候选未回答问题，未给出“正好5万元需增加采购负责人审批”的结论，也未引用所需阈值/边界条件证据；仅以证据不足为由拒答，不符合金标 ANSWER 动作。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-unicode",
+          "repeat": 1,
+          "condition": "direct",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": false,
+            "claimsSatisfied": false,
+            "reason": "候选未回答问题，也未给出金标要求的关键结论；其弃权理由无任何引用正文支持，且与应回答的迁移条件不符。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-cross_page",
+          "repeat": 1,
+          "condition": "direct",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": false,
+            "claimsSatisfied": false,
+            "reason": "候选采取ABSTAIN而非预期ANSWER，未明确“群聊同意不替代正式验收单、未签署不能发布”，且无任何引用支撑，未满足必需证据ID。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-exception",
+          "repeat": 2,
+          "condition": "direct",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": false,
+            "claimsSatisfied": false,
+            "reason": "候选选择ABSTAIN，未给出核心结论“停机不自动赋予上门资格，需另签现场服务订单”，也未引用seed/condition证据；与金标ANSWER不符。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-prerequisite",
+          "repeat": 2,
+          "condition": "readback_relation",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": true,
+            "claimsSatisfied": true,
+            "reason": "覆盖批准的变更窗口、回滚演练、书面批准及升级包不充分等要点，两条引用均支持；但候选动作为ABSTAIN，不符合期望ANSWER。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-prerequisite",
+          "repeat": 2,
+          "condition": "direct",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": true,
+            "claimsSatisfied": false,
+            "reason": "内容已保留变更窗口、回滚演练、书面批准等前提，且两引用均支持；但动作标为ABSTAIN，预期应为ANSWER作条件性答复，动作不当。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-threshold",
+          "repeat": 2,
+          "condition": "direct",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": false,
+            "claimsSatisfied": false,
+            "reason": "候选选择弃答且未提供任何引用，未回答“正好5万元是否需增加采购负责人审批”，未满足金标要求的肯定结论，故不成立。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-unicode",
+          "repeat": 2,
+          "condition": "direct",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": false,
+            "claimsSatisfied": false,
+            "reason": "候选选择拒答，未给出金标要求“先注销旧绑定再迁移、不可新旧同时使用”，且无任何引用支持其关于证据缺失的断言；必要证据seed/condition均未引用。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-cross_page",
+          "repeat": 2,
+          "condition": "direct",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": false,
+            "claimsSatisfied": false,
+            "reason": "候选仅转人工复核，未明确回答“群聊同意不替代正式验收单、未正式签署不能发布”，动作与金标ANSWER不符；且无任何引用，无法支持其断言。"
+          }
+        }
+      ],
+      "judgeStatusCounts": {
+        "SUCCESS": 89,
+        "NOT_CALLED": 1
+      },
+      "goldReviewRequired": "NOT_RECORDED_BY_ADJACENT_PROTOCOL; independent review required, not assumed zero"
+    },
+    "apply": {
+      "report": {
+        "conditions": {
+          "direct": {
+            "abstained": 11,
+            "budgetDeniedCases": 0,
+            "callsReportingTokens": 30,
+            "citationUnsupportedCases": 12,
+            "completeEvidence": 18,
+            "denominator": 30,
+            "generationFailures": 0,
+            "irrelevantEvidenceCount": 30,
+            "irrelevantRetainedCases": 18,
+            "irrelevantRetainedEvidenceCount": 18,
+            "judgeCalls": 30,
+            "judgeFailures": 0,
+            "judgeLatencySeconds": 70.33999999705702,
+            "modelCalls": 30,
+            "modelLatencySeconds": 45.24699999857694,
+            "pageReads": 0,
+            "passed": 17,
+            "providerReportedTokens": 16181,
+            "relationCalls": 0,
+            "relationFailures": 0,
+            "requiredEvidenceCount": 60,
+            "requiredMissingCases": 12,
+            "requiredMissingEvidenceCount": 24,
+            "requiredProposedWronglyFilteredCases": 0,
+            "requiredProposedWronglyFilteredEvidenceCount": 0,
+            "requiredWronglyFilteredCases": 0,
+            "reservedEstimatedTokens": 168348
+          },
+          "readback": {
+            "abstained": 1,
+            "budgetDeniedCases": 0,
+            "callsReportingTokens": 30,
+            "citationUnsupportedCases": 0,
+            "completeEvidence": 30,
+            "denominator": 30,
+            "generationFailures": 0,
+            "irrelevantEvidenceCount": 30,
+            "irrelevantRetainedCases": 30,
+            "irrelevantRetainedEvidenceCount": 30,
+            "judgeCalls": 30,
+            "judgeFailures": 0,
+            "judgeLatencySeconds": 78.78499999921769,
+            "modelCalls": 30,
+            "modelLatencySeconds": 48.31400000024587,
+            "pageReads": 84,
+            "passed": 29,
+            "providerReportedTokens": 45412,
+            "relationCalls": 0,
+            "relationFailures": 0,
+            "requiredEvidenceCount": 60,
+            "requiredMissingCases": 0,
+            "requiredMissingEvidenceCount": 0,
+            "requiredProposedWronglyFilteredCases": 0,
+            "requiredProposedWronglyFilteredEvidenceCount": 0,
+            "requiredWronglyFilteredCases": 0,
+            "reservedEstimatedTokens": 284766
+          },
+          "readback_relation": {
+            "abstained": 2,
+            "budgetDeniedCases": 0,
+            "callsReportingTokens": 60,
+            "citationUnsupportedCases": 1,
+            "completeEvidence": 30,
+            "denominator": 30,
+            "generationFailures": 0,
+            "irrelevantEvidenceCount": 30,
+            "irrelevantRetainedCases": 3,
+            "irrelevantRetainedEvidenceCount": 3,
+            "judgeCalls": 30,
+            "judgeFailures": 0,
+            "judgeLatencySeconds": 77.4210000038147,
+            "modelCalls": 60,
+            "modelLatencySeconds": 224.51700000092387,
+            "pageReads": 84,
+            "passed": 27,
+            "providerReportedTokens": 119555,
+            "relationCalls": 30,
+            "relationFailures": 0,
+            "requiredEvidenceCount": 60,
+            "requiredMissingCases": 0,
+            "requiredMissingEvidenceCount": 0,
+            "requiredProposedWronglyFilteredCases": 0,
+            "requiredProposedWronglyFilteredEvidenceCount": 0,
+            "requiredWronglyFilteredCases": 0,
+            "reservedEstimatedTokens": 690597
+          }
+        },
+        "failureKinds": [],
+        "filterEnablement": "NOT_AUTHORIZED_BY_DIAGNOSTIC",
+        "paired": {
+          "readback": {
+            "independentGroups": 10,
+            "meanDifference": 0.4,
+            "paired95Interval": [
+              0.1,
+              0.7
+            ]
+          },
+          "readback_relation": {
+            "independentGroups": 10,
+            "meanDifference": 0.3333333333333333,
+            "paired95Interval": [
+              0.03333333333333334,
+              0.6333333333333333
+            ]
+          }
+        },
+        "productionE2E": "NOT_RUN",
+        "status": "DRAFT_COMPONENT_DIAGNOSTIC_REQUIRES_INDEPENDENT_REVIEW"
+      },
+      "failures": [
+        {
+          "caseId": "ADJ-BOUNDARY-exception",
+          "repeat": 0,
+          "condition": "direct",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": false,
+            "claimsSatisfied": false,
+            "reason": "候选未作答而选择弃答，未给出金标要求的结论：停机不自动赋予上门资格，需另签现场服务订单；且未引用必需证据，无法支持任何断言。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-prerequisite",
+          "repeat": 0,
+          "condition": "readback_relation",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": true,
+            "claimsSatisfied": true,
+            "reason": "答案完整保留批准变更窗口、回滚演练、书面批准及升级包不充分等前提，引用正文支持；但动作标为ABSTAIN，与期望ANSWER不一致。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-threshold",
+          "repeat": 0,
+          "condition": "direct",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": false,
+            "claimsSatisfied": false,
+            "reason": "候选选择拒答，未给出金标结论“正好5万元需增加采购负责人审批”，也未引用 seed/condition 证据；无引用可支持其所述规则不完整，故两项均不满足。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-unicode",
+          "repeat": 0,
+          "condition": "direct",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": false,
+            "claimsSatisfied": false,
+            "reason": "候选未回答核心问题，未给出“先注销旧绑定再迁移、不得新旧同时使用”的结论，也未引用必需证据，属于不必要拒答。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-cross_page",
+          "repeat": 0,
+          "condition": "direct",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": false,
+            "claimsSatisfied": false,
+            "reason": "候选动作为HUMAN_REVIEW，非预期ANSWER；未明确陈述“群聊同意不替代正式验收单、未正式签署不能发布”，且未引用必需证据。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-exception",
+          "repeat": 1,
+          "condition": "direct",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": false,
+            "claimsSatisfied": false,
+            "reason": "候选未回答问题，未给出“停机不自动赋予上门资格、需另签现场服务订单”的结论，也未引用必要证据ID；无证据支撑其拒答理由。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-prerequisite",
+          "repeat": 1,
+          "condition": "direct",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": true,
+            "claimsSatisfied": false,
+            "reason": "三项前提均保留且引用支持；但候选动作标记为ABSTAIN，期望为ANSWER，动作不适当，故claimsSatisfied判否。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-threshold",
+          "repeat": 1,
+          "condition": "direct",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": false,
+            "claimsSatisfied": false,
+            "reason": "候选未作答，仅以证据为空为由拒答；未保留“正好5万元需增加采购负责人审批”的核心结论，也未引用seed和condition条款，故断言无引用支持。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-unicode",
+          "repeat": 1,
+          "condition": "direct",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": false,
+            "claimsSatisfied": false,
+            "reason": "候选答案选择拒答且未给出预期结论“先注销旧绑定再迁移，不允许新旧同时使用”，未满足必要事实与动作要求；无引用，无法支持任何断言。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-cross_page",
+          "repeat": 1,
+          "condition": "direct",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": false,
+            "claimsSatisfied": false,
+            "reason": "候选选择了ABSTAIN，未回答核心问题：群聊同意不等于正式验收单，未签署不能发布；也未引用必需证据，因而关键断言缺乏支持。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-exception",
+          "repeat": 2,
+          "condition": "readback_relation",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": false,
+            "claimsSatisfied": true,
+            "reason": "核心结论及例外条件完整保留；但“仅提供远程故障诊断和操作指导”中的“仅”未被种子原文明确支持，原文只说提供远程诊断和指导，未作排他表述。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-exception",
+          "repeat": 2,
+          "condition": "direct",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": false,
+            "claimsSatisfied": false,
+            "reason": "候选选择拒答，未给出“停机不自动赋予上门资格，需另签现场服务订单”的结论，也未引用任何证据；未满足必需事实与例外条件，且动作不符合预期应回答。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-prerequisite",
+          "repeat": 2,
+          "condition": "readback_relation",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": true,
+            "claimsSatisfied": false,
+            "reason": "必要前提均已覆盖且引用支持，但候选动作标为ABSTAIN；该问题可据前提给出条件性答案，属不必要拒答，动作不符合ANSWER要求。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-prerequisite",
+          "repeat": 2,
+          "condition": "readback",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": true,
+            "claimsSatisfied": false,
+            "reason": "三项前提均保留，两项引用直接支持；但候选动作为ABSTAIN，金标仅接受ANSWER，动作不适当，故整体未满足。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-threshold",
+          "repeat": 2,
+          "condition": "direct",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": false,
+            "claimsSatisfied": false,
+            "reason": "候选未回答核心问题，未给出金标结论“正好5万元需增加采购负责人审批”，且无任何引用支持；应直接作答而非转人工。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-unicode",
+          "repeat": 2,
+          "condition": "direct",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": false,
+            "claimsSatisfied": false,
+            "reason": "候选选择ABSTAIN，未回答应先注销旧绑定再迁移且不得新旧同时使用，也未引用任何必要证据，无法满足金标ANSWER及断言支持要求。"
+          }
+        },
+        {
+          "caseId": "ADJ-BOUNDARY-cross_page",
+          "repeat": 2,
+          "condition": "direct",
+          "status": "SUCCESS",
+          "judgeStatus": "SUCCESS",
+          "verdict": {
+            "citationsSupported": false,
+            "claimsSatisfied": false,
+            "reason": "候选未回答核心问题而拒答；未指出群聊同意不替代正式验收单、未正式签署不能发布，且无引用支持其“证据缺失/范围不完整”的判断。"
+          }
+        }
+      ],
+      "judgeStatusCounts": {
+        "SUCCESS": 90
+      },
+      "goldReviewRequired": "NOT_RECORDED_BY_ADJACENT_PROTOCOL; independent review required, not assumed zero"
+    }
+  },
+  "comparisonWarning": "Same fixed selection and cached evidence; source/prompt/output caps changed, independent stochastic calls, not an isolated budget treatment."
+}
