@@ -1,0 +1,18 @@
+test_budget_denial_never_calls_provider (test_paired.DiagnosticTest.test_budget_denial_never_calls_provider) ... ok
+test_cannot_cite_future_batch (test_paired.DiagnosticTest.test_cannot_cite_future_batch) ... ok
+test_cannot_resurrect_forgotten_source (test_paired.DiagnosticTest.test_cannot_resurrect_forgotten_source) ... ok
+test_checked_in_selection_has_60_distinct_scenarios_and_21_exception_tags (test_paired.DiagnosticTest.test_checked_in_selection_has_60_distinct_scenarios_and_21_exception_tags) ... ok
+test_costs_include_failed_calls_without_inventing_usage (test_paired.DiagnosticTest.test_costs_include_failed_calls_without_inventing_usage) ... ok
+test_final_citation_is_limited_to_retained_notes (test_paired.DiagnosticTest.test_final_citation_is_limited_to_retained_notes) ... ok
+test_redaction_covers_nested_provider_output (test_paired.DiagnosticTest.test_redaction_covers_nested_provider_output) ... ok
+test_retained_and_new_sources_pass (test_paired.DiagnosticTest.test_retained_and_new_sources_pass) ... ok
+test_review_is_bound_to_gold_and_snapshot (test_paired.DiagnosticTest.test_review_is_bound_to_gold_and_snapshot) ... ok
+test_selection_rejects_identity_duplicates_unknown_and_wrong_split (test_paired.DiagnosticTest.test_selection_rejects_identity_duplicates_unknown_and_wrong_split) ... ok
+test_summary_prompt_and_unicode_limit_match_without_silent_truncation (test_paired.DiagnosticTest.test_summary_prompt_and_unicode_limit_match_without_silent_truncation) ... ok
+test_truncated_summary_keeps_output_failure_and_does_not_answer (test_paired.DiagnosticTest.test_truncated_summary_keeps_output_failure_and_does_not_answer) ... ok
+test_uncompressed_keeps_all_source_ids (test_paired.DiagnosticTest.test_uncompressed_keeps_all_source_ids) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.036s
+
+OK

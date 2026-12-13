@@ -1,0 +1,109 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.0)
+
+2026-12-13T08:31:01.356+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] i.g.i.w.WorkflowAgentServiceApplication  : Starting WorkflowAgentServiceApplication v0.1.0-SNAPSHOT using Java 25.0.5.1 with PID 83136 (C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\workflow-boot\target\workflow-boot-0.1.0-SNAPSHOT.jar started by 101710 in C:\Users\101710\Documents\workorder\local-deploy\workflow-agent)
+2026-12-13T08:31:01.359+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] i.g.i.w.WorkflowAgentServiceApplication  : The following 1 profile is active: "local"
+2026-12-13T08:31:02.577+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-13T08:31:02.580+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2026-12-13T08:31:02.607+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 15 ms. Found 0 Redis repository interfaces.
+2026-12-13T08:31:03.535+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 18180 (http)
+2026-12-13T08:31:03.557+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-13T08:31:03.558+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.22]
+2026-12-13T08:31:03.618+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 2206 ms
+2026-12-13T08:31:04.115+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] o.s.boot.web.servlet.RegistrationBean    : Filter authFilterRegistration was not registered (disabled)
+2026-12-13T08:31:04.115+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] o.s.boot.web.servlet.RegistrationBean    : Filter serviceFilterRegistration was not registered (disabled)
+2026-12-13T08:31:04.318+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] o.f.s.b.e.EventRegistryAutoConfiguration : No deployment resources were found for autodeployment
+2026-12-13T08:31:04.465+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] o.f.c.e.i.a.DefaultAsyncTaskExecutor     : Creating thread pool queue of size 100
+2026-12-13T08:31:04.468+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] o.f.c.e.i.a.DefaultAsyncTaskExecutor     : Creating thread factory with naming pattern flowable-async-task-invoker-%d
+2026-12-13T08:31:04.468+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] o.f.c.e.i.a.DefaultAsyncTaskExecutor     : Creating executor service with corePoolSize 8, maxPoolSize 8 and keepAliveTime 5000
+2026-12-13T08:31:04.524+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] o.f.s.SpringProcessEngineConfiguration   : Found 2 Engine Configurators in total:
+2026-12-13T08:31:04.524+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] o.f.s.SpringProcessEngineConfiguration   : class org.flowable.eventregistry.spring.configurator.SpringEventRegistryConfigurator (priority:100000)
+2026-12-13T08:31:04.525+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] o.f.s.SpringProcessEngineConfiguration   : class org.flowable.idm.engine.configurator.IdmEngineConfigurator (priority:150000)
+2026-12-13T08:31:04.525+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] o.f.s.SpringProcessEngineConfiguration   : Executing beforeInit() of class org.flowable.eventregistry.spring.configurator.SpringEventRegistryConfigurator (priority:100000)
+2026-12-13T08:31:04.567+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] o.f.s.SpringProcessEngineConfiguration   : Executing beforeInit() of class org.flowable.idm.engine.configurator.IdmEngineConfigurator (priority:150000)
+2026-12-13T08:31:04.617+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-13T08:31:04.862+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@1d6a0962
+2026-12-13T08:31:04.865+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-13T08:31:05.860+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] o.f.s.SpringProcessEngineConfiguration   : Executing configure() of class org.flowable.eventregistry.spring.configurator.SpringEventRegistryConfigurator (priority:100000)
+2026-12-13T08:31:05.877+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] o.f.e.impl.EventRegistryEngineImpl       : EventRegistryEngine default created
+2026-12-13T08:31:05.878+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] o.f.s.SpringProcessEngineConfiguration   : Executing configure() of class org.flowable.idm.engine.configurator.IdmEngineConfigurator (priority:150000)
+2026-12-13T08:31:05.888+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] o.f.idm.engine.impl.IdmEngineImpl        : IdmEngine default created
+2026-12-13T08:31:05.905+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] o.f.c.e.impl.db.CommonDbSchemaManager    : performing create on common with resource org/flowable/common/db/create/flowable.postgres.create.common.sql
+2026-12-13T08:31:06.129+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] o.f.e.impl.db.ProcessDbSchemaManager     : performing create on engine with resource org/flowable/db/create/flowable.postgres.create.engine.sql
+2026-12-13T08:31:06.268+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] o.f.e.impl.db.ProcessDbSchemaManager     : performing create on history with resource org/flowable/db/create/flowable.postgres.create.history.sql
+2026-12-13T08:31:06.322+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] o.f.i.engine.impl.db.IdmDbSchemaManager  : performing create on identity with resource org/flowable/idm/db/create/flowable.postgres.create.identity.sql
+2026-12-13T08:31:06.368+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] o.f.e.impl.db.EventDbSchemaManager       : performing create on eventregistry with resource org/flowable/eventregistry/db/create/flowable.postgres.create.eventregistry.sql
+2026-12-13T08:31:06.403+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] o.f.engine.impl.ProcessEngineImpl        : ProcessEngine default created
+2026-12-13T08:31:06.435+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] o.f.e.impl.cmd.ValidateV5EntitiesCmd     : Total of v5 deployments found: 0
+2026-12-13T08:31:07.829+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:15433/budget_business_20261213 (PostgreSQL 17.5)
+2026-12-13T08:31:07.896+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-12-13T08:31:08.124+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:15433/budget_business_20261213 (PostgreSQL 17.5)
+2026-12-13T08:31:08.145+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-12-13T08:31:08.147+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 88 migrations (execution time 00:00.011s)
+2026-12-13T08:31:08.155+08:00  WARN [traceId=none] 83136 --- [workflow-agent-service] [           main] ConfigServletWebServerApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'workflowFlyway' defined in class path resource [io/github/illuseahashmap/workflow/config/FlywayMigrationConfig.class]: Failed to instantiate [org.flywaydb.core.Flyway]: Factory method 'workflowFlyway' threw exception with message: Found non-empty schema(s) "public" but no schema history table. Use baseline() or set baselineOnMigrate to true to initialize the schema history table.
+2026-12-13T08:31:08.173+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-13T08:31:08.176+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-12-13T08:31:08.179+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] o.apache.catalina.core.StandardService   : Stopping service [Tomcat]
+2026-12-13T08:31:08.195+08:00  INFO [traceId=none] 83136 --- [workflow-agent-service] [           main] .s.b.a.l.ConditionEvaluationReportLogger : 
+
+Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
+2026-12-13T08:31:08.208+08:00 ERROR [traceId=none] 83136 --- [workflow-agent-service] [           main] o.s.boot.SpringApplication               : Application run failed
+
+org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'workflowFlyway' defined in class path resource [io/github/illuseahashmap/workflow/config/FlywayMigrationConfig.class]: Failed to instantiate [org.flywaydb.core.Flyway]: Factory method 'workflowFlyway' threw exception with message: Found non-empty schema(s) "public" but no schema history table. Use baseline() or set baselineOnMigrate to true to initialize the schema history table.
+	at org.springframework.beans.factory.support.ConstructorResolver.instantiate(ConstructorResolver.java:657) ~[spring-beans-7.0.8.jar!/:7.0.8]
+	at org.springframework.beans.factory.support.ConstructorResolver.instantiateUsingFactoryMethod(ConstructorResolver.java:645) ~[spring-beans-7.0.8.jar!/:7.0.8]
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.instantiateUsingFactoryMethod(AbstractAutowireCapableBeanFactory.java:1360) ~[spring-beans-7.0.8.jar!/:7.0.8]
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBeanInstance(AbstractAutowireCapableBeanFactory.java:1192) ~[spring-beans-7.0.8.jar!/:7.0.8]
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:565) ~[spring-beans-7.0.8.jar!/:7.0.8]
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBean(AbstractAutowireCapableBeanFactory.java:525) ~[spring-beans-7.0.8.jar!/:7.0.8]
+	at org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$0(AbstractBeanFactory.java:333) ~[spring-beans-7.0.8.jar!/:7.0.8]
+	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.getSingleton(DefaultSingletonBeanRegistry.java:371) ~[spring-beans-7.0.8.jar!/:7.0.8]
+	at org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:331) ~[spring-beans-7.0.8.jar!/:7.0.8]
+	at org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:196) ~[spring-beans-7.0.8.jar!/:7.0.8]
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.instantiateSingleton(DefaultListableBeanFactory.java:1225) ~[spring-beans-7.0.8.jar!/:7.0.8]
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.preInstantiateSingleton(DefaultListableBeanFactory.java:1191) ~[spring-beans-7.0.8.jar!/:7.0.8]
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.preInstantiateSingletons(DefaultListableBeanFactory.java:1121) ~[spring-beans-7.0.8.jar!/:7.0.8]
+	at org.springframework.context.support.AbstractApplicationContext.finishBeanFactoryInitialization(AbstractApplicationContext.java:994) ~[spring-context-7.0.8.jar!/:7.0.8]
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:621) ~[spring-context-7.0.8.jar!/:7.0.8]
+	at org.springframework.boot.web.server.servlet.context.ServletWebServerApplicationContext.refresh(ServletWebServerApplicationContext.java:143) ~[spring-boot-web-server-4.1.0.jar!/:4.1.0]
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:756) ~[spring-boot-4.1.0.jar!/:4.1.0]
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:445) ~[spring-boot-4.1.0.jar!/:4.1.0]
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:321) ~[spring-boot-4.1.0.jar!/:4.1.0]
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1365) ~[spring-boot-4.1.0.jar!/:4.1.0]
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1354) ~[spring-boot-4.1.0.jar!/:4.1.0]
+	at io.github.illuseahashmap.workflow.WorkflowAgentServiceApplication.main(WorkflowAgentServiceApplication.java:18) ~[!/:0.1.0-SNAPSHOT]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[na:na]
+	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:106) ~[workflow-boot-0.1.0-SNAPSHOT.jar:0.1.0-SNAPSHOT]
+	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:64) ~[workflow-boot-0.1.0-SNAPSHOT.jar:0.1.0-SNAPSHOT]
+	at org.springframework.boot.loader.launch.JarLauncher.main(JarLauncher.java:40) ~[workflow-boot-0.1.0-SNAPSHOT.jar:0.1.0-SNAPSHOT]
+Caused by: org.springframework.beans.BeanInstantiationException: Failed to instantiate [org.flywaydb.core.Flyway]: Factory method 'workflowFlyway' threw exception with message: Found non-empty schema(s) "public" but no schema history table. Use baseline() or set baselineOnMigrate to true to initialize the schema history table.
+	at org.springframework.beans.factory.support.SimpleInstantiationStrategy.lambda$instantiate$0(SimpleInstantiationStrategy.java:183) ~[spring-beans-7.0.8.jar!/:7.0.8]
+	at org.springframework.beans.factory.support.SimpleInstantiationStrategy.instantiateWithFactoryMethod(SimpleInstantiationStrategy.java:72) ~[spring-beans-7.0.8.jar!/:7.0.8]
+	at org.springframework.beans.factory.support.SimpleInstantiationStrategy.instantiate(SimpleInstantiationStrategy.java:152) ~[spring-beans-7.0.8.jar!/:7.0.8]
+	at org.springframework.beans.factory.support.ConstructorResolver.instantiate(ConstructorResolver.java:653) ~[spring-beans-7.0.8.jar!/:7.0.8]
+	... 26 common frames omitted
+Caused by: org.flywaydb.core.api.FlywayException: Found non-empty schema(s) "public" but no schema history table. Use baseline() or set baselineOnMigrate to true to initialize the schema history table.
+	at org.flywaydb.core.Flyway.lambda$migrate$3(Flyway.java:221) ~[flyway-core-12.4.0.jar!/:na]
+	at org.flywaydb.core.FlywayExecutor.execute(FlywayExecutor.java:236) ~[flyway-core-12.4.0.jar!/:na]
+	at org.flywaydb.core.FlywayExecutor.execute(FlywayExecutor.java:120) ~[flyway-core-12.4.0.jar!/:na]
+	at org.flywaydb.core.Flyway.migrate(Flyway.java:181) ~[flyway-core-12.4.0.jar!/:na]
+	at io.github.illuseahashmap.workflow.shared.context.TrustedDataAccessContext.runAsSystemWorker(TrustedDataAccessContext.java:50) ~[shared-kernel-0.1.0-SNAPSHOT.jar!/:0.1.0-SNAPSHOT]
+	at io.github.illuseahashmap.workflow.config.FlywayMigrationConfig.workflowFlyway(FlywayMigrationConfig.java:44) ~[!/:0.1.0-SNAPSHOT]
+	at io.github.illuseahashmap.workflow.config.FlywayMigrationConfig$$SpringCGLIB$$0.CGLIB$workflowFlyway$0(<generated>) ~[!/:0.1.0-SNAPSHOT]
+	at io.github.illuseahashmap.workflow.config.FlywayMigrationConfig$$SpringCGLIB$$FastClass$$1.invoke(<generated>) ~[!/:0.1.0-SNAPSHOT]
+	at org.springframework.cglib.proxy.MethodProxy.invokeSuper(MethodProxy.java:258) ~[spring-core-7.0.8.jar!/:7.0.8]
+	at org.springframework.context.annotation.ConfigurationClassEnhancer$BeanMethodInterceptor.intercept(ConfigurationClassEnhancer.java:398) ~[spring-context-7.0.8.jar!/:7.0.8]
+	at io.github.illuseahashmap.workflow.config.FlywayMigrationConfig$$SpringCGLIB$$0.workflowFlyway(<generated>) ~[!/:0.1.0-SNAPSHOT]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[na:na]
+	at org.springframework.beans.factory.support.SimpleInstantiationStrategy.lambda$instantiate$0(SimpleInstantiationStrategy.java:155) ~[spring-beans-7.0.8.jar!/:7.0.8]
+	... 29 common frames omitted
+

@@ -1,0 +1,42 @@
+{
+  "sourceCommit": "45e792f705f325cf8a076d7ce1515e32a8940639",
+  "rootCommit": "ba67860fbc5da967415db23c5a943d179179e803",
+  "python": "Python 3.12.16",
+  "uv": "uv 0.12.6 (7938ca5d5 2026-08-25 x86_64-pc-windows-msvc)",
+  "java": "Corretto 25.0.5.1",
+  "postgres": "17.5",
+  "pgvector": "0.8.2 (not used in this batch)",
+  "newEmbeddings": 0,
+  "holdoutExecuted": false,
+  "queryOrFusionParametersChanged": false,
+  "model": {
+    "answer": {
+      "model": "deepseek/deepseek-v4-flash",
+      "baseUrl": "https://sigen-api.sigenergy.com/v1",
+      "gatewayReportedLimits": {
+        "max_input_tokens": 1000000,
+        "max_output_tokens": 393216,
+        "max_tokens": 393216
+      },
+      "requestOptions": {}
+    },
+    "judge": {
+      "model": "deepseek/deepseek-v4-flash",
+      "baseUrl": "https://sigen-api.sigenergy.com/v1",
+      "gatewayReportedLimits": {
+        "max_input_tokens": 1000000,
+        "max_output_tokens": 393216,
+        "max_tokens": 393216
+      },
+      "requestOptions": {}
+    }
+  },
+  "roleOutputTokens": {
+    "answer": 4096,
+    "summary": 8192,
+    "relation": 8192,
+    "judge": 8192
+  },
+  "initialLauncherFailure": "Empty budget-review-20261213 directory retained after startup SHA assertion; no model calls; successful batch record uses -002",
+  "productionE2E": "BLOCKED: Flowable first-boot tables precede Flyway with baseline=false"
+}

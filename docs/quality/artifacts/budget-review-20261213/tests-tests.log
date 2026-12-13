@@ -1,0 +1,11 @@
+test_explicit_reasoning_control_and_summary_role_limit (test_evaluation_budget.BudgetTest.test_explicit_reasoning_control_and_summary_role_limit) ... ok
+test_http_block_stops_later_calls_and_truncated_json_not_salvaged (test_evaluation_budget.BudgetTest.test_http_block_stops_later_calls_and_truncated_json_not_salvaged) ... ok
+test_reasoning_only_truncation_is_not_success_or_context_failure (test_evaluation_budget.BudgetTest.test_reasoning_only_truncation_is_not_success_or_context_failure) ... ok
+test_role_caps_are_used_for_admission_and_actual_overshoot_is_charged (test_evaluation_budget.BudgetTest.test_role_caps_are_used_for_admission_and_actual_overshoot_is_charged) ... ok
+test_summary_cannot_spend_reserved_answer_or_final_call (test_evaluation_budget.BudgetTest.test_summary_cannot_spend_reserved_answer_or_final_call) ... ok
+test_untrusted_options_cannot_override_messages_or_budget (test_evaluation_budget.BudgetTest.test_untrusted_options_cannot_override_messages_or_budget) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.066s
+
+OK
