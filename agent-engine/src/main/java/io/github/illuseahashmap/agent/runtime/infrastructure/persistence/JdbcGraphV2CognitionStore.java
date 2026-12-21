@@ -696,7 +696,11 @@ final class JdbcGraphV2CognitionStore implements GraphCognitionPort {
                         || (!v.request().operationId().startsWith("plan-validate:")
                                 && !v.request().operationId().startsWith("route-validate:")));
         return new GraphCompletionPort.Evidence(
-                run, historyLocked(run, v.request()), v.receipt().accepted(), v.reason());
+                run,
+                historyLocked(run, v.request()),
+                v.receipt().accepted(),
+                v.reason(),
+                observation.candidateRef());
     }
 
     History historyLocked(AuthorizedRun run, Invocation request) {

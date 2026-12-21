@@ -19,6 +19,9 @@ import java.util.Map;
  * polling.
  */
 public final class GraphCompletionService {
+    private final io.github.illuseahashmap.agent.runtime.application.port.VerificationLedger ledger;
+    private final io.github.illuseahashmap.agent.runtime.application.port.GraphExternalEvidencePort
+            external;
     private final GraphCompletionPort store;
     private final AgentDefinitionVersionRepository versions;
     private final AgentToolRegistry tools;
@@ -33,6 +36,21 @@ public final class GraphCompletionService {
             GraphCandidateGate gate,
             AgentRunEventPublisher publisher,
             ObjectMapper json) {
+        this(store, versions, tools, gate, publisher, json, null, null);
+    }
+
+    public GraphCompletionService(
+            GraphCompletionPort store,
+            AgentDefinitionVersionRepository versions,
+            AgentToolRegistry tools,
+            GraphCandidateGate gate,
+            AgentRunEventPublisher publisher,
+            ObjectMapper json,
+            io.github.illuseahashmap.agent.runtime.application.port.VerificationLedger ledger,
+            io.github.illuseahashmap.agent.runtime.application.port.GraphExternalEvidencePort
+                    external) {
+        this.ledger = ledger;
+        this.external = external;
         this.store = store;
         this.versions = versions;
         this.tools = tools;
@@ -88,6 +106,24 @@ public final class GraphCompletionService {
                 }
             }
             gate.validate(run, version, evidence.history());
+            var policy = EvidenceVerification.policy(version.outputSchema(), version.modelName());
+            if (policy != null) {
+                if (ledger == null
+                        || external == null
+                        || evidence.candidateRef() == null
+                        || !EvidenceVerification.PASS.equals(evidence.reasonCode())) {
+                    return rejected("VERIFICATION_MISSING");
+                }
+                var packet =
+                        EvidenceVerification.prepare(
+                                run, evidence.history(), external, evidence.candidateRef(), policy);
+                if (!EvidenceVerification.PASS.equals(
+                        ledger.lookup(run, evidence.candidateRef(), packet.digest()))) {
+                    return rejected("VERIFICATION_MISMATCH");
+                }
+            }
+        } catch (GraphGatewayException denied) {
+            return rejected("VERIFICATION_INPUT_DENIED");
         } catch (AgentExecutionException denied) {
             if (denied.failure().retryable()) {
                 throw denied;

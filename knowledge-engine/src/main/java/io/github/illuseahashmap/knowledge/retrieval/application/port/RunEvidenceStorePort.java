@@ -14,6 +14,11 @@ public interface RunEvidenceStorePort {
 
     record Access(String tenantCode, long runId, long agentVersionId, String principalId) {}
 
+    /** Full frozen groups for isolated verification. Does not mark delivery. */
+    default List<Group> verificationGroups(Access access, String snapshotRef) {
+        throw new IllegalStateException("Verification originals unavailable");
+    }
+
     record Part(
             EvidenceReference reference,
             String documentDigest,

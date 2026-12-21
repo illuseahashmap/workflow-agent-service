@@ -1,5 +1,7 @@
 # AI 接手与本地运行
 
+原文核验的独立部署、离线测试和真实模型回传见[执行说明](docs/operations/remote-evidence-verification.md)。
+
 远端 RAG 评测先读 [执行与回传说明](docs/operations/remote-rag-evaluation.md)。使用统一分支和独立批次，保留失败分母；只向回答模型发送问题与检索正文。原保留集已按用户要求入库，不得再称未曝光盲测。
 
 首次安装、配置、建库或启动，先读 [docs/operations/local-development.md](docs/operations/local-development.md)。如果本仓库位于产品根仓库的子模块中，同时阅读根仓库的 `docs/AI-BOOTSTRAP.md` 和 `release-manifest.json`。

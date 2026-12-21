@@ -78,3 +78,5 @@ uv run --project agent-runtime-langgraph python -m unittest discover -s scripts/
 回传完整新 manifest、generation/answers、scored、report、命令/退出码、版本身份；B 另附实际发布配置（脱敏）、Run/实例映射、全部检查点历史、模型 usage/截断详情、工具/分页回执、交付范围、停止/恢复决策、Flowable 任务与人工裁决表。敏感原文按既有授权处理，不提交密钥、DSN、Token。
 
 保存到 `docs/quality/artifacts/<新批次>/` 并推送，同步一份效果说明：各角色输出截断率、摘要非法率、三条件配对通过率、例外遗漏、引用可靠性、Token/延迟和 B 矩阵。历史报告不改写。任何越权、硬停止后新调用、重复副作用或未读完却宣称已核验都阻断放行。仅额度机制测试通过，不代表真实模型可靠性已提升；等远端结果后判断。
+
+独立核验流程的部署、离线检查与五例真实验收见[远端原文核验](remote-evidence-verification.md)。

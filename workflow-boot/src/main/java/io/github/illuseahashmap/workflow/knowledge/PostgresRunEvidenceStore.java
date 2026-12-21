@@ -625,6 +625,11 @@ public final class PostgresRunEvidenceStore implements RunEvidenceStorePort {
     }
 
     @Override
+    public List<Group> verificationGroups(Access access, String snapshotRef) {
+        return load(access, snapshotRef).frozen().groups();
+    }
+
+    @Override
     public void validate(Access a, String ref) {
         load(a, ref);
     }

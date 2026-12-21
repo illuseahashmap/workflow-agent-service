@@ -63,6 +63,7 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                     "GRAPH_FACT_MISSING",
                     "GRAPH_FACT_REJECTED",
                     "GRAPH_FACT_CONFLICT");
+    private final GraphEvidenceVerifier verifier;
     private final GraphToolGateway tools;
     private final GraphRunAuthorityPort authority;
     private final GraphCognitionPort store;
@@ -123,6 +124,40 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
             GraphGatewayCodec codec,
             io.github.illuseahashmap.agent.runtime.application.port.GraphExternalEvidencePort
                     external) {
+        this(
+                tools,
+                authority,
+                store,
+                versions,
+                providers,
+                credentials,
+                models,
+                registry,
+                schemas,
+                contextBudget,
+                json,
+                codec,
+                external,
+                null);
+    }
+
+    public GraphCognitionGateway(
+            GraphToolGateway tools,
+            GraphRunAuthorityPort authority,
+            GraphCognitionPort store,
+            AgentDefinitionVersionRepository versions,
+            AgentProviderRepository providers,
+            AgentCredentialResolver credentials,
+            ModelProviderRegistry models,
+            AgentToolRegistry registry,
+            AgentOutputSchemaValidator schemas,
+            CheckpointContextPolicy contextBudget,
+            ObjectMapper json,
+            GraphGatewayCodec codec,
+            io.github.illuseahashmap.agent.runtime.application.port.GraphExternalEvidencePort
+                    external,
+            GraphEvidenceVerifier verifier) {
+        this.verifier = verifier;
         this.external = external;
         this.tools = tools;
         this.authority = authority;
@@ -157,8 +192,17 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
             return java.util.Optional.of(invoke(capability, request));
         }
         var run = authority.authorize(capability, request.binding(), request.generation());
-        if ("VALIDATE".equals(request.request().kind())
-                || store.hasResponse(run, request.request())) {
+        if ("VALIDATE".equals(request.request().kind())) {
+            var version =
+                    versions.findByVersionId(
+                                    run.binding().tenantCode(), run.binding().agentVersionId())
+                            .orElseThrow(() -> new GraphGatewayException(AUTHORITY_DENIED));
+            if (EvidenceVerification.policy(version.outputSchema(), version.modelName()) != null) {
+                return java.util.Optional.empty();
+            }
+            return java.util.Optional.of(invoke(capability, request));
+        }
+        if (store.hasResponse(run, request.request())) {
             // Raw responses are immutable. invoke cannot enter the provider branch once one exists.
             return java.util.Optional.of(invoke(capability, request));
         }
@@ -167,6 +211,7 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
 
     @Override
     public Reply invoke(String capability, InvokeRequest request) {
+        require(!request.request().operationId().startsWith(EvidenceVerification.PREFIX));
         if ("TOOL".equals(request.request().kind())) {
             return tools.invoke(capability, request);
         }
@@ -206,7 +251,7 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                             ? model(capability, request, run, version, history, input)
                             : "READ_RESULT".equals(request.request().kind())
                                     ? store.readResult(run, request.request())
-                                    : validate(request, run, version, history);
+                                    : validate(capability, request, run, version, history);
             budget.remaining();
             if (!run.equals(
                     authority.authorize(capability, request.binding(), request.generation()))) {
@@ -246,6 +291,16 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                 throw new GraphGatewayException(GraphGatewayException.Code.RUN_STOPPED);
             }
             throw failure;
+        } catch (GraphEvidenceVerifier.Busy busy) {
+            return new Reply(
+                    codec.fingerprint(request.binding()),
+                    request.request().operationId(),
+                    codec.fingerprint(request.request()),
+                    null,
+                    new GraphGatewayContract.Deferred(
+                            "verify-wait:" + codec.fingerprint(request.request()),
+                            "QUOTA",
+                            System.currentTimeMillis() + 1000));
         } catch (ExecutionDeadline.Exceeded failure) {
             throw new GraphGatewayException(DEADLINE_EXPIRED);
         } catch (ModelProviderException failure) {
@@ -680,8 +735,8 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
         if (!externalNavigation.isEmpty()) {
             context +=
                     "\n"
-                        + "Authorized external evidence directories (unread; not evidence of"
-                        + " completeness):\n"
+                            + "Authorized external evidence directories (unread; not evidence of"
+                            + " completeness):\n"
                             + text(externalNavigation);
         }
         if (io.github.illuseahashmap.agent.definition.domain.EvidenceContract.parse(
@@ -827,6 +882,7 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
     }
 
     private Receipt validate(
+            String capability,
             InvokeRequest request,
             AuthorizedRun run,
             AgentDefinitionVersion version,
@@ -923,6 +979,34 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
         try {
             new GraphCandidateGate(schemas, json, contextBudget, external)
                     .validate(run, version, history);
+            var policy = EvidenceVerification.policy(version.outputSchema(), version.modelName());
+            if (policy != null) {
+                if (verifier == null) {
+                    return store.finishValidation(
+                            run, request.request(), false, "VERIFICATION_UNAVAILABLE");
+                }
+                Runnable recheck =
+                        () -> {
+                            if (!run.equals(
+                                    authority.authorize(
+                                            capability, request.binding(), request.generation()))) {
+                                throw new GraphGatewayException(AUTHORITY_DENIED);
+                            }
+                            authorizeEvidence(run, history);
+                            ExecutionDeadline.remainingOrNull();
+                        };
+                var reason =
+                        verifier.verify(
+                                run,
+                                version,
+                                history,
+                                request.request().inputRefs().getFirst(),
+                                policy,
+                                recheck);
+                recheck.run();
+                return store.finishValidation(
+                        run, request.request(), EvidenceVerification.PASS.equals(reason), reason);
+            }
             return store.finishValidation(run, request.request(), true, "ACCEPTED");
         } catch (AgentExecutionException rejected) {
             if (!VALIDATION_REJECTIONS.contains(rejected.failure().errorCode())) {

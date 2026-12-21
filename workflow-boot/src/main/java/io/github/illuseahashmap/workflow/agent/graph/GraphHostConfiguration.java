@@ -62,7 +62,10 @@ public class GraphHostConfiguration {
                 tools,
                 new GraphCandidateGate(schemas, json, budget, external),
                 publisher,
-                json);
+                json,
+                new io.github.illuseahashmap.agent.runtime.infrastructure.persistence
+                        .JdbcVerificationLedger(jdbc, executions),
+                external);
     }
 
     @Bean(name = "graphCompletionScheduler")
@@ -149,7 +152,18 @@ public class GraphHostConfiguration {
                         budget,
                         mapper,
                         codec,
-                        external);
+                        external,
+                        new io.github.illuseahashmap.agent.runtime.application.graph
+                                .GraphEvidenceVerifier(
+                                new io.github.illuseahashmap.agent.runtime.infrastructure
+                                        .persistence.JdbcVerificationLedger(jdbc, executions),
+                                capacity,
+                                resources,
+                                executions,
+                                providers,
+                                credentials,
+                                models,
+                                external));
         return new GraphGatewayProtocol(
                 new GraphCapacityGateway(cognition, executions, capacity, resources, codec), codec);
     }
