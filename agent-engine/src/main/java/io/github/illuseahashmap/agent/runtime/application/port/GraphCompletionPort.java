@@ -7,7 +7,10 @@ public interface GraphCompletionPort {
     boolean completeNext(Function<Evidence, Outcome> validator, AgentRunEventPublisher publisher);
 
     record Evidence(GraphRunAuthorityPort.AuthorizedRun run, GraphCognitionPort.History history,
-                    boolean accepted, String reasonCode) { }
+                    boolean accepted, String reasonCode, String candidateRef) {
+        public Evidence(GraphRunAuthorityPort.AuthorizedRun run, GraphCognitionPort.History history,
+                        boolean accepted, String reasonCode) { this(run,history,accepted,reasonCode,null); }
+    }
     record Outcome(boolean accepted, String resultStatus, String reasonCode, String outputSnapshot) {
         public Outcome {
             var status = io.github.illuseahashmap.agent.runtime.domain.ResultStatus.valueOf(resultStatus);

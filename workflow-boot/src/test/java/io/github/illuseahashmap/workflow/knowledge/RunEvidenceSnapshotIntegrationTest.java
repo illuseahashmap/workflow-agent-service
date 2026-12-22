@@ -186,6 +186,11 @@ class RunEvidenceSnapshotIntegrationTest extends KnowledgeDatabaseFixture {
                     assertThat(store.find("default", request)).contains(next);
                     var resumed = adapter.resume("default", request).orElseThrow();
                     assertThat(resumed.continuation()).isEqualTo(next);
+                    var frozen = store.verificationGroups(access, next.snapshotRef());
+                    assertThat(frozen).hasSize(1);
+                    assertThat(frozen.getFirst().parts())
+                            .anyMatch(part -> part.text().contains("禁止自动承诺"));
+                    assertThat(store.coveredReferences(access, next.snapshotRef())).isEmpty();
                     var first = store.read(access, next.snapshotRef(), next.directoryCursor());
                     assertThat(store.read(access, next.snapshotRef(), next.directoryCursor()))
                             .isEqualTo(first);

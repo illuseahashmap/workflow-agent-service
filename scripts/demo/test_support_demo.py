@@ -64,4 +64,40 @@ class DemoContract(unittest.TestCase):
             self.assertTrue(all(isinstance(v,str) for v in c['ticket'].values()))
         self.assertEqual({c['expectedTask'] for c in cases},{'L1_SUPPLEMENT','L2_ACCEPT','SERVICE_REVIEW'})
 
+class VerifiedGraphDemo(unittest.TestCase):
+    def test_same_provider_optional_small_model_and_safe_resume(self):
+        spec = importlib.util.spec_from_file_location("graph", Path(__file__).with_name("install-support-graph-demo.py"))
+        graph = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(graph)
+        limits = dict(verified_configuration=True, context_tokens=65536, output_tokens=4096)
+        config = dict(CONFIG, artifactDigest="a"*64)
+        manifest = dict(artifact_digest=config["artifactDigest"], memory_policy_version=2,
+                        models={"main":limits, "small":limits})
+        source = dict(id=2, status="PUBLISHED", modelName="main", providerId=7,
+                      outputSchema=json.dumps(m.read(m.PACK/"output.schema.json")), inputSchema="{}",
+                      executionMode="PLATFORM_AGENT", failurePolicy="MANUAL_REVIEW", toolCodes=["knowledge_search"],
+                      systemPrompt="test", timeoutSeconds=120, retrievalProfileVersionId=8)
+        small = graph.verification_schema(source, dict(config, verificationModel="small"), manifest)
+        self.assertEqual("small", json.loads(small)["x-graph-verification"]["model"])
+        with self.assertRaises(ValueError):
+            graph.verification_schema(source, dict(config, verificationModel="unknown"), manifest)
+        class Api(FakeApi):
+            calls = []
+            def call(self, method, path, body=None):
+                if path == "/agents/1/versions":
+                    return [source]
+                return super().call(method,path,body)
+        with TemporaryDirectory() as tmp, patch.object(graph.base,"Api",Api), patch.dict(os.environ,{"DEMO_TEST_PASSWORD":"test"}):
+            path = Path(tmp)/"state.json"
+            for _ in range(2):
+                graph.install(config, dict(definitionId=1,versionId=2),path,manifest,True)
+            draft = next(b for _,p,b in Api.calls if p=="/agents/6/versions/8")
+            self.assertEqual(7,draft["providerId"])
+            self.assertEqual({"version":1},json.loads(draft["outputSchema"])["x-graph-verification"])
+            starts = [b for _,p,b in Api.calls if p.endswith("/process/start")]
+            self.assertEqual(5,len(starts))
+            self.assertTrue(all(set(b["variables"])=={"ticket"} for b in starts))
+            self.assertNotIn("expectedDecision",json.dumps(starts))
+            self.assertNotIn("DEMO_TEST_PASSWORD",path.read_text())
+
 if __name__=='__main__':unittest.main()

@@ -1,0 +1,42 @@
+"""Offline Java and installer checks. Only use an isolated PostgreSQL test server."""
+import os
+from pathlib import Path
+import subprocess
+import sys
+from xml.etree import ElementTree
+
+root = Path(__file__).resolve().parents[2]
+tests = (
+    "GraphPersistenceIntegrationTest#isolatedVerification+memoryV2SearchPageReplayAndIndependentValidationBudget+acknowledgedCandidateSurvivesRestartAndCommitsExactlyOneCompletion,"
+    "EvidenceVerificationTest,"
+    "GraphWorkingMemoryTest,"
+    "MemoryContextAssemblerTest,"
+    "KnowledgeGraphEvidenceBridgeTest,"
+    "RunEvidenceSnapshotIntegrationTest,"
+    "GraphCompletionFlowableIntegrationTest,"
+    "AgentDefinitionServiceImplTest"
+)
+env = os.environ.copy()
+for suffix in ("URL", "USER", "PASSWORD"):
+    value = env.get("WORKFLOW_LANGGRAPH_JDBC_" + suffix, "")
+    if suffix != "PASSWORD" and not value:
+        raise SystemExit("Set WORKFLOW_LANGGRAPH_JDBC_" + suffix + " for an isolated test instance")
+    env["WORKFLOW_TEST_DATABASE_" + suffix] = value
+
+subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "scripts/demo",
+                "-p", "test_support_demo.py"], cwd=root, check=True)
+wrapper = [str(root / "mvnw.cmd")] if os.name == "nt" else ["sh", str(root / "mvnw")]
+subprocess.run([*wrapper, "-pl", "workflow-boot", "-am",
+                "checkstyle:check@verify-java-conventions", "test", "-Dtest=" + tests,
+                "-Dsurefire.failIfNoSpecifiedTests=false"], cwd=root, env=env, check=True)
+count = 0
+for spec in tests.split(","):
+    name = spec.split("#")[0]
+    reports = list(root.glob("*/target/surefire-reports/TEST-*." + name + ".xml"))
+    if len(reports) != 1:
+        raise SystemExit("Missing or ambiguous report for " + name)
+    suite = ElementTree.parse(reports[0]).getroot()
+    if int(suite.attrib["skipped"]) or not int(suite.attrib["tests"]):
+        raise SystemExit("Incomplete test suite " + name)
+    count += int(suite.attrib["tests"])
+print("Java tests passed without skips:", count)

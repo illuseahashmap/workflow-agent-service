@@ -30,6 +30,7 @@ public final class GraphCapacityGateway implements GraphGatewayPort {
     }
     @Override public Authorized authorize(String capability, AuthorizationRequest request) { return delegate.authorize(capability, request); }
     @Override public Reply invoke(String capability, InvokeRequest request) {
+        GraphGatewayContract.require(!request.request().operationId().startsWith(EvidenceVerification.PREFIX));
         if ("READ_RESULT".equals(request.request().kind())) { return delegate.invoke(capability,request); }
         if ("VALIDATE".equals(request.request().kind())) {
             try { return delegate.invoke(capability, request); }

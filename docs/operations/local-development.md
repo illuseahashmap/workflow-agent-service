@@ -100,3 +100,7 @@ uv run --project agent-runtime-langgraph python -m workflow_agent_runtime
 ## 业务演示
 
 新的 [客户故障升级预检演示](support-rag-demo.md) 提供完整合成文档、工单、Agent、BPMN 和 API 安装器。负责人固定，RAG 仅辅助查制度和核对材料。演示数据不通过 Flyway 自动导入，不覆盖原有流程；按文档显式启用知识摄取与检索。
+
+## 独立证据核验
+
+平台 Flyway V89 增加核验占位与裁决表。启用迁移时 Flowable 初始化等待平台迁移完成。空库保持 baseline-on-migrate=false，已有非空且没有历史表的数据库先审查来源，不能自动接管。新能力通过发布版本的输出 Schema 显式开启，无新增环境变量或密钥。参见[远端验收](remote-evidence-verification.md)。
