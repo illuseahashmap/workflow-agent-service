@@ -19,6 +19,9 @@ class DiagnoseFixedVerifier {
         if (args.length != 5 && args.length != 6) {
             throw new IllegalArgumentException("snapshot contract output sourceCommit providerConfig [--live]");
         }
+        if (!args[3].matches("[a-f0-9]{40}") || args.length == 6 && !args[5].equals("--live")) {
+            throw new IllegalArgumentException("Exact source commit and explicit --live required");
+        }
         boolean live = args.length == 6 && args[5].equals("--live");
         var mapper = new ObjectMapper();
         var codec = new GraphGatewayCodec();
