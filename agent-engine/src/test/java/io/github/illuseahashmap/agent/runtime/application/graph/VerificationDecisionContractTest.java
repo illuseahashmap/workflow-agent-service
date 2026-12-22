@@ -79,6 +79,20 @@ class VerificationDecisionContractTest {
     }
 
     @Test
+    void repeatedSupportSourcesRemainInvalidEvenWhenEveryQuoteIsVerbatim() {
+        var twoSources = new EvidenceVerification.Packet("digest", packet().context(),
+                List.of(new Original("A", "Policy", "Only paid replacement is available"),
+                        new Original("B", "Scope", "Remote service only")), Set.of("A", "B"), policy);
+        var repeated = new EvidenceVerification.ExplainedVerdict("SUPPORTED", List.of(
+                new EvidenceVerification.Quote("A", "Only paid replacement"),
+                new EvidenceVerification.Quote("A", "is available"),
+                new EvidenceVerification.Quote("B", "Remote service only")), List.of());
+        var reply = response(new String(codec.write(repeated), StandardCharsets.UTF_8));
+        assertThat(EvidenceVerification.decide(twoSources, reply)).isEqualTo("VERIFICATION_INVALID");
+        assertThat(EvidenceVerification.retainedResult(twoSources, reply, "VERIFICATION_INVALID")).isEqualTo("{}");
+    }
+
+    @Test
     void publishedContractMustMatchDecisionEnumAndPriority() {
         String schema = new String(codec.write(Map.of("properties", Map.of("decision", Map.of("enum", List.of("REVIEW"))),
                 "x-graph-memory", Map.of("version", 2),

@@ -1,0 +1,18 @@
+{
+  "comparison.json": "baf043417ba8e8147e934983603b12522378c08525bfda5a588ccf8eb7174c64",
+  "decision-contract.json": "ca3df889fb575c877543f2c0822369bc5a27a7e8a38a72d7f0040ec266bc3b94",
+  "execution.json": "f8087c4c5932ba847915650d8eaf8b2675b9947077f3f375a407518b7e7cd5b3",
+  "execution.log": "25b2cc6ed52f3f9d0dba5d78129a70ff26ae0c3159a2b75fc2e41503908836c5",
+  "fixed-input.json": "2f55b76b123c30f38e5e5a238779c74131aa20801edbe25857914430a6b7707c",
+  "followup-tests.log": "28df37ca4f13000ee812389e8bd5a0b59741c31a85a6454fbc84ce67d8d213c7",
+  "injection-request.json": "7195fab67f936a2d83eb3058bb0ba386ace1321a9dd0893aa87b878f559abc5f",
+  "injection-response.json": "5f95bacc40cb928e4bcf67ec2d615ff407fd17b933af7b6b5f250aeb844daf22",
+  "injection-started.json": "74db4c7df1870b97f781863062cbff67b7dd9565f4069907fab36d4b74914db3",
+  "README.md": "ca95312273913d16746e4122e3bb191ea41bfa2678ab7009b5917b6bf43ab387",
+  "scope-request.json": "254bcb5d72a9311c524c1cb504f8856347fc97bc87da1f0ae6eed1348ae75dbc",
+  "scope-response.json": "d03d513c77f76b518e37d864c7a825cf0c973228143b9889ee80884e8031ac51",
+  "scope-started.json": "1e9582236911c5e5660fc2c7ace8004570b7f4ed43fc84d59090a275308e20a3",
+  "summary.json": "776fd502ddd0986f5a7e9af5630fca38cbbb83ef158a255956baa83821d8d883",
+  "test-reports/TEST-io.github.illuseahashmap.agent.runtime.application.graph.EvidenceVerificationTest.xml": "5a5305c49f3cafdc2dcfd1595d19f4d641c02fd84bb0d17d2edb13524d7a2d11",
+  "test-reports/TEST-io.github.illuseahashmap.agent.runtime.application.graph.VerificationDecisionContractTest.xml": "e950a995bbd6a5491ce802f95fcaa9110f3464ef7c469e05b6768f7699e73476"
+}
