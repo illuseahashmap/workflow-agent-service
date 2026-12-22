@@ -1,0 +1,627 @@
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.178s
+
+OK
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] workflow-agent-service                                             [pom]
+[INFO] shared-kernel                                                      [jar]
+[INFO] auth-engine                                                        [jar]
+[INFO] rules-engine                                                       [jar]
+[INFO] agent-engine                                                       [jar]
+[INFO] knowledge-engine                                                   [jar]
+[INFO] workflow-engine                                                    [jar]
+[INFO] platform-migrations                                                [jar]
+[INFO] workflow-boot                                                      [jar]
+[INFO] 
+[INFO] ----------< io.github.illuseahashmap:workflow-agent-service >-----------
+[INFO] Building workflow-agent-service 0.1.0-SNAPSHOT                     [1/9]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (verify-java-conventions) @ workflow-agent-service ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-build-environment) @ workflow-agent-service ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] Rule 2: org.apache.maven.enforcer.rules.BanDuplicatePomDependencyVersions passed
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (prepare-coverage-agent) @ workflow-agent-service ---
+[INFO] argLine set to -javaagent:C:\\Users\\101710\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.14\\org.jacoco.agent-0.8.14-runtime.jar=destfile=C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\evaluation-v2\\target\\jacoco.exec
+[INFO] 
+[INFO] ---------------< io.github.illuseahashmap:shared-kernel >---------------
+[INFO] Building shared-kernel 0.1.0-SNAPSHOT                              [2/9]
+[INFO]   from shared-kernel\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (verify-java-conventions) @ shared-kernel ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-build-environment) @ shared-kernel ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.BanDuplicatePomDependencyVersions passed
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (prepare-coverage-agent) @ shared-kernel ---
+[INFO] argLine set to -javaagent:C:\\Users\\101710\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.14\\org.jacoco.agent-0.8.14-runtime.jar=destfile=C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\evaluation-v2\\shared-kernel\\target\\jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ shared-kernel ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\shared-kernel\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\shared-kernel\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ shared-kernel ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ shared-kernel ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\shared-kernel\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ shared-kernel ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ shared-kernel ---
+[INFO] 
+[INFO] ----------------< io.github.illuseahashmap:auth-engine >----------------
+[INFO] Building auth-engine 0.1.0-SNAPSHOT                                [3/9]
+[INFO]   from auth-engine\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (verify-java-conventions) @ auth-engine ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-build-environment) @ auth-engine ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.BanDuplicatePomDependencyVersions passed
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (prepare-coverage-agent) @ auth-engine ---
+[INFO] argLine set to -javaagent:C:\\Users\\101710\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.14\\org.jacoco.agent-0.8.14-runtime.jar=destfile=C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\evaluation-v2\\auth-engine\\target\\jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ auth-engine ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\auth-engine\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\auth-engine\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ auth-engine ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ auth-engine ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\auth-engine\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ auth-engine ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ auth-engine ---
+[INFO] 
+[INFO] ---------------< io.github.illuseahashmap:rules-engine >----------------
+[INFO] Building rules-engine 0.1.0-SNAPSHOT                               [4/9]
+[INFO]   from rules-engine\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (verify-java-conventions) @ rules-engine ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-build-environment) @ rules-engine ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.BanDuplicatePomDependencyVersions passed
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (prepare-coverage-agent) @ rules-engine ---
+[INFO] argLine set to -javaagent:C:\\Users\\101710\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.14\\org.jacoco.agent-0.8.14-runtime.jar=destfile=C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\evaluation-v2\\rules-engine\\target\\jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ rules-engine ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\rules-engine\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\rules-engine\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ rules-engine ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ rules-engine ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\rules-engine\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ rules-engine ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ rules-engine ---
+[INFO] 
+[INFO] ---------------< io.github.illuseahashmap:agent-engine >----------------
+[INFO] Building agent-engine 0.1.0-SNAPSHOT                               [5/9]
+[INFO]   from agent-engine\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (verify-java-conventions) @ agent-engine ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-build-environment) @ agent-engine ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.BanDuplicatePomDependencyVersions passed
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (prepare-coverage-agent) @ agent-engine ---
+[INFO] argLine set to -javaagent:C:\\Users\\101710\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.14\\org.jacoco.agent-0.8.14-runtime.jar=destfile=C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\evaluation-v2\\agent-engine\\target\\jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ agent-engine ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\agent-engine\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\agent-engine\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ agent-engine ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 231 source files with javac [debug parameters release 25] to target\classes
+[INFO] /C:/Users/101710/Documents/workorder/local-deploy/workflow-agent/evaluation-v2/agent-engine/src/main/java/io/github/illuseahashmap/agent/runtime/application/AgentOutputSchemaValidator.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] /C:/Users/101710/Documents/workorder/local-deploy/workflow-agent/evaluation-v2/agent-engine/src/main/java/io/github/illuseahashmap/agent/runtime/application/AgentOutputSchemaValidator.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] /C:/Users/101710/Documents/workorder/local-deploy/workflow-agent/evaluation-v2/agent-engine/src/main/java/io/github/illuseahashmap/agent/runtime/application/impl/PlatformAgentExecutor.java: C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\agent-engine\src\main\java\io\github\illuseahashmap\agent\runtime\application\impl\PlatformAgentExecutor.java使用了未经检查或不安全的操作。
+[INFO] /C:/Users/101710/Documents/workorder/local-deploy/workflow-agent/evaluation-v2/agent-engine/src/main/java/io/github/illuseahashmap/agent/runtime/application/impl/PlatformAgentExecutor.java: 有关详细信息, 请使用 -Xlint:unchecked 重新编译。
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ agent-engine ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\agent-engine\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ agent-engine ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 53 source files with javac [debug parameters release 25] to target\test-classes
+[INFO] /C:/Users/101710/Documents/workorder/local-deploy/workflow-agent/evaluation-v2/agent-engine/src/test/java/io/github/illuseahashmap/agent/mcp/infrastructure/governance/RedisMcpResourceGovernanceTest.java: C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\agent-engine\src\test\java\io\github\illuseahashmap\agent\mcp\infrastructure\governance\RedisMcpResourceGovernanceTest.java使用了未经检查或不安全的操作。
+[INFO] /C:/Users/101710/Documents/workorder/local-deploy/workflow-agent/evaluation-v2/agent-engine/src/test/java/io/github/illuseahashmap/agent/mcp/infrastructure/governance/RedisMcpResourceGovernanceTest.java: 有关详细信息, 请使用 -Xlint:unchecked 重新编译。
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ agent-engine ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running io.github.illuseahashmap.agent.definition.application.impl.AgentDefinitionServiceImplTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\101710\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.10\byte-buddy-agent-1.18.10.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.589 s -- in io.github.illuseahashmap.agent.definition.application.impl.AgentDefinitionServiceImplTest
+[INFO] Running io.github.illuseahashmap.agent.runtime.application.graph.EvidenceVerificationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.119 s -- in io.github.illuseahashmap.agent.runtime.application.graph.EvidenceVerificationTest
+[INFO] Running io.github.illuseahashmap.agent.runtime.application.graph.GraphPersistenceIntegrationTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 188.3 s -- in io.github.illuseahashmap.agent.runtime.application.graph.GraphPersistenceIntegrationTest
+[INFO] Running io.github.illuseahashmap.agent.runtime.application.graph.GraphWorkingMemoryTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in io.github.illuseahashmap.agent.runtime.application.graph.GraphWorkingMemoryTest
+[INFO] Running io.github.illuseahashmap.agent.runtime.application.graph.MemoryContextAssemblerTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in io.github.illuseahashmap.agent.runtime.application.graph.MemoryContextAssemblerTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] -------------< io.github.illuseahashmap:knowledge-engine >--------------
+[INFO] Building knowledge-engine 0.1.0-SNAPSHOT                           [6/9]
+[INFO]   from knowledge-engine\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (verify-java-conventions) @ knowledge-engine ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-build-environment) @ knowledge-engine ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.BanDuplicatePomDependencyVersions passed
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (prepare-coverage-agent) @ knowledge-engine ---
+[INFO] argLine set to -javaagent:C:\\Users\\101710\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.14\\org.jacoco.agent-0.8.14-runtime.jar=destfile=C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\evaluation-v2\\knowledge-engine\\target\\jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ knowledge-engine ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\knowledge-engine\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\knowledge-engine\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ knowledge-engine ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 64 source files with javac [debug parameters release 25] to target\classes
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ knowledge-engine ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\knowledge-engine\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ knowledge-engine ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 18 source files with javac [debug parameters release 25] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ knowledge-engine ---
+[INFO] 
+[INFO] --------------< io.github.illuseahashmap:workflow-engine >--------------
+[INFO] Building workflow-engine 0.1.0-SNAPSHOT                            [7/9]
+[INFO]   from workflow-engine\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (verify-java-conventions) @ workflow-engine ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-build-environment) @ workflow-engine ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.BanDuplicatePomDependencyVersions passed
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (prepare-coverage-agent) @ workflow-engine ---
+[INFO] argLine set to -javaagent:C:\\Users\\101710\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.14\\org.jacoco.agent-0.8.14-runtime.jar=destfile=C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\evaluation-v2\\workflow-engine\\target\\jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ workflow-engine ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\workflow-engine\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\workflow-engine\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ workflow-engine ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ workflow-engine ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\workflow-engine\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ workflow-engine ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ workflow-engine ---
+[INFO] 
+[INFO] ------------< io.github.illuseahashmap:platform-migrations >------------
+[INFO] Building platform-migrations 0.1.0-SNAPSHOT                        [8/9]
+[INFO]   from platform-migrations\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (verify-java-conventions) @ platform-migrations ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-build-environment) @ platform-migrations ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.BanDuplicatePomDependencyVersions passed
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (prepare-coverage-agent) @ platform-migrations ---
+[INFO] argLine set to -javaagent:C:\\Users\\101710\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.14\\org.jacoco.agent-0.8.14-runtime.jar=destfile=C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\evaluation-v2\\platform-migrations\\target\\jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ platform-migrations ---
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] Copying 90 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ platform-migrations ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ platform-migrations ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\platform-migrations\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ platform-migrations ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ platform-migrations ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] ---------------< io.github.illuseahashmap:workflow-boot >---------------
+[INFO] Building workflow-boot 0.1.0-SNAPSHOT                              [9/9]
+[INFO]   from workflow-boot\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (verify-java-conventions) @ workflow-boot ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-build-environment) @ workflow-boot ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.BanDuplicatePomDependencyVersions passed
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (prepare-coverage-agent) @ workflow-boot ---
+[INFO] argLine set to -javaagent:C:\\Users\\101710\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.14\\org.jacoco.agent-0.8.14-runtime.jar=destfile=C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\evaluation-v2\\workflow-boot\\target\\jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ workflow-boot ---
+[INFO] Copying 4 resources from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ workflow-boot ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 75 source files with javac [debug parameters release 25] to target\classes
+[INFO] /C:/Users/101710/Documents/workorder/local-deploy/workflow-agent/evaluation-v2/workflow-boot/src/main/java/io/github/illuseahashmap/workflow/config/FlowableMigrationOrder.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] /C:/Users/101710/Documents/workorder/local-deploy/workflow-agent/evaluation-v2/workflow-boot/src/main/java/io/github/illuseahashmap/workflow/config/FlowableMigrationOrder.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ workflow-boot ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\workflow-boot\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ workflow-boot ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 70 source files with javac [debug parameters release 25] to target\test-classes
+[INFO] /C:/Users/101710/Documents/workorder/local-deploy/workflow-agent/evaluation-v2/workflow-boot/src/test/java/io/github/illuseahashmap/workflow/agent/graph/GraphHostControllerTest.java: C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\workflow-boot\src\test\java\io\github\illuseahashmap\workflow\agent\graph\GraphHostControllerTest.java使用或覆盖了已过时的 API。
+[INFO] /C:/Users/101710/Documents/workorder/local-deploy/workflow-agent/evaluation-v2/workflow-boot/src/test/java/io/github/illuseahashmap/workflow/agent/graph/GraphHostControllerTest.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] /C:/Users/101710/Documents/workorder/local-deploy/workflow-agent/evaluation-v2/workflow-boot/src/test/java/io/github/illuseahashmap/workflow/agent/AgentFlowableCompletionCoordinatorTest.java: 某些输入文件使用了未经检查或不安全的操作。
+[INFO] /C:/Users/101710/Documents/workorder/local-deploy/workflow-agent/evaluation-v2/workflow-boot/src/test/java/io/github/illuseahashmap/workflow/agent/AgentFlowableCompletionCoordinatorTest.java: 有关详细信息, 请使用 -Xlint:unchecked 重新编译。
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ workflow-boot ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running io.github.illuseahashmap.workflow.agent.graph.KnowledgeGraphEvidenceBridgeTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\101710\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.10\byte-buddy-agent-1.18.10.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.587 s -- in io.github.illuseahashmap.workflow.agent.graph.KnowledgeGraphEvidenceBridgeTest
+[INFO] Running io.github.illuseahashmap.workflow.agent.GraphCompletionFlowableIntegrationTest
+11:42:31.184 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:15433/graph_flow_cb48c79edec44427af1c8e62b6d2ec95 (PostgreSQL 17.5)
+11:42:31.338 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "public"."flyway_schema_history" does not exist yet
+11:42:31.343 [main] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 89 migrations (execution time 00:00.095s)
+11:42:31.356 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "public"."flyway_schema_history" ...
+11:42:31.513 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "public": << Empty Schema >>
+11:42:31.532 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "1 - initialize workflow platform"
+11:42:31.559 [main] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: column "secret_key_ref" of relation "workflow_service_client" already exists, skipping (SQL State: 42701 - Error Code: 0)
+11:42:31.560 [main] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: column "secret_ciphertext" of relation "workflow_service_client" already exists, skipping (SQL State: 42701 - Error Code: 0)
+11:42:31.560 [main] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: column "secret_version" of relation "workflow_service_client" already exists, skipping (SQL State: 42701 - Error Code: 0)
+11:42:31.560 [main] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: column "allowed_tenant_codes" of relation "workflow_service_client" already exists, skipping (SQL State: 42701 - Error Code: 0)
+11:42:31.561 [main] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: column "allowed_paths" of relation "workflow_service_client" already exists, skipping (SQL State: 42701 - Error Code: 0)
+11:42:31.561 [main] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: column "expires_at" of relation "workflow_service_client" already exists, skipping (SQL State: 42701 - Error Code: 0)
+11:42:31.606 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "2 - initialize auth"
+11:42:31.646 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "3 - seed auth default user role"
+11:42:31.662 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "4 - enable multi tenant authorization"
+11:42:31.688 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "5 - normalize builtin auth roles"
+11:42:31.696 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "6 - formalize default tenant"
+11:42:31.702 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "7 - align builtin role permissions"
+11:42:31.710 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "8 - enable tenant administration"
+11:42:31.723 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "9 - harden authorization and tenant integrity"
+11:42:31.747 [main] INFO org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: trigger "trg_auth_role_permission_scope" for relation "auth_role_permission" does not exist, skipping
+11:42:31.747 [main] INFO org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: trigger "trg_auth_role_tenant" for relation "auth_role" does not exist, skipping
+11:42:31.748 [main] INFO org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: trigger "trg_workflow_tenant_identity_immutable" for relation "workflow_tenant" does not exist, skipping
+11:42:31.755 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "10 - remove legacy local service client"
+11:42:31.763 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "11 - add reliable assignment fallback"
+11:42:31.780 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "12 - add platform security audit"
+11:42:31.794 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "13 - add authentication attempt protection"
+11:42:31.809 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "14 - initialize agent management"
+11:42:31.890 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "15 - add agent model execution"
+11:42:31.910 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "16 - enforce tenant row level security"
+11:42:31.925 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "17 - add reliable integration events"
+11:42:31.948 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "18 - add agent workflow resume marker"
+11:42:31.958 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "19 - add agent input schema"
+11:42:31.962 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "20 - normalize builtin agent provider name"
+11:42:31.970 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "21 - harden agent workflow contract"
+11:42:31.979 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "22 - add outbox delivery leases"
+11:42:31.992 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "23 - quarantine legacy agent events"
+11:42:31.999 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "24 - add outbox manual resolution"
+11:42:32.010 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "25 - add workflow operation audit"
+11:42:32.026 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "26 - index agent runs by workflow instance"
+11:42:32.038 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "27 - add agent tool governance"
+11:42:32.063 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "28 - add workflow process context tool"
+11:42:32.072 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "29 - relax workflow context tool input"
+11:42:32.079 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "30 - add agent recovery decision"
+11:42:32.094 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "31 - harden agent operations and flowable rls"
+11:42:32.113 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "32 - freeze agent version tool sets"
+11:42:32.121 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "33 - knowledge lifecycle tables"
+11:42:32.152 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "34 - register knowledge search tool"
+11:42:32.159 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "35 - disable unready knowledge search"
+11:42:32.165 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "36 - restore builtin workflow context grant"
+11:42:32.170 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "37 - harden tool claims and backfill grants"
+11:42:32.179 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "38 - recover legacy tool claims"
+11:42:32.187 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "39 - add mcp readonly catalog"
+11:42:32.229 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "40 - add workflow audit read permission"
+11:42:32.237 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "41 - normalize flowable rls column detection"
+11:42:32.246 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "42 - add knowledge chunks"
+11:42:32.268 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "43 - add knowledge document content"
+11:42:32.282 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "44 - add retrieval profiles"
+11:42:32.302 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "45 - bind agent versions to retrieval profiles"
+11:42:32.313 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "46 - add knowledge principal scope grants"
+11:42:32.322 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "47 - add knowledge management permissions"
+11:42:32.329 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "48 - enable governed knowledge search"
+11:42:32.336 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "49 - add knowledge profile read permission"
+11:42:32.344 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "50 - add agent run pause resume"
+11:42:32.358 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "51 - add agent tool capability metadata"
+11:42:32.368 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "52 - align mcp protocol negotiation"
+11:42:32.377 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "53 - retire redundant agent run requested outbox"
+11:42:32.384 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "54 - enrich knowledge retrieval trace"
+11:42:32.395 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "55 - enforce knowledge document immutability"
+11:42:32.402 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "56 - bind ingestion to document versions"
+11:42:32.423 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "57 - freeze agent version tool metadata"
+11:42:32.435 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "58 - serialize retrieval profile versions"
+11:42:32.446 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "59 - freeze knowledge snapshot members"
+11:42:32.466 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "60 - knowledge native originals"
+11:42:32.490 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "61 - add native amount lookup"
+11:42:32.499 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "62 - index native table applicability"
+11:42:32.512 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "63 - index scope term postings"
+11:42:32.528 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "64 - index native applicability headings"
+11:42:32.538 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "65 - add graph execution handoff"
+11:42:32.568 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "66 - add graph cognition receipts"
+11:42:32.586 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "67 - add graph capacity governance"
+11:42:32.616 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "68 - enforce run admission and bind call accounts"
+11:42:32.617 [main] INFO org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- +------------+
+| set_config |
++------------+
+| true       |
++------------+
+
+11:42:32.641 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "69 - add graph business completion"
+11:42:32.654 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "70 - add graph v2 intents"
+11:42:32.673 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "71 - add graph run budget and stop"
+11:42:32.699 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "72 - add graph loop verdicts"
+11:42:32.714 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "73 - add graph checklist and correction"
+11:42:32.740 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "74 - add graph plan acceptance"
+11:42:32.763 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "75 - add graph physical call facts"
+11:42:32.777 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "76 - add graph plan revisions"
+11:42:32.787 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "77 - add graph memory and result reads"
+11:42:32.814 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "78 - add graph format repair policy"
+11:42:32.825 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "79 - add graph route projection"
+11:42:32.844 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "80 - add tenant capacity configuration"
+11:42:32.855 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "81 - add graph tool failure policy"
+11:42:32.855 [main] INFO org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- +------------+
+| set_config |
++------------+
+| true       |
++------------+
+
+11:42:32.873 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "82 - freeze agent runtime backend"
+11:42:32.891 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "83 - audit graph call reconciliation"
+11:42:32.906 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "84 - add query expansion policy"
+11:42:32.914 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "85 - clarify auxiliary topic query"
+11:42:32.921 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "86 - add graph memory operations"
+11:42:32.968 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "87 - add run evidence snapshots"
+11:42:32.988 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "88 - add retrieval relation audit"
+11:42:32.995 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "89 - graph evidence verification"
+11:42:33.016 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 89 migrations to schema "public", now at version v89 (execution time 00:00.942s)
+11:42:33.178 [main] INFO org.flowable.spring.SpringProcessEngineConfiguration -- Found 2 Engine Configurators in total:
+11:42:33.180 [main] INFO org.flowable.spring.SpringProcessEngineConfiguration -- class org.flowable.eventregistry.spring.configurator.SpringEventRegistryConfigurator (priority:100000)
+11:42:33.180 [main] INFO org.flowable.spring.SpringProcessEngineConfiguration -- class org.flowable.idm.engine.configurator.IdmEngineConfigurator (priority:150000)
+11:42:33.180 [main] INFO org.flowable.spring.SpringProcessEngineConfiguration -- Executing beforeInit() of class org.flowable.eventregistry.spring.configurator.SpringEventRegistryConfigurator (priority:100000)
+11:42:33.209 [main] INFO org.flowable.spring.SpringProcessEngineConfiguration -- Executing beforeInit() of class org.flowable.idm.engine.configurator.IdmEngineConfigurator (priority:150000)
+11:42:34.447 [main] INFO org.flowable.common.engine.impl.async.DefaultAsyncTaskExecutor -- Creating thread pool queue of size 100
+11:42:34.448 [main] INFO org.flowable.common.engine.impl.async.DefaultAsyncTaskExecutor -- Creating thread factory with naming pattern flowable-async-task-invoker-thread-%d
+11:42:34.450 [main] INFO org.flowable.common.engine.impl.async.DefaultAsyncTaskExecutor -- Creating executor service with corePoolSize 8, maxPoolSize 8 and keepAliveTime 5000
+11:42:34.450 [main] INFO org.flowable.common.engine.impl.async.DefaultAsyncTaskExecutor -- Using rejectedExecutionHandler java.util.concurrent.ThreadPoolExecutor$CallerRunsPolicy@58f24e38
+11:42:34.450 [main] INFO org.flowable.common.engine.impl.async.DefaultAsyncTaskExecutor -- Creating thread pool queue of size 2048
+11:42:34.450 [main] INFO org.flowable.common.engine.impl.async.DefaultAsyncTaskExecutor -- Creating thread factory with naming pattern flowable-async-job-executor-thread-%d
+11:42:34.450 [main] INFO org.flowable.common.engine.impl.async.DefaultAsyncTaskExecutor -- Creating executor service with corePoolSize 8, maxPoolSize 8 and keepAliveTime 5000
+11:42:34.453 [main] INFO org.flowable.spring.SpringProcessEngineConfiguration -- Executing configure() of class org.flowable.eventregistry.spring.configurator.SpringEventRegistryConfigurator (priority:100000)
+11:42:34.499 [main] INFO org.flowable.eventregistry.impl.EventRegistryEngineImpl -- EventRegistryEngine default created
+11:42:34.499 [main] INFO org.flowable.spring.SpringProcessEngineConfiguration -- Executing configure() of class org.flowable.idm.engine.configurator.IdmEngineConfigurator (priority:150000)
+11:42:34.518 [main] INFO org.flowable.idm.engine.impl.IdmEngineImpl -- IdmEngine default created
+11:42:34.651 [main] INFO org.flowable.common.engine.impl.db.CommonDbSchemaManager -- performing create on common with resource org/flowable/common/db/create/flowable.postgres.create.common.sql
+11:42:34.833 [main] INFO org.flowable.engine.impl.db.ProcessDbSchemaManager -- performing create on engine with resource org/flowable/db/create/flowable.postgres.create.engine.sql
+11:42:34.947 [main] INFO org.flowable.engine.impl.db.ProcessDbSchemaManager -- performing create on history with resource org/flowable/db/create/flowable.postgres.create.history.sql
+11:42:34.994 [main] INFO org.flowable.idm.engine.impl.db.IdmDbSchemaManager -- performing create on identity with resource org/flowable/idm/db/create/flowable.postgres.create.identity.sql
+11:42:35.038 [main] INFO org.flowable.eventregistry.impl.db.EventDbSchemaManager -- performing create on eventregistry with resource org/flowable/eventregistry/db/create/flowable.postgres.create.eventregistry.sql
+11:42:35.062 [main] INFO org.flowable.engine.impl.ProcessEngineImpl -- ProcessEngine default created
+11:42:35.235 [main] INFO org.flowable.engine.impl.cmd.ValidateV5EntitiesCmd -- Total of v5 deployments found: 0
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 27.89 s -- in io.github.illuseahashmap.workflow.agent.GraphCompletionFlowableIntegrationTest
+[INFO] Running io.github.illuseahashmap.workflow.knowledge.RunEvidenceSnapshotIntegrationTest
+11:42:58.688 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:15433/specimen_9e06bff5ef9e46b49ec90ca272e1126d (PostgreSQL 17.5)
+11:42:58.759 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "public"."flyway_schema_history" does not exist yet
+11:42:58.761 [main] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 90 migrations (execution time 00:00.057s)
+11:42:58.768 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "public"."flyway_schema_history" ...
+11:42:58.893 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "public": << Empty Schema >>
+11:42:58.898 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "1 - initialize workflow platform"
+11:42:58.917 [main] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: column "secret_key_ref" of relation "workflow_service_client" already exists, skipping (SQL State: 42701 - Error Code: 0)
+11:42:58.917 [main] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: column "secret_ciphertext" of relation "workflow_service_client" already exists, skipping (SQL State: 42701 - Error Code: 0)
+11:42:58.917 [main] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: column "secret_version" of relation "workflow_service_client" already exists, skipping (SQL State: 42701 - Error Code: 0)
+11:42:58.917 [main] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: column "allowed_tenant_codes" of relation "workflow_service_client" already exists, skipping (SQL State: 42701 - Error Code: 0)
+11:42:58.918 [main] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: column "allowed_paths" of relation "workflow_service_client" already exists, skipping (SQL State: 42701 - Error Code: 0)
+11:42:58.918 [main] WARN org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: column "expires_at" of relation "workflow_service_client" already exists, skipping (SQL State: 42701 - Error Code: 0)
+11:42:58.960 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "2 - initialize auth"
+11:42:58.995 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "3 - seed auth default user role"
+11:42:59.004 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "4 - enable multi tenant authorization"
+11:42:59.024 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "5 - normalize builtin auth roles"
+11:42:59.030 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "6 - formalize default tenant"
+11:42:59.036 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "7 - align builtin role permissions"
+11:42:59.042 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "8 - enable tenant administration"
+11:42:59.051 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "9 - harden authorization and tenant integrity"
+11:42:59.076 [main] INFO org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: trigger "trg_auth_role_permission_scope" for relation "auth_role_permission" does not exist, skipping
+11:42:59.077 [main] INFO org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: trigger "trg_auth_role_tenant" for relation "auth_role" does not exist, skipping
+11:42:59.078 [main] INFO org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: trigger "trg_workflow_tenant_identity_immutable" for relation "workflow_tenant" does not exist, skipping
+11:42:59.083 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "10 - remove legacy local service client"
+11:42:59.088 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "11 - add reliable assignment fallback"
+11:42:59.103 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "12 - add platform security audit"
+11:42:59.117 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "13 - add authentication attempt protection"
+11:42:59.129 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "14 - initialize agent management"
+11:42:59.215 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "15 - add agent model execution"
+11:42:59.236 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "16 - enforce tenant row level security"
+11:42:59.249 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "17 - add reliable integration events"
+11:42:59.274 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "18 - add agent workflow resume marker"
+11:42:59.282 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "19 - add agent input schema"
+11:42:59.288 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "20 - normalize builtin agent provider name"
+11:42:59.295 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "21 - harden agent workflow contract"
+11:42:59.305 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "22 - add outbox delivery leases"
+11:42:59.320 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "23 - quarantine legacy agent events"
+11:42:59.327 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "24 - add outbox manual resolution"
+11:42:59.337 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "25 - add workflow operation audit"
+11:42:59.355 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "26 - index agent runs by workflow instance"
+11:42:59.363 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "27 - add agent tool governance"
+11:42:59.387 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "28 - add workflow process context tool"
+11:42:59.395 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "29 - relax workflow context tool input"
+11:42:59.401 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "30 - add agent recovery decision"
+11:42:59.421 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "31 - harden agent operations and flowable rls"
+11:42:59.441 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "32 - freeze agent version tool sets"
+11:42:59.449 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "33 - knowledge lifecycle tables"
+11:42:59.481 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "34 - register knowledge search tool"
+11:42:59.487 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "35 - disable unready knowledge search"
+11:42:59.492 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "36 - restore builtin workflow context grant"
+11:42:59.497 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "37 - harden tool claims and backfill grants"
+11:42:59.505 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "38 - recover legacy tool claims"
+11:42:59.512 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "39 - add mcp readonly catalog"
+11:42:59.548 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "40 - add workflow audit read permission"
+11:42:59.553 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "41 - normalize flowable rls column detection"
+11:42:59.560 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "42 - add knowledge chunks"
+11:42:59.578 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "43 - add knowledge document content"
+11:42:59.590 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "44 - add retrieval profiles"
+11:42:59.606 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "45 - bind agent versions to retrieval profiles"
+11:42:59.613 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "46 - add knowledge principal scope grants"
+11:42:59.621 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "47 - add knowledge management permissions"
+11:42:59.626 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "48 - enable governed knowledge search"
+11:42:59.631 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "49 - add knowledge profile read permission"
+11:42:59.636 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "50 - add agent run pause resume"
+11:42:59.647 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "51 - add agent tool capability metadata"
+11:42:59.654 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "52 - align mcp protocol negotiation"
+11:42:59.659 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "53 - retire redundant agent run requested outbox"
+11:42:59.663 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "54 - enrich knowledge retrieval trace"
+11:42:59.671 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "55 - enforce knowledge document immutability"
+11:42:59.676 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "56 - bind ingestion to document versions"
+11:42:59.692 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "57 - freeze agent version tool metadata"
+11:42:59.704 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "58 - serialize retrieval profile versions"
+11:42:59.713 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "59 - freeze knowledge snapshot members"
+11:42:59.730 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "60 - knowledge native originals"
+11:42:59.751 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "61 - add native amount lookup"
+11:42:59.758 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "62 - index native table applicability"
+11:42:59.768 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "63 - index scope term postings"
+11:42:59.782 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "64 - index native applicability headings"
+11:42:59.791 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "65 - add graph execution handoff"
+11:42:59.817 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "66 - add graph cognition receipts"
+11:42:59.832 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "67 - add graph capacity governance"
+11:42:59.861 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "68 - enforce run admission and bind call accounts"
+11:42:59.862 [main] INFO org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- +------------+
+| set_config |
++------------+
+| true       |
++------------+
+
+11:42:59.882 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "69 - add graph business completion"
+11:42:59.893 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "70 - add graph v2 intents"
+11:42:59.910 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "71 - add graph run budget and stop"
+11:42:59.934 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "72 - add graph loop verdicts"
+11:42:59.948 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "73 - add graph checklist and correction"
+11:42:59.971 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "74 - add graph plan acceptance"
+11:42:59.990 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "75 - add graph physical call facts"
+11:43:00.003 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "76 - add graph plan revisions"
+11:43:00.011 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "77 - add graph memory and result reads"
+11:43:00.045 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "78 - add graph format repair policy"
+11:43:00.057 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "79 - add graph route projection"
+11:43:00.077 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "80 - add tenant capacity configuration"
+11:43:00.086 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "81 - add graph tool failure policy"
+11:43:00.086 [main] INFO org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- +------------+
+| set_config |
++------------+
+| true       |
++------------+
+
+11:43:00.099 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "82 - freeze agent runtime backend"
+11:43:00.114 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "83 - audit graph call reconciliation"
+11:43:00.129 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "84 - add query expansion policy"
+11:43:00.136 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "85 - clarify auxiliary topic query"
+11:43:00.142 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "86 - add graph memory operations"
+11:43:00.180 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "87 - add run evidence snapshots"
+11:43:00.193 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "88 - add retrieval relation audit"
+11:43:00.198 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "89 - graph evidence verification"
+11:43:00.212 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" with repeatable migration "knowledge chunk embeddings"
+11:43:00.246 [main] INFO org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor -- DB: policy "tenant_isolation_knowledge_chunk_embedding" for relation "knowledge_chunk_embedding" does not exist, skipping
+11:43:00.252 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 90 migrations to schema "public", now at version v89 (execution time 00:00.914s)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 26.54 s -- in io.github.illuseahashmap.workflow.knowledge.RunEvidenceSnapshotIntegrationTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for workflow-agent-service 0.1.0-SNAPSHOT:
+[INFO] 
+[INFO] workflow-agent-service ............................. SUCCESS [ 19.211 s]
+[INFO] shared-kernel ...................................... SUCCESS [  0.681 s]
+[INFO] auth-engine ........................................ SUCCESS [  0.938 s]
+[INFO] rules-engine ....................................... SUCCESS [  0.107 s]
+[INFO] agent-engine ....................................... SUCCESS [03:25 min]
+[INFO] knowledge-engine ................................... SUCCESS [  1.384 s]
+[INFO] workflow-engine .................................... SUCCESS [  1.348 s]
+[INFO] platform-migrations ................................ SUCCESS [  0.165 s]
+[INFO] workflow-boot ...................................... SUCCESS [01:08 min]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  04:59 min
+[INFO] Finished at: 2026-12-22T11:43:24+08:00
+[INFO] ------------------------------------------------------------------------
+Java tests passed without skips: 46

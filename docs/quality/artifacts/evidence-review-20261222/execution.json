@@ -1,0 +1,92 @@
+{
+  "sourceCommit": "2d65f686c13b2f1ba3e5e033b7d85cd43ba20d22",
+  "steps": [
+    {
+      "name": "dependencies",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\python\\Scripts\\uv.exe",
+        "sync",
+        "--project",
+        "agent-runtime-langgraph",
+        "--frozen"
+      ],
+      "startedAt": "2026-12-22T11:38:17.300967+08:00",
+      "exitCode": 0,
+      "finishedAt": "2026-12-22T11:38:18.523910+08:00"
+    },
+    {
+      "name": "offline-java",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\evaluation-v2-env\\Scripts\\python.exe",
+        "scripts/demo/check-evidence-verification.py"
+      ],
+      "startedAt": "2026-12-22T11:38:18.524909+08:00",
+      "exitCode": 0,
+      "finishedAt": "2026-12-22T11:43:24.806745+08:00"
+    },
+    {
+      "name": "offline-python",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\evaluation-v2-env\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "agent-runtime-langgraph/tests/test_graph.py",
+        "agent-runtime-langgraph/tests/test_memory_v2.py",
+        "agent-runtime-langgraph/tests/test_http_gateway.py"
+      ],
+      "startedAt": "2026-12-22T11:43:24.807748+08:00",
+      "exitCode": 0,
+      "finishedAt": "2026-12-22T11:43:45.233718+08:00"
+    },
+    {
+      "name": "backend-package",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\evaluation-v2\\mvnw.cmd",
+        "-pl",
+        "workflow-boot",
+        "-am",
+        "-DskipTests",
+        "package"
+      ],
+      "startedAt": "2026-12-22T11:43:45.234713+08:00",
+      "exitCode": 0,
+      "finishedAt": "2026-12-22T11:43:56.533604+08:00"
+    }
+  ],
+  "deploymentSteps": [
+    {
+      "command": "prepare-evidence-e2e.py",
+      "exitCode": 0
+    },
+    {
+      "command": "start-evidence-services.py",
+      "launchExitCode": 0,
+      "applicationStatus": "FAILED_RLS_MIGRATION"
+    },
+    {
+      "command": "prepare-evidence-migration-role.py",
+      "exitCode": 0
+    },
+    {
+      "command": "start-evidence-services.py --backend-only",
+      "launchExitCode": 0,
+      "applicationStatus": "FAILED_ADMIN_BOOTSTRAP"
+    },
+    {
+      "command": "install-evidence-demo.py",
+      "exitCode": 1,
+      "reason": "Health never UP; no model calls"
+    },
+    {
+      "command": "collect-evidence-block.py",
+      "exitCode": 0
+    },
+    {
+      "command": "Stop verified evaluation worker; Redis shutdown save",
+      "exitCode": 0
+    }
+  ],
+  "result": "BLOCKED_BEFORE_LIVE",
+  "liveModelCalls": 0
+}
