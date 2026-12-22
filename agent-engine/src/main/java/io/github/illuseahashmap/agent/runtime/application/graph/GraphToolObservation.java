@@ -60,7 +60,12 @@ final class GraphToolObservation {
     }
 
     private static Map<String, Object> read(String reference, String pointer, int start) {
-        return Map.of("action", "READ_PAGE", "reference", reference, "pointer", pointer,
-                "startCodePoint", start, "pageCodePoints", RunMemoryContent.CHUNK);
+        var action = new LinkedHashMap<String, Object>();
+        action.put("action", "READ_PAGE");
+        action.put("reference", reference);
+        action.put("pointer", pointer);
+        action.put("startCodePoint", start);
+        action.put("pageCodePoints", RunMemoryContent.CHUNK);
+        return action;
     }
 }
