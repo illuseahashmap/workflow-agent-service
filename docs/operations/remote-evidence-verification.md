@@ -40,6 +40,8 @@ python scripts/demo/install-support-graph-demo.py --config "$CFG/graph-demo.json
 
 ### 固定候选诊断
 
+当前诊断脚本使用 v3 唯一来源对象输出。部署演示时，在仓库外 graph-demo.json 同时设置 `decisionContract` 和 `verificationVersion: 3`，使用新的安装状态和新版本；不指定 verificationVersion 仍为 v2。原规则、预算及业务契约不变。默认出站策略不变，企业内网授权仅在明确授权的本机环境使用，配置不得入库。
+
 `scripts/demo/DiagnoseFixedVerifier.java` 用于本次两个合成历史候选的独立诊断：读取只读导出的输入、候选、完整工具原文及原配置，调用生产 `KnowledgeGraphEvidenceBridge`、`EvidenceVerification.prepare/decide` 和 LangChain4j Provider 适配器。它不恢复历史 Run，不修改业务账本，不代表 Flowable 全链路验收。
 
 完成上述离线校验和编译后，取 workflow-boot 的 Surefire 报告 `java.class.path` 作为 CP（包含各模块及依赖），执行：

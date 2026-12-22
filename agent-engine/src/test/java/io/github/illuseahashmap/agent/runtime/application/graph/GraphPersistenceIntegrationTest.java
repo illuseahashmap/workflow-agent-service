@@ -8143,6 +8143,8 @@ class GraphPersistenceIntegrationTest {
                 "contradiction",
                 "explained",
                 "invalid-explained",
+                "keyed",
+                "keyed-negative",
                 "unknown",
                 "over",
                 "revoke",
@@ -8194,11 +8196,12 @@ class GraphPersistenceIntegrationTest {
                             java.nio.charset.StandardCharsets.UTF_8);
             var calls = new AtomicInteger();
             boolean explained = mode.endsWith("explained");
-            if (explained) {
+            boolean keyed = mode.startsWith("keyed");
+            if (explained || keyed) {
                 var configured = (com.fasterxml.jackson.databind.node.ObjectNode)
                         codec.read(schema.getBytes(java.nio.charset.StandardCharsets.UTF_8), com.fasterxml.jackson.databind.JsonNode.class);
                 configured.set("properties", codec.read(codec.write(Map.of("decision", Map.of("enum", List.of("REMOTE")))), com.fasterxml.jackson.databind.JsonNode.class));
-                configured.set("x-graph-verification", codec.read(codec.write(Map.of("version", 2,
+                configured.set("x-graph-verification", codec.read(codec.write(Map.of("version", keyed ? 3 : 2,
                         "decisionContract", new VerificationDecisionContract(Map.of("REMOTE", "Remote only"),
                                 List.of("REMOTE"),
                                 List.of(new VerificationDecisionContract.Rule("scope", "No onsite approval")), List.of()))),
@@ -8235,8 +8238,18 @@ class GraphPersistenceIntegrationTest {
                                 }
                                 if (n == 2) {
                                     return answer(
-                                            explained ? "{\"citations\":[\"E1\"],\"decision\":\"REMOTE\",\"summary\":\"Onsite approved\"}"
+                                            (explained || mode.equals("keyed-negative"))
+                                                    ? "{\"citations\":[\"E1\"],\"decision\":\"REMOTE\",\"summary\":\"Onsite approved\"}"
+                                                    : keyed ? "{\"citations\":[\"E1\"],\"decision\":\"REMOTE\"}"
                                                     : "{\"citations\":[\"E1\"],\"decision\":\"remote\"}");
+                                }
+                                if (keyed) {
+                                    var result = mode.equals("keyed")
+                                            ? new VerificationQuoteContract.Verdict("SUPPORTED", Map.of("E1", "Remote service only"), List.of())
+                                            : new VerificationQuoteContract.Verdict("CONTRADICTED", Map.of(), List.of(
+                                                    new EvidenceVerification.Issue("CONTRADICTION", "/summary", "Onsite approved",
+                                                            "E1", "Remote service only", "Onsite conflicts with scope")));
+                                    return answer(new String(codec.write(result), java.nio.charset.StandardCharsets.UTF_8));
                                 }
                                 if (explained) {
                                     return answer(new String(codec.write(new EvidenceVerification.ExplainedVerdict(
@@ -8358,7 +8371,12 @@ class GraphPersistenceIntegrationTest {
                     assertThat(stored).isEqualTo("{}");
                 }
             }
-            boolean accepted = List.of("same", "small").contains(mode);
+            boolean accepted = List.of("same", "small", "keyed").contains(mode);
+            if (keyed) {
+                assertThat(lastModelInput.get()).contains("verification_output_contract", "supported_quotes_schema");
+                assertThat(db.queryForObject("SELECT result_json FROM agent_graph_verification_verdict", String.class))
+                        .contains(mode.equals("keyed") ? "SUPPORTED" : "candidate_pointer");
+            }
             assertThat(receipt.accepted()).isEqualTo(accepted);
             assertThat(invoke(gateway, claim, validate)).isEqualTo(receipt);
             assertThat(calls.get()).isEqualTo(mode.equals("over") ? 2 : 3);
