@@ -13,6 +13,22 @@ class GraphLoopDetectorTest {
     private final GraphLoopDetector detector = new GraphLoopDetector(new GraphGatewayCodec());
     private final GraphLoopPolicy policy = GraphLoopPolicy.defaults();
 
+    @Test
+    void builtinKnowledgeTraceDoesNotMaskRepeatedEvidenceButOtherFieldsRemainSemantic() {
+        String a = "{\"traceId\":\"one\",\"evidence\":[\"policy\"]}";
+        String b = "{\"traceId\":\"two\",\"evidence\":[\"policy\"]}";
+        String changed = "{\"traceId\":\"two\",\"evidence\":[\"new policy\"]}";
+        assertThat(detector.result("knowledge_search", a, policy)).isEqualTo(detector.result("knowledge_search", b, policy));
+        assertThat(detector.result("knowledge_search", a, policy)).isNotEqualTo(detector.result("knowledge_search", changed, policy));
+        assertThat(detector.result("external_tool", a, policy)).isNotEqualTo(detector.result("external_tool", b, policy));
+        var frozenOld = new GraphLoopPolicy(Map.of(), Map.of());
+        assertThat(detector.result("knowledge_search", a, frozenOld)).isNotEqualTo(detector.result("knowledge_search", b, frozenOld));
+        var observations = List.of(
+                new GraphLoopDetector.Observation("query", detector.result("knowledge_search", a, policy), "r:1", 1, true),
+                new GraphLoopDetector.Observation("query", detector.result("knowledge_search", b, policy), "r:2", 2, true));
+        assertThat(detector.evaluate("query", 3, true, observations).pattern()).isEqualTo("REPEATED_ACTION_RESULT");
+    }
+
     private List<GraphLoopDetector.Observation> sequence(String sequence) {
         var result = new ArrayList<GraphLoopDetector.Observation>();
         for (int i = 0; i < sequence.length(); i++) {

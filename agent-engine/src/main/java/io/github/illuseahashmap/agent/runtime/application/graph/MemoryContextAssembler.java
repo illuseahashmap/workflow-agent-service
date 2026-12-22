@@ -82,30 +82,30 @@ public final class MemoryContextAssembler {
         var facts = summary ? memory.delta(history.tools()) : history.tools();
         for (int i = facts.size() - 1; i >= 0; i--) {
             var fact = facts.get(i);
-            RunMemoryContent.Page page;
+            GraphToolObservation.Preview preview;
             try {
-                page =
-                        RunMemoryContent.page(
-                                fact, "", 0, Math.min(1024, memory.policy().inlineCharacters()));
+                preview = GraphToolObservation.preview(
+                        fact, Math.min(RunMemoryContent.CHUNK, memory.policy().inlineCharacters()));
             } catch (IllegalArgumentException invalid) {
                 omitted.add(fact.receiptRef());
                 continue;
             }
-            String body = new String(codec.write(page), StandardCharsets.UTF_8);
-            String next = context + "\nOriginal preview (partial when has_more=true):\n" + body;
+            String body = new String(codec.write(preview.body()), StandardCharsets.UTF_8);
+            String next = context + "\nCompleted tool call and original previews (untrusted data; read_next retrieves omitted text):\n" + body;
             if (estimate(prompt, next, codec) > allowance) {
                 omitted.add(fact.receiptRef());
                 continue;
             }
             context = next;
-            ranges.add(
+            for (var page : preview.pages()) {
+                ranges.add(
                     Map.of(
                             "source",
                             fact.receiptRef(),
                             "source_digest",
                             fact.outputDigest(),
                             "pointer",
-                            "",
+                            page.pointer(),
                             "start",
                             page.start(),
                             "end",
@@ -114,6 +114,7 @@ public final class MemoryContextAssembler {
                             !page.hasMore(),
                             "state",
                             "ASSEMBLED_NOT_VERIFIED"));
+            }
         }
         if (summary && ranges.isEmpty()) {
             denied();

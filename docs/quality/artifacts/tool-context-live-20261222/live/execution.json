@@ -1,0 +1,45 @@
+{
+  "liveSourceCommit": "03574b4dcf3d0e27732b58bf8a35a8d35d2daf08",
+  "followupSourceCommit": "",
+  "commands": [
+    {
+      "command": "python prepare-evidence-e2e.py --batch 20261222b --output tool-context-live-20261222",
+      "exitCode": 0
+    },
+    {
+      "command": "python prepare-evidence-migration-role.py --batch 20261222b --output tool-context-live-20261222 --before-start",
+      "exitCode": 0
+    },
+    {
+      "command": "python start-evidence-services.py --batch 20261222b --output tool-context-live-20261222 --separate-migrations",
+      "exitCode": 0
+    },
+    {
+      "command": "python install-evidence-demo.py --batch 20261222b --output tool-context-live-20261222",
+      "exitCode": 0
+    },
+    {
+      "command": "python collect-bootstrap-live.py --batch 20261222b --output tool-context-live-20261222 --read-only",
+      "exitCode": 0
+    },
+    {
+      "command": "python summarize-tool-context.py",
+      "exitCode": 0
+    },
+    {
+      "command": "mvnw.cmd -pl agent-engine -am checkstyle:check@verify-java-conventions test -Dtest=MemoryContextAssemblerTest,GraphLoopDetectorTest -Dsurefire.failIfNoSpecifiedTests=false",
+      "exitCode": 0
+    },
+    {
+      "command": "Stop verified evaluation worker and backend; redis-cli -p 16380 shutdown save",
+      "exitCode": 0
+    }
+  ],
+  "initialShellInvocation": {
+    "exitCode": 1,
+    "reason": "PowerShell split an unquoted Maven property; no tests or model calls executed; corrected by quoting"
+  },
+  "followupChange": "Stable READ_PAGE JSON key order only; no second live run",
+  "noRetries": true,
+  "configurationFilesExcluded": true
+}

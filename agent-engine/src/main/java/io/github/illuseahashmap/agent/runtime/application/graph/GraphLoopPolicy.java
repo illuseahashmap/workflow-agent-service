@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
-/** Trusted, frozen per Run. No field is ignored by default, even if its name resembles metadata. */
+/** Trusted and frozen per Run; only the built-in knowledge tool declares trace metadata. */
 public record GraphLoopPolicy(Map<String, List<String>> ignoredArgumentFields,
                               Map<String, List<String>> ignoredResultFields) {
     private static final Set<String> METADATA = Set.of("traceId", "trace_id", "requestId", "request_id");
@@ -13,7 +13,9 @@ public record GraphLoopPolicy(Map<String, List<String>> ignoredArgumentFields,
         ignoredArgumentFields = checked(ignoredArgumentFields);
         ignoredResultFields = checked(ignoredResultFields);
     }
-    public static GraphLoopPolicy defaults() { return new GraphLoopPolicy(Map.of(), Map.of()); }
+    public static GraphLoopPolicy defaults() {
+        return new GraphLoopPolicy(Map.of(), Map.of("knowledge_search", List.of("traceId")));
+    }
     private static Map<String, List<String>> checked(Map<String, List<String>> fields) {
         if (fields == null || fields.size() > 200) { throw new IllegalArgumentException("Invalid loop policy"); }
         var result = new TreeMap<String, List<String>>();

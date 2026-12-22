@@ -11,6 +11,7 @@ tests = (
     "EvidenceVerificationTest,"
     "GraphWorkingMemoryTest,"
     "MemoryContextAssemblerTest,"
+    "GraphLoopDetectorTest,"
     "KnowledgeGraphEvidenceBridgeTest,"
     "RunEvidenceSnapshotIntegrationTest,"
     "GraphCompletionFlowableIntegrationTest,"

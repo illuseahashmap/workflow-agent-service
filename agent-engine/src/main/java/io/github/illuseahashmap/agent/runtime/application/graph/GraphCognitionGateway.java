@@ -700,7 +700,14 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                             + " proof of absence. Associated sources and delivered ranges are not"
                             + " verified facts; notes cannot close required obligations."
                             + " MEMORY_LIMIT stops exploration: return a supported candidate only"
-                            + " if required facts are satisfied, otherwise state missing evidence.";
+                            + " if required facts are satisfied, otherwise state missing evidence."
+                            + " Completed tool observations mean the required initial search has"
+                            + " already executed. Do not repeat that search just because this is a"
+                            + " new model turn. When a result has read_next, copy that READ_PAGE"
+                            + " action to read omitted text before searching again. A new external"
+                            + " search must address information not available in existing results."
+                            + " Once evidence is sufficient, return the final business JSON, not"
+                            + " another tool call. These instructions do not make previews complete.";
             }
             prompt +=
                     "\n"
