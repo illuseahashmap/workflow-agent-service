@@ -15,10 +15,41 @@ base = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(base)
 
 
-def install(config, source_state, state_path):
+def verification_schema(source, config, manifest):
+    if manifest.get("artifact_digest") != config["artifactDigest"] or manifest.get("memory_policy_version") != 2:
+        raise ValueError("Worker manifest mismatch")
+    if source.get("failurePolicy") != "MANUAL_REVIEW" or "knowledge_search" not in source["toolCodes"]:
+        raise ValueError("Expected a manual-review knowledge agent")
+    model = source["modelName"]
+    verifier = config.get("verificationModel", model)
+    limits = manifest["models"].get(model)
+    if not limits or not model or not verifier:
+        raise ValueError("Explicit model and reviewed limits required")
+    for name in (model, verifier):
+        spec = manifest["models"].get(name, {})
+        if spec.get("verified_configuration") is not True or any(
+                spec.get(k) != limits.get(k) for k in ("context_tokens", "output_tokens")):
+            raise ValueError("Both models need matching reviewed deployment limits")
+    schema = json.loads(source["outputSchema"])
+    if "citations" not in schema.get("required", []):
+        raise ValueError("A citations array is required")
+    schema["x-graph-memory"] = dict(version=2, inline_characters=1024, summary_characters=4096,
+        limits=dict(context_tokens=limits["context_tokens"], output_tokens=limits["output_tokens"],
+                    safety_tokens=1024, search_calls=4, page_calls=16, read_bytes=131072, summary_calls=4))
+    schema["x-graph-verification"] = {"version": 1}
+    if verifier != model:
+        schema["x-graph-verification"]["model"] = verifier
+    return json.dumps(schema, ensure_ascii=False)
+
+
+def install(config, source_state, state_path, manifest=None, start_cases=False):
     state_path = Path(state_path).resolve()
     if base.ROOT == state_path or base.ROOT in state_path.parents:
         raise ValueError("Keep installation state outside the checkout")
+    if start_cases and manifest is None:
+        raise ValueError("--start-cases requires --verification-manifest")
+    if manifest is not None:
+        config = {**config, "verifiedManifestHash": hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()}
     digest = config["artifactDigest"]
     if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
         raise ValueError("Supply the deployed worker artifact SHA-256")
@@ -30,6 +61,10 @@ def install(config, source_state, state_path):
     api = base.Api(config)
     code = "support_escalation_graph_demo_v1"
     name = "客户故障升级预检（LangGraph 演示）"
+
+    if manifest is not None:
+        code = "support_escalation_verified_v1"
+        name = "客户故障升级预检（原文核验演示）"
 
     def save():
         state_path.parent.mkdir(parents=True, exist_ok=True)
@@ -43,6 +78,8 @@ def install(config, source_state, state_path):
         source = next(v for v in versions if v["id"] == source_state["versionId"])
         if source["status"] != "PUBLISHED":
             raise ValueError("Source demo must be published")
+        if manifest is not None:
+            source = {**source, "outputSchema": verification_schema(source, config, manifest)}
         if "definitionId" not in state:
             existing = api.call("GET", "/agents?keyword=" + code)["records"]
             if any(v["code"] == code for v in existing):
@@ -66,6 +103,21 @@ def install(config, source_state, state_path):
             state["deployment"] = api.call("POST", "/workflow/management/process/deploy", dict(processDefinitionKey=code, processDefinitionName=name, bpmnXml=xml))
             save()
         api.call("POST", "/workflow/management/process/definition/activate", dict(processDefinitionKey=code, version=state["deployment"]["version"]))
+        if start_cases:
+            for case in base.read(base.PACK / "cases.json"):
+                key = "case-" + case["caseId"]
+                if key in state:
+                    if state[key].get("pending"):
+                        raise ValueError("Previous start uncertain. Reconcile business key before resuming: " + state[key]["businessKey"])
+                    continue
+                business_key = f"verify-{version}-{case['caseId']}"
+                state[key] = {"pending": True, "businessKey": business_key}
+                save()
+                result = api.call("POST", "/workflow/process/start", dict(processDefinitionKey=code,
+                    processDefinitionId=state["deployment"]["processDefinitionId"], businessKey=business_key,
+                    variables={"ticket": case["ticket"]}))
+                state[key] = {"businessKey": business_key, "processInstanceId": result["processInstanceId"]}
+                save()
         return state
     finally:
         api.close()
@@ -76,6 +128,9 @@ if __name__ == "__main__":
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--source-state", type=Path, required=True)
     parser.add_argument("--state", type=Path, required=True)
+    parser.add_argument("--verification-manifest", type=Path, help="Install the separate evidence-verification workflow")
+    parser.add_argument("--start-cases", action="store_true", help="Start the five real workflow cases once")
     args = parser.parse_args()
-    result = install(base.read(args.config), base.read(args.source_state), args.state)
+    result = install(base.read(args.config), base.read(args.source_state), args.state,
+                     base.read(args.verification_manifest) if args.verification_manifest else None, args.start_cases)
     print(json.dumps({"agentVersionId": result["versionId"], "deployment": result["deployment"]}, ensure_ascii=False))

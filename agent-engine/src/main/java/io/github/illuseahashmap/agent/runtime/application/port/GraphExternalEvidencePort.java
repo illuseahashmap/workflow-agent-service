@@ -27,6 +27,12 @@ public interface GraphExternalEvidencePort {
         return java.util.Map.of();
     }
 
+    record Original(String source, String title, String text) {}
+
+    default java.util.List<Original> originals(AuthorizedRun run, ToolFact source) {
+        return java.util.List.of();
+    }
+
     /** Verification-only projection; must not replace the immutable original receipt. */
     default ToolFact verificationFact(AuthorizedRun run, ToolFact source, boolean finalValidation) {
         return source;

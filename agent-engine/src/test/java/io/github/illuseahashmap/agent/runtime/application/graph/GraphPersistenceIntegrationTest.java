@@ -243,6 +243,10 @@ class GraphPersistenceIntegrationTest {
                 Files.readString(
                         Path.of(
                                 "../platform-migrations/src/main/resources/db/migration/platform/V86__add_graph_memory_operations.sql")));
+        db.execute(
+                Files.readString(
+                        Path.of(
+                                "../platform-migrations/src/main/resources/db/migration/platform/V89__graph_evidence_verification.sql")));
         reconnectStores();
     }
 
@@ -8131,6 +8135,247 @@ class GraphPersistenceIntegrationTest {
                 .isEqualTo(2);
     }
 
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(
+            strings = {
+                "same",
+                "small",
+                "contradiction",
+                "unknown",
+                "over",
+                "revoke",
+                "truncated",
+                "budget"
+            })
+    void isolatedVerification(String mode) throws Exception {
+        var manifest = Files.createTempFile("verified-models-", ".json");
+        var spec =
+                Map.of(
+                        "context_tokens",
+                        65536,
+                        "output_tokens",
+                        1024,
+                        "verified_configuration",
+                        true);
+        Files.write(
+                manifest,
+                codec.write(
+                        Map.of(
+                                "artifact_digest",
+                                "b".repeat(64),
+                                "memory_policy_version",
+                                2,
+                                "local_operations",
+                                List.of(
+                                        GraphMemory.READ_TOOL,
+                                        GraphMemory.PAGE_TOOL,
+                                        GraphMemory.SEARCH_TOOL),
+                                "models",
+                                Map.of("fixture", spec, "small", spec))));
+        System.setProperty("workflow.graph.memory.manifest", manifest.toString());
+        try {
+            var policy =
+                    new GraphMemory.Policy(
+                            2, 512, 1024, new GraphMemory.Limits(65536, 1024, 512, 4, 8, 65536, 4));
+            var schema =
+                    new String(
+                            codec.write(
+                                    Map.of(
+                                            "type",
+                                            "object",
+                                            "x-graph-memory",
+                                            policy,
+                                            "x-graph-verification",
+                                            mode.equals("small")
+                                                    ? Map.of("version", 1, "model", "small")
+                                                    : Map.of("version", 1))),
+                            java.nio.charset.StandardCharsets.UTF_8);
+            var calls = new AtomicInteger();
+            externalEvidence =
+                    new io.github.illuseahashmap.agent.runtime.application.port
+                            .GraphExternalEvidencePort() {
+                        @Override
+                        public List<Original> originals(
+                                io.github.illuseahashmap.agent.runtime.application.port
+                                                .GraphRunAuthorityPort.AuthorizedRun
+                                        run,
+                                io.github.illuseahashmap.agent.runtime.application.port
+                                                .GraphCognitionPort.ToolFact
+                                        fact) {
+                            return List.of(
+                                    new Original("E1", "terms", "Remote service only"),
+                                    new Original(
+                                            "E2",
+                                            "exception",
+                                            mode.equals("over")
+                                                    ? "x".repeat(70000)
+                                                    : "Except zone B"));
+                        }
+                    };
+            var gateway =
+                    cognition(
+                            calls,
+                            n -> {
+                                if (n == 1) {
+                                    return toolResponse();
+                                }
+                                if (n == 2) {
+                                    return answer(
+                                            "{\"citations\":[\"E1\"],\"decision\":\"remote\"}");
+                                }
+                                if (mode.equals("unknown")) {
+                                    throw new IllegalStateException("lost response");
+                                }
+                                if (mode.equals("revoke")) {
+                                    db.update(
+                                            "UPDATE agent_tool_tenant_grant SET enabled=false WHERE"
+                                                    + " tenant_code='alpha'");
+                                }
+                                if (mode.equals("contradiction")) {
+                                    return answer("{\"verdict\":\"CONTRADICTED\",\"quotes\":[]}");
+                                }
+                                String result =
+                                        "{\"verdict\":\"SUPPORTED\",\"quotes\":[{\"source\":\"E1\",\"quote\":\"Remote"
+                                            + " service only\"}]}";
+                                return new ModelProviderResponse(
+                                        result,
+                                        mode.equals("small") ? "small" : "fixture",
+                                        "req",
+                                        mode.equals("truncated") ? "length" : "stop",
+                                        12,
+                                        8,
+                                        0,
+                                        4);
+                            },
+                            schema,
+                            60000);
+            executions.reserve("alpha", 1, "b".repeat(64), mode.equals("budget") ? 2 : 8, 4, 2);
+            var claim = executions.claim("alpha", "worker", 60).orElseThrow();
+            var first =
+                    invoke(
+                            gateway,
+                            claim,
+                            new Invocation(
+                                    "MODEL", "model:1", List.of(claim.binding().inputRef()), null));
+            var intent = first.decision().tools().getFirst();
+            var tool =
+                    invoke(
+                            gateway,
+                            claim,
+                            new Invocation("TOOL", intent.argumentsRef(), List.of(), intent));
+            var candidate =
+                    invoke(
+                            gateway,
+                            claim,
+                            new Invocation(
+                                    "MODEL",
+                                    "model:2",
+                                    List.of(
+                                            claim.binding().inputRef(),
+                                            first.receiptRef(),
+                                            tool.receiptRef()),
+                                    null));
+            String ref = candidate.decision().candidateRef();
+            var validate =
+                    new Invocation(
+                            "VALIDATE",
+                            "validate:1",
+                            List.of(
+                                    ref,
+                                    first.receiptRef(),
+                                    tool.receiptRef(),
+                                    candidate.receiptRef()),
+                            null);
+            if (List.of("unknown", "budget", "revoke").contains(mode)) {
+                assertThatThrownBy(() -> invoke(gateway, claim, validate))
+                        .isInstanceOf(GraphGatewayException.class);
+                assertThat(
+                                db.queryForObject(
+                                        "SELECT count(*) FROM agent_graph_run_stop", Integer.class))
+                        .isOne();
+                assertThat(
+                                db.queryForObject(
+                                        "SELECT count(*) FROM agent_graph_verification_verdict",
+                                        Integer.class))
+                        .isZero();
+                assertThat(calls.get()).isEqualTo(mode.equals("budget") ? 2 : 3);
+                return;
+            }
+            if (mode.equals("same")) {
+                db.update(
+                        "UPDATE agent_graph_call_resource SET max_calls=1 WHERE"
+                                + " resource_key='account:physical'");
+                var held =
+                        trackedCapacity()
+                                .acquireTracked(
+                                        executions.authorize(
+                                                claim.capability(),
+                                                claim.binding(),
+                                                claim.generation()),
+                                        new Invocation(
+                                                "MODEL",
+                                                "model:other",
+                                                List.of(claim.binding().inputRef()),
+                                                null),
+                                        () -> List.of("account:physical"))
+                                .orElseThrow();
+                var deferred =
+                        gateway.invoke(
+                                claim.capability(),
+                                new InvokeRequest(claim.binding(), claim.generation(), validate));
+                assertThat(deferred.deferred().reason()).isEqualTo("QUOTA");
+                assertThat(calls.get()).isEqualTo(2);
+                trackedCapacity().finished(held);
+            }
+            var receipt = invoke(gateway, claim, validate);
+            boolean accepted = List.of("same", "small").contains(mode);
+            assertThat(receipt.accepted()).isEqualTo(accepted);
+            assertThat(invoke(gateway, claim, validate)).isEqualTo(receipt);
+            assertThat(calls.get()).isEqualTo(mode.equals("over") ? 2 : 3);
+            if (!mode.equals("over")) {
+                assertThat(lastModelInput.get())
+                        .contains("Except zone B")
+                        .doesNotContain("Return a grounded answer");
+                assertThat(
+                                db.queryForObject(
+                                        "SELECT count(*) FROM agent_graph_verification_verdict",
+                                        Integer.class))
+                        .isOne();
+                assertThat(
+                                db.queryForObject(
+                                        "SELECT count(*) FROM agent_graph_budget_usage",
+                                        Integer.class))
+                        .isEqualTo(4);
+                assertThat(
+                                db.queryForObject(
+                                        "SELECT model FROM agent_graph_verification_attempt",
+                                        String.class))
+                        .isEqualTo(mode.equals("small") ? "small" : "fixture");
+            }
+            executions.acknowledge(
+                    claim,
+                    new Observation(
+                            accepted ? "CANDIDATE_READY" : "REJECTED",
+                            "cp:final",
+                            ref,
+                            receipt.receiptRef()));
+            reconnectStores();
+            assertThat(completion(false).completeNext()).isTrue();
+            assertThat(
+                            db.queryForObject(
+                                            "SELECT status FROM agent_run WHERE id=1", String.class)
+                                    .equals("SUCCEEDED"))
+                    .isEqualTo(accepted);
+            assertThat(
+                            db.queryForObject(
+                                    "SELECT count(*) FROM completion_test_outbox", Integer.class))
+                    .isOne();
+        } finally {
+            System.clearProperty("workflow.graph.memory.manifest");
+            Files.deleteIfExists(manifest);
+        }
+    }
+
     private Claim completedGraph(AtomicInteger calls, boolean reject) {
         var gateway =
                 cognition(
@@ -8216,7 +8461,10 @@ class GraphPersistenceIntegrationTest {
                         throw new IllegalStateException("crash before transaction commit");
                     }
                 },
-                mapper);
+                mapper,
+                new io.github.illuseahashmap.agent.runtime.infrastructure.persistence
+                        .JdbcVerificationLedger(named, executions),
+                externalEvidence);
     }
 
     private GraphCognitionGateway cognition(
@@ -8385,6 +8633,15 @@ class GraphPersistenceIntegrationTest {
                     }
 
                     public ModelProviderResponse invoke(ModelProviderRequest request) {
+                        if (request.systemPrompt().equals(EvidenceVerification.PROMPT)) {
+                            assertThat(request.tools()).isEmpty();
+                            assertThat(request.maximumOutputTokens()).isEqualTo(1024);
+                            assertThat(request.model())
+                                    .isEqualTo(
+                                            outputSchema.contains("\"model\":\"small\"")
+                                                    ? "small"
+                                                    : "fixture");
+                        }
                         lastModelInput.set(request.userInput());
                         lastModelPrompt.set(request.systemPrompt());
                         return responses.apply(calls.incrementAndGet());
@@ -8405,7 +8662,19 @@ class GraphPersistenceIntegrationTest {
                 new CheckpointContextPolicy(budget),
                 mapper,
                 codec,
-                externalEvidence);
+                externalEvidence,
+                outputSchema != null && outputSchema.contains("x-graph-verification")
+                        ? new GraphEvidenceVerifier(
+                                new io.github.illuseahashmap.agent.runtime.infrastructure
+                                        .persistence.JdbcVerificationLedger(named, executions),
+                                trackedCapacity(),
+                                r -> List.of("account:physical"),
+                                executions,
+                                providers,
+                                (t, id) -> "fixture-secret",
+                                new ModelProviderRegistry(List.of(model)),
+                                externalEvidence)
+                        : null);
     }
 
     private Receipt invoke(GraphCognitionGateway gateway, Claim claim, Invocation request) {

@@ -67,7 +67,7 @@ class SupportRagDemoHttpIntegrationTest {
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry r) {
-        r.add("spring.flyway.baseline-on-migrate", () -> "true");
+        r.add("spring.flyway.baseline-on-migrate", () -> "false");
         r.add("spring.flyway.baseline-version", () -> "0");
         r.add("spring.datasource.url", POSTGRES::getJdbcUrl);
         r.add("spring.datasource.username", POSTGRES::getUsername);

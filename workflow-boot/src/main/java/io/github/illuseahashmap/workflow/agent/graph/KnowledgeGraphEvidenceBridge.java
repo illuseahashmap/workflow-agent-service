@@ -159,6 +159,53 @@ public final class KnowledgeGraphEvidenceBridge implements GraphExternalEvidence
     }
 
     @Override
+    public java.util.List<Original> originals(AuthorizedRun run, ToolFact source) {
+        if (!"knowledge_search".equals(source.toolCode())) {
+            return java.util.List.of();
+        }
+        var body = result(source);
+        var result = new java.util.ArrayList<Original>();
+        if (body.hasNonNull("continuation")) {
+            var snapshot = body.path("continuation").path("snapshotRef").asText();
+            var groups = authorized(() -> store().verificationGroups(access(run), snapshot));
+            for (var group : groups) {
+                if (group.parts().isEmpty()) {
+                    throw denied();
+                }
+                for (var part : group.parts()) {
+                    result.add(
+                            new Original(
+                                    "citation-" + part.reference().locator(),
+                                    part.title(),
+                                    part.text()));
+                }
+            }
+        } else {
+            if (!body.path("evidence").isArray()
+                    || !body.path("status").asText().equals("SUCCESS")
+                    || body.path("abstained").asBoolean()) {
+                throw denied();
+            }
+            for (var item : body.path("evidence")) {
+                if (!item.path("text").isTextual() || !item.path("reference").isObject()) {
+                    throw denied();
+                }
+                var locator =
+                        java.util.stream.StreamSupport.stream(
+                                        body.path("citations").spliterator(), false)
+                                .filter(c -> c.path("reference").equals(item.path("reference")))
+                                .map(c -> c.path("citationId").asText())
+                                .findFirst()
+                                .orElseThrow(KnowledgeGraphEvidenceBridge::denied);
+                result.add(
+                        new Original(
+                                locator, item.path("title").asText(), item.path("text").asText()));
+            }
+        }
+        return java.util.List.copyOf(result);
+    }
+
+    @Override
     public ToolFact verificationFact(AuthorizedRun run, ToolFact source, boolean finalValidation) {
         if (!"knowledge_search".equals(source.toolCode())) {
             return source;
@@ -189,7 +236,13 @@ public final class KnowledgeGraphEvidenceBridge implements GraphExternalEvidence
                 "citations",
                 json.valueToTree(
                         references.stream()
-                                .map(ref -> Map.of("reference", ref, "citationId", ref.locator()))
+                                .map(
+                                        ref ->
+                                                Map.of(
+                                                        "reference",
+                                                        ref,
+                                                        "citationId",
+                                                        "citation-" + ref.locator()))
                                 .toList()));
         // Only metadata from actually covered groups participates in citation checking. No full raw
         // text is injected.

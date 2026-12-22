@@ -46,6 +46,10 @@ import java.util.List;
 @Service
 public class AgentDefinitionServiceImpl implements AgentDefinitionService {
 
+    @Autowired(required = false)
+    private io.github.illuseahashmap.agent.runtime.application.port.AgentRuntimeBinding
+            runtimeBinding;
+
     private final AgentDefinitionRepository definitionRepository;
     private final AgentDefinitionVersionRepository versionRepository;
     private final AgentProviderRepository providerRepository;
@@ -335,6 +339,56 @@ public class AgentDefinitionServiceImpl implements AgentDefinitionService {
             var memoryCodec =
                     new io.github.illuseahashmap.agent.runtime.application.graph
                             .GraphGatewayCodec();
+            try {
+                var verification =
+                        io.github.illuseahashmap.agent.runtime.application.graph
+                                .EvidenceVerification.policy(
+                                version.outputSchema(), version.modelName());
+                if (verification != null) {
+                    if (runtimeBinding == null
+                            || !StringUtils.hasText(version.modelName())
+                            || version.executionMode() != AgentExecutionMode.PLATFORM_AGENT
+                            || version.retrievalProfileVersionId() == null
+                            || !parseToolCodes(version.toolSetJson()).contains("knowledge_search")
+                            || version.failurePolicy()
+                                    != io.github.illuseahashmap.agent.definition.domain
+                                            .AgentFailurePolicy.MANUAL_REVIEW) {
+                        throw new BusinessException(
+                                ErrorCode.BAD_REQUEST,
+                                "Verification requires a knowledge agent, explicit model and manual"
+                                        + " review");
+                    }
+                    var config = runtimeBinding.read(tenantCode, versionId);
+                    if (!"LANGGRAPH".equals(config.backend())
+                            || config.stateSchemaVersion() != 2
+                            || config.maxModelCalls() < 3
+                            || config.maxToolCalls() < 1) {
+                        throw new BusinessException(
+                                ErrorCode.BAD_REQUEST,
+                                "Verification requires LangGraph v2 and model/tool capacity");
+                    }
+                    var policy =
+                            memoryCodec.read(
+                                    memoryCodec.write(
+                                            memoryCodec
+                                                    .read(
+                                                            version.outputSchema()
+                                                                    .getBytes(
+                                                                            StandardCharsets.UTF_8),
+                                                            JsonNode.class)
+                                                    .path("x-graph-memory")),
+                                    io.github.illuseahashmap.agent.runtime.application.graph
+                                            .GraphMemory.Policy.class);
+                    io.github.illuseahashmap.agent.runtime.application.graph.GraphMemoryDeployment
+                            .requireModel(config.artifactDigest(), verification.model(), policy);
+                }
+            } catch (
+                    io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayException
+                            invalid) {
+                throw new BusinessException(
+                        ErrorCode.BAD_REQUEST,
+                        "Invalid verification policy or unverified model limits");
+            }
             var memoryNode =
                     memoryCodec
                             .read(

@@ -1,0 +1,38 @@
+{
+  "sourceCommit": "3b35a56e6ec63975206af22801ce43fc92fc4daa",
+  "caseCount": 5,
+  "strictPass": 0,
+  "modelCalls": 25,
+  "successfulToolCalls": 20,
+  "budgetFailures": 5,
+  "verificationAttempts": 0,
+  "verificationVerdicts": 0,
+  "falseAcceptRate": null,
+  "falseRejectRate": null,
+  "goldDisputes": "NOT_EVALUATED",
+  "inputTokens": 71931,
+  "outputTokens": 3331,
+  "manualCancellation": [],
+  "javaTests": {
+    "tests": 50,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "environment": {
+    "postgresql": "17.5",
+    "pgvector": "0.8.2",
+    "java": "25.0.5",
+    "python": "3.12",
+    "pythonDependencies": "uv.lock frozen"
+  },
+  "model": "deepseek/deepseek-v4-flash",
+  "runElapsedSeconds": {
+    "1": 6.651763,
+    "2": 7.133837,
+    "3": 9.590906,
+    "4": 6.53696,
+    "5": 6.613863
+  },
+  "shutdown": "Own Java, graph worker and Redis stopped after all five Runs terminal; databases preserved"
+}

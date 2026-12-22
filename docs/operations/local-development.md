@@ -28,6 +28,8 @@ psql -h 127.0.0.1 -p 5432 -U postgres -d postgres -v ON_ERROR_STOP=1 -f scripts/
 
 管理员不是 SQL 明文种子：由 PlatformAdminBootstrap 使用配置创建并绑定角色。已有同名用户不会被重置密码，但启用 bootstrap 会为该用户名授予平台管理员角色，所以只填受信管理员，首次初始化后可关闭 WORKFLOW_BOOTSTRAP_ADMIN_ENABLED。
 
+管理员初始化先进入受信系统上下文，再创建独立事务，以便 RLS 在首次借出连接时识别初始化权限；事务提交或回滚后清理上下文。运行账号无需 SUPERUSER/BYPASSRLS，已有管理员重复启动不重置密码。迁移仍应使用独立迁移账号，运行账号按最小权限取得表与序列访问权，不能因初始化失败而关闭 RLS。回归测试为 PlatformAdminBootstrapTest 与 PlatformAdminBootstrapRlsIntegrationTest；后者支持 WORKFLOW_TEST_DATABASE_URL/USER/PASSWORD 指向专用临时建库服务器。
+
 必要业务参考数据应新增版本化迁移并提供升级测试；演示文档、合成采购单与模拟回执留在 `docs/fixtures`，由验收测试在一次性数据库导入。不要直接 INSERT 已发布 AgentVersion、Run、调用回执或检查点。
 
 ## 配置（Java 不自动加载 .env）
@@ -100,3 +102,7 @@ uv run --project agent-runtime-langgraph python -m workflow_agent_runtime
 ## 业务演示
 
 新的 [客户故障升级预检演示](support-rag-demo.md) 提供完整合成文档、工单、Agent、BPMN 和 API 安装器。负责人固定，RAG 仅辅助查制度和核对材料。演示数据不通过 Flyway 自动导入，不覆盖原有流程；按文档显式启用知识摄取与检索。
+
+## 独立证据核验
+
+平台 Flyway V89 增加核验占位与裁决表。启用迁移时 Flowable 初始化等待平台迁移完成。空库保持 baseline-on-migrate=false，已有非空且没有历史表的数据库先审查来源，不能自动接管。新能力通过发布版本的输出 Schema 显式开启，无新增环境变量或密钥。参见[远端验收](remote-evidence-verification.md)。

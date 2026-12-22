@@ -1,0 +1,28 @@
+[
+  {
+    "name": "regression",
+    "command": [
+      "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\evaluation-v2\\mvnw.cmd",
+      "-pl",
+      "workflow-boot",
+      "-am",
+      "checkstyle:check@verify-java-conventions",
+      "test",
+      "-Dtest=PlatformAdminBootstrapTest,PlatformAdminBootstrapRlsIntegrationTest",
+      "-Dsurefire.failIfNoSpecifiedTests=false"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "package",
+    "command": [
+      "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\evaluation-v2\\mvnw.cmd",
+      "-pl",
+      "workflow-boot",
+      "-am",
+      "-DskipTests",
+      "package"
+    ],
+    "exitCode": 0
+  }
+]

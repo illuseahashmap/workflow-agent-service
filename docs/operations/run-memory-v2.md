@@ -91,3 +91,5 @@ python -m unittest discover -s scripts/memory-evaluation -p 'test_*.py'
 ```
 
 Windows 使用 `mvnw.cmd`，环境变量用 PowerShell `$env:NAME='...'` 设置；包含点号的 Maven `-D...` 参数建议整体加引号。pytest `-m java` 门禁还要求 Java 25 和 Maven 可用。Docker 环境下 Java Testcontainers 自动创建隔离库，无 Docker 时按现有原生验收指南提供独立测试 PostgreSQL。
+
+独立核验流程的部署、离线检查与五例真实验收见[远端原文核验](remote-evidence-verification.md)。

@@ -161,6 +161,54 @@ class KnowledgeGraphEvidenceBridgeTest {
     }
 
     @Test
+    void verifierReceivesUnquotedNeighborsWithoutPublishingDelivery() throws Exception {
+        var ref = new EvidenceReference(EvidenceType.CHUNK, "doc", "v1", "chunk-2");
+        var part = new RunEvidenceStorePort.Part(ref, "hash", "限制", "偏远地区除外", 0, 6);
+        when(store.verificationGroups(access, "knowledge-snapshot:one"))
+                .thenReturn(
+                        List.of(
+                                new RunEvidenceStorePort.Group(
+                                        1, ref, List.of(part), false, true)));
+        assertThat(bridge().originals(run, source()).getFirst().source())
+                .isEqualTo("citation-chunk-2");
+        assertThat(bridge().originals(run, source()))
+                .extracting(o -> o.text())
+                .containsExactly("偏远地区除外");
+        verify(store, never())
+                .recordDelivered(any(), anyString(), anyString(), anyInt(), anyInt(), anyString());
+        when(store.verificationGroups(access, "knowledge-snapshot:one"))
+                .thenThrow(new IllegalStateException());
+        assertThatThrownBy(() -> bridge().originals(run, source()))
+                .isInstanceOf(AgentExecutionException.class);
+    }
+
+    @Test
+    void verifierReadsInlineTextWithTheActualCitationId() throws Exception {
+        var ref = new EvidenceReference(EvidenceType.CHUNK, "doc", "v1", "chunk-2");
+        var body =
+                json.writeValueAsString(
+                        Map.of(
+                                "status",
+                                "SUCCESS",
+                                "evidence",
+                                List.of(Map.of("reference", ref, "text", "仅远程")),
+                                "citations",
+                                List.of(
+                                        Map.of(
+                                                "reference",
+                                                ref,
+                                                "citationId",
+                                                "citation-actual"))));
+        var original =
+                new ToolFact(
+                        "tool:1", "knowledge_search", "{}", body, GraphGatewayCodec.sha256(body));
+        var evidence = bridge().originals(run, original);
+        assertThat(evidence.getFirst().source()).isEqualTo("citation-actual");
+        assertThat(evidence.getFirst().text()).isEqualTo("仅远程");
+        verifyNoInteractions(store);
+    }
+
+    @Test
     void finalValidationRejectsIncompleteRequiredGroups() throws Exception {
         when(store.coverage(access, "knowledge-snapshot:one"))
                 .thenReturn(new RunEvidenceStorePort.Coverage(List.of(), false));
