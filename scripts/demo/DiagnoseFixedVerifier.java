@@ -31,7 +31,8 @@ class DiagnoseFixedVerifier {
         var provider = live ? mapper.readTree(Files.readString(Path.of(args[4]))) : null;
         var bridge = new KnowledgeGraphEvidenceBridge(
                 new DefaultListableBeanFactory().getBeanProvider(RunEvidenceStorePort.class), mapper);
-        var adapter = new LangChain4jOpenAiModelProviderAdapter(mapper, new ProviderEndpointValidator(false), 1048576);
+        var validator = new ProviderEndpointValidator(false, false);
+        var adapter = new LangChain4jOpenAiModelProviderAdapter(mapper, validator, 1048576);
         var outcomes = new ArrayList<Map<String, Object>>();
         int exitCode = 0;
         for (var item : input.path("cases")) {
@@ -83,12 +84,16 @@ class DiagnoseFixedVerifier {
                 if (!policy.model().equals(provider.path("model").asText())) { throw new IllegalArgumentException("Model drift"); }
                 Files.writeString(output.resolve(id + "-started.json"), mapper.writeValueAsString(
                         Map.of("startedAt", Instant.now().toString(), "maximumPhysicalCalls", 1)), StandardOpenOption.CREATE_NEW);
-                row.put("physicalCalls", 1);
+                boolean admitted = false;
                 try {
+                    validator.validate(java.net.URI.create(provider.path("baseUrl").asText()));
+                    admitted = true;
+                    row.put("invocationAttempts", 1);
                     var response = adapter.invoke(new ModelProviderRequest(provider.path("baseUrl").asText(),
                             provider.path("apiKey").asText(), policy.model(), prompt, packet.context(), Duration.ofSeconds(120),
                             UUID.randomUUID().toString()).withMaximumOutputTokens(memory.limits().outputTokens()));
                     Files.write(output.resolve(id + "-response.json"), codec.write(response));
+                    row.put("physicalCalls", 1);
                     String reason = EvidenceVerification.decide(packet, response);
                     row.put("reason", reason);
                     row.put("retainedResult", mapper.readTree(EvidenceVerification.retainedResult(packet, response, reason)));
@@ -97,8 +102,15 @@ class DiagnoseFixedVerifier {
                     row.put("latencyMillis", response.latencyMillis());
                 } catch (Exception failed) {
                     // No raw exception messages: providers may include request information.
-                    row.put("reason", "CALL_FAILED_OR_UNKNOWN");
+                    row.put("reason", admitted ? "CALL_FAILED_OR_UNKNOWN" : "PREFLIGHT_BLOCKED");
                     row.put("errorType", failed.getClass().getSimpleName());
+                    if (failed instanceof ModelProviderException providerFailure) {
+                        row.put("errorCode", providerFailure.errorCode());
+                    }
+                    if (admitted) {
+                        row.remove("physicalCalls");
+                        row.put("physicalCallsUnknown", true);
+                    }
                     exitCode = 1;
                 }
             } else { row.put("reason", "PREPARED_NOT_EXECUTED"); }
