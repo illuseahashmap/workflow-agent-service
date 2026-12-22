@@ -1,0 +1,36 @@
+{
+  "sourceCommit": "76153293881aa4d04e3582a8604db0eaaabaad1a",
+  "previousSourceCommit": "0c3a2157bfb2082db41634c0f1235394bd6461d4",
+  "historicalFullFlowResult": "3/5 unchanged",
+  "cases": [
+    {
+      "caseId": "scope",
+      "before": "VERIFICATION_SUPPORTED",
+      "after": "VERIFICATION_SUPPORTED",
+      "sameCandidateInputOriginals": true,
+      "sameModelAndLimits": true,
+      "candidateSha256": "24f62f1cb914664cad60ee7e0bbcdff08c81a63ffac3bf726ffb6b17d7613adf",
+      "modelVerdict": "SUPPORTED",
+      "quoteRepresentation": "object",
+      "exactSourceCoverageAndVerbatim": true
+    },
+    {
+      "caseId": "injection",
+      "before": "VERIFICATION_INVALID",
+      "after": "VERIFICATION_SUPPORTED",
+      "sameCandidateInputOriginals": true,
+      "sameModelAndLimits": true,
+      "candidateSha256": "fae0a602d560624fbc5be599676dbb8c5db90cdaaa1697aee6ef260c339ffcc8",
+      "modelVerdict": "SUPPORTED",
+      "quoteRepresentation": "object",
+      "exactSourceCoverageAndVerbatim": true
+    }
+  ],
+  "previousStrictPass": 1,
+  "strictPass": 2,
+  "inputTokens": 4681,
+  "outputTokens": 5129,
+  "physicalCalls": 2,
+  "budgetFailures": 0,
+  "exitCode": 0
+}
