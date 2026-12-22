@@ -47,7 +47,7 @@ class DiagnoseFixedVerifier {
             var oldPolicy = EvidenceVerification.policy(schema.toString(), item.path("model").asText());
             if (oldPolicy.version() != 1) { throw new IllegalArgumentException("Expected historical v1 policy"); }
             var updated = schema.putObject("x-graph-verification");
-            updated.put("version", 2);
+            updated.put("version", 3);
             updated.set("decisionContract", contract);
             var policy = EvidenceVerification.policy(schema.toString(), item.path("model").asText());
             var memory = codec.read(codec.write(schema.path("x-graph-memory")), GraphMemory.Policy.class);

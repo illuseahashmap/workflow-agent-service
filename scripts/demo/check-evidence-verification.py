@@ -10,6 +10,7 @@ tests = (
     "GraphPersistenceIntegrationTest#isolatedVerification+memoryV2SearchPageReplayAndIndependentValidationBudget+acknowledgedCandidateSurvivesRestartAndCommitsExactlyOneCompletion,"
     "EvidenceVerificationTest,"
     "VerificationDecisionContractTest,"
+    "VerificationQuoteContractTest,"
     "GraphWorkingMemoryTest,"
     "MemoryContextAssemblerTest,"
     "GraphLoopDetectorTest,"

@@ -1,0 +1,11 @@
+{
+  "sourceCommit": "76153293881aa4d04e3582a8604db0eaaabaad1a",
+  "exitCode": 0,
+  "localAuthorization": "User-approved local-only exact host:443 and fixed address binding; authorization implementation and configuration excluded from archive",
+  "tlsVerification": true,
+  "connectionTimeDnsCheck": true,
+  "redirects": false,
+  "command": "java -cp <local-approved-egress-classes;Surefire-classpath> scripts/demo/DiagnoseFixedVerifier.java <fixed-input> <decision-contract> <new-output> <source-commit> <external-provider-config> --live",
+  "maximumVerifierCallsPerCandidate": 1,
+  "productionEgressPolicyModified": false
+}

@@ -37,8 +37,13 @@ def verification_schema(source, config, manifest):
         limits=dict(context_tokens=limits["context_tokens"], output_tokens=limits["output_tokens"],
                     safety_tokens=1024, search_calls=4, page_calls=16, read_bytes=131072, summary_calls=4))
     schema["x-graph-verification"] = {"version": 1}
+    if "verificationVersion" in config and config.get("decisionContract") is None:
+        raise ValueError("verificationVersion requires a published decisionContract")
     if config.get("decisionContract") is not None:
-        schema["x-graph-verification"] = {"version": 2, "decisionContract": config["decisionContract"]}
+        verification_version = config.get("verificationVersion", 2)
+        if type(verification_version) is not int or verification_version not in (2, 3):
+            raise ValueError("decisionContract requires verificationVersion 2 or 3")
+        schema["x-graph-verification"] = {"version": verification_version, "decisionContract": config["decisionContract"]}
     if verifier != model:
         schema["x-graph-verification"]["model"] = verifier
     return json.dumps(schema, ensure_ascii=False)
