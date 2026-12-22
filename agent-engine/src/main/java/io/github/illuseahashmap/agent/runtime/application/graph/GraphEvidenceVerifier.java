@@ -1,8 +1,6 @@
 package io.github.illuseahashmap.agent.runtime.application.graph;
 
-import static io.github.illuseahashmap.agent.runtime.application.graph.EvidenceVerification.PASS;
 import static io.github.illuseahashmap.agent.runtime.application.graph.EvidenceVerification.PREFIX;
-import static io.github.illuseahashmap.agent.runtime.application.graph.EvidenceVerification.PROMPT;
 import static io.github.illuseahashmap.agent.runtime.application.graph.EvidenceVerification.UNKNOWN;
 import static io.github.illuseahashmap.agent.runtime.application.graph.EvidenceVerification.decide;
 import static io.github.illuseahashmap.agent.runtime.application.graph.EvidenceVerification.prepare;
@@ -110,7 +108,7 @@ public record GraphEvidenceVerifier(
                                     provider.baseUrl(),
                                     secret,
                                     policy.model(),
-                                    PROMPT,
+                                    EvidenceVerification.prompt(policy),
                                     packet.context(),
                                     ExecutionDeadline.remainingOrNull(),
                                     UUID.randomUUID().toString(),
@@ -143,7 +141,7 @@ public record GraphEvidenceVerifier(
                     call,
                     reason,
                     GraphGatewayCodec.sha256(body),
-                    PASS.equals(reason) ? body : "{}");
+                    EvidenceVerification.retainedResult(packet, response, reason));
             return reason;
         }
     }

@@ -1,0 +1,194 @@
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.084s
+
+OK
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] workflow-agent-service                                             [pom]
+[INFO] shared-kernel                                                      [jar]
+[INFO] auth-engine                                                        [jar]
+[INFO] rules-engine                                                       [jar]
+[INFO] agent-engine                                                       [jar]
+[INFO] knowledge-engine                                                   [jar]
+[INFO] workflow-engine                                                    [jar]
+[INFO] platform-migrations                                                [jar]
+[INFO] workflow-boot                                                      [jar]
+[INFO] 
+[INFO] ----------< io.github.illuseahashmap:workflow-agent-service >-----------
+[INFO] Building workflow-agent-service 0.1.0-SNAPSHOT                     [1/9]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (verify-java-conventions) @ workflow-agent-service ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-build-environment) @ workflow-agent-service ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] Rule 2: org.apache.maven.enforcer.rules.BanDuplicatePomDependencyVersions passed
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (prepare-coverage-agent) @ workflow-agent-service ---
+[INFO] argLine set to -javaagent:C:\\Users\\101710\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.14\\org.jacoco.agent-0.8.14-runtime.jar=destfile=C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\evaluation-v2\\target\\jacoco.exec
+[INFO] 
+[INFO] ---------------< io.github.illuseahashmap:shared-kernel >---------------
+[INFO] Building shared-kernel 0.1.0-SNAPSHOT                              [2/9]
+[INFO]   from shared-kernel\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (verify-java-conventions) @ shared-kernel ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-build-environment) @ shared-kernel ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.BanDuplicatePomDependencyVersions passed
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (prepare-coverage-agent) @ shared-kernel ---
+[INFO] argLine set to -javaagent:C:\\Users\\101710\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.14\\org.jacoco.agent-0.8.14-runtime.jar=destfile=C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\evaluation-v2\\shared-kernel\\target\\jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ shared-kernel ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\shared-kernel\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\shared-kernel\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ shared-kernel ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ shared-kernel ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\shared-kernel\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ shared-kernel ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ shared-kernel ---
+[INFO] 
+[INFO] ----------------< io.github.illuseahashmap:auth-engine >----------------
+[INFO] Building auth-engine 0.1.0-SNAPSHOT                                [3/9]
+[INFO]   from auth-engine\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (verify-java-conventions) @ auth-engine ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-build-environment) @ auth-engine ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.BanDuplicatePomDependencyVersions passed
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (prepare-coverage-agent) @ auth-engine ---
+[INFO] argLine set to -javaagent:C:\\Users\\101710\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.14\\org.jacoco.agent-0.8.14-runtime.jar=destfile=C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\evaluation-v2\\auth-engine\\target\\jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ auth-engine ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\auth-engine\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\auth-engine\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ auth-engine ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ auth-engine ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\auth-engine\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ auth-engine ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ auth-engine ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running io.github.illuseahashmap.workflow.auth.infrastructure.bootstrap.PlatformAdminBootstrapTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\101710\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.10\byte-buddy-agent-1.18.10.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+15:45:51.705 [main] INFO io.github.illuseahashmap.workflow.auth.infrastructure.bootstrap.PlatformAdminBootstrap -- Platform administrator bootstrap applied: username=admin
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.232 s -- in io.github.illuseahashmap.workflow.auth.infrastructure.bootstrap.PlatformAdminBootstrapTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] ---------------< io.github.illuseahashmap:rules-engine >----------------
+[INFO] Building rules-engine 0.1.0-SNAPSHOT                               [4/9]
+[INFO]   from rules-engine\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (verify-java-conventions) @ rules-engine ---
+[INFO] 开始检查……
+检查完成。
+[INFO] You have 0 Checkstyle violations.
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-build-environment) @ rules-engine ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.BanDuplicatePomDependencyVersions passed
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (prepare-coverage-agent) @ rules-engine ---
+[INFO] argLine set to -javaagent:C:\\Users\\101710\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.14\\org.jacoco.agent-0.8.14-runtime.jar=destfile=C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\evaluation-v2\\rules-engine\\target\\jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ rules-engine ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\rules-engine\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\rules-engine\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ rules-engine ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ rules-engine ---
+[INFO] skip non existing resourceDirectory C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\rules-engine\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ rules-engine ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ rules-engine ---
+[INFO] 
+[INFO] ---------------< io.github.illuseahashmap:agent-engine >----------------
+[INFO] Building agent-engine 0.1.0-SNAPSHOT                               [5/9]
+[INFO]   from agent-engine\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (verify-java-conventions) @ agent-engine ---
+[INFO] 开始检查……
+[ERROR] C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\agent-engine\src\test\java\io\github\illuseahashmap\agent\runtime\application\graph\GraphPersistenceIntegrationTest.java:8203: 本行字符数 192个，最多：180个。 [LineLength]
+检查完成。
+[INFO] There is 1 error reported by Checkstyle 9.3 with config/checkstyle/checkstyle.xml ruleset.
+[ERROR] src\test\java\io\github\illuseahashmap\agent\runtime\application\graph\GraphPersistenceIntegrationTest.java:[8203] (sizes) LineLength: 本行字符数 192个，最多：180个。
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for workflow-agent-service 0.1.0-SNAPSHOT:
+[INFO] 
+[INFO] workflow-agent-service ............................. SUCCESS [  0.945 s]
+[INFO] shared-kernel ...................................... SUCCESS [  0.342 s]
+[INFO] auth-engine ........................................ SUCCESS [  7.240 s]
+[INFO] rules-engine ....................................... SUCCESS [  0.094 s]
+[INFO] agent-engine ....................................... FAILURE [  1.420 s]
+[INFO] knowledge-engine ................................... SKIPPED
+[INFO] workflow-engine .................................... SKIPPED
+[INFO] platform-migrations ................................ SKIPPED
+[INFO] workflow-boot ...................................... SKIPPED
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  10.398 s
+[INFO] Finished at: 2026-12-22T15:45:53+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0:check (verify-java-conventions) on project agent-engine: You have 1 Checkstyle violation. -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :agent-engine
+Traceback (most recent call last):
+  File "C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\scripts\demo\check-evidence-verification.py", line 33, in <module>
+    subprocess.run([*wrapper, "-pl", "workflow-boot", "-am",
+  File "C:\Users\101710\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\evaluation-v2\\mvnw.cmd', '-pl', 'workflow-boot', '-am', 'checkstyle:check@verify-java-conventions', 'test', '-Dtest=GraphPersistenceIntegrationTest#isolatedVerification+memoryV2SearchPageReplayAndIndependentValidationBudget+acknowledgedCandidateSurvivesRestartAndCommitsExactlyOneCompletion,EvidenceVerificationTest,VerificationDecisionContractTest,GraphWorkingMemoryTest,MemoryContextAssemblerTest,GraphLoopDetectorTest,KnowledgeGraphEvidenceBridgeTest,RunEvidenceSnapshotIntegrationTest,GraphCompletionFlowableIntegrationTest,AgentDefinitionServiceImplTest,PlatformAdminBootstrapTest,PlatformAdminBootstrapRlsIntegrationTest', '-Dsurefire.failIfNoSpecifiedTests=false']' returned non-zero exit status 1.

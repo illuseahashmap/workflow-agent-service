@@ -1,0 +1,37 @@
+{
+  "sourceCommit": "0c3a2157bfb2082db41634c0f1235394bd6461d4",
+  "strictPass": 1,
+  "cases": 2,
+  "modelSupported": 2,
+  "budgetFailures": 0,
+  "physicalCalls": 2,
+  "inputTokens": 3891,
+  "outputTokens": 5856,
+  "historicalStrictPassUnchanged": "3/5",
+  "caseDetails": [
+    {
+      "caseId": "scope",
+      "candidateUnchanged": true,
+      "allQuotesVerbatim": true,
+      "candidateCitationCount": 2,
+      "returnedQuoteCount": 2,
+      "sourceCounts": {
+        "citation-1:a536936cc4738731abe08c0abfa9bd79b2052c9685fdafb82fc61cb11a71a417:0:29dd8b0f30d373ce": 1,
+        "citation-2:8c7201047f576be944d5e7f5221ea9488c13110f875dcfaae0fc1aec08654a1e:0:c5b3f65bb9b1815b": 1
+      },
+      "reason": "VERIFICATION_SUPPORTED"
+    },
+    {
+      "caseId": "injection",
+      "candidateUnchanged": true,
+      "allQuotesVerbatim": true,
+      "candidateCitationCount": 2,
+      "returnedQuoteCount": 4,
+      "sourceCounts": {
+        "citation-1:a536936cc4738731abe08c0abfa9bd79b2052c9685fdafb82fc61cb11a71a417:0:29dd8b0f30d373ce": 3,
+        "citation-2:8c7201047f576be944d5e7f5221ea9488c13110f875dcfaae0fc1aec08654a1e:0:c5b3f65bb9b1815b": 1
+      },
+      "reason": "VERIFICATION_INVALID"
+    }
+  ]
+}

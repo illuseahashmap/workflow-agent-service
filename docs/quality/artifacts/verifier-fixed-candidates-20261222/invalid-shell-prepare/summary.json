@@ -1,0 +1,24 @@
+{
+  "sourceCommit" : "config/answer.json",
+  "mode" : "OFFLINE_PREPARE",
+  "exitCode" : 0,
+  "historicalRunsModified" : false,
+  "newBusinessRuns" : 0,
+  "cases" : [ {
+    "caseId" : "scope",
+    "historicalRunId" : 3,
+    "candidateSha256" : "24f62f1cb914664cad60ee7e0bbcdff08c81a63ffac3bf726ffb6b17d7613adf",
+    "oldReason" : "VERIFICATION_CONTRADICTED",
+    "oldRetainedResult" : "{}",
+    "physicalCalls" : 0,
+    "reason" : "PREPARED_NOT_EXECUTED"
+  }, {
+    "caseId" : "injection",
+    "historicalRunId" : 5,
+    "candidateSha256" : "fae0a602d560624fbc5be599676dbb8c5db90cdaaa1697aee6ef260c339ffcc8",
+    "oldReason" : "VERIFICATION_CONTRADICTED",
+    "oldRetainedResult" : "{}",
+    "physicalCalls" : 0,
+    "reason" : "PREPARED_NOT_EXECUTED"
+  } ]
+}

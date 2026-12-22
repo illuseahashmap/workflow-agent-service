@@ -9,6 +9,7 @@ root = Path(__file__).resolve().parents[2]
 tests = (
     "GraphPersistenceIntegrationTest#isolatedVerification+memoryV2SearchPageReplayAndIndependentValidationBudget+acknowledgedCandidateSurvivesRestartAndCommitsExactlyOneCompletion,"
     "EvidenceVerificationTest,"
+    "VerificationDecisionContractTest,"
     "GraphWorkingMemoryTest,"
     "MemoryContextAssemblerTest,"
     "GraphLoopDetectorTest,"

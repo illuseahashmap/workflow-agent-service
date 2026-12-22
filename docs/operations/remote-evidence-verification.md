@@ -34,6 +34,24 @@ python scripts/demo/install-support-graph-demo.py --config "$CFG/graph-demo.json
 
 ## 4 验收与回传
 
+### 显式业务契约
+
+需要 v2 时，在仓库外 graph-demo.json 添加 `decisionContract` 对象，内容参照 `docs/fixtures/demos/support-escalation-v1/decision-contract.json`，经业务审查后发布新版本。未添加时仍使用 v1。不要覆盖旧 AgentVersion 或旧安装状态；契约、模型和预算需一起留档，契约不得包含期望答案或金标。
+
+### 固定候选诊断
+
+`scripts/demo/DiagnoseFixedVerifier.java` 用于本次两个合成历史候选的独立诊断：读取只读导出的输入、候选、完整工具原文及原配置，调用生产 `KnowledgeGraphEvidenceBridge`、`EvidenceVerification.prepare/decide` 和 LangChain4j Provider 适配器。它不恢复历史 Run，不修改业务账本，不代表 Flowable 全链路验收。
+
+完成上述离线校验和编译后，取 workflow-boot 的 Surefire 报告 `java.class.path` 作为 CP（包含各模块及依赖），执行：
+
+```sh
+java -cp "$CP" scripts/demo/DiagnoseFixedVerifier.java /external/fixed-input.json docs/fixtures/demos/support-escalation-v1/decision-contract.json /external/new-diagnosis SOURCE_COMMIT /external/provider.json --live
+```
+
+去掉 `--live` 仅组装检查，不调用模型。配置含 baseUrl、apiKey、model，必须在仓库与结果目录外。每次输出目录必须全新；每候选最多一次调用，先记录 started，超时或未知不重发。候选 SHA-256 必须与原归档一致，输出上限 8192、超时 120 秒、原模型及记忆限制不变；不重新生成候选，不读金标，不补取新证据。诊断调用独立记账，不能把历史已耗预算清零后继续 Run。此工具仅接受 scope/injection 的完整内联合成快照，不接受省略原文的 continuation。
+
+回传请求中的公开合成内容、原始结构化响应、校验原因、合法负向依据、用量及哈希；未知响应保留失败。旧成绩原样保留，新增比较只能说明固定候选裁决变化，不能把 3/5 改为 5/5，也不能仅凭两例确定误拒率。
+
 从 verified-state.json 取各 case 的 processInstanceId，在授权测试库连接下逐条查，替换实例 ID 和租户。命令仅输出运行与用量元数据。
 
 ```sh

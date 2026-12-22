@@ -1,0 +1,27 @@
+{
+  "sourceCommit": "2873103157bcc81c5455d060735150a87cf2d0cc",
+  "offlineSourceCommit": "ef993e47df66cdcc6301a1e9946dc32b4b983aca",
+  "changesSinceOffline": [
+    "scripts/demo/DiagnoseFixedVerifier.java"
+  ],
+  "command": [
+    "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\jdk25.0.5_1\\bin\\java.exe",
+    "-cp",
+    "<Surefire java.class.path>",
+    "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\evaluation-v2\\scripts\\demo\\DiagnoseFixedVerifier.java",
+    "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\verifier-fixed-input-20261222.json",
+    "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\evaluation-v2\\docs\\fixtures\\demos\\support-escalation-v1\\decision-contract.json",
+    "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\verifier-fixed-egress-20261222",
+    "2873103157bcc81c5455d060735150a87cf2d0cc",
+    "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\config\\answer.json",
+    "--live"
+  ],
+  "exitCode": 1,
+  "versions": {
+    "java": "25.0.5+1",
+    "postgresql": "17.5",
+    "pgvector": "0.8.2"
+  },
+  "scope": "Fixed synthetic candidates only; no Run/Flowable mutations; one verifier call per candidate",
+  "configurationExcluded": true
+}

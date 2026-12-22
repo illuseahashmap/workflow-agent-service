@@ -8141,6 +8141,8 @@ class GraphPersistenceIntegrationTest {
                 "same",
                 "small",
                 "contradiction",
+                "explained",
+                "invalid-explained",
                 "unknown",
                 "over",
                 "revoke",
@@ -8191,6 +8193,18 @@ class GraphPersistenceIntegrationTest {
                                                     : Map.of("version", 1))),
                             java.nio.charset.StandardCharsets.UTF_8);
             var calls = new AtomicInteger();
+            boolean explained = mode.endsWith("explained");
+            if (explained) {
+                var configured = (com.fasterxml.jackson.databind.node.ObjectNode)
+                        codec.read(schema.getBytes(java.nio.charset.StandardCharsets.UTF_8), com.fasterxml.jackson.databind.JsonNode.class);
+                configured.set("properties", codec.read(codec.write(Map.of("decision", Map.of("enum", List.of("REMOTE")))), com.fasterxml.jackson.databind.JsonNode.class));
+                configured.set("x-graph-verification", codec.read(codec.write(Map.of("version", 2,
+                        "decisionContract", new VerificationDecisionContract(Map.of("REMOTE", "Remote only"),
+                                List.of("REMOTE"),
+                                List.of(new VerificationDecisionContract.Rule("scope", "No onsite approval")), List.of()))),
+                        com.fasterxml.jackson.databind.JsonNode.class));
+                schema = configured.toString();
+            }
             externalEvidence =
                     new io.github.illuseahashmap.agent.runtime.application.port
                             .GraphExternalEvidencePort() {
@@ -8221,7 +8235,15 @@ class GraphPersistenceIntegrationTest {
                                 }
                                 if (n == 2) {
                                     return answer(
-                                            "{\"citations\":[\"E1\"],\"decision\":\"remote\"}");
+                                            explained ? "{\"citations\":[\"E1\"],\"decision\":\"REMOTE\",\"summary\":\"Onsite approved\"}"
+                                                    : "{\"citations\":[\"E1\"],\"decision\":\"remote\"}");
+                                }
+                                if (explained) {
+                                    return answer(new String(codec.write(new EvidenceVerification.ExplainedVerdict(
+                                            "CONTRADICTED", List.of(), List.of(new EvidenceVerification.Issue(
+                                            "CONTRADICTION", "/summary", "Onsite approved", "E1",
+                                            mode.equals("explained") ? "Remote service only" : "Invented policy",
+                                            "Onsite approval conflicts with the service scope")))), java.nio.charset.StandardCharsets.UTF_8));
                                 }
                                 if (mode.equals("unknown")) {
                                     throw new IllegalStateException("lost response");
@@ -8328,6 +8350,14 @@ class GraphPersistenceIntegrationTest {
                 trackedCapacity().finished(held);
             }
             var receipt = invoke(gateway, claim, validate);
+            if (explained) {
+                String stored = db.queryForObject("SELECT result_json FROM agent_graph_verification_verdict", String.class);
+                if (mode.equals("explained")) {
+                    assertThat(stored).contains("Onsite approved", "Remote service only", "candidate_pointer");
+                } else {
+                    assertThat(stored).isEqualTo("{}");
+                }
+            }
             boolean accepted = List.of("same", "small").contains(mode);
             assertThat(receipt.accepted()).isEqualTo(accepted);
             assertThat(invoke(gateway, claim, validate)).isEqualTo(receipt);
@@ -8633,7 +8663,7 @@ class GraphPersistenceIntegrationTest {
                     }
 
                     public ModelProviderResponse invoke(ModelProviderRequest request) {
-                        if (request.systemPrompt().equals(EvidenceVerification.PROMPT)) {
+                        if (request.systemPrompt().startsWith("Verify the proposed business answer")) {
                             assertThat(request.tools()).isEmpty();
                             assertThat(request.maximumOutputTokens()).isEqualTo(1024);
                             assertThat(request.model())

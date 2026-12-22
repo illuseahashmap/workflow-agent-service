@@ -79,6 +79,10 @@ class VerifiedGraphDemo(unittest.TestCase):
                       systemPrompt="test", timeoutSeconds=120, retrievalProfileVersionId=8)
         small = graph.verification_schema(source, dict(config, verificationModel="small"), manifest)
         self.assertEqual("small", json.loads(small)["x-graph-verification"]["model"])
+        contract = m.read(m.PACK / "decision-contract.json")
+        explained = json.loads(graph.verification_schema(source, dict(config, decisionContract=contract), manifest))
+        self.assertEqual({"version": 2, "decisionContract": contract}, explained["x-graph-verification"])
+        self.assertEqual(json.loads(small)["x-graph-memory"], explained["x-graph-memory"])
         with self.assertRaises(ValueError):
             graph.verification_schema(source, dict(config, verificationModel="unknown"), manifest)
         class Api(FakeApi):
