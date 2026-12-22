@@ -20,6 +20,8 @@ docs/quality/artifacts/adjacent-review-20261204/** -text whitespace=cr-at-eol
 docs/quality/artifacts/budget-review-20261213/** -text whitespace=cr-at-eol
 # Raw process logs retain original trailing whitespace as evidence.
 docs/quality/artifacts/budget-review-20261213/**/*.log -whitespace
+docs/quality/artifacts/evidence-review-20261222/** -text whitespace=cr-at-eol
+docs/quality/artifacts/evidence-review-20261222/**/*.log -whitespace
 
 # Frozen adjacent evaluation identity hashes use exact bytes on all platforms.
 scripts/adjacent-evaluation/fixtures/** -text whitespace=cr-at-eol
