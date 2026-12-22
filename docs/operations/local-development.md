@@ -28,6 +28,8 @@ psql -h 127.0.0.1 -p 5432 -U postgres -d postgres -v ON_ERROR_STOP=1 -f scripts/
 
 管理员不是 SQL 明文种子：由 PlatformAdminBootstrap 使用配置创建并绑定角色。已有同名用户不会被重置密码，但启用 bootstrap 会为该用户名授予平台管理员角色，所以只填受信管理员，首次初始化后可关闭 WORKFLOW_BOOTSTRAP_ADMIN_ENABLED。
 
+管理员初始化先进入受信系统上下文，再创建独立事务，以便 RLS 在首次借出连接时识别初始化权限；事务提交或回滚后清理上下文。运行账号无需 SUPERUSER/BYPASSRLS，已有管理员重复启动不重置密码。迁移仍应使用独立迁移账号，运行账号按最小权限取得表与序列访问权，不能因初始化失败而关闭 RLS。回归测试为 PlatformAdminBootstrapTest 与 PlatformAdminBootstrapRlsIntegrationTest；后者支持 WORKFLOW_TEST_DATABASE_URL/USER/PASSWORD 指向专用临时建库服务器。
+
 必要业务参考数据应新增版本化迁移并提供升级测试；演示文档、合成采购单与模拟回执留在 `docs/fixtures`，由验收测试在一次性数据库导入。不要直接 INSERT 已发布 AgentVersion、Run、调用回执或检查点。
 
 ## 配置（Java 不自动加载 .env）

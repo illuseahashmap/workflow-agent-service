@@ -6,6 +6,7 @@ import io.github.illuseahashmap.workflow.auth.domain.AuthMembershipRepository;
 import io.github.illuseahashmap.workflow.auth.domain.AuthTenantRepository;
 import io.github.illuseahashmap.workflow.auth.domain.AuthUser;
 import io.github.illuseahashmap.workflow.auth.domain.AuthUserRepository;
+import io.github.illuseahashmap.workflow.shared.context.TrustedDataAccessContext;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,7 +14,9 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.util.StringUtils;
 
 @Component
@@ -29,24 +32,32 @@ public class PlatformAdminBootstrap implements ApplicationRunner {
     private final AuthMembershipRepository membershipRepository;
     private final AuthAuthorizationRepository authorizationRepository;
     private final PasswordHasher passwordHasher;
+    private final TransactionTemplate transaction;
 
     public PlatformAdminBootstrap(PlatformAdminBootstrapProperties properties,
                                   AuthUserRepository userRepository,
                                   AuthTenantRepository tenantRepository,
                                   AuthMembershipRepository membershipRepository,
                                   AuthAuthorizationRepository authorizationRepository,
-                                  PasswordHasher passwordHasher) {
+                                  PasswordHasher passwordHasher,
+                                  PlatformTransactionManager transactionManager) {
         this.properties = properties;
         this.userRepository = userRepository;
         this.tenantRepository = tenantRepository;
         this.membershipRepository = membershipRepository;
         this.authorizationRepository = authorizationRepository;
         this.passwordHasher = passwordHasher;
+        this.transaction = new TransactionTemplate(transactionManager);
+        this.transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }
 
     @Override
-    @Transactional
     public void run(ApplicationArguments arguments) {
+        // RLS context must precede transaction creation and its first connection borrow.
+        TrustedDataAccessContext.runAsSystemWorker(() -> transaction.executeWithoutResult(status -> initialize()));
+    }
+
+    private void initialize() {
         String username = normalizedUsername();
         AuthUser user = userRepository.findByUsername(username).orElseGet(() -> createUser(username));
         membershipRepository.add(user.userId(), DEFAULT_TENANT_CODE);

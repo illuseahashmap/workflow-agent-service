@@ -14,7 +14,9 @@ tests = (
     "KnowledgeGraphEvidenceBridgeTest,"
     "RunEvidenceSnapshotIntegrationTest,"
     "GraphCompletionFlowableIntegrationTest,"
-    "AgentDefinitionServiceImplTest"
+    "AgentDefinitionServiceImplTest,"
+    "PlatformAdminBootstrapTest,"
+    "PlatformAdminBootstrapRlsIntegrationTest"
 )
 env = os.environ.copy()
 for suffix in ("URL", "USER", "PASSWORD"):
