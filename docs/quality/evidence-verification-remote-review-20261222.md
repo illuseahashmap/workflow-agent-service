@@ -1,5 +1,7 @@
 # 原文核验远端验收：2026-12-22
 
+后续进展：管理员初始化已修复并完成真实五例执行，详见[修复及真实模型结果](bootstrap-fix-live-verification-20261222.md)。下文保留首次阻塞批次的原始结论。
+
 评测源：`codex/integration-hardening` / `2d65f686c13b2f1ba3e5e033b7d85cd43ba20d22`。结果归档到 main，不将功能分支未经合并的实现混入此次文档提交。
 
 ## 结论

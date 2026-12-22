@@ -1,0 +1,11 @@
+[50368] 22 Dec 13:38:40.652 # oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+[50368] 22 Dec 13:38:40.652 # Redis version=5.0.14.1, bits=64, commit=ec77f72d, modified=0, pid=50368, just started
+[50368] 22 Dec 13:38:40.652 # Configuration loaded
+[50368] 22 Dec 13:38:40.655 * Running mode=standalone, port=16380.
+[50368] 22 Dec 13:38:40.655 # Server initialized
+[50368] 22 Dec 13:38:40.656 * Ready to accept connections
+[50368] 22 Dec 13:44:50.282 # User requested shutdown...
+[50368] 22 Dec 13:44:50.282 * Calling fsync() on the AOF file.
+[50368] 22 Dec 13:44:50.285 * Saving the final RDB snapshot before exiting.
+[50368] 22 Dec 13:44:50.290 * DB saved on disk
+[50368] 22 Dec 13:44:50.290 # Redis is now ready to exit, bye bye...
