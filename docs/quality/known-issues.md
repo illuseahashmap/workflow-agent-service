@@ -1,5 +1,9 @@
 # 待修复问题与下一步整改
 
+## 2026-12-22：原文核验负向裁决待复核
+
+工具结果上下文修复后，同预算五例从 0/5 严格通过提升至 3/5，检索从 20 次降至 5 次，预算失败清零。scope、injection 候选决策与预期一致，但原文核验返回 CONTRADICTED；负向裁决正文目前被丢弃为 `{}`，仅保留原因码和摘要，无法直接定位冲突陈述。需补充授权、脱敏及大小受控的负向依据，再区分真实候选错误与误拒。不得直接把两个失败计为通过，详见[本次对照](tool-context-live-comparison-20261222.md)。
+
 2026-11-27 真实模型补充：已实现可选的发布证据契约、动作/结论组合校验，以及永久 Provider 拒绝的持久无模型收尾。普通采购、仅政策场景分别在原生和图端完成真实成功样本；完整复验被 Provider `SetLimitExceeded` 暂停，完整七场景真实稳定性仍开放。不要把确定性 7/7 当作模型成功率，详见[可靠性修复与保留失败](model-reliability-20261127.md)。
 
 2026-11-27：P-17 超时与撤权的持久收尾已修复，图端和原生七场景均 7/7，详见[回归记录](graph-tool-stop-regression.md)。双采购/连续压缩/换代恢复的确定性模型/JDBC 组合已通过，见[组合记录](graph-dual-purchase-recovery-regression.md)。真实 Flowable 提交/认证派发/生产 Outbox/Inbox 组合也已通过，并修复金额映射精度，见[Flowable 组合记录](graph-dual-purchase-flowable-regression.md)。当前剩余的是真实 Provider/MCP、生产负载与未知调用对账，不再将这两个已修复场景列为开放缺陷。

@@ -24,6 +24,8 @@ docs/quality/artifacts/evidence-review-20261222/** -text whitespace=cr-at-eol
 docs/quality/artifacts/evidence-review-20261222/**/*.log -whitespace
 docs/quality/artifacts/bootstrap-live-20261222/** -text whitespace=cr-at-eol
 docs/quality/artifacts/bootstrap-live-20261222/**/*.log -whitespace
+docs/quality/artifacts/tool-context-live-20261222/** -text whitespace=cr-at-eol
+docs/quality/artifacts/tool-context-live-20261222/**/*.log -whitespace
 
 # Frozen adjacent evaluation identity hashes use exact bytes on all platforms.
 scripts/adjacent-evaluation/fixtures/** -text whitespace=cr-at-eol
