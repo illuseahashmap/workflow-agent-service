@@ -81,4 +81,44 @@ class MemoryContextAssemblerTest {
                                         "instructions", "{}", history(null), true, codec))
                 .isInstanceOf(GraphGatewayException.class);
     }
+
+    @Test
+    void knowledgePreviewKeepsBothOriginalsAndExecutableReadNavigationWithinSameBudget() {
+        String output = "{\"status\":\"SUCCESS\",\"citations\":[{\"citationId\":\"" + "m".repeat(1100)
+                + "\"}],\"evidence\":[{\"reference\":{\"sourceId\":\"policy\"},\"text\":\""
+                + "policy ".repeat(200) + "\"},{\"reference\":{\"sourceId\":\"agreement\"},\"text\":\""
+                + "agreement ".repeat(200) + "\"}]}";
+        var fact = new GraphCognitionPort.ToolFact("r:1", "knowledge_search", "{\"query\":\"service\"}",
+                output, GraphGatewayCodec.sha256(output));
+        var preview = GraphToolObservation.preview(fact, 1024);
+        assertThat(preview.pages()).hasSize(2);
+        assertThat(preview.pages().stream().mapToInt(p -> p.end() - p.start()).sum()).isEqualTo(1024);
+        assertThat(preview.pages().getFirst().content()).startsWith("policy");
+        assertThat(preview.pages().getLast().content()).startsWith("agreement");
+        String rendered = new String(codec.write(preview.body()), java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(rendered).contains("knowledge_search", "arguments_json", "service", "SUCCEEDED",
+                "read_next", "READ_PAGE", "startCodePoint", "/evidence/1/text");
+        var action = GraphMemory.Action.parse(codec.read(codec.write(preview.body()),
+                com.fasterxml.jackson.databind.JsonNode.class).path("original_fields").get(1).path("read_next"));
+        assertThat(action.startCodePoint()).isEqualTo(512);
+        assertThat(action.pointer()).isEqualTo("/evidence/1/text");
+        assertThat(RunMemoryContent.page(fact, "/evidence/1/text", 512, 1024).start()).isEqualTo(512);
+        var policy = new GraphMemory.Policy(2, 1024, 4096,
+                new GraphMemory.Limits(65536, 4096, 1024, 4, 16, 131072, 4));
+        var history = new GraphCognitionPort.History("{}", List.of(fact), null, null, null,
+                new GraphMemory.Context(policy, null, null), null, null);
+        var assembled = MemoryContextAssembler.assemble("instructions", "input", history, false, codec);
+        assertThat(assembled.context()).contains("policy", "agreement", "knowledge_search");
+        assertThat(assembled.manifest().get("ranges").toString()).contains("/evidence/0/text", "/evidence/1/text", "complete=false");
+    }
+
+    @Test
+    void ordinaryToolKeepsIdentityWithoutKnowledgeSpecificInterpretation() {
+        var fact = new GraphCognitionPort.ToolFact("r:2", "lookup", "{\"id\":7}", "long".repeat(600),
+                GraphGatewayCodec.sha256("long".repeat(600)));
+        var preview = GraphToolObservation.preview(fact, 1024);
+        assertThat(preview.pages()).hasSize(1);
+        assertThat(preview.pages().getFirst().pointer()).isEmpty();
+        assertThat(preview.body()).containsEntry("tool", "lookup").containsEntry("arguments_json", "{\"id\":7}");
+    }
 }
