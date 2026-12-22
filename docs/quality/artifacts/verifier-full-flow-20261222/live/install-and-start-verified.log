@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\scripts\demo\install-support-graph-demo.py", line 141, in <module>
+    result = install(base.read(args.config), base.read(args.source_state), args.state,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\scripts\demo\install-support-graph-demo.py", line 122, in install
+    save()
+  File "C:\Users\101710\Documents\workorder\local-deploy\workflow-agent\evaluation-v2\scripts\demo\install-support-graph-demo.py", line 80, in save
+    temp.replace(state_path)
+  File "C:\Users\101710\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\pathlib.py", line 1376, in replace
+    os.replace(self, target)
+PermissionError: [WinError 5] 拒绝访问。: 'C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\config\\evidence-demo-20261222c\\verified-state.tmp' -> 'C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\config\\evidence-demo-20261222c\\verified-state.json'

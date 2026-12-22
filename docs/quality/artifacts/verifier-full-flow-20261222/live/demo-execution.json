@@ -1,0 +1,72 @@
+{
+  "steps": [
+    {
+      "name": "install-native",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\evaluation-v2-env\\Scripts\\python.exe",
+        "scripts/demo/install-support-demo.py",
+        "--config",
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\config\\evidence-demo-20261222c\\native-demo.json",
+        "--state",
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\config\\evidence-demo-20261222c\\native-demo-state.json"
+      ],
+      "startedAt": "2026-12-22T17:38:23.260466+08:00",
+      "exitCode": 0,
+      "finishedAt": "2026-12-22T17:38:25.904781+08:00"
+    },
+    {
+      "name": "install-and-start-verified",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\evaluation-v2-env\\Scripts\\python.exe",
+        "scripts/demo/install-support-graph-demo.py",
+        "--config",
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\config\\evidence-demo-20261222c\\graph-demo.json",
+        "--source-state",
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\config\\evidence-demo-20261222c\\native-demo-state.json",
+        "--state",
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\config\\evidence-demo-20261222c\\verified-state.json",
+        "--verification-manifest",
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\config\\evidence-graph-manifest-20261222c.json",
+        "--start-cases"
+      ],
+      "startedAt": "2026-12-22T17:38:25.905781+08:00",
+      "exitCode": 1,
+      "finishedAt": "2026-12-22T17:38:27.205827+08:00"
+    },
+    {
+      "name": "install-native",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\evaluation-v2-env\\Scripts\\python.exe",
+        "scripts/demo/install-support-demo.py",
+        "--config",
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\config\\evidence-demo-20261222c\\native-demo.json",
+        "--state",
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\config\\evidence-demo-20261222c\\native-demo-state.json"
+      ],
+      "startedAt": "2026-12-22T17:39:26.880063+08:00",
+      "log": "install-native-3.log",
+      "exitCode": 0,
+      "finishedAt": "2026-12-22T17:39:27.429926+08:00"
+    },
+    {
+      "name": "install-and-start-verified",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\evaluation-v2-env\\Scripts\\python.exe",
+        "scripts/demo/install-support-graph-demo.py",
+        "--config",
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\config\\evidence-demo-20261222c\\graph-demo.json",
+        "--source-state",
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\config\\evidence-demo-20261222c\\native-demo-state.json",
+        "--state",
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\config\\evidence-demo-20261222c\\verified-state.json",
+        "--verification-manifest",
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\config\\evidence-graph-manifest-20261222c.json",
+        "--start-cases"
+      ],
+      "startedAt": "2026-12-22T17:39:27.429926+08:00",
+      "log": "install-and-start-verified-4.log",
+      "exitCode": 0,
+      "finishedAt": "2026-12-22T17:39:28.276371+08:00"
+    }
+  ]
+}

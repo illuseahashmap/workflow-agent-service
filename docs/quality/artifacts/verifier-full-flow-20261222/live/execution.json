@@ -1,0 +1,58 @@
+{
+  "sourceCommit": "4b39c66b706099d34d567a414bdf88aba282a661",
+  "batch": "20261222c",
+  "commands": [
+    {
+      "command": "python run-evidence-preflight.py --output verifier-full-offline-20261222",
+      "exitCode": 0
+    },
+    {
+      "command": "python prepare-evidence-e2e.py --batch 20261222c --output verifier-full-live-20261222",
+      "exitCode": 0
+    },
+    {
+      "command": "python prepare-evidence-migration-role.py --batch 20261222c --output verifier-full-live-20261222",
+      "exitCode": 0
+    },
+    {
+      "command": "python <excluded-local-authorization-launcher> --backend-only",
+      "exitCode": 0
+    },
+    {
+      "command": "python install-evidence-demo.py --batch 20261222c --output verifier-full-live-20261222 --verification-v3",
+      "exitCodes": [
+        1,
+        0
+      ]
+    },
+    {
+      "command": "python -X utf8 collect-bootstrap-live.py --batch 20261222c --output verifier-full-live-20261222 --read-only",
+      "exitCode": 0
+    },
+    {
+      "command": "python -X utf8 summarize-verifier-full.py",
+      "exitCode": 0
+    },
+    {
+      "command": "Stop verified test worker process tree and backend; redis-cli -h 127.0.0.1 -p 16380 shutdown save",
+      "exitCode": 0
+    }
+  ],
+  "setupFailuresBeforeCases": [
+    "Local Popen wrapper incompatible with asyncio subclassing",
+    "Spring constructor annotation missing in local overlay",
+    "Local profile overrode placeholder egress properties; canonical properties explicitly set false",
+    "New database runtime DML grants needed with separate migration identity",
+    "Transient empty git stdout caused source-gate refusal; successful retry confirmed exact SHA"
+  ],
+  "installerResume": "Windows atomic state replace failed before sending case-scope; database reconciliation found only ready/missing. Existing state skipped these and started remaining three exactly once.",
+  "collectorInitialExitCode": 1,
+  "collectorInitialFailure": "Windows default GBK could not decode UTF-8 state; re-executed read-only collector with -X utf8; no model calls",
+  "finalExitCode": 0,
+  "modelCaseRetries": 0,
+  "configurationFilesExcluded": true,
+  "productionEgressPolicyModified": false,
+  "localAuthorization": "Explicit local-only single endpoint authorization, TLS and connection-time DNS checks retained; implementation and destination excluded",
+  "servicesStopped": true,
+  "databasesPreserved": true
+}
