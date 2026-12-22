@@ -8200,7 +8200,9 @@ class GraphPersistenceIntegrationTest {
                 configured.set("properties", codec.read(codec.write(Map.of("decision", Map.of("enum", List.of("REMOTE")))), com.fasterxml.jackson.databind.JsonNode.class));
                 configured.set("x-graph-verification", codec.read(codec.write(Map.of("version", 2,
                         "decisionContract", new VerificationDecisionContract(Map.of("REMOTE", "Remote only"),
-                                List.of("REMOTE"), List.of(new VerificationDecisionContract.Rule("scope", "No onsite approval")), List.of()))), com.fasterxml.jackson.databind.JsonNode.class));
+                                List.of("REMOTE"),
+                                List.of(new VerificationDecisionContract.Rule("scope", "No onsite approval")), List.of()))),
+                        com.fasterxml.jackson.databind.JsonNode.class));
                 schema = configured.toString();
             }
             externalEvidence =
