@@ -18,6 +18,11 @@ docs/quality/artifacts/memory-v2-tests-20261203.json -text whitespace=cr-at-eol
 docs/quality/artifacts/memory-review-20261203/** -text whitespace=cr-at-eol
 docs/quality/artifacts/adjacent-review-20261204/** -text whitespace=cr-at-eol
 docs/quality/artifacts/budget-review-20261213/** -text whitespace=cr-at-eol
+# Fixed-input tool-argument repair diagnostic evidence keeps exact bytes.
+docs/quality/artifacts/tool-argument-repair-diagnostic-20261223/** -text whitespace=cr-at-eol
+docs/quality/artifacts/tool-argument-repair-diagnostic-20261223/**/*.log -whitespace
+docs/quality/artifacts/tool-argument-repair-diagnostic-20261223/source.patch -whitespace
+docs/quality/artifacts/tool-argument-repair-diagnostic-20261223/evidence/evidence-report.md whitespace=-trailing-space
 # Raw process logs retain original trailing whitespace as evidence.
 docs/quality/artifacts/budget-review-20261213/**/*.log -whitespace
 docs/quality/artifacts/evidence-review-20261222/** -text whitespace=cr-at-eol

@@ -1,0 +1,115 @@
+{
+  "sourceCommit": "da1634270b369d82e3adc30e61f919d7efaf7ad0",
+  "sourceTree": "93506a34bbad738fc48adc1fba66c5fac40d6a9e",
+  "baseSourceCommit": "c8f56d6755b82f3d726c36dd32f949062b8fb470",
+  "offlineGate": "tool-repair-offline-ds20261223133147",
+  "offlinePrepare": "offline-prepare-da16342",
+  "live": "tool-repair-live-ds20261223133147",
+  "batch": "ds20261223133147",
+  "commands": [
+    {
+      "command": "python -X utf8 run-evidence-preflight.py --output tool-repair-offline-ds20261223133147",
+      "exitCode": 0,
+      "gateSteps": [
+        {
+          "name": "dependencies",
+          "command": [
+            "C:\\Users\\<local-user>\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\python\\Scripts\\uv.exe",
+            "sync",
+            "--project",
+            "agent-runtime-langgraph",
+            "--frozen"
+          ],
+          "startedAt": "2026-12-23T14:18:20.041386+08:00",
+          "exitCode": 0,
+          "finishedAt": "2026-12-23T14:18:22.312047+08:00"
+        },
+        {
+          "name": "offline-java",
+          "command": [
+            "C:\\Users\\<local-user>\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\verifier-v4-env\\Scripts\\python.exe",
+            "scripts/demo/check-evidence-verification.py"
+          ],
+          "startedAt": "2026-12-23T14:18:22.312764+08:00",
+          "exitCode": 0,
+          "finishedAt": "2026-12-23T14:28:12.029223+08:00"
+        },
+        {
+          "name": "offline-python",
+          "command": [
+            "C:\\Users\\<local-user>\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\verifier-v4-env\\Scripts\\python.exe",
+            "-m",
+            "pytest",
+            "-q",
+            "agent-runtime-langgraph/tests/test_graph.py",
+            "agent-runtime-langgraph/tests/test_memory_v2.py",
+            "agent-runtime-langgraph/tests/test_http_gateway.py"
+          ],
+          "startedAt": "2026-12-23T14:28:12.030004+08:00",
+          "exitCode": 0,
+          "finishedAt": "2026-12-23T14:28:33.590166+08:00"
+        },
+        {
+          "name": "backend-package",
+          "command": [
+            "C:\\Users\\<local-user>\\Documents\\workorder\\local-deploy\\workflow-agent\\worktree-ds20261223133147\\mvnw.cmd",
+            "-pl",
+            "workflow-boot",
+            "-am",
+            "-DskipTests",
+            "package"
+          ],
+          "startedAt": "2026-12-23T14:28:33.591417+08:00",
+          "exitCode": 0,
+          "finishedAt": "2026-12-23T14:29:06.410101+08:00"
+        }
+      ]
+    },
+    {
+      "command": "java -cp <build-classpath> scripts/demo/DiagnoseToolArgumentRepair.java <fixture> <new-output> da1634270b369d82e3adc30e61f919d7efaf7ad0",
+      "exitCode": 0
+    },
+    {
+      "command": "python -X utf8 <excluded-local-only-authorized-launcher>",
+      "exitCode": 0
+    }
+  ],
+  "environmentOverrides": {
+    "EVALUATION_REPO": "<side-worktree>",
+    "EVALUATION_PYTHON_ENV": "<local-runtime>/verifier-v4-env",
+    "EVALUATION_OFFLINE": "tool-repair-offline-ds20261223133147",
+    "EVALUATION_OFFLINE_PREPARE": "offline-prepare-da16342",
+    "EVALUATION_LIVE": "tool-repair-live-ds20261223133147",
+    "EVALUATION_ARCHIVE": "tool-argument-repair-diagnostic-20261223"
+  },
+  "acceptance": "PASS",
+  "cases": [
+    "ready",
+    "scope"
+  ],
+  "physicalCalls": {
+    "ready": 1,
+    "scope": 1
+  },
+  "repairCallsStarted": {
+    "ready": 1,
+    "scope": 1
+  },
+  "maxRepairCallsPerCase": 1,
+  "historicalRunsRestored": false,
+  "historicalRunsModified": false,
+  "ledgerModified": false,
+  "newBusinessRuns": 0,
+  "servicesStarted": false,
+  "databasesPreserved": true,
+  "configurationFilesExcluded": true,
+  "localAuthorizationImplementationExcluded": true,
+  "productionEgressPolicyModified": false,
+  "model": "deepseek/deepseek-v4-flash",
+  "maximumOutputTokens": 8192,
+  "timeoutSeconds": 120,
+  "maxModelCalls": 8,
+  "maxToolCalls": 4,
+  "fixtureSha256": "1e8e19100b64affec591dcfa2f5a822865ae648eb84a6f22f5f8ac958dee2353",
+  "liveExitCode": 0
+}

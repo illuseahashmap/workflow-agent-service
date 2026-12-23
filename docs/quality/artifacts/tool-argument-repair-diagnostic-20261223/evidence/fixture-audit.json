@@ -1,0 +1,77 @@
+{
+  "harnessFixture": "worktree-ds20261223133147/docs/fixtures/demos/support-escalation-v1/tool-argument-repair-fixed-input.json",
+  "verified": [
+    "agentVersion fields == evidence_business_20261223repair agent_definition_version id=2",
+    "tool.inputSchema/description/capabilityType == frozen agent_version_tool_snapshot",
+    "memoryPolicy == agent_graph_memory_policy run 1 repair",
+    "historicalRequest == DB request_json",
+    "artifact digest 40ec7390 matches binding_json and repair deployment-provenance",
+    "repair-batch first-round input_refs equal historical input_refs for ready/scope because tickets are identical",
+    "offlineExpectedRepair hashes and shape/value checks pass"
+  ],
+  "caseChecks": {
+    "ready": {
+      "originalResponseSha256_declared": "43e80762e4340c9376721286df02aa1f4a7dfdcaf6565831fa234ab98690fddd",
+      "originalResponseSha256_actual": "43e80762e4340c9376721286df02aa1f4a7dfdcaf6565831fa234ab98690fddd",
+      "canonicalRedactedSha256": "fe5cbfadd1bbaad6bdb6066c23ea0f9e61c246f4c5de68baf8301a5f8ecbe0c2",
+      "rawResponseJsonSha256": "b430d2d62378afb2a05d98523858e030bd6dcc9203775f4dbdc47d60a486693a",
+      "providerRequestIdSha256": "83a4b3401d8ddab45df5195014b060beaafe90754b9c7a308370359d7859f1ba",
+      "originalContentSha256_declared": "56773347cd7ea35611d9e567c694eddbe8c550308371a0660afdcaddf6ff80de",
+      "originalContentSha256_actual": "56773347cd7ea35611d9e567c694eddbe8c550308371a0660afdcaddf6ff80de",
+      "inputSnapshotSha256_declared": "63db7574772e47795423146bc2aa191d2a03601197ca242e6ab5786e635da6ff",
+      "inputSnapshotSha256_actual": "63db7574772e47795423146bc2aa191d2a03601197ca242e6ab5786e635da6ff",
+      "historicalRequestMatchesDB": true,
+      "oldTemplateDigestMatch": true,
+      "oldTemplateEstimateMatch": true,
+      "currentTemplateDigestMatch": true,
+      "currentTemplateEstimateMatch": true,
+      "offlineExpectedRepairContentSha256": "8be0a5e46fee5dfe509dec006b0e5fbbae01caffb7e44da2cb55de0d0428f21d",
+      "offlineExpectedRepairContentSha256_declared": "8be0a5e46fee5dfe509dec006b0e5fbbae01caffb7e44da2cb55de0d0428f21d"
+    },
+    "scope": {
+      "originalResponseSha256_declared": "fc78ceccb5976f9bccce0677b11c53bdbe55aa27a5ebcd1e3bcc7c86faad4388",
+      "originalResponseSha256_actual": "fc78ceccb5976f9bccce0677b11c53bdbe55aa27a5ebcd1e3bcc7c86faad4388",
+      "canonicalRedactedSha256": "753a65e4e845383a998296e8c223d720fdf37513566d18e36d5cfafcc41c2ca0",
+      "rawResponseJsonSha256": "812af7efd629f0a5cd2251191dfce658967a7436b54b45fd6ac8bb013b053879",
+      "providerRequestIdSha256": "db8ac59fd64f5d066e41637c1455d6a864f86cc199f94fb18b135389b2bb826c",
+      "originalContentSha256_declared": "736834ddcf8cba089de5b0bb48aa7438c0e4424852a7f3c7f45ffdc3ab8eeade",
+      "originalContentSha256_actual": "736834ddcf8cba089de5b0bb48aa7438c0e4424852a7f3c7f45ffdc3ab8eeade",
+      "inputSnapshotSha256_declared": "8e2f68d09ed5d17108f8e81bf35dc317f5189e45301e94ca0367ea7579225a06",
+      "inputSnapshotSha256_actual": "8e2f68d09ed5d17108f8e81bf35dc317f5189e45301e94ca0367ea7579225a06",
+      "historicalRequestMatchesDB": true,
+      "oldTemplateDigestMatch": true,
+      "oldTemplateEstimateMatch": true,
+      "currentTemplateDigestMatch": true,
+      "currentTemplateEstimateMatch": true,
+      "offlineExpectedRepairContentSha256": "0930e521864ec3af472e5690dd5e978923e7fd8e567da9020a94347629e32c21",
+      "offlineExpectedRepairContentSha256_declared": "0930e521864ec3af472e5690dd5e978923e7fd8e567da9020a94347629e32c21"
+    }
+  },
+  "issues": [
+    {
+      "severity": "must-fix",
+      "field": "cases[].originalResponse.provider_request_id",
+      "detail": "Provider request IDs retained verbatim. Remove or replace with <redacted>. If removed, recompute originalResponseSha256 over the redacted object (ready fe5cbfadd1bbaad6bdb6066c23ea0f9e61c246f4c5de68baf8301a5f8ecbe0c2, scope 753a65e4e845383a998296e8c223d720fdf37513566d18e36d5cfafcc41c2ca0). Keep raw DB response_json SHA256 separately (ready b430d2d62378afb2a05d98523858e030bd6dcc9203775f4dbdc47d60a486693a, scope 812af7efd629f0a5cd2251191dfce658967a7436b54b45fd6ac8bb013b053879)."
+    },
+    {
+      "severity": "note",
+      "field": "cases[].binding.input_ref vs binding.run_id",
+      "detail": "binding.run_id synthetic (900001/900002) while input_ref is historical input:sha256(tenant+\":\"+run+\":\"+input_json). Diagnostic must not recompute input_ref from run_id. Option: keep historical run_id 1/3 or recompute input_ref and historicalRequest.input_refs consistently."
+    },
+    {
+      "severity": "note",
+      "field": "agentVersion.tenantCode / binding.tenant_code",
+      "detail": "\"default\" is a generic isolated-demo tenant code; kept for DB fidelity; map consistently if strict removal needed."
+    },
+    {
+      "severity": "note",
+      "field": "tool.currentInputSchema",
+      "detail": "Stores raw text-block indentation; Java text block strips incidental indentation. Effective INPUT_SCHEMA() has no leading spaces and may end with newline. Structural constraints identical; frozen snapshot is authority. Compare against effective Java string."
+    },
+    {
+      "severity": "note",
+      "field": "Available tools map order",
+      "detail": "Current template uses Map.of for tool definitions; JSON key order is JVM-salted. Digest-matching order in repair batches was name,description,inputSchema,capabilityType (1 of 24). A fresh JVM may change prompt bytes/config digest; pin order in diagnostic and treat as separate production risk."
+    }
+  ]
+}

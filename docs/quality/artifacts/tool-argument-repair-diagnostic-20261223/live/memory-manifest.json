@@ -1,0 +1,13 @@
+{
+  "artifact_digest" : "40ec739051b6da9280a0bc134d27dd069951b2005ae375bf5d6d9f040d435ee8",
+  "memory_policy_version" : 2,
+  "local_operations" : [ "graph_read_result", "graph_search_history", "graph_read_page" ],
+  "state_schema_version" : 2,
+  "models" : {
+    "deepseek/deepseek-v4-flash" : {
+      "context_tokens" : 1000000,
+      "output_tokens" : 8192,
+      "verified_configuration" : true
+    }
+  }
+}

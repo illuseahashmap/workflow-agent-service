@@ -1,0 +1,10 @@
+{
+  "file": "tool-argument-repair-diagnostic-20261223.zip",
+  "sha256": "e67a06955e2dd9747a34d6d10bba71bc3e82039fac977a8d73a0c5618856fd6d",
+  "bytes": 208516,
+  "sourceCommit": "da1634270b369d82e3adc30e61f919d7efaf7ad0",
+  "sourceTree": "93506a34bbad738fc48adc1fba66c5fac40d6a9e",
+  "baseSourceCommit": "c8f56d6755b82f3d726c36dd32f949062b8fb470",
+  "fixtureSha256": "1e8e19100b64affec591dcfa2f5a822865ae648eb84a6f22f5f8ac958dee2353",
+  "acceptance": "PASS"
+}
