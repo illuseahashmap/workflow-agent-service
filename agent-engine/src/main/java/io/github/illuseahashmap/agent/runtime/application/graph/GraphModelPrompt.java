@@ -74,21 +74,30 @@ public final class GraphModelPrompt {
                                         codec,
                                         definitions.stream()
                                                 .map(
-                                                        t ->
-                                                                Map.of(
-                                                                        "name", t.name(),
-                                                                        "description",
-                                                                                t.description(),
-                                                                        "inputSchema",
-                                                                                codec.read(
-                                                                                        t.inputSchema()
-                                                                                                .getBytes(
-                                                                                                        StandardCharsets
-                                                                                                                .UTF_8),
-                                                                                        JsonNode
-                                                                                                .class),
-                                                                        "capabilityType",
-                                                                                t.capabilityType()))
+                                                        t -> {
+                                                            // Deterministic field order keeps
+                                                            // request/configuration digests stable
+                                                            // across restarts; Map.of randomizes
+                                                            // iteration order per JVM run.
+                                                            Map<String, Object> field =
+                                                                    new java.util.LinkedHashMap<>();
+                                                            field.put("name", t.name());
+                                                            field.put(
+                                                                    "description",
+                                                                    t.description());
+                                                            field.put(
+                                                                    "inputSchema",
+                                                                    codec.read(
+                                                                            t.inputSchema()
+                                                                                    .getBytes(
+                                                                                            StandardCharsets
+                                                                                                    .UTF_8),
+                                                                            JsonNode.class));
+                                                            field.put(
+                                                                    "capabilityType",
+                                                                    t.capabilityType());
+                                                            return field;
+                                                        })
                                                 .toList())
                                 : text(codec, definitions));
         if (org.springframework.util.StringUtils.hasText(version.outputSchema())) {

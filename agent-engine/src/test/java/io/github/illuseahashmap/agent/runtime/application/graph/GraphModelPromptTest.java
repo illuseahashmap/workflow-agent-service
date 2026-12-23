@@ -133,5 +133,20 @@ class GraphModelPromptTest {
         assertThat(rendered.manifest().get("policy_version")).isEqualTo(2);
         assertThat(rendered.manifest().get("request_content_digest"))
                 .isEqualTo(codec.fingerprint(List.of(rendered.prompt(), rendered.context())));
+        // The serialized tool metadata is part of request/configuration digests. Immutable Map.of
+        // randomizes its iteration order across JVM runs, which would change the prompt bytes
+        // for the same logical request after a restart.
+        String tools =
+                rendered.prompt()
+                        .substring(
+                                rendered.prompt().indexOf("Available tools: ")
+                                        + "Available tools: ".length());
+        tools = tools.substring(0, tools.indexOf("\nFinal business answers"));
+        assertThat(tools)
+                .isEqualTo(
+                        "[{\"name\":\"lookup\",\"description\":\"Lookup\",\"inputSchema\":"
+                                + "{\"type\":\"object\",\"required\":[\"tags\"],\"properties\":"
+                                + "{\"tags\":{\"type\":\"array\",\"maxItems\":1,\"items\":"
+                                + "{\"type\":\"string\"}}}},\"capabilityType\":\"DIRECT\"}]");
     }
 }

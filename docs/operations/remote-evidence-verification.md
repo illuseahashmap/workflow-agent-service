@@ -77,7 +77,7 @@ java -cp "$CP" scripts/demo/DiagnoseToolArgumentRepair.java \
   /external/new-output SOURCE_COMMIT /external/provider.json --live
 ```
 
-输出目录必须全新；每候选生成 `*-request.json`、`*-started.json`（live）、`*-response.json`（live）、`summary.json`，含请求/响应/原因/用量、原响应与 prompt/context 哈希、是否仅改形状、Schema 是否通过、修复调用计数，以及与独立重建 repair-path 摘要的逐字节对照（若仅 `Map.of` 工具定义 key 顺序不同，摘要会不同；详见 `docs/quality/tool-argument-repair-diagnostic-20261223.md`）。离线 prepare 不读取 `provider.json`；live 仅由授权执行者运行。
+输出目录必须全新；每候选生成 `*-request.json`、`*-started.json`（live）、`*-response.json`（live）、`summary.json`，含请求/响应/原因/用量、原响应与 prompt/context 哈希、是否仅改形状、Schema 是否通过、修复调用计数，以及与独立重建 repair-path 摘要的逐字节对照（工具定义 key 顺序已固定，修复请求应与独立重建逐字节一致；详见 `docs/quality/tool-argument-repair-diagnostic-20261223.md`）。离线 prepare 不读取 `provider.json`；live 仅由授权执行者运行。
 
 从 verified-state.json 取各 case 的 processInstanceId，在授权测试库连接下逐条查，替换实例 ID 和租户。命令仅输出运行与用量元数据。
 
