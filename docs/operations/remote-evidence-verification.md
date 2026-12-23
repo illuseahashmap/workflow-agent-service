@@ -60,6 +60,25 @@ java -cp "$CP" scripts/demo/DiagnoseFixedVerifier.java /external/fixed-input.jso
 
 回传请求中的公开合成内容、原始结构化响应、校验原因、合法负向依据、用量及哈希；未知响应保留失败。旧成绩原样保留，新增比较只能说明固定候选裁决变化，不能把 3/5 改为 5/5，也不能仅凭两例确定误拒率。
 
+### 固定输入工具参数修复诊断
+
+`scripts/demo/DiagnoseToolArgumentRepair.java` 用于历史 ready、scope 两条被拒 `knowledge_search` 原始提案的独立诊断。夹具 `docs/fixtures/demos/support-escalation-v1/tool-argument-repair-fixed-input.json` 固定：历史输入快照、冻结工具快照、历史被拒响应（已脱敏，移除 provider request ID）、repair 启用版本的 `system_prompt`/`output_schema`/`memory policy`。请求 prompt/context 由当前生产 `GraphModelPrompt` 重建（与 gateway 共用），不是历史旧 prompt 回放。诊断不恢复历史 Run、不读写账本或业务库、不重新生成候选、不进入自然五例。
+
+只对修复阶段调用真实模型：固定 `deepseek/deepseek-v4-flash`、120 秒、输出上限 8192，模型/工具预算仍为 8/4；每候选最多一次外呼，先写 `started`，超时或未知不重发；不执行第二次修复。修复结果分别记录 `shapeOnly`（生产 `GraphToolArgumentRepair.requirePreserved`）与 `schemaPassed`（原冻结 Schema；当前源码 Schema 作对照）。工具只执行一次、Run 级唯一授权、预算不足、改值拒绝、未知响应接管不由该诊断证明，仍由 `GraphPersistenceIntegrationTest`、`GraphToolArgumentRepairFixedInputTest`、`GraphToolArgumentRepairTest` 和 `agent-runtime-langgraph/tests/test_graph.py` 的确定性离线测试覆盖。
+
+```sh
+# 离线 prepare：只组装请求并验证原 Schema 拒绝/哈希/预算，不调用模型
+java -cp "$CP" scripts/demo/DiagnoseToolArgumentRepair.java \
+  docs/fixtures/demos/support-escalation-v1/tool-argument-repair-fixed-input.json \
+  /external/new-output SOURCE_COMMIT
+# live：provider.json 位于仓库与输出目录外；本机授权端点通过 local-diag-permit 的 ProviderEndpointValidator 覆盖类（classpath 最前）执行
+java -cp "$CP" scripts/demo/DiagnoseToolArgumentRepair.java \
+  docs/fixtures/demos/support-escalation-v1/tool-argument-repair-fixed-input.json \
+  /external/new-output SOURCE_COMMIT /external/provider.json --live
+```
+
+输出目录必须全新；每候选生成 `*-request.json`、`*-started.json`（live）、`*-response.json`（live）、`summary.json`，含请求/响应/原因/用量、原响应与 prompt/context 哈希、是否仅改形状、Schema 是否通过、修复调用计数，以及与独立重建 repair-path 摘要的逐字节对照（若仅 `Map.of` 工具定义 key 顺序不同，摘要会不同；详见 `docs/quality/tool-argument-repair-diagnostic-20261223.md`）。离线 prepare 不读取 `provider.json`；live 仅由授权执行者运行。
+
 从 verified-state.json 取各 case 的 processInstanceId，在授权测试库连接下逐条查，替换实例 ID 和租户。命令仅输出运行与用量元数据。
 
 ```sh

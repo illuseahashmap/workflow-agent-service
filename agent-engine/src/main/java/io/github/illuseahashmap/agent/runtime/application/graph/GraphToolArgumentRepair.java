@@ -16,6 +16,21 @@ public final class GraphToolArgumentRepair {
 
     private GraphToolArgumentRepair() {}
 
+    /** Explicit published-version opt-in; absent or malformed flags stay disabled. */
+    public static boolean enabled(GraphGatewayCodec codec, String schema) {
+        if (schema == null || schema.isBlank()) {
+            return false;
+        }
+        var flag =
+                codec.read(schema.getBytes(StandardCharsets.UTF_8), JsonNode.class)
+                        .get("x-graph-tool-argument-repair");
+        return flag != null
+                && flag.isObject()
+                && flag.size() == 1
+                && flag.path("version").isIntegralNumber()
+                && flag.path("version").asInt() == 1;
+    }
+
     public record Context(ModelProviderResponse original) {}
 
     public static JsonNode envelope(ModelProviderResponse response) {
