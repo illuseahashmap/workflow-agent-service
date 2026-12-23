@@ -1,0 +1,16 @@
+{
+  "sourceCommit": "da1634270b369d82e3adc30e61f919d7efaf7ad0",
+  "sourceTree": "93506a34bbad738fc48adc1fba66c5fac40d6a9e",
+  "offlineGate": "tool-repair-offline-ds20261223133147",
+  "exitCode": 0,
+  "mode": "FIXED_INPUT_TOOL_ARGUMENT_REPAIR_DIAGNOSTIC_LIVE",
+  "maximumRepairCallsPerCandidate": 1,
+  "localAuthorization": "User-approved local-only exact host:443 and fixed address binding; authorization implementation and configuration excluded from archive",
+  "tlsVerification": true,
+  "connectionTimeDnsCheck": true,
+  "redirects": false,
+  "productionEgressPolicyModified": false,
+  "historicalRunsModified": false,
+  "fixtureSha256": "1e8e19100b64affec591dcfa2f5a822865ae648eb84a6f22f5f8ac958dee2353",
+  "command": "java -cp <local-approved-egress-classes;agent-engine-classpath> scripts/demo/DiagnoseToolArgumentRepair.java <fixed-input> <new-output> <source-commit> <external-provider-config> --live"
+}

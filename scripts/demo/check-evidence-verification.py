@@ -9,6 +9,8 @@ root = Path(__file__).resolve().parents[2]
 tests = (
     "GraphPersistenceIntegrationTest#isolatedVerification+memoryV2SearchPageReplayAndIndependentValidationBudget+acknowledgedCandidateSurvivesRestartAndCommitsExactlyOneCompletion+invalidToolArgumentsPersistStopWithoutWaitingForDeadline+toolArgumentRepairIsSingleDurableAndBudgeted+v2PermanentProviderRejectionPersistsStopAndCompletesWithoutAnotherModel+v1PermanentProviderRejectionPreservesLegacyWireBehavior+v2TransientProviderFailureDoesNotBecomeAPermanentStop,"
     "GraphToolArgumentRepairTest,"
+    "GraphToolArgumentRepairFixedInputTest,"
+    "GraphModelPromptTest,"
     "EvidenceVerificationTest,"
     "VerificationDecisionContractTest,"
     "VerificationQuoteContractTest,"
