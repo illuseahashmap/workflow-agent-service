@@ -41,11 +41,15 @@ def verification_schema(source, config, manifest):
         raise ValueError("verificationVersion requires a published decisionContract")
     if config.get("decisionContract") is not None:
         verification_version = config.get("verificationVersion", 2)
-        if type(verification_version) is not int or verification_version not in (2, 3):
-            raise ValueError("decisionContract requires verificationVersion 2 or 3")
+        if type(verification_version) is not int or verification_version not in (2, 3, 4):
+            raise ValueError("decisionContract requires verificationVersion 2, 3 or 4")
         schema["x-graph-verification"] = {"version": verification_version, "decisionContract": config["decisionContract"]}
     if verifier != model:
         schema["x-graph-verification"]["model"] = verifier
+    if "toolArgumentRepairVersion" in config:
+        if type(config["toolArgumentRepairVersion"]) is not int or config["toolArgumentRepairVersion"] != 1:
+            raise ValueError("toolArgumentRepairVersion must be 1")
+        schema["x-graph-tool-argument-repair"] = {"version": 1}
     return json.dumps(schema, ensure_ascii=False)
 
 

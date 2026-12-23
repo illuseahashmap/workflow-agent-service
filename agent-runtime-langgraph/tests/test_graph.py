@@ -644,6 +644,111 @@ def test_incremental_memory_and_local_read_survive_cold_recovery(
     assert gateway.count(binding) == 10
 
 
+@pytest.mark.parametrize("crash_phase", ["grant", "repair", "tool", None])
+def test_tool_argument_repair_preserves_grant_and_counts_across_recovery(
+    tmp_path, binding, session, crash_phase
+):
+    import sqlite3
+
+    from workflow_agent_runtime.contracts import (
+        CorrectionRequired,
+        InvocationReceipt,
+        ToolCall,
+        fingerprint,
+    )
+
+    binding = binding.model_copy(update={"state_schema_version": 2})
+
+    class ArgumentGateway(LedgerGateway):
+        def __init__(self, path):
+            super().__init__(path)
+            self.crashed = False
+            with sqlite3.connect(self.path) as conn:
+                conn.execute("CREATE TABLE IF NOT EXISTS grants (origin TEXT, repair TEXT)")
+
+        def invoke(self, binding, session, request):
+            self.authorize(binding, session)
+            phase = None
+            with sqlite3.connect(self.path) as conn:
+                grant = conn.execute("SELECT origin,repair FROM grants").fetchone()
+                if grant is None:
+                    assert request.kind == "MODEL"
+                    grant = (
+                        request.operation_id,
+                        "tool:repair:" + fingerprint([binding.digest, request.digest]),
+                    )
+                    conn.execute("INSERT INTO grants VALUES (?,?)", grant)
+                    conn.commit()
+                if request.operation_id == grant[0]:
+                    if crash_phase == "grant" and not self.crashed:
+                        self.crashed = True
+                        raise InjectedCrash("repair grant committed")
+                    raise CorrectionRequired("CORRECTION_REQUIRED")
+                old = conn.execute(
+                    "SELECT request_hash,body FROM receipts WHERE operation_id=?",
+                    (request.operation_id,),
+                ).fetchone()
+                if old:
+                    assert old[0] == request.digest
+                    return InvocationReceipt.model_validate_json(old[1])
+                repaired = request.operation_id == grant[1]
+                if request.operation_id.startswith("tool:repair:"):
+                    assert repaired
+                phase = "repair" if repaired else "tool" if request.kind == "TOOL" else None
+                receipt = InvocationReceipt(
+                    binding_digest=binding.digest,
+                    operation_id=request.operation_id,
+                    request_digest=request.digest,
+                    receipt_ref="receipt:" + request.operation_id,
+                    decision=ModelDecision(
+                        tools=(
+                            ToolCall(
+                                tool_code="lookup",
+                                arguments_ref="intent:fixed",
+                                arguments_digest="a" * 64,
+                            ),
+                        )
+                    )
+                    if repaired
+                    else ModelDecision(candidate_ref="candidate:final")
+                    if request.kind == "MODEL"
+                    else None,
+                    accepted=True if request.kind == "VALIDATE" else None,
+                )
+                conn.execute(
+                    "INSERT INTO receipts VALUES (?,?,?,?)",
+                    (
+                        binding.thread_id,
+                        request.operation_id,
+                        request.digest,
+                        receipt.model_dump_json(),
+                    ),
+                )
+            if phase == crash_phase and phase and not self.crashed:
+                self.crashed = True
+                raise InjectedCrash("receipt committed")
+            return receipt
+
+    gateway = ArgumentGateway(tmp_path / "ledger.db")
+    with runtime(tmp_path / "graph.db", binding, session, gateway) as graph:
+        if crash_phase:
+            with pytest.raises(InjectedCrash):
+                graph.advance()
+        else:
+            assert graph.advance().status == "CANDIDATE_READY"
+    gateway = ArgumentGateway(tmp_path / "ledger.db")
+    gateway.crashed = True
+    with runtime(tmp_path / "graph.db", binding, session, gateway) as graph:
+        assert graph.advance().status == "CANDIDATE_READY"
+        state = graph.graph.get_state(graph.config).values
+        assert state["model_calls"] == 3
+        assert state["tool_calls"] == 1
+        assert state["correction_id"].startswith("tool:repair:")
+    with sqlite3.connect(gateway.path) as conn:
+        assert conn.execute("SELECT count(*) FROM grants").fetchone()[0] == 1
+    assert gateway.count(binding) == 4
+
+
 @pytest.mark.parametrize("crash_phase", ["grant", "repair", "validate", None])
 def test_format_repair_uses_stable_grant_and_new_candidate_after_cold_resume(
     tmp_path, binding, session, crash_phase

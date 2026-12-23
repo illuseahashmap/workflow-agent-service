@@ -7,10 +7,12 @@ from xml.etree import ElementTree
 
 root = Path(__file__).resolve().parents[2]
 tests = (
-    "GraphPersistenceIntegrationTest#isolatedVerification+memoryV2SearchPageReplayAndIndependentValidationBudget+acknowledgedCandidateSurvivesRestartAndCommitsExactlyOneCompletion,"
+    "GraphPersistenceIntegrationTest#isolatedVerification+memoryV2SearchPageReplayAndIndependentValidationBudget+acknowledgedCandidateSurvivesRestartAndCommitsExactlyOneCompletion+invalidToolArgumentsPersistStopWithoutWaitingForDeadline+toolArgumentRepairIsSingleDurableAndBudgeted+v2PermanentProviderRejectionPersistsStopAndCompletesWithoutAnotherModel+v1PermanentProviderRejectionPreservesLegacyWireBehavior+v2TransientProviderFailureDoesNotBecomeAPermanentStop,"
+    "GraphToolArgumentRepairTest,"
     "EvidenceVerificationTest,"
     "VerificationDecisionContractTest,"
     "VerificationQuoteContractTest,"
+    "VerificationExcerptContractTest,"
     "GraphWorkingMemoryTest,"
     "MemoryContextAssemblerTest,"
     "GraphLoopDetectorTest,"

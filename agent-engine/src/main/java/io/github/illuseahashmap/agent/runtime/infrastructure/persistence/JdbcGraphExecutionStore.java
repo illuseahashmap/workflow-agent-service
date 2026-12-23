@@ -866,6 +866,10 @@ public final class JdbcGraphExecutionStore
                 java.util.Set.of(
                                 "GRAPH_MODEL_BUDGET_EXHAUSTED",
                                 "GRAPH_MODEL_REJECTED",
+                                "AGENT_INPUT_SCHEMA_INVALID",
+                                "AGENT_INPUT_NOT_JSON",
+                                "GRAPH_TOOL_ARGUMENT_REPAIR_REJECTED",
+                                "GRAPH_TOOL_ARGUMENT_REPAIR_UNKNOWN",
                                 "VERIFICATION_UNKNOWN",
                                 "GRAPH_CONTEXT_DENIED",
                                 "GRAPH_MEMORY_SUMMARY_REJECTED",

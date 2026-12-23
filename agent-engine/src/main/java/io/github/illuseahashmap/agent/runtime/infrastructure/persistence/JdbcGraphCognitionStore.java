@@ -109,6 +109,20 @@ public final class JdbcGraphCognitionStore implements GraphCognitionPort {
     }
 
     @Override
+    public boolean offerToolArgumentRepair(AuthorizedRun run, Invocation request) {
+        require(run.binding().stateSchemaVersion() == 2);
+        return executions.withCurrentRun(run,
+                () -> new JdbcGraphToolArgumentRepairStore(jdbc, codec).offer(run, request));
+    }
+
+    @Override
+    public io.github.illuseahashmap.agent.runtime.application.graph.GraphToolArgumentRepair.Context
+            toolArgumentRepair(AuthorizedRun run, Invocation request) {
+        return executions.withCurrentRun(run,
+                () -> new JdbcGraphToolArgumentRepairStore(jdbc, codec).context(run, request));
+    }
+
+    @Override
     public boolean hasResponse(AuthorizedRun run, Invocation request) {
         if (run.binding().stateSchemaVersion() == 2) {
             return v2.hasResponse(run, request);

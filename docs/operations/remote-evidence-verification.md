@@ -1,5 +1,9 @@
 # 远端原文核验验收
 
+工具参数修复专项：先迁移 V90，使用新的图制品发布独立 AgentVersion，在仓库外安装配置显式指定 `toolArgumentRepairVersion: 1`（对应输出契约扩展 `x-graph-tool-argument-repair`）。不开启时仍直接失败。沿用相同回答/核验模型、五条业务输入和所有预算。新建批次，原 v3、v4 及拒绝收敛批次均保留；仅允许新增该开关、图制品和协议提示改进，不暗改业务提示词、金标或预算。
+
+除正常五例成绩外，记录 `agent_graph_correction` / `agent_graph_correction_result` 和 `tool:repair:` 模型账本调用，区分“直接成功”“修复后成功”“修复失败/未知”。如果五例没有触发修复，明确只由确定性离线测试覆盖，不能声称真实评测已经验证修复调用。失败始终计入分母，不手工重跑。离线必须覆盖额度共享、预算不足、重复原请求、保存响应后宕机、未知响应接管、改值/换工具拒绝和旧协议兼容；环境配置及内网授权不入回传包。
+
 从产品仓库检出 `codex/integration-hardening` 后执行 `git submodule update --init --recursive`，以下命令在后端 workflow-agent-service 根目录运行。后端单独检出同名分支也可以。先读[设计和两轮审查](../architecture/graph-evidence-verification.md)。旧 AgentVersion 保持原行为。
 
 ## 1 离线检查
@@ -39,6 +43,8 @@ python scripts/demo/install-support-graph-demo.py --config "$CFG/graph-demo.json
 需要 v2 时，在仓库外 graph-demo.json 添加 `decisionContract` 对象，内容参照 `docs/fixtures/demos/support-escalation-v1/decision-contract.json`，经业务审查后发布新版本。未添加时仍使用 v1。不要覆盖旧 AgentVersion 或旧安装状态；契约、模型和预算需一起留档，契约不得包含期望答案或金标。
 
 ### 固定候选诊断
+
+需要多段引文时，完整流程安装配置可显式使用 `verificationVersion: 4` 与 `decisionContract`，必须新建安装状态并发布新版本。v4 按来源返回 1～4 段独立逐字引文，每段最多 2048 Unicode 码点，完整响应仍不超过 16384 UTF-8 字节。默认版本和下述固定候选诊断脚本仍是原行为，不会随安装配置自动切换；旧 v3 评测不能作为 v4 的真实模型结果。具体规则见[多段引文设计](../architecture/graph-evidence-verification.md#唯一来源多段引文v4)。
 
 当前诊断脚本使用 v3 唯一来源对象输出。部署演示时，在仓库外 graph-demo.json 同时设置 `decisionContract` 和 `verificationVersion: 3`，使用新的安装状态和新版本；不指定 verificationVersion 仍为 v2。原规则、预算及业务契约不变。默认出站策略不变，企业内网授权仅在明确授权的本机环境使用，配置不得入库。
 
