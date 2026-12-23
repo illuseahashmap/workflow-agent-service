@@ -1,0 +1,58 @@
+{
+  "sourceCommit": null,
+  "sourceBaseCommit": "6afe31246554e9776c25257f668ca1dec147b68c",
+  "sourceTree": "9020e5212dbfb72417477f0681e7cc10598f1cc8",
+  "batch": "20261223repair",
+  "commands": [
+    {
+      "command": "python -X utf8 run-evidence-preflight.py --output verifier-v4-repair-offline-20261223",
+      "exitCode": 0
+    },
+    {
+      "command": "python -X utf8 prepare-evidence-e2e.py --batch 20261223repair --output verifier-v4-repair-live-20261223",
+      "exitCode": 0
+    },
+    {
+      "command": "python -X utf8 prepare-evidence-migration-role.py --batch 20261223repair --output verifier-v4-repair-live-20261223 --before-start",
+      "exitCode": 0
+    },
+    {
+      "command": "python -X utf8 <excluded-local-only-authorized-launcher>",
+      "exitCode": 0
+    },
+    {
+      "command": "python -X utf8 install-evidence-demo.py --batch 20261223repair --output verifier-v4-repair-live-20261223 --verification-v4 --tool-argument-repair",
+      "exitCode": 0
+    },
+    {
+      "command": "python -X utf8 collect-bootstrap-live.py --batch 20261223repair --output verifier-v4-repair-live-20261223 --read-only",
+      "exitCode": 0
+    },
+    {
+      "command": "python -X utf8 summarize-verifier-full.py",
+      "exitCode": 0
+    }
+  ],
+  "environmentOverrides": {
+    "EVALUATION_REPO": "<side-worktree>",
+    "EVALUATION_PYTHON_ENV": "<local-runtime>/verifier-v4-env",
+    "EVALUATION_OFFLINE": "verifier-v4-repair-offline-20261223",
+    "EVALUATION_BATCH": "20261223repair",
+    "EVALUATION_OUTPUT": "verifier-v4-repair-live-20261223",
+    "EVALUATION_VERSION": "4"
+  },
+  "acceptance": "PASS",
+  "strictPass": 5,
+  "total": 5,
+  "deadlineFailures": 0,
+  "modelCaseRetries": 0,
+  "servicesStopped": true,
+  "databasesPreserved": true,
+  "configurationFilesExcluded": true,
+  "productionEgressPolicyModified": false,
+  "localAuthorization": "Local-only explicit endpoint authorization; destination and implementation excluded",
+  "mainMerged": false,
+  "pushed": false,
+  "actions": "NOT_TRIGGERED",
+  "targetedTests": "Initial database guard rejected the new repair permission; V90 added an explicit published-policy branch. Targeted tests then passed before full offline and live gates."
+}

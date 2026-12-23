@@ -1,0 +1,29 @@
+{
+  "sourceCommit": "6afe31246554e9776c25257f668ca1dec147b68c",
+  "sourceTree": "",
+  "steps": [
+    {
+      "name": "dependencies",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\python\\Scripts\\uv.exe",
+        "sync",
+        "--project",
+        "agent-runtime-langgraph",
+        "--frozen"
+      ],
+      "startedAt": "2026-12-23T09:57:07.838873+08:00",
+      "exitCode": 0,
+      "finishedAt": "2026-12-23T09:57:08.417107+08:00"
+    },
+    {
+      "name": "offline-java",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\verifier-v4-env\\Scripts\\python.exe",
+        "scripts/demo/check-evidence-verification.py"
+      ],
+      "startedAt": "2026-12-23T09:57:08.417876+08:00",
+      "exitCode": 1,
+      "finishedAt": "2026-12-23T10:03:29.178785+08:00"
+    }
+  ]
+}

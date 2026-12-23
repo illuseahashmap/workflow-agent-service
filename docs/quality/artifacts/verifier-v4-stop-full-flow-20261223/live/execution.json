@@ -1,0 +1,58 @@
+{
+  "sourceCommit": null,
+  "sourceBaseCommit": "6afe31246554e9776c25257f668ca1dec147b68c",
+  "sourceTree": "5f927c295f47ca438a9bc9cb1b97b71eaf4c98f2",
+  "batch": "20261223v4stop",
+  "commands": [
+    {
+      "command": "python -X utf8 run-evidence-preflight.py --output verifier-v4-stop-offline-20261223b",
+      "exitCode": 0
+    },
+    {
+      "command": "python -X utf8 prepare-evidence-e2e.py --batch 20261223v4stop --output verifier-v4-stop-live-20261223",
+      "exitCode": 0
+    },
+    {
+      "command": "python -X utf8 prepare-evidence-migration-role.py --batch 20261223v4stop --output verifier-v4-stop-live-20261223 --before-start",
+      "exitCode": 0
+    },
+    {
+      "command": "python -X utf8 <excluded-local-only-authorized-launcher>",
+      "exitCode": 0
+    },
+    {
+      "command": "python -X utf8 install-evidence-demo.py --batch 20261223v4stop --output verifier-v4-stop-live-20261223 --verification-v4",
+      "exitCode": 0
+    },
+    {
+      "command": "python -X utf8 collect-bootstrap-live.py --batch 20261223v4stop --output verifier-v4-stop-live-20261223 --read-only",
+      "exitCode": 0
+    },
+    {
+      "command": "python -X utf8 summarize-verifier-full.py",
+      "exitCode": 0
+    }
+  ],
+  "environmentOverrides": {
+    "EVALUATION_REPO": "<side-worktree>",
+    "EVALUATION_PYTHON_ENV": "<local-runtime>/verifier-v4-env",
+    "EVALUATION_OFFLINE": "verifier-v4-stop-offline-20261223b",
+    "EVALUATION_BATCH": "20261223v4stop",
+    "EVALUATION_OUTPUT": "verifier-v4-stop-live-20261223",
+    "EVALUATION_VERSION": "4"
+  },
+  "acceptance": "FAIL",
+  "strictPass": 4,
+  "total": 5,
+  "deadlineFailures": 0,
+  "modelCaseRetries": 0,
+  "servicesStopped": true,
+  "databasesPreserved": true,
+  "configurationFilesExcluded": true,
+  "productionEgressPolicyModified": false,
+  "localAuthorization": "Local-only explicit endpoint authorization; destination and implementation excluded",
+  "mainMerged": false,
+  "pushed": false,
+  "actions": "NOT_TRIGGERED",
+  "initialOfflineFailure": "Four new test cases used the default object Schema and an invalid v1 operation ID; test fixture corrected before live evaluation"
+}
