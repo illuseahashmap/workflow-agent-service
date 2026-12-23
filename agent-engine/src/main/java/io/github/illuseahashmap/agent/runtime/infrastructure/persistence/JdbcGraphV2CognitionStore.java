@@ -82,7 +82,7 @@ final class JdbcGraphV2CognitionStore implements GraphCognitionPort {
 
     public ModelClaim beginModel(
             AuthorizedRun run, Invocation request, String configurationDigest) {
-        return executions.withCurrentRun(
+        var result = executions.withCurrentRun(
                 run,
                 () -> {
                     historyLocked(run, request);
@@ -97,6 +97,9 @@ final class JdbcGraphV2CognitionStore implements GraphCognitionPort {
                         }
                         if (old.generation() >= run.generation()) {
                             throw new GraphGatewayException(MODEL_IN_PROGRESS);
+                        }
+                        if (request.operationId().startsWith("tool:repair:")) {
+                            return new ModelClaim(null, null, null);
                         }
                     }
                     int physical =
@@ -136,6 +139,11 @@ final class JdbcGraphV2CognitionStore implements GraphCognitionPort {
                     }
                     return new ModelClaim(params.getValue("ticket").toString(), null, null);
                 });
+        if (result.ticket() == null && result.response() == null && result.receipt() == null) {
+            executions.stop(run, "GRAPH_TOOL_ARGUMENT_REPAIR_UNKNOWN");
+            throw new GraphGatewayException(GraphGatewayException.Code.RUN_STOPPED);
+        }
+        return result;
     }
 
     public void saveResponse(
@@ -754,6 +762,10 @@ final class JdbcGraphV2CognitionStore implements GraphCognitionPort {
         int superseded = new JdbcGraphCorrectionStore(jdbc, codec).supersededOrdinal(run);
         for (Call call : all) {
             if (call.ordinal() >= until) {
+                continue;
+            }
+            if (call.receipt() == null && call.ordinal() == superseded
+                    && new JdbcGraphToolArgumentRepairStore(jdbc, codec).skippedSource(run, call.ordinal())) {
                 continue;
             }
             if (call.receipt() == null) {

@@ -1,0 +1,26 @@
+{
+  "resources": [
+    {
+      "key": "account:evidence-eval",
+      "maxCalls": 2
+    },
+    {
+      "key": "builtin:evidence-knowledge",
+      "maxCalls": 2
+    }
+  ],
+  "bindings": [
+    {
+      "tenant": "default",
+      "kind": "BUILTIN",
+      "target": "knowledge_search",
+      "resource": "builtin:evidence-knowledge"
+    },
+    {
+      "tenant": "default",
+      "kind": "PROVIDER",
+      "target": "1",
+      "resource": "account:evidence-eval"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "model": "deepseek/deepseek-v4-flash",
+  "gatewayReportedLimits": {
+    "max_input_tokens": 1000000,
+    "max_output_tokens": 393216
+  },
+  "artifact": {
+    "artifact_digest": "e2b77daa57b4403adc10481d504e291cb913f9504e750a4bd98a616d5ccc5a25",
+    "memory_policy_version": 2,
+    "local_operations": [
+      "graph_read_result",
+      "graph_search_history",
+      "graph_read_page"
+    ],
+    "state_schema_version": 2,
+    "file_hashes": {
+      "pyproject.toml": "f624ebc32ea3562309c08ddd6b0ff4bc461f6eea50c0e7ff3edffcea23cbed26",
+      "src/workflow_agent_runtime/__init__.py": "119abe98b2f9f72ef6c18f15b79269b2ba624406edb2874e80f6c79e70dee60e",
+      "src/workflow_agent_runtime/__main__.py": "0d12142f1e71762bc62824a3a4c02be1881866b6318ab83f1c00e56f00fa79ad",
+      "src/workflow_agent_runtime/artifact.py": "7f74d2c5c4873eab9b6a7e379ede9573692d7a7fbc89a4eb0ce524fc5299a7e0",
+      "src/workflow_agent_runtime/contracts.py": "f06cb036310c715c64a721cb633d2a614de8457d0b04a4035a9c933d4ffa55cd",
+      "src/workflow_agent_runtime/graph.py": "991204edfc756f418d01d16fb58fdaf9eb23bbd0dff0a6ec10492a73718206b0",
+      "src/workflow_agent_runtime/history.py": "981739e3a995a3d6bbd2a9a9163656af62065067b2dfbe418297184ead0633bb",
+      "src/workflow_agent_runtime/http_dispatch.py": "f0269db845b843ccd09bc1595e1eca098f095b5bcea531769e46a9bd81847687",
+      "src/workflow_agent_runtime/http_gateway.py": "f0b4c413c679ff5b36aec6519e6a945a51f00a340e31dcf64f2bf46f624f5106",
+      "src/workflow_agent_runtime/postgres.py": "1aa35f652f9c7816bfcff2b5aaad1047cd7e86e7f5d9f5dc1f56b61c57086b95",
+      "src/workflow_agent_runtime/worker.py": "e0482817553a89b2f4a0046db1ef96da122d74d7d14bcc9d757baa6e7a3207bf",
+      "uv.lock": "cb994fef86aa65e537275a1faaf7eddbd2c675124f4dca6766f91511619e34d4"
+    },
+    "models": {
+      "deepseek/deepseek-v4-flash": {
+        "context_tokens": 1000000,
+        "output_tokens": 8192,
+        "verified_configuration": true
+      }
+    }
+  },
+  "databases": [
+    "evidence_business_20261223v4",
+    "evidence_graph_20261223v4"
+  ],
+  "postgres": "17.5",
+  "outputCap": 8192
+}

@@ -55,6 +55,15 @@ public interface GraphCognitionPort {
 
     default void recordDelivery(AuthorizedRun run, Invocation request, String manifest) {}
 
+    default boolean offerToolArgumentRepair(AuthorizedRun run, Invocation request) {
+        return false;
+    }
+
+    default io.github.illuseahashmap.agent.runtime.application.graph.GraphToolArgumentRepair.Context
+            toolArgumentRepair(AuthorizedRun run, Invocation request) {
+        return null;
+    }
+
     Receipt finishValidation(
             AuthorizedRun run, Invocation request, boolean accepted, String reasonCode);
 

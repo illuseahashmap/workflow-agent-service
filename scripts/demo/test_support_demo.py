@@ -86,8 +86,19 @@ class VerifiedGraphDemo(unittest.TestCase):
         keyed = json.loads(graph.verification_schema(source, dict(config, decisionContract=contract, verificationVersion=3), manifest))
         self.assertEqual(3, keyed["x-graph-verification"]["version"])
         self.assertEqual(explained["x-graph-memory"], keyed["x-graph-memory"])
+        excerpts = json.loads(graph.verification_schema(source, dict(config, decisionContract=contract, verificationVersion=4), manifest))
+        self.assertEqual({"version": 4, "decisionContract": contract}, excerpts["x-graph-verification"])
+        self.assertEqual(explained["x-graph-memory"], excerpts["x-graph-memory"])
+        repair = json.loads(graph.verification_schema(source, dict(config, toolArgumentRepairVersion=1), manifest))
+        self.assertEqual({"version": 1}, repair.pop("x-graph-tool-argument-repair"))
+        self.assertEqual(json.loads(graph.verification_schema(source, config, manifest)), repair)
+        for invalid in (True, 0, 2, "1"):
+            with self.assertRaises(ValueError):
+                graph.verification_schema(source, dict(config, toolArgumentRepairVersion=invalid), manifest)
         with self.assertRaises(ValueError):
-            graph.verification_schema(source, dict(config, decisionContract=contract, verificationVersion=4), manifest)
+            graph.verification_schema(source, dict(config, decisionContract=contract, verificationVersion=5), manifest)
+        with self.assertRaises(ValueError):
+            graph.verification_schema(source, dict(config, verificationVersion=4), manifest)
         with self.assertRaises(ValueError):
             graph.verification_schema(source, dict(config, verificationVersion=3), manifest)
         with self.assertRaises(ValueError):

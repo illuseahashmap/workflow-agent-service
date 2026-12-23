@@ -61,6 +61,7 @@ final class JdbcGraphCorrectionStore {
         if ((request.operationId().startsWith("correction:")
                 || request.operationId().startsWith("plan:correction:")
                 || request.operationId().startsWith("repair:")
+                || request.operationId().startsWith("tool:repair:")
                 || request.operationId().startsWith("route:repair:"))) {
             if (grant == null
                     || !grant.operation().equals(request.operationId())
@@ -74,7 +75,8 @@ final class JdbcGraphCorrectionStore {
                 && !"READ_RESULT".equals(request.kind())) {
             throw new GraphGatewayException(GraphGatewayException.Code.CORRECTION_PENDING);
         }
-        if (grant != null && "TOOL".equals(request.kind())) {
+        if (grant != null && "TOOL".equals(request.kind())
+                && !grant.operation().startsWith("tool:repair:")) {
             var source = source(run, grant.ordinal());
             if (source.decision().tools().stream()
                     .anyMatch(t -> t.argumentsRef().equals(request.operationId()))) {

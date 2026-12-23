@@ -1,0 +1,58 @@
+{
+  "sourceCommit": "6afe31246554e9776c25257f668ca1dec147b68c",
+  "sourceTree": "2fb1ee476ac9d071ab328ac0358222d2779681a7",
+  "steps": [
+    {
+      "name": "dependencies",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\python\\Scripts\\uv.exe",
+        "sync",
+        "--project",
+        "agent-runtime-langgraph",
+        "--frozen"
+      ],
+      "startedAt": "2026-12-23T09:30:26.409132+08:00",
+      "exitCode": 0,
+      "finishedAt": "2026-12-23T09:30:35.765731+08:00"
+    },
+    {
+      "name": "offline-java",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\verifier-v4-env\\Scripts\\python.exe",
+        "scripts/demo/check-evidence-verification.py"
+      ],
+      "startedAt": "2026-12-23T09:30:35.765731+08:00",
+      "exitCode": 0,
+      "finishedAt": "2026-12-23T09:37:10.938444+08:00"
+    },
+    {
+      "name": "offline-python",
+      "command": [
+        "C:\\Users\\101710\\Documents\\workorder\\local-deploy\\workflow-agent\\runtime\\verifier-v4-env\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "agent-runtime-langgraph/tests/test_graph.py",
+        "agent-runtime-langgraph/tests/test_memory_v2.py",
+        "agent-runtime-langgraph/tests/test_http_gateway.py"
+      ],
+      "startedAt": "2026-12-23T09:37:10.939590+08:00",
+      "exitCode": 0,
+      "finishedAt": "2026-12-23T09:37:34.515350+08:00"
+    },
+    {
+      "name": "backend-package",
+      "command": [
+        "C:\\Users\\101710\\.codex\\worktrees\\verifier-multi-excerpts\\workflow-agent-service\\mvnw.cmd",
+        "-pl",
+        "workflow-boot",
+        "-am",
+        "-DskipTests",
+        "package"
+      ],
+      "startedAt": "2026-12-23T09:37:34.516352+08:00",
+      "exitCode": 0,
+      "finishedAt": "2026-12-23T09:37:55.886191+08:00"
+    }
+  ]
+}

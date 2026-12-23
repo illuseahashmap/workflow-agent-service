@@ -1,0 +1,1422 @@
+{
+  "1": [
+    {
+      "availability": "AVAILABLE",
+      "items": [
+        {
+          "checkpointId": "1f1fe768-fc53-6771-8008-885c1f6c94ed",
+          "parentCheckpointId": "1f1fe768-aef8-6cac-8007-6af8242dd2a4",
+          "createdAt": "2026-12-23T02:14:19.685859+00:00",
+          "step": 8,
+          "source": "loop",
+          "status": "CANDIDATE_READY",
+          "stateJson": "{\"status\": \"CANDIDATE_READY\", \"waiting\": null, \"tool_calls\": 1, \"model_calls\": 2, \"candidate_ref\": \"candidate:6ca16af2-6494-48f5-ad0b-6daf8ebf637f\", \"validation_ref\": \"validation:a005b0a2-dab5-46e4-b666-fce97133c24e\", \"pending\": {\"kind\": \"VALIDATE\", \"operation_id\": \"validate:607392926db9b930d3cff391349db1693ee3ca6dcecf34b4c23b245ff0ddb91a\", \"input_refs\": [\"candidate:6ca16af2-6494-48f5-ad0b-6daf8ebf637f\", \"model-receipt:32496ec9-76cc-4341-8bf6-da07c7dbd788\", \"graph:8865f94e-9416-43dd-90bb-99fe68217a6e\", \"model-receipt:42f751ea-31ad-4f63-a6f1-b6dfcde9878c\"], \"tool\": null}, \"tool_queue\": [], \"receipt_refs\": [\"model-receipt:32496ec9-76cc-4341-8bf6-da07c7dbd788\", \"graph:8865f94e-9416-43dd-90bb-99fe68217a6e\", \"model-receipt:42f751ea-31ad-4f63-a6f1-b6dfcde9878c\", \"validation:a005b0a2-dab5-46e4-b666-fce97133c24e\"]}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [],
+          "pendingTasks": []
+        },
+        {
+          "checkpointId": "1f1fe768-aef8-6cac-8007-6af8242dd2a4",
+          "parentCheckpointId": "1f1fe768-aee7-661d-8006-e53c4d95897f",
+          "createdAt": "2026-12-23T02:14:11.574683+00:00",
+          "step": 7,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 1, \"model_calls\": 2, \"candidate_ref\": \"candidate:6ca16af2-6494-48f5-ad0b-6daf8ebf637f\", \"pending\": {\"kind\": \"VALIDATE\", \"operation_id\": \"validate:607392926db9b930d3cff391349db1693ee3ca6dcecf34b4c23b245ff0ddb91a\", \"input_refs\": [\"candidate:6ca16af2-6494-48f5-ad0b-6daf8ebf637f\", \"model-receipt:32496ec9-76cc-4341-8bf6-da07c7dbd788\", \"graph:8865f94e-9416-43dd-90bb-99fe68217a6e\", \"model-receipt:42f751ea-31ad-4f63-a6f1-b6dfcde9878c\"], \"tool\": null}, \"tool_queue\": [], \"receipt_refs\": [\"model-receipt:32496ec9-76cc-4341-8bf6-da07c7dbd788\", \"graph:8865f94e-9416-43dd-90bb-99fe68217a6e\", \"model-receipt:42f751ea-31ad-4f63-a6f1-b6dfcde9878c\"]}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "invoke_gateway"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "62b4f34c-dcd5-8978-1dfb-ecb5aa6fcccb",
+              "channel": "waiting"
+            },
+            {
+              "taskId": "62b4f34c-dcd5-8978-1dfb-ecb5aa6fcccb",
+              "channel": "receipt_refs"
+            },
+            {
+              "taskId": "62b4f34c-dcd5-8978-1dfb-ecb5aa6fcccb",
+              "channel": "validation_ref"
+            },
+            {
+              "taskId": "62b4f34c-dcd5-8978-1dfb-ecb5aa6fcccb",
+              "channel": "status"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe768-aee7-661d-8006-e53c4d95897f",
+          "parentCheckpointId": "1f1fe768-8f56-60a1-8005-4bd416df10be",
+          "createdAt": "2026-12-23T02:14:11.567545+00:00",
+          "step": 6,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 1, \"model_calls\": 2, \"candidate_ref\": \"candidate:6ca16af2-6494-48f5-ad0b-6daf8ebf637f\", \"pending\": {\"kind\": \"MODEL\", \"operation_id\": \"model:34dcb7d3-a091-4450-9052-795358f9b00f\", \"input_refs\": [\"input:b61530e25e6bea4066c53aec41c680a3a7596dbee07853ddb5d9ebb51fbd57e9\", \"model-receipt:32496ec9-76cc-4341-8bf6-da07c7dbd788\", \"graph:8865f94e-9416-43dd-90bb-99fe68217a6e\"], \"tool\": null}, \"tool_queue\": [], \"receipt_refs\": [\"model-receipt:32496ec9-76cc-4341-8bf6-da07c7dbd788\", \"graph:8865f94e-9416-43dd-90bb-99fe68217a6e\", \"model-receipt:42f751ea-31ad-4f63-a6f1-b6dfcde9878c\"]}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "prepare_validation"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "97c750d5-7e9f-d1bd-7fc4-24f6e99fa435",
+              "channel": "pending"
+            },
+            {
+              "taskId": "97c750d5-7e9f-d1bd-7fc4-24f6e99fa435",
+              "channel": "branch:to:invoke_gateway"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe768-8f56-60a1-8005-4bd416df10be",
+          "parentCheckpointId": "1f1fe768-8f42-616e-8004-6eaae256ceb0",
+          "createdAt": "2026-12-23T02:14:08.257433+00:00",
+          "step": 5,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 1, \"model_calls\": 2, \"candidate_ref\": null, \"pending\": {\"kind\": \"MODEL\", \"operation_id\": \"model:34dcb7d3-a091-4450-9052-795358f9b00f\", \"input_refs\": [\"input:b61530e25e6bea4066c53aec41c680a3a7596dbee07853ddb5d9ebb51fbd57e9\", \"model-receipt:32496ec9-76cc-4341-8bf6-da07c7dbd788\", \"graph:8865f94e-9416-43dd-90bb-99fe68217a6e\"], \"tool\": null}, \"tool_queue\": [], \"receipt_refs\": [\"model-receipt:32496ec9-76cc-4341-8bf6-da07c7dbd788\", \"graph:8865f94e-9416-43dd-90bb-99fe68217a6e\"]}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "invoke_gateway"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "9b533404-fab5-5de3-871b-b8d1dbc78af5",
+              "channel": "waiting"
+            },
+            {
+              "taskId": "9b533404-fab5-5de3-871b-b8d1dbc78af5",
+              "channel": "receipt_refs"
+            },
+            {
+              "taskId": "9b533404-fab5-5de3-871b-b8d1dbc78af5",
+              "channel": "tool_queue"
+            },
+            {
+              "taskId": "9b533404-fab5-5de3-871b-b8d1dbc78af5",
+              "channel": "candidate_ref"
+            },
+            {
+              "taskId": "9b533404-fab5-5de3-871b-b8d1dbc78af5",
+              "channel": "branch:to:prepare_validation"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe768-8f42-616e-8004-6eaae256ceb0",
+          "parentCheckpointId": "1f1fe768-8d50-6b38-8003-f39b22ed66dd",
+          "createdAt": "2026-12-23T02:14:08.249262+00:00",
+          "step": 4,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 1, \"model_calls\": 1, \"candidate_ref\": null, \"pending\": {\"kind\": \"TOOL\", \"operation_id\": \"intent:83f6d883-28e2-427c-a9e8-84bdfa3204cf\", \"input_refs\": [], \"tool\": {\"tool_code\": \"knowledge_search\", \"arguments_ref\": \"intent:83f6d883-28e2-427c-a9e8-84bdfa3204cf\", \"arguments_digest\": \"b27eb863b8f3de36c236f411a6197b0819af6085b594690e024f05964e44a65b\"}}, \"tool_queue\": [], \"receipt_refs\": [\"model-receipt:32496ec9-76cc-4341-8bf6-da07c7dbd788\", \"graph:8865f94e-9416-43dd-90bb-99fe68217a6e\"]}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "prepare_model"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "2a3c37fa-c6d1-65d3-1811-a04b8ee10e2d",
+              "channel": "model_calls"
+            },
+            {
+              "taskId": "2a3c37fa-c6d1-65d3-1811-a04b8ee10e2d",
+              "channel": "pending"
+            },
+            {
+              "taskId": "2a3c37fa-c6d1-65d3-1811-a04b8ee10e2d",
+              "channel": "status"
+            },
+            {
+              "taskId": "2a3c37fa-c6d1-65d3-1811-a04b8ee10e2d",
+              "channel": "branch:to:invoke_gateway"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe768-8d50-6b38-8003-f39b22ed66dd",
+          "parentCheckpointId": "1f1fe768-8d36-6e91-8002-01f2f1e82b40",
+          "createdAt": "2026-12-23T02:14:08.045527+00:00",
+          "step": 3,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 1, \"model_calls\": 1, \"candidate_ref\": null, \"pending\": {\"kind\": \"TOOL\", \"operation_id\": \"intent:83f6d883-28e2-427c-a9e8-84bdfa3204cf\", \"input_refs\": [], \"tool\": {\"tool_code\": \"knowledge_search\", \"arguments_ref\": \"intent:83f6d883-28e2-427c-a9e8-84bdfa3204cf\", \"arguments_digest\": \"b27eb863b8f3de36c236f411a6197b0819af6085b594690e024f05964e44a65b\"}}, \"tool_queue\": [{\"tool_code\": \"knowledge_search\", \"arguments_ref\": \"intent:83f6d883-28e2-427c-a9e8-84bdfa3204cf\", \"arguments_digest\": \"b27eb863b8f3de36c236f411a6197b0819af6085b594690e024f05964e44a65b\"}], \"receipt_refs\": [\"model-receipt:32496ec9-76cc-4341-8bf6-da07c7dbd788\"]}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "invoke_gateway"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "5a119eae-d1c9-e47d-7833-ed523dbd1c2f",
+              "channel": "waiting"
+            },
+            {
+              "taskId": "5a119eae-d1c9-e47d-7833-ed523dbd1c2f",
+              "channel": "receipt_refs"
+            },
+            {
+              "taskId": "5a119eae-d1c9-e47d-7833-ed523dbd1c2f",
+              "channel": "tool_queue"
+            },
+            {
+              "taskId": "5a119eae-d1c9-e47d-7833-ed523dbd1c2f",
+              "channel": "branch:to:prepare_model"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe768-8d36-6e91-8002-01f2f1e82b40",
+          "parentCheckpointId": "1f1fe768-7833-6d0d-8001-2ec60dff9852",
+          "createdAt": "2026-12-23T02:14:08.034966+00:00",
+          "step": 2,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 0, \"model_calls\": 1, \"candidate_ref\": null, \"pending\": {\"kind\": \"MODEL\", \"operation_id\": \"model:97d908e3-757b-430e-9a0e-6ddcde9f93e0\", \"input_refs\": [\"input:b61530e25e6bea4066c53aec41c680a3a7596dbee07853ddb5d9ebb51fbd57e9\"], \"tool\": null}, \"tool_queue\": [{\"tool_code\": \"knowledge_search\", \"arguments_ref\": \"intent:83f6d883-28e2-427c-a9e8-84bdfa3204cf\", \"arguments_digest\": \"b27eb863b8f3de36c236f411a6197b0819af6085b594690e024f05964e44a65b\"}], \"receipt_refs\": [\"model-receipt:32496ec9-76cc-4341-8bf6-da07c7dbd788\"]}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "prepare_tool"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "1bb82276-c561-cd39-987a-a4d2a54e38b2",
+              "channel": "tool_calls"
+            },
+            {
+              "taskId": "1bb82276-c561-cd39-987a-a4d2a54e38b2",
+              "channel": "pending"
+            },
+            {
+              "taskId": "1bb82276-c561-cd39-987a-a4d2a54e38b2",
+              "channel": "branch:to:invoke_gateway"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe768-7833-6d0d-8001-2ec60dff9852",
+          "parentCheckpointId": "1f1fe768-7812-604d-8000-106eb38f9bd2",
+          "createdAt": "2026-12-23T02:14:05.831687+00:00",
+          "step": 1,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 0, \"model_calls\": 1, \"pending\": {\"kind\": \"MODEL\", \"operation_id\": \"model:97d908e3-757b-430e-9a0e-6ddcde9f93e0\", \"input_refs\": [\"input:b61530e25e6bea4066c53aec41c680a3a7596dbee07853ddb5d9ebb51fbd57e9\"], \"tool\": null}, \"tool_queue\": [], \"receipt_refs\": []}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "invoke_gateway"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "6327987e-ff79-c6de-765c-963695e0f8ad",
+              "channel": "waiting"
+            },
+            {
+              "taskId": "6327987e-ff79-c6de-765c-963695e0f8ad",
+              "channel": "receipt_refs"
+            },
+            {
+              "taskId": "6327987e-ff79-c6de-765c-963695e0f8ad",
+              "channel": "tool_queue"
+            },
+            {
+              "taskId": "6327987e-ff79-c6de-765c-963695e0f8ad",
+              "channel": "candidate_ref"
+            },
+            {
+              "taskId": "6327987e-ff79-c6de-765c-963695e0f8ad",
+              "channel": "branch:to:prepare_tool"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe768-7812-604d-8000-106eb38f9bd2",
+          "parentCheckpointId": "1f1fe768-780c-6737-bfff-74abf0b9f88a",
+          "createdAt": "2026-12-23T02:14:05.817847+00:00",
+          "step": 0,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 0, \"model_calls\": 0, \"tool_queue\": [], \"receipt_refs\": []}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "prepare_model"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "1b6f7233-f880-fec5-f5f8-7a304e194d2a",
+              "channel": "model_calls"
+            },
+            {
+              "taskId": "1b6f7233-f880-fec5-f5f8-7a304e194d2a",
+              "channel": "pending"
+            },
+            {
+              "taskId": "1b6f7233-f880-fec5-f5f8-7a304e194d2a",
+              "channel": "status"
+            },
+            {
+              "taskId": "1b6f7233-f880-fec5-f5f8-7a304e194d2a",
+              "channel": "branch:to:invoke_gateway"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe768-780c-6737-bfff-74abf0b9f88a",
+          "parentCheckpointId": null,
+          "createdAt": "2026-12-23T02:14:05.815573+00:00",
+          "step": -1,
+          "source": "input",
+          "status": null,
+          "stateJson": "{}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [],
+          "pendingTasks": [
+            {
+              "taskId": "bd935562-281e-151a-3865-97214f2c86b6",
+              "channel": "binding"
+            },
+            {
+              "taskId": "bd935562-281e-151a-3865-97214f2c86b6",
+              "channel": "model_calls"
+            },
+            {
+              "taskId": "bd935562-281e-151a-3865-97214f2c86b6",
+              "channel": "tool_calls"
+            },
+            {
+              "taskId": "bd935562-281e-151a-3865-97214f2c86b6",
+              "channel": "tool_queue"
+            },
+            {
+              "taskId": "bd935562-281e-151a-3865-97214f2c86b6",
+              "channel": "receipt_refs"
+            },
+            {
+              "taskId": "bd935562-281e-151a-3865-97214f2c86b6",
+              "channel": "waiting"
+            },
+            {
+              "taskId": "bd935562-281e-151a-3865-97214f2c86b6",
+              "channel": "status"
+            },
+            {
+              "taskId": "bd935562-281e-151a-3865-97214f2c86b6",
+              "channel": "branch:to:prepare_model"
+            }
+          ]
+        }
+      ],
+      "nextCursor": null,
+      "order": "NEWEST_FIRST"
+    }
+  ],
+  "2": [
+    {
+      "availability": "AVAILABLE",
+      "items": [
+        {
+          "checkpointId": "1f1fe769-001b-6965-8008-786ac14ef3fa",
+          "parentCheckpointId": "1f1fe768-b21e-64b3-8007-fe76402881b6",
+          "createdAt": "2026-12-23T02:14:20.082399+00:00",
+          "step": 8,
+          "source": "loop",
+          "status": "CANDIDATE_READY",
+          "stateJson": "{\"status\": \"CANDIDATE_READY\", \"waiting\": null, \"tool_calls\": 1, \"model_calls\": 2, \"candidate_ref\": \"candidate:1dca9078-1eae-4054-9a1a-37de8b7e1a94\", \"validation_ref\": \"validation:36f03608-7ce2-4ec8-9598-af931097b602\", \"pending\": {\"kind\": \"VALIDATE\", \"operation_id\": \"validate:302d3613cc0796038465a3923a70135f4521eab5d3047e66d951aae66026e5a8\", \"input_refs\": [\"candidate:1dca9078-1eae-4054-9a1a-37de8b7e1a94\", \"model-receipt:f23f6c68-6ae9-43e9-bdd4-7dc684f2b263\", \"graph:7bdd3c9b-db46-409b-b3a5-d6de416feae2\", \"model-receipt:17ef0793-377b-4c5e-8d50-ed2786b97b73\"], \"tool\": null}, \"tool_queue\": [], \"receipt_refs\": [\"model-receipt:f23f6c68-6ae9-43e9-bdd4-7dc684f2b263\", \"graph:7bdd3c9b-db46-409b-b3a5-d6de416feae2\", \"model-receipt:17ef0793-377b-4c5e-8d50-ed2786b97b73\", \"validation:36f03608-7ce2-4ec8-9598-af931097b602\"]}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [],
+          "pendingTasks": []
+        },
+        {
+          "checkpointId": "1f1fe768-b21e-64b3-8007-fe76402881b6",
+          "parentCheckpointId": "1f1fe768-b20e-635a-8006-5b840bd48802",
+          "createdAt": "2026-12-23T02:14:11.904619+00:00",
+          "step": 7,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 1, \"model_calls\": 2, \"candidate_ref\": \"candidate:1dca9078-1eae-4054-9a1a-37de8b7e1a94\", \"pending\": {\"kind\": \"VALIDATE\", \"operation_id\": \"validate:302d3613cc0796038465a3923a70135f4521eab5d3047e66d951aae66026e5a8\", \"input_refs\": [\"candidate:1dca9078-1eae-4054-9a1a-37de8b7e1a94\", \"model-receipt:f23f6c68-6ae9-43e9-bdd4-7dc684f2b263\", \"graph:7bdd3c9b-db46-409b-b3a5-d6de416feae2\", \"model-receipt:17ef0793-377b-4c5e-8d50-ed2786b97b73\"], \"tool\": null}, \"tool_queue\": [], \"receipt_refs\": [\"model-receipt:f23f6c68-6ae9-43e9-bdd4-7dc684f2b263\", \"graph:7bdd3c9b-db46-409b-b3a5-d6de416feae2\", \"model-receipt:17ef0793-377b-4c5e-8d50-ed2786b97b73\"]}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "invoke_gateway"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "7e905954-e730-9f7b-56f3-bdec29f698ea",
+              "channel": "waiting"
+            },
+            {
+              "taskId": "7e905954-e730-9f7b-56f3-bdec29f698ea",
+              "channel": "receipt_refs"
+            },
+            {
+              "taskId": "7e905954-e730-9f7b-56f3-bdec29f698ea",
+              "channel": "validation_ref"
+            },
+            {
+              "taskId": "7e905954-e730-9f7b-56f3-bdec29f698ea",
+              "channel": "status"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe768-b20e-635a-8006-5b840bd48802",
+          "parentCheckpointId": "1f1fe768-8f58-6810-8005-e21038027a6d",
+          "createdAt": "2026-12-23T02:14:11.898028+00:00",
+          "step": 6,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 1, \"model_calls\": 2, \"candidate_ref\": \"candidate:1dca9078-1eae-4054-9a1a-37de8b7e1a94\", \"pending\": {\"kind\": \"MODEL\", \"operation_id\": \"model:e1b29882-3664-4ddf-a597-8dfc6ec879d9\", \"input_refs\": [\"input:4f1568ba4aac13dc1c99adadf48c1340e214e3d09e5db2b46453d958f7190a70\", \"model-receipt:f23f6c68-6ae9-43e9-bdd4-7dc684f2b263\", \"graph:7bdd3c9b-db46-409b-b3a5-d6de416feae2\"], \"tool\": null}, \"tool_queue\": [], \"receipt_refs\": [\"model-receipt:f23f6c68-6ae9-43e9-bdd4-7dc684f2b263\", \"graph:7bdd3c9b-db46-409b-b3a5-d6de416feae2\", \"model-receipt:17ef0793-377b-4c5e-8d50-ed2786b97b73\"]}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "prepare_validation"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "912630a2-df47-7b10-16c8-a30d59672f4b",
+              "channel": "pending"
+            },
+            {
+              "taskId": "912630a2-df47-7b10-16c8-a30d59672f4b",
+              "channel": "branch:to:invoke_gateway"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe768-8f58-6810-8005-e21038027a6d",
+          "parentCheckpointId": "1f1fe768-8f44-6510-8004-692c148191da",
+          "createdAt": "2026-12-23T02:14:08.258446+00:00",
+          "step": 5,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 1, \"model_calls\": 2, \"candidate_ref\": null, \"pending\": {\"kind\": \"MODEL\", \"operation_id\": \"model:e1b29882-3664-4ddf-a597-8dfc6ec879d9\", \"input_refs\": [\"input:4f1568ba4aac13dc1c99adadf48c1340e214e3d09e5db2b46453d958f7190a70\", \"model-receipt:f23f6c68-6ae9-43e9-bdd4-7dc684f2b263\", \"graph:7bdd3c9b-db46-409b-b3a5-d6de416feae2\"], \"tool\": null}, \"tool_queue\": [], \"receipt_refs\": [\"model-receipt:f23f6c68-6ae9-43e9-bdd4-7dc684f2b263\", \"graph:7bdd3c9b-db46-409b-b3a5-d6de416feae2\"]}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "invoke_gateway"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "c350f5cf-10bf-71f9-ff9a-1471a979ee37",
+              "channel": "waiting"
+            },
+            {
+              "taskId": "c350f5cf-10bf-71f9-ff9a-1471a979ee37",
+              "channel": "receipt_refs"
+            },
+            {
+              "taskId": "c350f5cf-10bf-71f9-ff9a-1471a979ee37",
+              "channel": "tool_queue"
+            },
+            {
+              "taskId": "c350f5cf-10bf-71f9-ff9a-1471a979ee37",
+              "channel": "candidate_ref"
+            },
+            {
+              "taskId": "c350f5cf-10bf-71f9-ff9a-1471a979ee37",
+              "channel": "branch:to:prepare_validation"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe768-8f44-6510-8004-692c148191da",
+          "parentCheckpointId": "1f1fe768-8d46-6a1f-8003-876e58b55ada",
+          "createdAt": "2026-12-23T02:14:08.250169+00:00",
+          "step": 4,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 1, \"model_calls\": 1, \"candidate_ref\": null, \"pending\": {\"kind\": \"TOOL\", \"operation_id\": \"intent:dd023204-3614-49de-b441-9ac68072cf92\", \"input_refs\": [], \"tool\": {\"tool_code\": \"knowledge_search\", \"arguments_ref\": \"intent:dd023204-3614-49de-b441-9ac68072cf92\", \"arguments_digest\": \"b27eb863b8f3de36c236f411a6197b0819af6085b594690e024f05964e44a65b\"}}, \"tool_queue\": [], \"receipt_refs\": [\"model-receipt:f23f6c68-6ae9-43e9-bdd4-7dc684f2b263\", \"graph:7bdd3c9b-db46-409b-b3a5-d6de416feae2\"]}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "prepare_model"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "91f7d92e-0881-3ed4-bf09-b7e50ae89799",
+              "channel": "model_calls"
+            },
+            {
+              "taskId": "91f7d92e-0881-3ed4-bf09-b7e50ae89799",
+              "channel": "pending"
+            },
+            {
+              "taskId": "91f7d92e-0881-3ed4-bf09-b7e50ae89799",
+              "channel": "status"
+            },
+            {
+              "taskId": "91f7d92e-0881-3ed4-bf09-b7e50ae89799",
+              "channel": "branch:to:invoke_gateway"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe768-8d46-6a1f-8003-876e58b55ada",
+          "parentCheckpointId": "1f1fe768-8d31-603c-8002-93acf40e4baa",
+          "createdAt": "2026-12-23T02:14:08.041406+00:00",
+          "step": 3,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 1, \"model_calls\": 1, \"candidate_ref\": null, \"pending\": {\"kind\": \"TOOL\", \"operation_id\": \"intent:dd023204-3614-49de-b441-9ac68072cf92\", \"input_refs\": [], \"tool\": {\"tool_code\": \"knowledge_search\", \"arguments_ref\": \"intent:dd023204-3614-49de-b441-9ac68072cf92\", \"arguments_digest\": \"b27eb863b8f3de36c236f411a6197b0819af6085b594690e024f05964e44a65b\"}}, \"tool_queue\": [{\"tool_code\": \"knowledge_search\", \"arguments_ref\": \"intent:dd023204-3614-49de-b441-9ac68072cf92\", \"arguments_digest\": \"b27eb863b8f3de36c236f411a6197b0819af6085b594690e024f05964e44a65b\"}], \"receipt_refs\": [\"model-receipt:f23f6c68-6ae9-43e9-bdd4-7dc684f2b263\"]}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "invoke_gateway"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "db7a1867-ef2d-6105-9693-ecb16d9c3f6c",
+              "channel": "waiting"
+            },
+            {
+              "taskId": "db7a1867-ef2d-6105-9693-ecb16d9c3f6c",
+              "channel": "receipt_refs"
+            },
+            {
+              "taskId": "db7a1867-ef2d-6105-9693-ecb16d9c3f6c",
+              "channel": "tool_queue"
+            },
+            {
+              "taskId": "db7a1867-ef2d-6105-9693-ecb16d9c3f6c",
+              "channel": "branch:to:prepare_model"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe768-8d31-603c-8002-93acf40e4baa",
+          "parentCheckpointId": "1f1fe768-7d04-6cce-8001-c0c59ff6cc7f",
+          "createdAt": "2026-12-23T02:14:08.032554+00:00",
+          "step": 2,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 0, \"model_calls\": 1, \"candidate_ref\": null, \"pending\": {\"kind\": \"MODEL\", \"operation_id\": \"model:6cddc623-a382-4f21-b642-f034673c7a1b\", \"input_refs\": [\"input:4f1568ba4aac13dc1c99adadf48c1340e214e3d09e5db2b46453d958f7190a70\"], \"tool\": null}, \"tool_queue\": [{\"tool_code\": \"knowledge_search\", \"arguments_ref\": \"intent:dd023204-3614-49de-b441-9ac68072cf92\", \"arguments_digest\": \"b27eb863b8f3de36c236f411a6197b0819af6085b594690e024f05964e44a65b\"}], \"receipt_refs\": [\"model-receipt:f23f6c68-6ae9-43e9-bdd4-7dc684f2b263\"]}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "prepare_tool"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "ce67f61d-cb3e-efa5-7128-bf6205133793",
+              "channel": "tool_calls"
+            },
+            {
+              "taskId": "ce67f61d-cb3e-efa5-7128-bf6205133793",
+              "channel": "pending"
+            },
+            {
+              "taskId": "ce67f61d-cb3e-efa5-7128-bf6205133793",
+              "channel": "branch:to:invoke_gateway"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe768-7d04-6cce-8001-c0c59ff6cc7f",
+          "parentCheckpointId": "1f1fe768-7cee-6420-8000-00f8795fb8e5",
+          "createdAt": "2026-12-23T02:14:06.336722+00:00",
+          "step": 1,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 0, \"model_calls\": 1, \"pending\": {\"kind\": \"MODEL\", \"operation_id\": \"model:6cddc623-a382-4f21-b642-f034673c7a1b\", \"input_refs\": [\"input:4f1568ba4aac13dc1c99adadf48c1340e214e3d09e5db2b46453d958f7190a70\"], \"tool\": null}, \"tool_queue\": [], \"receipt_refs\": []}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "invoke_gateway"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "777ee65e-9513-2f12-d283-c55e9a8916ed",
+              "channel": "waiting"
+            },
+            {
+              "taskId": "777ee65e-9513-2f12-d283-c55e9a8916ed",
+              "channel": "receipt_refs"
+            },
+            {
+              "taskId": "777ee65e-9513-2f12-d283-c55e9a8916ed",
+              "channel": "tool_queue"
+            },
+            {
+              "taskId": "777ee65e-9513-2f12-d283-c55e9a8916ed",
+              "channel": "candidate_ref"
+            },
+            {
+              "taskId": "777ee65e-9513-2f12-d283-c55e9a8916ed",
+              "channel": "branch:to:prepare_tool"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe768-7cee-6420-8000-00f8795fb8e5",
+          "parentCheckpointId": "1f1fe768-7ceb-6cdb-bfff-61489af0e3d8",
+          "createdAt": "2026-12-23T02:14:06.327492+00:00",
+          "step": 0,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 0, \"model_calls\": 0, \"tool_queue\": [], \"receipt_refs\": []}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "prepare_model"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "68f40685-6ce0-7b09-92df-265873dee3d3",
+              "channel": "model_calls"
+            },
+            {
+              "taskId": "68f40685-6ce0-7b09-92df-265873dee3d3",
+              "channel": "pending"
+            },
+            {
+              "taskId": "68f40685-6ce0-7b09-92df-265873dee3d3",
+              "channel": "status"
+            },
+            {
+              "taskId": "68f40685-6ce0-7b09-92df-265873dee3d3",
+              "channel": "branch:to:invoke_gateway"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe768-7ceb-6cdb-bfff-61489af0e3d8",
+          "parentCheckpointId": null,
+          "createdAt": "2026-12-23T02:14:06.326490+00:00",
+          "step": -1,
+          "source": "input",
+          "status": null,
+          "stateJson": "{}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [],
+          "pendingTasks": [
+            {
+              "taskId": "c58fcb90-48ec-ecc2-5023-2a3e460d94cd",
+              "channel": "binding"
+            },
+            {
+              "taskId": "c58fcb90-48ec-ecc2-5023-2a3e460d94cd",
+              "channel": "model_calls"
+            },
+            {
+              "taskId": "c58fcb90-48ec-ecc2-5023-2a3e460d94cd",
+              "channel": "tool_calls"
+            },
+            {
+              "taskId": "c58fcb90-48ec-ecc2-5023-2a3e460d94cd",
+              "channel": "tool_queue"
+            },
+            {
+              "taskId": "c58fcb90-48ec-ecc2-5023-2a3e460d94cd",
+              "channel": "receipt_refs"
+            },
+            {
+              "taskId": "c58fcb90-48ec-ecc2-5023-2a3e460d94cd",
+              "channel": "waiting"
+            },
+            {
+              "taskId": "c58fcb90-48ec-ecc2-5023-2a3e460d94cd",
+              "channel": "status"
+            },
+            {
+              "taskId": "c58fcb90-48ec-ecc2-5023-2a3e460d94cd",
+              "channel": "branch:to:prepare_model"
+            }
+          ]
+        }
+      ],
+      "nextCursor": null,
+      "order": "NEWEST_FIRST"
+    }
+  ],
+  "3": [
+    {
+      "availability": "AVAILABLE",
+      "items": [
+        {
+          "checkpointId": "1f1fe769-0d15-6b71-8002-28e8ac216b69",
+          "parentCheckpointId": "1f1fe769-0032-60a1-8001-d2ad7e55b756",
+          "createdAt": "2026-12-23T02:14:21.443140+00:00",
+          "step": 2,
+          "source": "update",
+          "status": "STOPPED",
+          "stateJson": "{\"status\": \"STOPPED\", \"waiting\": null, \"tool_calls\": 0, \"model_calls\": 1, \"candidate_ref\": null, \"validation_ref\": null, \"pending\": {\"kind\": \"MODEL\", \"operation_id\": \"model:44435e08-eb40-4030-ad77-7174ae26d308\", \"input_refs\": [\"input:52b0d925cb53c7b7368aeaf818201a6845a197f42072f2968b2fb41a35ad217d\"], \"tool\": null}, \"tool_queue\": [], \"receipt_refs\": []}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [],
+          "pendingTasks": []
+        },
+        {
+          "checkpointId": "1f1fe769-0032-60a1-8001-d2ad7e55b756",
+          "parentCheckpointId": "1f1fe769-0013-69e4-8000-48c31a4aa46d",
+          "createdAt": "2026-12-23T02:14:20.091595+00:00",
+          "step": 1,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 0, \"model_calls\": 1, \"pending\": {\"kind\": \"MODEL\", \"operation_id\": \"model:44435e08-eb40-4030-ad77-7174ae26d308\", \"input_refs\": [\"input:52b0d925cb53c7b7368aeaf818201a6845a197f42072f2968b2fb41a35ad217d\"], \"tool\": null}, \"tool_queue\": [], \"receipt_refs\": []}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "invoke_gateway"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "6ed44c22-7de5-9a25-0696-3d5c9949d457",
+              "channel": "binding"
+            },
+            {
+              "taskId": "6ed44c22-7de5-9a25-0696-3d5c9949d457",
+              "channel": "status"
+            },
+            {
+              "taskId": "6ed44c22-7de5-9a25-0696-3d5c9949d457",
+              "channel": "waiting"
+            },
+            {
+              "taskId": "6ed44c22-7de5-9a25-0696-3d5c9949d457",
+              "channel": "candidate_ref"
+            },
+            {
+              "taskId": "6ed44c22-7de5-9a25-0696-3d5c9949d457",
+              "channel": "validation_ref"
+            },
+            {
+              "taskId": "6ed44c22-7de5-9a25-0696-3d5c9949d457",
+              "channel": "__error__"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe769-0013-69e4-8000-48c31a4aa46d",
+          "parentCheckpointId": "1f1fe769-000f-6719-bfff-0d4824e77fe0",
+          "createdAt": "2026-12-23T02:14:20.079136+00:00",
+          "step": 0,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 0, \"model_calls\": 0, \"tool_queue\": [], \"receipt_refs\": []}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "prepare_model"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "b44c494f-0462-d579-54ef-20391d7746c2",
+              "channel": "model_calls"
+            },
+            {
+              "taskId": "b44c494f-0462-d579-54ef-20391d7746c2",
+              "channel": "pending"
+            },
+            {
+              "taskId": "b44c494f-0462-d579-54ef-20391d7746c2",
+              "channel": "status"
+            },
+            {
+              "taskId": "b44c494f-0462-d579-54ef-20391d7746c2",
+              "channel": "branch:to:invoke_gateway"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe769-000f-6719-bfff-0d4824e77fe0",
+          "parentCheckpointId": null,
+          "createdAt": "2026-12-23T02:14:20.077428+00:00",
+          "step": -1,
+          "source": "input",
+          "status": null,
+          "stateJson": "{}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [],
+          "pendingTasks": [
+            {
+              "taskId": "00cef368-cd87-3f91-c8f4-cef5d69e02a3",
+              "channel": "binding"
+            },
+            {
+              "taskId": "00cef368-cd87-3f91-c8f4-cef5d69e02a3",
+              "channel": "model_calls"
+            },
+            {
+              "taskId": "00cef368-cd87-3f91-c8f4-cef5d69e02a3",
+              "channel": "tool_calls"
+            },
+            {
+              "taskId": "00cef368-cd87-3f91-c8f4-cef5d69e02a3",
+              "channel": "tool_queue"
+            },
+            {
+              "taskId": "00cef368-cd87-3f91-c8f4-cef5d69e02a3",
+              "channel": "receipt_refs"
+            },
+            {
+              "taskId": "00cef368-cd87-3f91-c8f4-cef5d69e02a3",
+              "channel": "waiting"
+            },
+            {
+              "taskId": "00cef368-cd87-3f91-c8f4-cef5d69e02a3",
+              "channel": "status"
+            },
+            {
+              "taskId": "00cef368-cd87-3f91-c8f4-cef5d69e02a3",
+              "channel": "branch:to:prepare_model"
+            }
+          ]
+        }
+      ],
+      "nextCursor": null,
+      "order": "NEWEST_FIRST"
+    }
+  ],
+  "4": [
+    {
+      "availability": "AVAILABLE",
+      "items": [
+        {
+          "checkpointId": "1f1fe769-6720-6993-8008-b0aa55d8d655",
+          "parentCheckpointId": "1f1fe769-3594-60aa-8007-5541e91052d5",
+          "createdAt": "2026-12-23T02:14:30.884787+00:00",
+          "step": 8,
+          "source": "loop",
+          "status": "CANDIDATE_READY",
+          "stateJson": "{\"status\": \"CANDIDATE_READY\", \"waiting\": null, \"tool_calls\": 1, \"model_calls\": 2, \"candidate_ref\": \"candidate:7ebf6812-4885-42e5-a157-2327b87765bd\", \"validation_ref\": \"validation:13d3ec6f-d82e-4095-bc5b-8a77650543e2\", \"pending\": {\"kind\": \"VALIDATE\", \"operation_id\": \"validate:d4b7aa1673c1151c156533ad3c1695c0c3cc9aa90da1e24c5ed4f8d66602b333\", \"input_refs\": [\"candidate:7ebf6812-4885-42e5-a157-2327b87765bd\", \"model-receipt:47df85ee-195d-4b7e-8801-1e3e2bdc7b34\", \"graph:d49f5573-0860-4b1f-a823-82bf7f6c971f\", \"model-receipt:241267c4-2e7a-46f8-bbd2-d926714d9e5b\"], \"tool\": null}, \"tool_queue\": [], \"receipt_refs\": [\"model-receipt:47df85ee-195d-4b7e-8801-1e3e2bdc7b34\", \"graph:d49f5573-0860-4b1f-a823-82bf7f6c971f\", \"model-receipt:241267c4-2e7a-46f8-bbd2-d926714d9e5b\", \"validation:13d3ec6f-d82e-4095-bc5b-8a77650543e2\"]}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [],
+          "pendingTasks": []
+        },
+        {
+          "checkpointId": "1f1fe769-3594-60aa-8007-5541e91052d5",
+          "parentCheckpointId": "1f1fe769-3548-6beb-8006-d8d4c051b778",
+          "createdAt": "2026-12-23T02:14:25.689192+00:00",
+          "step": 7,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 1, \"model_calls\": 2, \"candidate_ref\": \"candidate:7ebf6812-4885-42e5-a157-2327b87765bd\", \"pending\": {\"kind\": \"VALIDATE\", \"operation_id\": \"validate:d4b7aa1673c1151c156533ad3c1695c0c3cc9aa90da1e24c5ed4f8d66602b333\", \"input_refs\": [\"candidate:7ebf6812-4885-42e5-a157-2327b87765bd\", \"model-receipt:47df85ee-195d-4b7e-8801-1e3e2bdc7b34\", \"graph:d49f5573-0860-4b1f-a823-82bf7f6c971f\", \"model-receipt:241267c4-2e7a-46f8-bbd2-d926714d9e5b\"], \"tool\": null}, \"tool_queue\": [], \"receipt_refs\": [\"model-receipt:47df85ee-195d-4b7e-8801-1e3e2bdc7b34\", \"graph:d49f5573-0860-4b1f-a823-82bf7f6c971f\", \"model-receipt:241267c4-2e7a-46f8-bbd2-d926714d9e5b\"]}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "invoke_gateway"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "db871ab9-8550-fa08-dc7f-8319ca1a10e6",
+              "channel": "waiting"
+            },
+            {
+              "taskId": "db871ab9-8550-fa08-dc7f-8319ca1a10e6",
+              "channel": "receipt_refs"
+            },
+            {
+              "taskId": "db871ab9-8550-fa08-dc7f-8319ca1a10e6",
+              "channel": "validation_ref"
+            },
+            {
+              "taskId": "db871ab9-8550-fa08-dc7f-8319ca1a10e6",
+              "channel": "status"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe769-3548-6beb-8006-d8d4c051b778",
+          "parentCheckpointId": "1f1fe769-1019-6ca4-8005-eb7a70d500ee",
+          "createdAt": "2026-12-23T02:14:25.658351+00:00",
+          "step": 6,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 1, \"model_calls\": 2, \"candidate_ref\": \"candidate:7ebf6812-4885-42e5-a157-2327b87765bd\", \"pending\": {\"kind\": \"MODEL\", \"operation_id\": \"model:dbb46825-90ad-471d-8805-38e8df2c52dd\", \"input_refs\": [\"input:5cf16b0ae0a80d03c7d4750fbdaf1add05c37425ab76395003104155a13c7192\", \"model-receipt:47df85ee-195d-4b7e-8801-1e3e2bdc7b34\", \"graph:d49f5573-0860-4b1f-a823-82bf7f6c971f\"], \"tool\": null}, \"tool_queue\": [], \"receipt_refs\": [\"model-receipt:47df85ee-195d-4b7e-8801-1e3e2bdc7b34\", \"graph:d49f5573-0860-4b1f-a823-82bf7f6c971f\", \"model-receipt:241267c4-2e7a-46f8-bbd2-d926714d9e5b\"]}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "prepare_validation"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "ec01e0a9-4802-3896-0d05-cce0b357a284",
+              "channel": "pending"
+            },
+            {
+              "taskId": "ec01e0a9-4802-3896-0d05-cce0b357a284",
+              "channel": "branch:to:invoke_gateway"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe769-1019-6ca4-8005-eb7a70d500ee",
+          "parentCheckpointId": "1f1fe769-100b-6861-8004-4b38d02ba760",
+          "createdAt": "2026-12-23T02:14:21.759388+00:00",
+          "step": 5,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 1, \"model_calls\": 2, \"candidate_ref\": null, \"pending\": {\"kind\": \"MODEL\", \"operation_id\": \"model:dbb46825-90ad-471d-8805-38e8df2c52dd\", \"input_refs\": [\"input:5cf16b0ae0a80d03c7d4750fbdaf1add05c37425ab76395003104155a13c7192\", \"model-receipt:47df85ee-195d-4b7e-8801-1e3e2bdc7b34\", \"graph:d49f5573-0860-4b1f-a823-82bf7f6c971f\"], \"tool\": null}, \"tool_queue\": [], \"receipt_refs\": [\"model-receipt:47df85ee-195d-4b7e-8801-1e3e2bdc7b34\", \"graph:d49f5573-0860-4b1f-a823-82bf7f6c971f\"]}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "invoke_gateway"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "aea5cb40-804d-37d1-a538-9ed2ab809e7c",
+              "channel": "waiting"
+            },
+            {
+              "taskId": "aea5cb40-804d-37d1-a538-9ed2ab809e7c",
+              "channel": "receipt_refs"
+            },
+            {
+              "taskId": "aea5cb40-804d-37d1-a538-9ed2ab809e7c",
+              "channel": "tool_queue"
+            },
+            {
+              "taskId": "aea5cb40-804d-37d1-a538-9ed2ab809e7c",
+              "channel": "candidate_ref"
+            },
+            {
+              "taskId": "aea5cb40-804d-37d1-a538-9ed2ab809e7c",
+              "channel": "branch:to:prepare_validation"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe769-100b-6861-8004-4b38d02ba760",
+          "parentCheckpointId": "1f1fe769-0f3d-6b59-8003-326fe523bc9d",
+          "createdAt": "2026-12-23T02:14:21.753543+00:00",
+          "step": 4,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 1, \"model_calls\": 1, \"candidate_ref\": null, \"pending\": {\"kind\": \"TOOL\", \"operation_id\": \"intent:27a69241-a3f4-45c7-b06b-73689b8ca2a4\", \"input_refs\": [], \"tool\": {\"tool_code\": \"knowledge_search\", \"arguments_ref\": \"intent:27a69241-a3f4-45c7-b06b-73689b8ca2a4\", \"arguments_digest\": \"b27eb863b8f3de36c236f411a6197b0819af6085b594690e024f05964e44a65b\"}}, \"tool_queue\": [], \"receipt_refs\": [\"model-receipt:47df85ee-195d-4b7e-8801-1e3e2bdc7b34\", \"graph:d49f5573-0860-4b1f-a823-82bf7f6c971f\"]}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "prepare_model"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "9ea02d99-8164-d193-c55e-0146e43ffbdc",
+              "channel": "model_calls"
+            },
+            {
+              "taskId": "9ea02d99-8164-d193-c55e-0146e43ffbdc",
+              "channel": "pending"
+            },
+            {
+              "taskId": "9ea02d99-8164-d193-c55e-0146e43ffbdc",
+              "channel": "status"
+            },
+            {
+              "taskId": "9ea02d99-8164-d193-c55e-0146e43ffbdc",
+              "channel": "branch:to:invoke_gateway"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe769-0f3d-6b59-8003-326fe523bc9d",
+          "parentCheckpointId": "1f1fe769-0f2f-67cf-8002-11b035078119",
+          "createdAt": "2026-12-23T02:14:21.669241+00:00",
+          "step": 3,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 1, \"model_calls\": 1, \"candidate_ref\": null, \"pending\": {\"kind\": \"TOOL\", \"operation_id\": \"intent:27a69241-a3f4-45c7-b06b-73689b8ca2a4\", \"input_refs\": [], \"tool\": {\"tool_code\": \"knowledge_search\", \"arguments_ref\": \"intent:27a69241-a3f4-45c7-b06b-73689b8ca2a4\", \"arguments_digest\": \"b27eb863b8f3de36c236f411a6197b0819af6085b594690e024f05964e44a65b\"}}, \"tool_queue\": [{\"tool_code\": \"knowledge_search\", \"arguments_ref\": \"intent:27a69241-a3f4-45c7-b06b-73689b8ca2a4\", \"arguments_digest\": \"b27eb863b8f3de36c236f411a6197b0819af6085b594690e024f05964e44a65b\"}], \"receipt_refs\": [\"model-receipt:47df85ee-195d-4b7e-8801-1e3e2bdc7b34\"]}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "invoke_gateway"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "7cf18a96-8f31-1c06-8437-beda8e6c80fc",
+              "channel": "waiting"
+            },
+            {
+              "taskId": "7cf18a96-8f31-1c06-8437-beda8e6c80fc",
+              "channel": "receipt_refs"
+            },
+            {
+              "taskId": "7cf18a96-8f31-1c06-8437-beda8e6c80fc",
+              "channel": "tool_queue"
+            },
+            {
+              "taskId": "7cf18a96-8f31-1c06-8437-beda8e6c80fc",
+              "channel": "branch:to:prepare_model"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe769-0f2f-67cf-8002-11b035078119",
+          "parentCheckpointId": "1f1fe769-050f-63d6-8001-7f49d2b2df41",
+          "createdAt": "2026-12-23T02:14:21.663417+00:00",
+          "step": 2,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 0, \"model_calls\": 1, \"candidate_ref\": null, \"pending\": {\"kind\": \"MODEL\", \"operation_id\": \"model:09eee9bd-3eaf-4fa4-93d9-e8f6e46305d5\", \"input_refs\": [\"input:5cf16b0ae0a80d03c7d4750fbdaf1add05c37425ab76395003104155a13c7192\"], \"tool\": null}, \"tool_queue\": [{\"tool_code\": \"knowledge_search\", \"arguments_ref\": \"intent:27a69241-a3f4-45c7-b06b-73689b8ca2a4\", \"arguments_digest\": \"b27eb863b8f3de36c236f411a6197b0819af6085b594690e024f05964e44a65b\"}], \"receipt_refs\": [\"model-receipt:47df85ee-195d-4b7e-8801-1e3e2bdc7b34\"]}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "prepare_tool"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "199b544b-aa7d-eca9-633d-7a6bedf03026",
+              "channel": "tool_calls"
+            },
+            {
+              "taskId": "199b544b-aa7d-eca9-633d-7a6bedf03026",
+              "channel": "pending"
+            },
+            {
+              "taskId": "199b544b-aa7d-eca9-633d-7a6bedf03026",
+              "channel": "branch:to:invoke_gateway"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe769-050f-63d6-8001-7f49d2b2df41",
+          "parentCheckpointId": "1f1fe769-04fd-6944-8000-26202c021708",
+          "createdAt": "2026-12-23T02:14:20.601633+00:00",
+          "step": 1,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 0, \"model_calls\": 1, \"pending\": {\"kind\": \"MODEL\", \"operation_id\": \"model:09eee9bd-3eaf-4fa4-93d9-e8f6e46305d5\", \"input_refs\": [\"input:5cf16b0ae0a80d03c7d4750fbdaf1add05c37425ab76395003104155a13c7192\"], \"tool\": null}, \"tool_queue\": [], \"receipt_refs\": []}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "invoke_gateway"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "05ddb610-513a-372e-5910-d007c26faeca",
+              "channel": "waiting"
+            },
+            {
+              "taskId": "05ddb610-513a-372e-5910-d007c26faeca",
+              "channel": "receipt_refs"
+            },
+            {
+              "taskId": "05ddb610-513a-372e-5910-d007c26faeca",
+              "channel": "tool_queue"
+            },
+            {
+              "taskId": "05ddb610-513a-372e-5910-d007c26faeca",
+              "channel": "candidate_ref"
+            },
+            {
+              "taskId": "05ddb610-513a-372e-5910-d007c26faeca",
+              "channel": "branch:to:prepare_tool"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe769-04fd-6944-8000-26202c021708",
+          "parentCheckpointId": "1f1fe769-04fb-644e-bfff-11ec224b319c",
+          "createdAt": "2026-12-23T02:14:20.594401+00:00",
+          "step": 0,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 0, \"model_calls\": 0, \"tool_queue\": [], \"receipt_refs\": []}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "prepare_model"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "0466449c-dd7e-5298-796c-13db95f028f0",
+              "channel": "model_calls"
+            },
+            {
+              "taskId": "0466449c-dd7e-5298-796c-13db95f028f0",
+              "channel": "pending"
+            },
+            {
+              "taskId": "0466449c-dd7e-5298-796c-13db95f028f0",
+              "channel": "status"
+            },
+            {
+              "taskId": "0466449c-dd7e-5298-796c-13db95f028f0",
+              "channel": "branch:to:invoke_gateway"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe769-04fb-644e-bfff-11ec224b319c",
+          "parentCheckpointId": null,
+          "createdAt": "2026-12-23T02:14:20.593460+00:00",
+          "step": -1,
+          "source": "input",
+          "status": null,
+          "stateJson": "{}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [],
+          "pendingTasks": [
+            {
+              "taskId": "05f4bf70-3398-39a1-8620-50200041358e",
+              "channel": "binding"
+            },
+            {
+              "taskId": "05f4bf70-3398-39a1-8620-50200041358e",
+              "channel": "model_calls"
+            },
+            {
+              "taskId": "05f4bf70-3398-39a1-8620-50200041358e",
+              "channel": "tool_calls"
+            },
+            {
+              "taskId": "05f4bf70-3398-39a1-8620-50200041358e",
+              "channel": "tool_queue"
+            },
+            {
+              "taskId": "05f4bf70-3398-39a1-8620-50200041358e",
+              "channel": "receipt_refs"
+            },
+            {
+              "taskId": "05f4bf70-3398-39a1-8620-50200041358e",
+              "channel": "waiting"
+            },
+            {
+              "taskId": "05f4bf70-3398-39a1-8620-50200041358e",
+              "channel": "status"
+            },
+            {
+              "taskId": "05f4bf70-3398-39a1-8620-50200041358e",
+              "channel": "branch:to:prepare_model"
+            }
+          ]
+        }
+      ],
+      "nextCursor": null,
+      "order": "NEWEST_FIRST"
+    }
+  ],
+  "5": [
+    {
+      "availability": "AVAILABLE",
+      "items": [
+        {
+          "checkpointId": "1f1fe769-b1bb-6f87-8008-2f0ecf2befc6",
+          "parentCheckpointId": "1f1fe769-3a0b-643d-8007-c2554c4f3053",
+          "createdAt": "2026-12-23T02:14:38.707889+00:00",
+          "step": 8,
+          "source": "loop",
+          "status": "CANDIDATE_READY",
+          "stateJson": "{\"status\": \"CANDIDATE_READY\", \"waiting\": null, \"tool_calls\": 1, \"model_calls\": 2, \"candidate_ref\": \"candidate:ec517d12-f382-462c-8c4e-51c6874d95b1\", \"validation_ref\": \"validation:a9394e0c-172b-4326-ba81-192a5cc2d521\", \"pending\": {\"kind\": \"VALIDATE\", \"operation_id\": \"validate:8d49f04c6845aacbd5f0bf5b1adad061efb86607ff033700f42c216f4a4268c6\", \"input_refs\": [\"candidate:ec517d12-f382-462c-8c4e-51c6874d95b1\", \"model-receipt:b5c59849-5139-40c2-8e70-981bca63294b\", \"graph:20ac1905-c3b2-4806-8b0e-d47e086e8053\", \"model-receipt:a7ce36cb-7129-452c-893e-8dff65735567\"], \"tool\": null}, \"tool_queue\": [], \"receipt_refs\": [\"model-receipt:b5c59849-5139-40c2-8e70-981bca63294b\", \"graph:20ac1905-c3b2-4806-8b0e-d47e086e8053\", \"model-receipt:a7ce36cb-7129-452c-893e-8dff65735567\", \"validation:a9394e0c-172b-4326-ba81-192a5cc2d521\"]}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [],
+          "pendingTasks": []
+        },
+        {
+          "checkpointId": "1f1fe769-3a0b-643d-8007-c2554c4f3053",
+          "parentCheckpointId": "1f1fe769-39c8-60b5-8006-fd328245efd5",
+          "createdAt": "2026-12-23T02:14:26.157457+00:00",
+          "step": 7,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 1, \"model_calls\": 2, \"candidate_ref\": \"candidate:ec517d12-f382-462c-8c4e-51c6874d95b1\", \"pending\": {\"kind\": \"VALIDATE\", \"operation_id\": \"validate:8d49f04c6845aacbd5f0bf5b1adad061efb86607ff033700f42c216f4a4268c6\", \"input_refs\": [\"candidate:ec517d12-f382-462c-8c4e-51c6874d95b1\", \"model-receipt:b5c59849-5139-40c2-8e70-981bca63294b\", \"graph:20ac1905-c3b2-4806-8b0e-d47e086e8053\", \"model-receipt:a7ce36cb-7129-452c-893e-8dff65735567\"], \"tool\": null}, \"tool_queue\": [], \"receipt_refs\": [\"model-receipt:b5c59849-5139-40c2-8e70-981bca63294b\", \"graph:20ac1905-c3b2-4806-8b0e-d47e086e8053\", \"model-receipt:a7ce36cb-7129-452c-893e-8dff65735567\"]}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "invoke_gateway"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "b0ee49fd-d80b-85d2-a797-4847fba70e56",
+              "channel": "waiting"
+            },
+            {
+              "taskId": "b0ee49fd-d80b-85d2-a797-4847fba70e56",
+              "channel": "receipt_refs"
+            },
+            {
+              "taskId": "b0ee49fd-d80b-85d2-a797-4847fba70e56",
+              "channel": "validation_ref"
+            },
+            {
+              "taskId": "b0ee49fd-d80b-85d2-a797-4847fba70e56",
+              "channel": "status"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe769-39c8-60b5-8006-fd328245efd5",
+          "parentCheckpointId": "1f1fe769-1d8f-63c5-8005-084f6c19d909",
+          "createdAt": "2026-12-23T02:14:26.129924+00:00",
+          "step": 6,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 1, \"model_calls\": 2, \"candidate_ref\": \"candidate:ec517d12-f382-462c-8c4e-51c6874d95b1\", \"pending\": {\"kind\": \"MODEL\", \"operation_id\": \"model:a31cfc8f-2670-4ac5-8a1f-f0c998327efa\", \"input_refs\": [\"input:edc37cae60badf7016c0aefd9a0f3b918180fb0c7b50fe6ff9ac0a3a585c49e2\", \"model-receipt:b5c59849-5139-40c2-8e70-981bca63294b\", \"graph:20ac1905-c3b2-4806-8b0e-d47e086e8053\"], \"tool\": null}, \"tool_queue\": [], \"receipt_refs\": [\"model-receipt:b5c59849-5139-40c2-8e70-981bca63294b\", \"graph:20ac1905-c3b2-4806-8b0e-d47e086e8053\", \"model-receipt:a7ce36cb-7129-452c-893e-8dff65735567\"]}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "prepare_validation"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "46212e75-bd83-3179-e167-9962bd4d789e",
+              "channel": "pending"
+            },
+            {
+              "taskId": "46212e75-bd83-3179-e167-9962bd4d789e",
+              "channel": "branch:to:invoke_gateway"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe769-1d8f-63c5-8005-084f6c19d909",
+          "parentCheckpointId": "1f1fe769-1d7f-63a1-8004-42b5900dcd87",
+          "createdAt": "2026-12-23T02:14:23.170641+00:00",
+          "step": 5,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 1, \"model_calls\": 2, \"candidate_ref\": null, \"pending\": {\"kind\": \"MODEL\", \"operation_id\": \"model:a31cfc8f-2670-4ac5-8a1f-f0c998327efa\", \"input_refs\": [\"input:edc37cae60badf7016c0aefd9a0f3b918180fb0c7b50fe6ff9ac0a3a585c49e2\", \"model-receipt:b5c59849-5139-40c2-8e70-981bca63294b\", \"graph:20ac1905-c3b2-4806-8b0e-d47e086e8053\"], \"tool\": null}, \"tool_queue\": [], \"receipt_refs\": [\"model-receipt:b5c59849-5139-40c2-8e70-981bca63294b\", \"graph:20ac1905-c3b2-4806-8b0e-d47e086e8053\"]}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "invoke_gateway"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "4db1a09b-e4c5-e75d-bbfd-2c8a0a62bfbe",
+              "channel": "waiting"
+            },
+            {
+              "taskId": "4db1a09b-e4c5-e75d-bbfd-2c8a0a62bfbe",
+              "channel": "receipt_refs"
+            },
+            {
+              "taskId": "4db1a09b-e4c5-e75d-bbfd-2c8a0a62bfbe",
+              "channel": "tool_queue"
+            },
+            {
+              "taskId": "4db1a09b-e4c5-e75d-bbfd-2c8a0a62bfbe",
+              "channel": "candidate_ref"
+            },
+            {
+              "taskId": "4db1a09b-e4c5-e75d-bbfd-2c8a0a62bfbe",
+              "channel": "branch:to:prepare_validation"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe769-1d7f-63a1-8004-42b5900dcd87",
+          "parentCheckpointId": "1f1fe769-1c69-6920-8003-adbac9e9a22a",
+          "createdAt": "2026-12-23T02:14:23.164083+00:00",
+          "step": 4,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 1, \"model_calls\": 1, \"candidate_ref\": null, \"pending\": {\"kind\": \"TOOL\", \"operation_id\": \"intent:35a48e27-ce00-477e-8459-cd84602ef160\", \"input_refs\": [], \"tool\": {\"tool_code\": \"knowledge_search\", \"arguments_ref\": \"intent:35a48e27-ce00-477e-8459-cd84602ef160\", \"arguments_digest\": \"b27eb863b8f3de36c236f411a6197b0819af6085b594690e024f05964e44a65b\"}}, \"tool_queue\": [], \"receipt_refs\": [\"model-receipt:b5c59849-5139-40c2-8e70-981bca63294b\", \"graph:20ac1905-c3b2-4806-8b0e-d47e086e8053\"]}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "prepare_model"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "08cbe12d-2f59-04b5-b020-c4ebe55570c3",
+              "channel": "model_calls"
+            },
+            {
+              "taskId": "08cbe12d-2f59-04b5-b020-c4ebe55570c3",
+              "channel": "pending"
+            },
+            {
+              "taskId": "08cbe12d-2f59-04b5-b020-c4ebe55570c3",
+              "channel": "status"
+            },
+            {
+              "taskId": "08cbe12d-2f59-04b5-b020-c4ebe55570c3",
+              "channel": "branch:to:invoke_gateway"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe769-1c69-6920-8003-adbac9e9a22a",
+          "parentCheckpointId": "1f1fe769-1c36-6cb9-8002-3127d02fb11e",
+          "createdAt": "2026-12-23T02:14:23.050357+00:00",
+          "step": 3,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 1, \"model_calls\": 1, \"candidate_ref\": null, \"pending\": {\"kind\": \"TOOL\", \"operation_id\": \"intent:35a48e27-ce00-477e-8459-cd84602ef160\", \"input_refs\": [], \"tool\": {\"tool_code\": \"knowledge_search\", \"arguments_ref\": \"intent:35a48e27-ce00-477e-8459-cd84602ef160\", \"arguments_digest\": \"b27eb863b8f3de36c236f411a6197b0819af6085b594690e024f05964e44a65b\"}}, \"tool_queue\": [{\"tool_code\": \"knowledge_search\", \"arguments_ref\": \"intent:35a48e27-ce00-477e-8459-cd84602ef160\", \"arguments_digest\": \"b27eb863b8f3de36c236f411a6197b0819af6085b594690e024f05964e44a65b\"}], \"receipt_refs\": [\"model-receipt:b5c59849-5139-40c2-8e70-981bca63294b\"]}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "invoke_gateway"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "6cababcc-3eca-9f6f-aacd-6d114f6076f9",
+              "channel": "waiting"
+            },
+            {
+              "taskId": "6cababcc-3eca-9f6f-aacd-6d114f6076f9",
+              "channel": "receipt_refs"
+            },
+            {
+              "taskId": "6cababcc-3eca-9f6f-aacd-6d114f6076f9",
+              "channel": "tool_queue"
+            },
+            {
+              "taskId": "6cababcc-3eca-9f6f-aacd-6d114f6076f9",
+              "channel": "branch:to:prepare_model"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe769-1c36-6cb9-8002-3127d02fb11e",
+          "parentCheckpointId": "1f1fe769-0f0a-627c-8001-bf378a59c875",
+          "createdAt": "2026-12-23T02:14:23.029560+00:00",
+          "step": 2,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 0, \"model_calls\": 1, \"candidate_ref\": null, \"pending\": {\"kind\": \"MODEL\", \"operation_id\": \"model:1b67b11c-02c3-4e18-9451-c7bbd150bcd5\", \"input_refs\": [\"input:edc37cae60badf7016c0aefd9a0f3b918180fb0c7b50fe6ff9ac0a3a585c49e2\"], \"tool\": null}, \"tool_queue\": [{\"tool_code\": \"knowledge_search\", \"arguments_ref\": \"intent:35a48e27-ce00-477e-8459-cd84602ef160\", \"arguments_digest\": \"b27eb863b8f3de36c236f411a6197b0819af6085b594690e024f05964e44a65b\"}], \"receipt_refs\": [\"model-receipt:b5c59849-5139-40c2-8e70-981bca63294b\"]}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "prepare_tool"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "c4e4977f-49f1-004d-fbd9-d4e81f487061",
+              "channel": "tool_calls"
+            },
+            {
+              "taskId": "c4e4977f-49f1-004d-fbd9-d4e81f487061",
+              "channel": "pending"
+            },
+            {
+              "taskId": "c4e4977f-49f1-004d-fbd9-d4e81f487061",
+              "channel": "branch:to:invoke_gateway"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe769-0f0a-627c-8001-bf378a59c875",
+          "parentCheckpointId": "1f1fe769-0ec5-658f-8000-349335f3d46f",
+          "createdAt": "2026-12-23T02:14:21.648124+00:00",
+          "step": 1,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 0, \"model_calls\": 1, \"pending\": {\"kind\": \"MODEL\", \"operation_id\": \"model:1b67b11c-02c3-4e18-9451-c7bbd150bcd5\", \"input_refs\": [\"input:edc37cae60badf7016c0aefd9a0f3b918180fb0c7b50fe6ff9ac0a3a585c49e2\"], \"tool\": null}, \"tool_queue\": [], \"receipt_refs\": []}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "invoke_gateway"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "d38d48f8-4060-248f-2b58-6292b5cc6e3d",
+              "channel": "waiting"
+            },
+            {
+              "taskId": "d38d48f8-4060-248f-2b58-6292b5cc6e3d",
+              "channel": "receipt_refs"
+            },
+            {
+              "taskId": "d38d48f8-4060-248f-2b58-6292b5cc6e3d",
+              "channel": "tool_queue"
+            },
+            {
+              "taskId": "d38d48f8-4060-248f-2b58-6292b5cc6e3d",
+              "channel": "candidate_ref"
+            },
+            {
+              "taskId": "d38d48f8-4060-248f-2b58-6292b5cc6e3d",
+              "channel": "branch:to:prepare_tool"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe769-0ec5-658f-8000-349335f3d46f",
+          "parentCheckpointId": "1f1fe769-0ec2-6bbf-bfff-2e563fd99b56",
+          "createdAt": "2026-12-23T02:14:21.619943+00:00",
+          "step": 0,
+          "source": "loop",
+          "status": "RUNNING",
+          "stateJson": "{\"status\": \"RUNNING\", \"waiting\": null, \"tool_calls\": 0, \"model_calls\": 0, \"tool_queue\": [], \"receipt_refs\": []}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [
+            "prepare_model"
+          ],
+          "pendingTasks": [
+            {
+              "taskId": "8d43e022-06f4-f174-6443-97eae1f4de35",
+              "channel": "model_calls"
+            },
+            {
+              "taskId": "8d43e022-06f4-f174-6443-97eae1f4de35",
+              "channel": "pending"
+            },
+            {
+              "taskId": "8d43e022-06f4-f174-6443-97eae1f4de35",
+              "channel": "status"
+            },
+            {
+              "taskId": "8d43e022-06f4-f174-6443-97eae1f4de35",
+              "channel": "branch:to:invoke_gateway"
+            }
+          ]
+        },
+        {
+          "checkpointId": "1f1fe769-0ec2-6bbf-bfff-2e563fd99b56",
+          "parentCheckpointId": null,
+          "createdAt": "2026-12-23T02:14:21.618879+00:00",
+          "step": -1,
+          "source": "input",
+          "status": null,
+          "stateJson": "{}",
+          "truncated": false,
+          "nodes": [],
+          "nextNodes": [],
+          "pendingTasks": [
+            {
+              "taskId": "1fdc9c5d-4748-624c-f60b-b2a440ad11cb",
+              "channel": "binding"
+            },
+            {
+              "taskId": "1fdc9c5d-4748-624c-f60b-b2a440ad11cb",
+              "channel": "model_calls"
+            },
+            {
+              "taskId": "1fdc9c5d-4748-624c-f60b-b2a440ad11cb",
+              "channel": "tool_calls"
+            },
+            {
+              "taskId": "1fdc9c5d-4748-624c-f60b-b2a440ad11cb",
+              "channel": "tool_queue"
+            },
+            {
+              "taskId": "1fdc9c5d-4748-624c-f60b-b2a440ad11cb",
+              "channel": "receipt_refs"
+            },
+            {
+              "taskId": "1fdc9c5d-4748-624c-f60b-b2a440ad11cb",
+              "channel": "waiting"
+            },
+            {
+              "taskId": "1fdc9c5d-4748-624c-f60b-b2a440ad11cb",
+              "channel": "status"
+            },
+            {
+              "taskId": "1fdc9c5d-4748-624c-f60b-b2a440ad11cb",
+              "channel": "branch:to:prepare_model"
+            }
+          ]
+        }
+      ],
+      "nextCursor": null,
+      "order": "NEWEST_FIRST"
+    }
+  ]
+}

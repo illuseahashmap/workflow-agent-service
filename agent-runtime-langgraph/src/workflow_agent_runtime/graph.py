@@ -462,12 +462,18 @@ class GovernedAgentGraph:
                 "waiting": None,
             }
         except (CorrectionRequired, ReplanRequired) as redirect:
-            if self.binding.state_schema_version != 2 or request.kind != "TOOL":
+            if self.binding.state_schema_version != 2 or request.kind not in ("TOOL", "MODEL"):
+                raise
+            if request.kind == "MODEL" and isinstance(redirect, ReplanRequired):
                 raise
             return {
                 "status": "CORRECTION_REQUIRED",
                 "correction_id": (
-                    "plan:correction:" if isinstance(redirect, ReplanRequired) else "correction:"
+                    "tool:repair:"
+                    if request.kind == "MODEL"
+                    else "plan:correction:"
+                    if isinstance(redirect, ReplanRequired)
+                    else "correction:"
                 )
                 + fingerprint([self.binding.digest, request.digest]),
                 "tool_queue": [],

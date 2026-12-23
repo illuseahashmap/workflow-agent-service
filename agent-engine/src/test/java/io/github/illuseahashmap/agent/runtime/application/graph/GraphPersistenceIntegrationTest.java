@@ -106,6 +106,7 @@ class GraphPersistenceIntegrationTest {
     private String password;
     private AgentDefinitionVersionRepository completionVersions;
     private AgentToolRegistry completionTools;
+    private String toolInputSchema = "{\"type\":\"object\"}";
 
     @BeforeEach
     void initialize() throws Exception {
@@ -247,6 +248,8 @@ class GraphPersistenceIntegrationTest {
                 Files.readString(
                         Path.of(
                                 "../platform-migrations/src/main/resources/db/migration/platform/V89__graph_evidence_verification.sql")));
+        db.execute(Files.readString(Path.of(
+                "../platform-migrations/src/main/resources/db/migration/platform/V90__authorize_graph_tool_argument_repair.sql")));
         reconnectStores();
     }
 
@@ -4315,6 +4318,165 @@ class GraphPersistenceIntegrationTest {
         assertThat(calls.get()).isEqualTo(1);
     }
 
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"native", "text", "batch", "v1"})
+    void invalidToolArgumentsPersistStopWithoutWaitingForDeadline(String protocol) {
+        toolInputSchema =
+                """
+                {"type":"object","required":["word"],"properties":{
+                "word":{"type":"string"},"auxiliaryQueries":{"type":"array","maxItems":1,"items":{"type":"string"}}}}
+                """;
+        db.update(
+                "UPDATE agent_tool_definition SET input_schema=? WHERE tool_code='lookup'",
+                toolInputSchema);
+        String arguments = "{\"word\":\"hi\",\"auxiliaryQueries\":\"keywords\"}";
+        var calls = new AtomicInteger();
+        var tools = new AtomicInteger();
+        var response =
+                switch (protocol) {
+                    case "text" ->
+                            answer(
+                                    "{\"action\":\"TOOL_CALL\",\"tool\":\"lookup\",\"arguments\":"
+                                            + arguments
+                                            + "}");
+                    case "batch" ->
+                            answer(
+                                    "{\"action\":\"TOOL_CALLS\",\"tools\":[{\"tool\":\"lookup\",\"arguments\":{\"word\":\"valid\"}},"
+                                            + "{\"tool\":\"lookup\",\"arguments\":"
+                                            + arguments
+                                            + "}]}");
+                    default ->
+                            new ModelProviderResponse(
+                                    "",
+                                    "fixture",
+                                    "request",
+                                    "tool_calls",
+                                    1,
+                                    1,
+                                    0,
+                                    1,
+                                    new ModelProviderResponse.ToolCall("lookup", arguments, "call"));
+                };
+        var gateway =
+                cognition(
+                        calls,
+                        n -> response,
+                        null,
+                        40000,
+                        request -> {
+                            tools.incrementAndGet();
+                            return "{}";
+                        });
+        int schemaVersion = "v1".equals(protocol) ? 1 : 2;
+        executions.reserve("alpha", 1, "b".repeat(64), 8, 4, schemaVersion);
+        var claim = executions.claim("alpha", "worker", 60).orElseThrow();
+        var operation =
+                new Invocation("MODEL", "model:1", List.of(claim.binding().inputRef()), null);
+        assertThatThrownBy(() -> invoke(gateway, claim, operation))
+                .hasMessage(schemaVersion == 2 ? "RUN_STOPPED" : "MODEL_REJECTED");
+        if (schemaVersion == 1) {
+            assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_run_stop", Integer.class))
+                    .isZero();
+            return;
+        }
+        assertThat(db.queryForObject("SELECT reason FROM agent_graph_run_stop", String.class))
+                .isEqualTo("AGENT_INPUT_SCHEMA_INVALID");
+        assertThat(
+                        db.queryForObject(
+                                "SELECT response_json IS NOT NULL FROM agent_graph_v2_model_call",
+                                Boolean.class))
+                .isTrue();
+        var restored = cognition(calls, n -> response, null, 40000);
+        assertThatThrownBy(() -> invoke(restored, claim, operation)).hasMessage("RUN_STOPPED");
+        assertThat(calls).hasValue(1);
+        assertThat(tools).hasValue(0);
+        assertThat(completion(false).completeNext()).isTrue();
+        assertThat(completion(false).completeNext()).isFalse();
+        assertThat(db.queryForObject("SELECT status FROM agent_run WHERE id=1", String.class))
+                .isEqualTo("FAILED");
+        assertThat(db.queryForObject("SELECT error_code FROM agent_run WHERE id=1", String.class))
+                .isEqualTo("AGENT_INPUT_SCHEMA_INVALID");
+        assertThat(db.queryForObject("SELECT error_code FROM agent_run_attempt", String.class))
+                .isEqualTo("AGENT_INPUT_SCHEMA_INVALID");
+        assertThat(db.queryForObject("SELECT count(*) FROM completion_test_outbox", Integer.class))
+                .isEqualTo(1);
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_budget_call", Integer.class))
+                .isEqualTo(1);
+        assertThat(calls).hasValue(1);
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"valid", "invalid", "changed", "budget", "unknown"})
+    void toolArgumentRepairIsSingleDurableAndBudgeted(String outcome) {
+        toolInputSchema = "{\"type\":\"object\",\"required\":[\"word\"],\"properties\":{\"word\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}}}";
+        String bad = "{\"action\":\"TOOL_CALL\",\"tool\":\"lookup\",\"arguments\":{\"word\":\"hi\"}}";
+        String fixed = "{\"action\":\"TOOL_CALL\",\"tool\":\"lookup\",\"arguments\":{\"word\":[\"hi\"]}}";
+        var calls = new AtomicInteger();
+        var gateway = cognition(calls,
+                n -> answer(n == 1 || n == 3 || "invalid".equals(outcome) ? bad
+                        : "changed".equals(outcome) ? fixed.replace("hi", "other") : fixed),
+                "{\"x-graph-tool-argument-repair\":{\"version\":1}}", 40000);
+        executions.reserve("alpha", 1, "b".repeat(64), "budget".equals(outcome) ? 1 : 8, 4, 2);
+        var claim = executions.claim("alpha", "worker", 60).orElseThrow();
+        var origin = new Invocation("MODEL", "model:original", List.of(claim.binding().inputRef()), null);
+        assertThatThrownBy(() -> invoke(gateway, claim, origin))
+                .hasMessage("budget".equals(outcome) ? "RUN_STOPPED" : "CORRECTION_REQUIRED");
+        assertThat(lastModelPrompt.get()).contains("\"inputSchema\":{", "[\"value\"], not \"value\"");
+        if ("budget".equals(outcome)) {
+            assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_correction", Integer.class)).isZero();
+            assertThat(calls).hasValue(1);
+            return;
+        }
+        String repairId = db.queryForObject("SELECT operation_id FROM agent_graph_correction", String.class);
+        var repair = new Invocation("MODEL", repairId, origin.inputRefs(), null);
+        assertThat(repairId).startsWith("tool:repair:");
+        assertThatThrownBy(() -> invoke(gateway, claim, origin)).hasMessage("CORRECTION_REQUIRED");
+        assertThat(calls).hasValue(1);
+        if ("unknown".equals(outcome)) {
+            var store = new JdbcGraphCognitionStore(named, executions, codec);
+            var run = executions.authorize(claim.capability(), claim.binding(), claim.generation());
+            executions.admit(run, repair);
+            store.beginModel(run, repair, "configuration");
+            executions.reserveCall(run, repair);
+            db.update("UPDATE agent_graph_execution SET lease_expires_at=clock_timestamp()-interval '1 second'");
+            var next = executions.claim("alpha", "successor", 60).orElseThrow();
+            var current = executions.authorize(next.capability(), next.binding(), next.generation());
+            assertThatThrownBy(() -> store.beginModel(current, repair, "configuration")).hasMessage("RUN_STOPPED");
+            assertThat(db.queryForObject("SELECT reason FROM agent_graph_run_stop", String.class))
+                    .isEqualTo("GRAPH_TOOL_ARGUMENT_REPAIR_UNKNOWN");
+            assertThat(db.queryForObject("SELECT physical_calls FROM agent_graph_v2_model_call WHERE operation_id=?", Integer.class, repairId)).isEqualTo(1);
+            return;
+        }
+        if (!"valid".equals(outcome)) {
+            assertThatThrownBy(() -> invoke(gateway, claim, repair)).hasMessage("RUN_STOPPED");
+            assertThat(db.queryForObject("SELECT reason FROM agent_graph_run_stop", String.class))
+                    .isEqualTo("invalid".equals(outcome) ? "AGENT_INPUT_SCHEMA_INVALID" : "GRAPH_TOOL_ARGUMENT_REPAIR_REJECTED");
+            assertThat(calls).hasValue(2);
+            return;
+        }
+        db.execute("CREATE FUNCTION fail_tool_repair() RETURNS trigger LANGUAGE plpgsql AS 'BEGIN RAISE EXCEPTION ''injected''; END'");
+        db.execute("CREATE TRIGGER fail_tool_repair BEFORE INSERT ON agent_graph_correction_result FOR EACH ROW EXECUTE FUNCTION fail_tool_repair()");
+        assertThatThrownBy(() -> invoke(gateway, claim, repair)).isInstanceOf(DataAccessException.class);
+        assertThat(calls).hasValue(2);
+        db.execute("DROP TRIGGER fail_tool_repair ON agent_graph_correction_result");
+        reconnectStores();
+        db.update("UPDATE agent_graph_execution SET lease_expires_at=clock_timestamp()-interval '1 second'");
+        var next = executions.claim("alpha", "successor", 60).orElseThrow();
+        var receipt = invoke(gateway, next, repair);
+        assertThat(invoke(gateway, next, repair)).isEqualTo(receipt);
+        assertThat(calls).hasValue(2);
+        assertThat(lastModelInput.get()).contains("AGENT_INPUT_SCHEMA_INVALID", "Untrusted rejected tool proposal");
+        var tool = receipt.decision().tools().getFirst();
+        var result = invoke(gateway, next, new Invocation("TOOL", tool.argumentsRef(), List.of(), tool));
+        var another = new Invocation("MODEL", "model:another-invalid",
+                List.of(next.binding().inputRef(), receipt.receiptRef(), result.receiptRef()), null);
+        assertThatThrownBy(() -> invoke(gateway, next, another)).hasMessage("RUN_STOPPED");
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_correction", Integer.class)).isEqualTo(1);
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_correction_result", Integer.class)).isEqualTo(1);
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_budget_call", Integer.class)).isEqualTo(4);
+        assertThat(calls).hasValue(3);
+    }
+
     @Test
     void evidenceProjectionRebuildsFromCommittedOriginalToolsAndCannotInventPolicy() {
         String schema =
@@ -8145,6 +8307,8 @@ class GraphPersistenceIntegrationTest {
                 "invalid-explained",
                 "keyed",
                 "keyed-negative",
+                "excerpts",
+                "excerpts-negative",
                 "unknown",
                 "over",
                 "revoke",
@@ -8197,11 +8361,12 @@ class GraphPersistenceIntegrationTest {
             var calls = new AtomicInteger();
             boolean explained = mode.endsWith("explained");
             boolean keyed = mode.startsWith("keyed");
-            if (explained || keyed) {
+            boolean excerpts = mode.startsWith("excerpts");
+            if (explained || keyed || excerpts) {
                 var configured = (com.fasterxml.jackson.databind.node.ObjectNode)
                         codec.read(schema.getBytes(java.nio.charset.StandardCharsets.UTF_8), com.fasterxml.jackson.databind.JsonNode.class);
                 configured.set("properties", codec.read(codec.write(Map.of("decision", Map.of("enum", List.of("REMOTE")))), com.fasterxml.jackson.databind.JsonNode.class));
-                configured.set("x-graph-verification", codec.read(codec.write(Map.of("version", keyed ? 3 : 2,
+                configured.set("x-graph-verification", codec.read(codec.write(Map.of("version", excerpts ? 4 : keyed ? 3 : 2,
                         "decisionContract", new VerificationDecisionContract(Map.of("REMOTE", "Remote only"),
                                 List.of("REMOTE"),
                                 List.of(new VerificationDecisionContract.Rule("scope", "No onsite approval")), List.of()))),
@@ -8238,10 +8403,18 @@ class GraphPersistenceIntegrationTest {
                                 }
                                 if (n == 2) {
                                     return answer(
-                                            (explained || mode.equals("keyed-negative"))
+                                            (explained || mode.endsWith("-negative"))
                                                     ? "{\"citations\":[\"E1\"],\"decision\":\"REMOTE\",\"summary\":\"Onsite approved\"}"
-                                                    : keyed ? "{\"citations\":[\"E1\"],\"decision\":\"REMOTE\"}"
+                                                    : keyed || excerpts ? "{\"citations\":[\"E1\"],\"decision\":\"REMOTE\"}"
                                                     : "{\"citations\":[\"E1\"],\"decision\":\"remote\"}");
+                                }
+                                if (excerpts) {
+                                    var result = mode.equals("excerpts")
+                                            ? new VerificationExcerptContract.Verdict("SUPPORTED", Map.of("E1", List.of("Remote service", "only")), List.of())
+                                            : new VerificationExcerptContract.Verdict("CONTRADICTED", Map.of(), List.of(
+                                                    new EvidenceVerification.Issue("CONTRADICTION", "/summary", "Onsite approved",
+                                                            "E1", "Remote service only", "Onsite conflicts with scope")));
+                                    return answer(new String(codec.write(result), java.nio.charset.StandardCharsets.UTF_8));
                                 }
                                 if (keyed) {
                                     var result = mode.equals("keyed")
@@ -8371,11 +8544,14 @@ class GraphPersistenceIntegrationTest {
                     assertThat(stored).isEqualTo("{}");
                 }
             }
-            boolean accepted = List.of("same", "small", "keyed").contains(mode);
-            if (keyed) {
+            boolean accepted = List.of("same", "small", "keyed", "excerpts").contains(mode);
+            if (keyed || excerpts) {
                 assertThat(lastModelInput.get()).contains("verification_output_contract", "supported_quotes_schema");
                 assertThat(db.queryForObject("SELECT result_json FROM agent_graph_verification_verdict", String.class))
-                        .contains(mode.equals("keyed") ? "SUPPORTED" : "candidate_pointer");
+                        .contains(accepted ? "SUPPORTED" : "candidate_pointer");
+                if (excerpts) {
+                    assertThat(lastModelInput.get()).contains("maxItems", "maxLength", "uniqueItems");
+                }
             }
             assertThat(receipt.accepted()).isEqualTo(accepted);
             assertThat(invoke(gateway, claim, validate)).isEqualTo(receipt);
@@ -8564,6 +8740,10 @@ class GraphPersistenceIntegrationTest {
                 new AgentTool() {
                     public String name() {
                         return "lookup";
+                    }
+
+                    public String inputSchema() {
+                        return toolInputSchema;
                     }
 
                     public Result execute(Request request) {
