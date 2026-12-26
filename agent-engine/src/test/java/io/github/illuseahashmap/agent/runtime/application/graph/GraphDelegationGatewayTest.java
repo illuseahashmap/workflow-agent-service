@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -30,6 +32,9 @@ import io.github.illuseahashmap.agent.runtime.application.port.GraphReferencePor
 import io.github.illuseahashmap.agent.runtime.application.port.GraphRunAuthorityPort;
 import io.github.illuseahashmap.agent.runtime.application.port.GraphRunAuthorityPort.AuthorizedRun;
 import io.github.illuseahashmap.agent.runtime.application.port.GraphRunBudgetPort;
+import io.github.illuseahashmap.agent.runtime.domain.AgentFailure;
+import io.github.illuseahashmap.agent.runtime.domain.AgentFailureCategory;
+import io.github.illuseahashmap.agent.runtime.domain.ResultStatus;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -57,17 +62,25 @@ class GraphDelegationGatewayTest {
     private final GraphReferencePort refs = mock(GraphReferencePort.class);
     private final GraphCapacityGateway gateway;
     private final AgentToolRegistry registry;
+    private final AgentTool knowledge = mock(AgentTool.class);
+    private AgentToolExecutionAuditRepository.Audit childAudit;
     private AgentToolExecutionAuditRepository.Audit saved;
 
     GraphDelegationGatewayTest() {
         var mapper = new ObjectMapper();
         var tool = new DelegationAgentTool(() -> port, this::registry);
-        registry = new AgentToolRegistry(List.of(tool), AgentToolPolicyRepository.ALLOW_ALL,
+        when(knowledge.name()).thenReturn("knowledge_search");
+        when(knowledge.inputSchema()).thenReturn("{\"type\":\"object\"}");
+        when(knowledge.readOnly()).thenReturn(true);
+        registry = new AgentToolRegistry(List.of(tool, knowledge), AgentToolPolicyRepository.ALLOW_ALL,
                 new AgentToolExecutionAuditRepository() {
                     public Optional<Audit> findByIdempotencyKey(String tenant, String code, String key) {
                         return Optional.ofNullable(saved);
                     }
                     public List<Audit> findSucceededByRun(String tenant, long runId, Set<String> keys) {
+                        if (runId == 3 && childAudit != null) {
+                            return List.of(childAudit);
+                        }
                         return runId == 1 && saved != null ? List.of(saved) : List.of();
                     }
                     public void save(Audit row) {
@@ -112,11 +125,41 @@ class GraphDelegationGatewayTest {
                 .isInstanceOf(GraphGatewayException.class).hasMessage("RUN_STOPPED");
     }
 
+    private AgentTool.ResultAccessContext specialistWithEvidence() {
+        var child = new AgentTool.ResultAccessContext("tenant", 4L, "user",
+                "[\"knowledge_search\"]", "[\"knowledge_search\"]", 3);
+        when(port.childContext(any(), eq(3L), eq(OP), eq("repair"), any(), any())).thenReturn(child);
+        childAudit = new AgentToolExecutionAuditRepository.Audit("tenant", "knowledge_search",
+                "3:" + OP + ":knowledge_search", "hash", "SUCCEEDED", "{\"continuation\":{}}",
+                null, "trace", java.time.Instant.now());
+        return child;
+    }
+
+    @Test void rechecksSpecialistEvidenceUnderParentIdentityOnEveryDelivery() {
+        var child = specialistWithEvidence();
+        when(port.delegate(parent, intent, "repair"))
+                .thenReturn(new Outcome(3, "repair", "SUCCEEDED", "{\"ready\":true}"));
+        assertThat(gateway.invoke("claim", request).receipt()).isNotNull();
+        verify(knowledge, atLeastOnce()).validateDelegatedResultAccess(child, 1L, childAudit.output());
+        verify(knowledge, never()).validateResultAccess(any(), any());
+        String revoked = "KNOWLEDGE_RESULT_ACCESS_REVOKED";
+        doThrow(new AgentExecutionException(new AgentFailure(revoked, AgentFailureCategory.RESULT_POLICY,
+                false, ResultStatus.REJECTED, "Revoked specialist evidence")))
+                .when(knowledge).validateDelegatedResultAccess(child, 1L, childAudit.output());
+        when(authority.toolFailed(parent, intent, null, revoked, false)).thenReturn(true);
+        assertThatThrownBy(() -> gateway.invoke("claim", request))
+                .isInstanceOf(GraphGatewayException.class).hasMessage("RUN_STOPPED");
+        verify(port, times(1)).delegate(parent, intent, "repair");
+    }
+
     @ParameterizedTest @ValueSource(strings = {"TIMED_OUT", "NOT_APPLICABLE", "FAILED"})
     void onlyPreservesFailedEnvelopeWithoutEvidence(String status) {
+        specialistWithEvidence();
         when(port.delegate(parent, intent, "repair")).thenReturn(new Outcome(3, "repair", status, null));
         assertThat(gateway.invoke("claim", request).receipt()).isNotNull();
         assertThat(saved.output()).contains("\"status\":\"" + status + "\"", "\"content\":null");
+        verify(knowledge, never()).validateDelegatedResultAccess(any(), org.mockito.ArgumentMatchers.anyLong(), any());
+        verify(knowledge, never()).validateResultAccess(any(), any());
     }
 
     @ParameterizedTest @ValueSource(strings = {"TOOL_BUDGET_EXHAUSTED", "DEADLINE_EXPIRED"})

@@ -68,6 +68,15 @@ public final class KnowledgeSearchAgentTool implements AgentTool {
 
     @Override
     public void validateResultAccess(ResultAccessContext context, String output) {
+        validateAccess(context, output, null);
+    }
+
+    @Override
+    public void validateDelegatedResultAccess(ResultAccessContext child, long parentRunId, String output) {
+        validateAccess(child, output, parentRunId);
+    }
+
+    private void validateAccess(ResultAccessContext context, String output, Long parentRunId) {
         try {
             if (context.agentVersionId() == null) {
                 throw new IllegalStateException("Published AgentVersion is required");
@@ -77,14 +86,19 @@ public final class KnowledgeSearchAgentTool implements AgentTool {
                 if (evidenceStore == null || context.runId() <= 0) {
                     throw new IllegalStateException("Run evidence unavailable");
                 }
-                evidenceStore.validate(
+                var access =
                         new io.github.illuseahashmap.knowledge.retrieval.application.port
                                 .RunEvidenceStorePort.Access(
                                 context.tenantCode(),
                                 context.runId(),
                                 context.agentVersionId(),
-                                context.principalId()),
-                        result.path("continuation").path("snapshotRef").asText());
+                                context.principalId());
+                var ref = result.path("continuation").path("snapshotRef").asText();
+                if (parentRunId == null) {
+                    evidenceStore.validate(access, ref);
+                } else {
+                    evidenceStore.validateDelegated(access, parentRunId, ref);
+                }
                 // The frozen snapshot is authoritative for continuation results, including omitted
                 // sources.
                 // Legacy trace validation requires SUCCESS and exact delivered references, so

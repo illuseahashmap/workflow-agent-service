@@ -83,6 +83,41 @@ class AssignmentFallbackTaskListenerTest {
                 "tenant-1", "task-1", "instance-1", AssignmentFallbackAction.AUTO_REJECT);
     }
 
+    @Test
+    void recordsOnlyFirstEnqueueWithoutCompletingTheTaskInTheListener() {
+        var decisions = org.mockito.Mockito.mock(AssignmentDecisionAudit.class);
+        listener = new AssignmentFallbackTaskListener(assignmentRuleService, fallbackCommandRepository,
+                taskService, decisions);
+        prepareUnassignedTask();
+        var chosen = rule(EmptyUserStrategy.AUTO_COMPLETE, null);
+        when(delegateTask.getProcessInstanceId()).thenReturn("instance-1");
+        when(assignmentRuleService.match("tenant-1", "definition-1", "review", Map.of())).thenReturn(chosen);
+        when(fallbackCommandRepository.enqueueIfAbsent("tenant-1", "task-1", "instance-1",
+                AssignmentFallbackAction.AUTO_COMPLETE)).thenReturn(true, false);
+
+        listener.notify(delegateTask);
+        listener.notify(delegateTask);
+
+        verify(decisions).fallback(delegateTask, chosen);
+        verify(taskService, never()).complete("task-1");
+        verify(fallbackCommandRepository, never()).enqueue(
+                "tenant-1", "task-1", "instance-1", AssignmentFallbackAction.AUTO_COMPLETE);
+    }
+
+    @Test
+    void recordsFallbackAfterSuccessfulAssignmentOnly() {
+        var decisions = org.mockito.Mockito.mock(AssignmentDecisionAudit.class);
+        listener = new AssignmentFallbackTaskListener(assignmentRuleService, fallbackCommandRepository,
+                taskService, decisions);
+        prepareUnassignedTask();
+        var chosen = rule(EmptyUserStrategy.TO_ASSIGNEE, "private-owner");
+        when(assignmentRuleService.match("tenant-1", "definition-1", "review", Map.of())).thenReturn(chosen);
+        listener.notify(delegateTask);
+        var order = org.mockito.Mockito.inOrder(delegateTask, decisions);
+        order.verify(delegateTask).setAssignee("private-owner");
+        order.verify(decisions).fallback(delegateTask, chosen);
+    }
+
     private void prepareUnassignedTask() {
         when(delegateTask.getId()).thenReturn("task-1");
         when(delegateTask.getTenantId()).thenReturn("tenant-1");

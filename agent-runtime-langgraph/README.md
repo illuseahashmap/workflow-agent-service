@@ -20,6 +20,8 @@ Python 不接收模型/MCP 凭据或任意服务 URL，不直读业务库；图�
 
 ## 检查点所有权
 
+可选进程隔离模式见[Worker 部署](../docs/operations/graph-dispatch-host.md)和[单名额委派验收](../docs/operations/remote-agent-delegation.md)。启用 `GRAPH_WORKER_ISOLATED=true` 后每次领取运行一个独立进程，停滞阈值 `GRAPH_WORKER_STALL_SECONDS` 默认 120 秒。失租、无进展或总时限到期会阻止交接，确认本地进程退出才允许槽位复用。默认保持线程模式。
+
 `SliceBudget` 默认每片最多 16 次 Gateway 调用、30 秒协作时间阈值。在调用边界保存待执行意图并进入 SLICE interrupt，恢复不会递增已有操作 ID。时间阈值不抢占已发 HTTP；单次调用还有独立硬超时。Worker 的同步 RPC 占槽位/连接，调用返回或挂起后才释放，不宣称已完成异步 I/O。`poll()` 必须由宿主持续驱动，RPC 有界、续租频率与租约共同配置；服务停止时阻止后续动作，但不伪造远端取消。
 
 生产持久化入口是 `exclusive_postgres_checkpoint(dsn, binding.thread_id)`：在**同一个、不自动重连的数据库会话**上取得 advisory lock，并执行全部官方 saver 读写。竞争执行返回 `RuntimeBusy`，不得 TTL 强抢或另起随机 thread。连接失效后旧 saver 不能恢复写入，外部调用仍另受 Java 执行代次约束。

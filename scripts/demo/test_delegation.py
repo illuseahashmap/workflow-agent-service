@@ -19,8 +19,10 @@ check = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(check)
 
 
-def detail(child=False):
+def detail(child=False, *, bound=False):
     run_id, code = (102, check.CHILD) if child else (101, check.PARENT)
+    if bound:
+        code = check.CHILD_V2 if child else check.PARENT_V2
     models = [
         {"generation": g, "physicalCalls": 1, "status": "RETURNED"}
         for g in ([1] if child else [1, 2])
@@ -34,6 +36,15 @@ def detail(child=False):
             "triggerType": "DELEGATED" if child else "MANUAL_TEST",
             "parentRunId": 101 if child else None,
             "delegationExpert": "service_area" if child else None,
+            **(
+                {
+                    "executionBackend": "LANGGRAPH",
+                    "delegationOutcome": "SUCCEEDED" if child else None,
+                    "delegationReceived": child,
+                }
+                if bound
+                else {}
+            ),
         },
         "children": [] if child else [{"id": 102}],
         "payload": {
@@ -237,6 +248,86 @@ except RuntimeError as exc:
         self.assertEqual(1, self.api.starts)
         self.assertEqual(check.CASE, json.loads(self.api.input["input"]))
         self.assertNotIn("private-value", self.state.read_text())
+
+    def test_bound_publication_is_isolated_and_legacy_state_identity_is_unchanged(self):
+        self.execute(False)
+        original_state = self.state
+        legacy = json.loads(original_state.read_text())
+        self.assertEqual(
+            "4cb9570a9f5aa08084cc514b60f6382d0db58839f634990fbd6eb48e235a0e87",
+            legacy["identity"],
+        )
+        self.config["bindResults"] = False
+        self.assertEqual("PUBLISHED", self.execute(False)["status"])
+        self.config["bindResults"] = True
+        with self.assertRaisesRegex(ValueError, "Installation changed"):
+            self.execute()
+        self.assertEqual(0, self.api.starts)
+        self.state = self.state.with_name("bound.json")
+        self.api.parent = detail(bound=True)
+        self.api.child = detail(True, bound=True)
+        report = self.execute()
+        self.assertEqual("PASSED", report["status"])
+        self.assertEqual(report, self.execute())
+        self.assertEqual(1, self.api.starts)
+        self.assertEqual(4, self.api.input["definitionId"])
+        self.assertEqual(check.CHILD_V2, self.api.definitions[3]["code"])
+        self.assertEqual(check.PARENT_V2, self.api.definitions[4]["code"])
+        policy = self.api.versions[4]["toolPolicy"]["delegation"]
+        self.assertEqual(["decision", "reviewCode"], policy["result_fields"])
+        self.assertEqual(self.api.versions[3]["id"], policy["experts"][0]["version_id"])
+        self.assertNotIn(
+            "result_fields", self.api.versions[2]["toolPolicy"]["delegation"]
+        )
+        self.assertEqual(legacy, json.loads(original_state.read_text()))
+        self.assertNotEqual(
+            legacy["identity"], json.loads(self.state.read_text())["identity"]
+        )
+
+    def test_bound_publication_rejects_contract_drift_before_start(self):
+        self.config["bindResults"] = True
+        self.execute(False)
+        policy = self.api.versions[2]["toolPolicy"]["delegation"]
+        for fields in (None, [], ["decision"], ["reviewCode", "decision"], ["wrong"]):
+            with self.subTest(fields=fields):
+                policy["result_fields"] = fields
+                with self.assertRaisesRegex(ValueError, "toolPolicy"):
+                    self.execute()
+        del policy["result_fields"]
+        with self.assertRaisesRegex(ValueError, "toolPolicy"):
+            self.execute()
+        self.assertEqual(0, self.api.starts)
+
+    def test_bound_run_needs_explicit_backend_and_receipt_evidence(self):
+        self.config["bindResults"] = True
+        for child, field, invalid in (
+            (False, "executionBackend", "NATIVE"),
+            (True, "executionBackend", None),
+            (True, "delegationReceived", False),
+            (True, "delegationReceived", 1),
+            (True, "delegationOutcome", "NOT_APPLICABLE"),
+            (True, "delegationOutcome", None),
+        ):
+            with self.subTest(child=child, field=field, invalid=invalid):
+                self.api.parent = detail(bound=True)
+                self.api.child = detail(True, bound=True)
+                run = (self.api.child if child else self.api.parent)["run"]
+                if invalid is None:
+                    del run[field]
+                else:
+                    run[field] = invalid
+                with self.assertRaisesRegex(
+                    ValueError, "LangGraph execution|specialist receipt"
+                ):
+                    self.execute()
+        self.assertEqual(1, self.api.starts)
+
+    def test_rejects_non_boolean_binding_option(self):
+        for invalid in ("false", "true", 0, 1, None):
+            self.config["bindResults"] = invalid
+            with self.assertRaisesRegex(ValueError, "bindResults"):
+                self.execute()
+        self.assertFalse(self.api.definitions)
 
     def test_lost_start_response_is_not_replayed(self):
         self.api.fail_start = True

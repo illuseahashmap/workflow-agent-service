@@ -24,6 +24,14 @@ Java `application.yml` 提供显式环境变量：
 
 Python 同样由部署注入 `GRAPH_GATEWAY_URL`（HTTPS origin，无路径）、`GRAPH_WORKER_TOKEN`、`GRAPH_ARTIFACT_DIGEST`、`WORKFLOW_LANGGRAPH_CHECKPOINT_DSN`。可选 `GRAPH_WORKER_ID`、`GRAPH_WORKER_SLOTS`（默认 4，范围 1–32）、`GRAPH_LOOPBACK_HTTP`（默认关闭）。
 
+### 进程隔离（可选）
+
+默认保留线程 Worker。配置 `GRAPH_WORKER_ISOLATED=true` 后，每次领取用独立进程打开检查点会话。父进程负责派发、监督、续租和结果交接。设置 `GRAPH_WORKER_STALL_SECONDS`（默认 120，正有限秒数），应覆盖冷启动、数据库连接和最长单次正常 RPC 的尾延迟并留出余量。每次有实际调用响应才更新进展计时，心跳不计。绝对 Run 截止不延后。单个槽位的进程启动和内存有额外开销，先从单槽测量。
+
+观察 `STALL_TIMEOUT`、`LEASE_LOST`、`RUN_DEADLINE` 和 `RECOVERY_REQUIRED`。隔离模式会停止问题进程，确认退出后才重用对应槽位，不用失效凭据 ACK。旧任务可由 Java 在失租后从持久检查点恢复，截止或硬停止仍按原规则收尾。停止本地进程无法撤回已发出的外部调用。遇到未决许可先查账，禁止手工清除后盲重试。默认线程模式同样停止对失租任务续租，但不能强制关闭卡死线程。
+
+此模式依赖可启动 Python 子进程的宿主。Supervisor 自身仍需要外部进程守护和健康监测。源码变更后按[制品手册](run-memory-v2.md)重新生成指纹，用独立部署或排空旧运行的方式升级。
+
 ```powershell
 uv sync --project agent-runtime-langgraph --frozen
 uv run --project agent-runtime-langgraph python -m workflow_agent_runtime

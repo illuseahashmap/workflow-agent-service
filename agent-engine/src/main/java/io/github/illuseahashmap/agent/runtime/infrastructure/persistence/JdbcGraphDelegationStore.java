@@ -15,7 +15,6 @@ import io.github.illuseahashmap.agent.runtime.application.graph.GraphDelegationP
 import io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayCodec;
 import io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayContract.Invocation;
 import io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayException;
-import io.github.illuseahashmap.agent.runtime.application.port.AgentTool;
 import io.github.illuseahashmap.agent.runtime.application.port.AgentTool.ResultAccessContext;
 import io.github.illuseahashmap.agent.runtime.application.port.GraphDelegationPort;
 import io.github.illuseahashmap.agent.runtime.application.port.GraphRunAuthorityPort.AuthorizedRun;
@@ -292,22 +291,17 @@ public final class JdbcGraphDelegationStore implements GraphDelegationPort {
         }
         check(child.completed() || child.stopped());
         if ("SUCCEEDED".equals(child.status())) {
-            check(child.completed() && !child.stopped() && "SUCCESS".equals(child.result())
-                    && child.content() != null && child.content().length() <= AgentTool.MAX_OUTPUT_CHARS);
-            var content = codec.read(child.content().getBytes(StandardCharsets.UTF_8), JsonNode.class);
-            check(content.isObject() && !content.isEmpty());
-            if ("NOT_APPLICABLE".equals(content.path("delegationStatus").textValue())) {
-                return new Outcome(id, child.expert(), "NOT_APPLICABLE", null);
-            }
-            return new Outcome(id, child.expert(), child.status(), child.content());
+            check(child.completed() && !child.stopped() && "SUCCESS".equals(child.result()));
+            return switch (DelegationOutcome.opinion(child.content())) {
+                case "NOT_APPLICABLE" -> new Outcome(id, child.expert(), "NOT_APPLICABLE", null);
+                case "SUCCEEDED" -> new Outcome(id, child.expert(), child.status(), child.content());
+                default -> throw new GraphGatewayException(TOOL_REJECTED);
+            };
         }
-        // Cancellation, a revoked permission and uncertain outcomes must not become invitations
-        // to try another expert. Only settled failures may reach the parent's replanning step.
-        check("TIMED_OUT".equals(child.status()) || "FAILED".equals(child.status()));
-        String reason = Objects.toString(child.error(), "");
-        check(!reason.contains("DENIED") && !reason.contains("REVOKED") && !reason.contains("UNKNOWN")
-                && !reason.contains("NOT_AUTHORIZED") && !reason.contains("NOT_BOUND")
-                && !reason.contains("POLICY_INVALID") && !reason.contains("CANCELLED"));
+        if (!DelegationOutcome.canReassign(child.status(), child.error())) {
+            // Unknown reasons and explicit business denials must not trigger expert shopping.
+            throw new GraphGatewayException(TOOL_REJECTED);
+        }
         return new Outcome(id, child.expert(), child.status(), null);
     }
 

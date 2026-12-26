@@ -14,6 +14,7 @@ import io.github.illuseahashmap.agent.runtime.application.port.AgentTool;
 import io.github.illuseahashmap.agent.runtime.domain.AgentFailureCategory;
 import io.github.illuseahashmap.knowledge.ingestion.application.port.EmbeddingModelException;
 import io.github.illuseahashmap.knowledge.retrieval.application.port.KnowledgeRetrievalUseCase;
+import io.github.illuseahashmap.knowledge.retrieval.application.port.RunEvidenceStorePort;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
@@ -98,6 +99,16 @@ class KnowledgeSearchAgentToolTest {
                         new io.github.illuseahashmap.knowledge.retrieval.application.port
                                 .RunEvidenceStorePort.Access("t", 1, 14, "buyer"),
                         "knowledge-snapshot:one");
+        var child = new AgentTool.ResultAccessContext("t", 14L, "buyer", "[\"knowledge_search\"]", null, 1);
+        var access = new RunEvidenceStorePort.Access("t", 1, 14, "buyer");
+        tool.validateDelegatedResultAccess(child, 20L, output);
+        org.mockito.Mockito.verify(snapshots)
+                .validateDelegated(access, 20L, "knowledge-snapshot:one");
+        org.mockito.Mockito.doThrow(new IllegalStateException("Revoked"))
+                .when(snapshots).validateDelegated(access, 20L, "knowledge-snapshot:one");
+        assertThatThrownBy(() -> tool.validateDelegatedResultAccess(child, 20L, output))
+                .isInstanceOfSatisfying(AgentExecutionException.class,
+                        ex -> assertThat(ex.failure().errorCode()).isEqualTo("KNOWLEDGE_RESULT_ACCESS_REVOKED"));
         org.mockito.Mockito.verify(retrieval, org.mockito.Mockito.never())
                 .validateResultAccess(
                         any(), org.mockito.ArgumentMatchers.anyLong(), any(), any(), any());

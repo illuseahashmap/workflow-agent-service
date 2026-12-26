@@ -979,6 +979,7 @@ public final class JdbcGraphExecutionStore
         require(
                 java.util.Set.of(
                                 "GRAPH_DELEGATION_EXHAUSTED",
+                                "AGENT_DELEGATION_OUTCOME_BLOCKED",
                                 "GRAPH_MODEL_BUDGET_EXHAUSTED",
                                 "GRAPH_MODEL_REJECTED",
                                 "AGENT_INPUT_SCHEMA_INVALID",

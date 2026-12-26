@@ -20,6 +20,8 @@ base = graph.base
 
 PARENT = "delegation_support_parent_v1"
 CHILD = "delegation_support_specialist_v1"
+PARENT_V2 = "delegation_support_parent_v2"
+CHILD_V2 = "delegation_support_specialist_v2"
 EXPERT = "service_area"
 CASE = {
     "region": "远郊",
@@ -94,12 +96,19 @@ def version_spec(config, specialist=None):
                 ],
             },
         }
+        if config.get("bindResults", False):
+            version["toolPolicy"]["delegation"]["result_fields"] = list(EXPECTED)
     return version, runtime
 
 
 def publish(api, config, state, save, specialist=None):
-    code = CHILD if specialist is None else PARENT
+    parent, child = (
+        (PARENT_V2, CHILD_V2) if config.get("bindResults", False) else (PARENT, CHILD)
+    )
+    code = child if specialist is None else parent
     name = "主子验收 · 上门区域专员" if specialist is None else "主子验收 · 客服主管"
+    if config.get("bindResults", False):
+        name += "（结果绑定）"
     expected, runtime = version_spec(config, specialist)
     record = state.setdefault(code, {})
     existing = [
@@ -160,6 +169,14 @@ def verify_run(detail, code, run_id, parent_id=None):
         or (child and (run.get("delegationExpert") != EXPERT or detail["children"]))
     ):
         raise ValueError(f"Run {run_id} failed or did not match its expected role")
+    if code in (PARENT_V2, CHILD_V2):
+        if run.get("executionBackend") != "LANGGRAPH":
+            raise ValueError(f"Expected LangGraph execution for Run {run_id}")
+        if child and (
+            run.get("delegationReceived") is not True
+            or run.get("delegationOutcome") != "SUCCEEDED"
+        ):
+            raise ValueError(f"Unconfirmed specialist receipt for Run {run_id}")
     payload = detail["payload"]
     if decode(decode(payload["inputSnapshotJson"])["input"]) != CASE:
         raise ValueError(f"Business input changed for Run {run_id}")
@@ -196,7 +213,8 @@ def verify_run(detail, code, run_id, parent_id=None):
     }
 
 
-def exercise(api, state, save, wait_seconds):
+def exercise(api, state, save, wait_seconds, bind_results=False):
+    parent_code, child_code = (PARENT_V2, CHILD_V2) if bind_results else (PARENT, CHILD)
     if "runId" not in state:
         # Manual tests use server-generated idempotency keys. A lost HTTP response is ambiguous.
         if state.get("pending"):
@@ -209,7 +227,7 @@ def exercise(api, state, save, wait_seconds):
             "POST",
             "/agent-runs/manual-tests",
             {
-                "definitionId": state[PARENT]["definitionId"],
+                "definitionId": state[parent_code]["definitionId"],
                 "input": json.dumps(CASE, ensure_ascii=False),
             },
         )["runId"]
@@ -226,12 +244,12 @@ def exercise(api, state, save, wait_seconds):
                 f"Run {run_id} still pending. Resume with the same state"
             )
         time.sleep(2)
-    parent = verify_run(detail, PARENT, run_id)
+    parent = verify_run(detail, parent_code, run_id)
     if len(detail["children"]) != 1:
         raise ValueError(f"Expected exactly one child for Run {run_id}")
     child_id = detail["children"][0]["id"]
     child = verify_run(
-        api.call("GET", f"/agent-runs/{child_id}"), CHILD, child_id, run_id
+        api.call("GET", f"/agent-runs/{child_id}"), child_code, child_id, run_id
     )
     if parent["physicalModelCalls"] + child["physicalModelCalls"] > MODEL_LIMIT:
         raise ValueError("Shared model budget exceeded")
@@ -298,6 +316,8 @@ def run(config, state_path, start_case=False, wait_seconds=300):
     state_path = Path(state_path).resolve()
     if base.ROOT == state_path or base.ROOT in state_path.parents:
         raise ValueError("Keep state outside the checkout")
+    if type(config.get("bindResults", False)) is not bool:
+        raise ValueError("bindResults must be a boolean")
     if (
         not re.fullmatch("[0-9a-f]{64}", config["artifactDigest"])
         or type(config["providerId"]) is not int
@@ -357,7 +377,9 @@ def run_locked(config, state_path, start_case, wait_seconds):
         child = publish(api, config, state, save)
         parent = publish(api, config, state, save, child)
         if start_case:
-            return exercise(api, state, save, wait_seconds)
+            return exercise(
+                api, state, save, wait_seconds, config.get("bindResults", False)
+            )
         return {
             "status": "PUBLISHED",
             "parentVersionId": parent,
@@ -374,10 +396,14 @@ if __name__ == "__main__":
     parser.add_argument(
         "--start-case", action="store_true", help="Start or resume a real manual test"
     )
+    parser.add_argument(
+        "--bind-results",
+        action="store_true",
+        help="Publish isolated v2 agents and require exact decision/reviewCode binding",
+    )
     parser.add_argument("--wait-seconds", type=int, default=300)
     args = parser.parse_args()
-    print(
-        json.dumps(
-            run(base.read(args.config), args.state, args.start_case, args.wait_seconds)
-        )
-    )
+    config = base.read(args.config)
+    if args.bind_results:
+        config["bindResults"] = True
+    print(json.dumps(run(config, args.state, args.start_case, args.wait_seconds)))

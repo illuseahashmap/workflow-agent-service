@@ -102,7 +102,8 @@ public class LangChain4jOpenAiModelProviderAdapter implements ModelProviderPort 
         try {
             // Use the SDK serializer itself, including native tools, messages and structured output.
             invokeProvider(
-                    contextBudget.withDefaults(request), endpoint, endpoint.getPath().endsWith("/responses"), true, true);
+                    contextBudget.withDefaults(request), endpoint, endpoint.getPath().endsWith("/responses"),
+                    true, true, new ModelProviderException.HttpAttempts());
             throw new IllegalStateException("Provider preflight did not stop at the transport boundary");
         } catch (BoundedLangChain4jHttpClientBuilder.PreflightComplete complete) {
             // Local encoding and budget check succeeded.
@@ -119,6 +120,16 @@ public class LangChain4jOpenAiModelProviderAdapter implements ModelProviderPort 
 
     @Override
     public ModelProviderResponse invoke(ModelProviderRequest request) {
+        var attempts = new ModelProviderException.HttpAttempts();
+        try {
+            return invokeTracked(request, attempts);
+        } catch (ModelProviderException failure) {
+            throw attempts.classify(failure);
+        }
+    }
+
+    private ModelProviderResponse invokeTracked(
+            ModelProviderRequest request, ModelProviderException.HttpAttempts attempts) {
         validate(request);
         request = contextBudget.withDefaults(request);
         URI endpoint = endpointUri(request.baseUrl());
@@ -128,7 +139,7 @@ public class LangChain4jOpenAiModelProviderAdapter implements ModelProviderPort 
         try {
             ChatResponse response;
             try {
-                response = invokeProvider(request, endpoint, responsesApi, true, false);
+                response = invokeProvider(request, endpoint, responsesApi, true, false, attempts);
             } catch (NonRetriableException exception) {
                 if (!isStructuredSchemaUnsupported(request, exception)) {
                     throw exception;
@@ -141,7 +152,7 @@ public class LangChain4jOpenAiModelProviderAdapter implements ModelProviderPort 
                 }
                 response =
                         invokeProvider(
-                                withTimeout(request, remaining), endpoint, responsesApi, false, false);
+                                withTimeout(request, remaining), endpoint, responsesApi, false, false, attempts);
             }
             long latencyMillis = Duration.ofNanos(System.nanoTime() - startedNanos).toMillis();
             return toPlatformResponse(response, latencyMillis);
@@ -204,9 +215,10 @@ public class LangChain4jOpenAiModelProviderAdapter implements ModelProviderPort 
             URI endpoint,
             boolean responsesApi,
             boolean strictSchema,
-            boolean preflight) {
+            boolean preflight,
+            ModelProviderException.HttpAttempts attempts) {
         var httpClient = new BoundedLangChain4jHttpClientBuilder(
-                maximumResponseBytes, endpointValidator, contextBudget.inputAllowance(request), preflight);
+                maximumResponseBytes, endpointValidator, contextBudget.inputAllowance(request), preflight, attempts);
         return responsesApi
                 ? invokeResponses(request, endpoint, strictSchema, httpClient)
                 : invokeChatCompletions(request, endpoint, strictSchema, httpClient);

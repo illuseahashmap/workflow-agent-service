@@ -64,12 +64,18 @@ public final class GraphCandidateGate {
                                 JsonNode.class)
                         .path("input");
         require(!input.isMissingNode() && !input.isNull());
+        // Give missing, null or mistyped bound fields the same failure at both acceptance gates,
+        // before a generic schema failure can trigger a format repair of an expert's decision.
+        boolean bound = policy != null && policy.delegation() != null && policy.delegation().resultFields() != null;
+        if (bound) {
+            policy.validate(history, history.candidate() == null ? null : history.candidate().content(), codec);
+        }
         new AgentCandidateValidator(schemas, json)
                 .validate(
                         version,
                         history.candidate(),
                         output -> {
-                            if (policy != null) {
+                            if (policy != null && !bound) {
                                 policy.validate(history, output, codec);
                             }
                             var context =

@@ -34,13 +34,34 @@ def main():
         artifact_digest=digest,
         allow_loopback_http=loopback,
     )
-    worker = BoundedGraphWorker(
-        slots=int(os.environ.get("GRAPH_WORKER_SLOTS", "4")),
-        dispatch=dispatch,
-        gateway=HttpGovernedGateway(endpoint, allow_loopback_http=loopback),
-        checkpoint=lambda binding: exclusive_postgres_checkpoint(dsn, binding.thread_id),
-        artifact_digest=digest,
-    )
+    slots = int(os.environ.get("GRAPH_WORKER_SLOTS", "4"))
+    isolated = os.environ.get("GRAPH_WORKER_ISOLATED", "false").lower()
+    if isolated not in {"true", "false"}:
+        raise ValueError("invalid GRAPH_WORKER_ISOLATED configuration")
+    if isolated == "true":
+        from .isolated import IsolatedGraphWorker
+
+        try:
+            stall_seconds = float(os.environ.get("GRAPH_WORKER_STALL_SECONDS", "120"))
+        except ValueError:
+            raise ValueError("invalid GRAPH_WORKER_STALL_SECONDS configuration") from None
+        worker = IsolatedGraphWorker(
+            slots=slots,
+            dispatch=dispatch,
+            endpoint=endpoint,
+            checkpoint_dsn=dsn,
+            artifact_digest=digest,
+            allow_loopback_http=loopback,
+            stall_seconds=stall_seconds,
+        )
+    else:
+        worker = BoundedGraphWorker(
+            slots=slots,
+            dispatch=dispatch,
+            gateway=HttpGovernedGateway(endpoint, allow_loopback_http=loopback),
+            checkpoint=lambda binding: exclusive_postgres_checkpoint(dsn, binding.thread_id),
+            artifact_digest=digest,
+        )
     history = start_history_server()
     try:
         while not stop.is_set():
@@ -55,7 +76,13 @@ def main():
         if history:
             history.shutdown()
             history.server_close()
-        worker.close()
+        try:
+            worker.close()
+        except TimeoutError:
+            # Avoid multiprocessing's unbounded atexit joins after a failed OS kill.
+            # The isolated child also watches its parent and exits if orphaned.
+            logging.error("graph worker shutdown incomplete; lease recovery retained")
+            os._exit(1)
 
 
 if __name__ == "__main__":

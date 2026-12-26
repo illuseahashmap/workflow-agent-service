@@ -123,6 +123,8 @@ public class OpenAiCompatibleModelProviderAdapter implements ModelProviderPort {
                             .header("Accept", "application/json")
                             .POST(HttpRequest.BodyPublishers.ofByteArray(payload))
                             .build();
+            var attempts = new ModelProviderException.HttpAttempts();
+            attempts.started();
             HttpResponse<InputStream> response =
                     GovernedHttpTransport.send(
                             httpRequest,
@@ -143,7 +145,8 @@ public class OpenAiCompatibleModelProviderAdapter implements ModelProviderPort {
             }
             long latencyMillis = Duration.ofNanos(System.nanoTime() - startedNanos).toMillis();
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                throw httpFailure(response.statusCode(), responseBody);
+                attempts.completed(response.statusCode());
+                throw attempts.classify(httpFailure(response.statusCode(), responseBody));
             }
             return parseResponse(responseBody, latencyMillis, responsesApi);
         } catch (GovernedHttpTransport.ResponseTooLargeException exception) {
@@ -425,12 +428,16 @@ public class OpenAiCompatibleModelProviderAdapter implements ModelProviderPort {
             if (!StringUtils.hasText(detail)) {
                 return null;
             }
-            return detail.replaceAll(
-                            "(?i)(api[-_ ]?key|authorization|bearer|token)\\s*[:=]\\s*[^,;\\s]+",
+            String cleaned = detail.replaceAll(
+                            "(?i)(api[-_ ]?key|authorization|bearer|token)\\s*[:=]\\s*"
+                                    + "(?:(?:bearer|basic)\\s+)?[^,;\\s]+",
                             "$1=[REDACTED]")
+                    .replaceAll("(?i)\\b(bearer|basic)\\s+[^,;\\s]+", "$1=[REDACTED]")
                     .replaceAll("[\\r\\n\\t]+", " ")
-                    .strip()
-                    .substring(0, Math.min(400, detail.length()));
+                    .strip();
+            // Redaction and whitespace normalization can shorten the text. Formatting a hint
+            // must never obscure a complete HTTP rejection or leave its physical permit held.
+            return cleaned.substring(0, Math.min(400, cleaned.length()));
         } catch (IOException exception) {
             return null;
         }

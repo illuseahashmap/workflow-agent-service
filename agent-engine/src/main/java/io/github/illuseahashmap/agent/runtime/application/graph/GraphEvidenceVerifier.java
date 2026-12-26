@@ -102,7 +102,6 @@ public record GraphEvidenceVerifier(
                     provider.type() == AgentProviderType.OPENAI_COMPATIBLE
                             ? credentials.resolve(run.binding().tenantCode(), provider.id())
                             : "";
-            recheck.run();
             var limits = history.memory().policy().limits();
             var request =
                     new ModelProviderRequest(
@@ -118,6 +117,7 @@ public record GraphEvidenceVerifier(
                             .withContextBudget(
                                     limits.contextTokens(), limits.outputTokens(), limits.safetyTokens());
             adapter.preflight(request);
+            recheck.run();
             request = request.withTimeout(ExecutionDeadline.remainingOrNull());
             String call = budget.reserveCall(run, operation);
             if (!ledger.claim(run, candidate, packet.digest(), policy.model(), call)) {
@@ -126,11 +126,11 @@ public record GraphEvidenceVerifier(
             GraphCallScope.dispatching(run, operation, call);
             ModelProviderResponse response;
             try {
-                response = adapter.invoke(request);
+                response = GraphCallScope.invokeModel(run, operation, adapter, request);
             } catch (RuntimeException unknown) {
+                // Even a confirmed rejection has no verification verdict. Never fabricate one.
                 return stop(run);
             }
-            GraphCallScope.returned(run, operation);
             budget.settleCall(
                     run,
                     call,

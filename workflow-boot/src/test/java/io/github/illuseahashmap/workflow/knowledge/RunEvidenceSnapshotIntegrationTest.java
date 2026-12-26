@@ -21,6 +21,7 @@ import io.github.illuseahashmap.knowledge.retrieval.domain.RunEvidenceContext;
 
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
@@ -88,15 +89,15 @@ class RunEvidenceSnapshotIntegrationTest extends KnowledgeDatabaseFixture {
                     long run =
                             sql.queryForObject(
                                     "INSERT INTO"
-                                        + " agent_run(tenant_code,idempotency_key,agent_version_id,status,deadline_at,execution_backend)"
+                                        + " agent_run(tenant_code,idempotency_key,agent_version_id,status,deadline_at,execution_backend,requested_by,input_snapshot_json)"
                                         + " VALUES('default','snapshot-run',?,'RUNNING',clock_timestamp()+interval"
-                                        + " '1 hour','LANGGRAPH') RETURNING id",
+                                        + " '1 hour','LANGGRAPH','alice','{\"input\":{}}') RETURNING id",
                                     Long.class,
                                     version);
                     sql.update(
                             "INSERT INTO"
                                 + " agent_graph_execution(tenant_code,run_id,binding_json,binding_digest,input_json,principal_id,version_tools_json)"
-                                + " VALUES('default',?,'{}','digest','{}','alice','[\"knowledge_search\"]')",
+                                + " VALUES('default',?,'{}','digest','{}','alice','[\"knowledge_search\",\"delegate_agent\"]')",
                             run);
                     sql.update(
                             "INSERT INTO"
@@ -365,9 +366,46 @@ class RunEvidenceSnapshotIntegrationTest extends KnowledgeDatabaseFixture {
                                                     next.snapshotRef(),
                                                     next.directoryCursor()))
                             .isInstanceOf(IllegalStateException.class);
+                    var child = reserveChild(sql, tx, run);
+                    var childSnapshot = store.save(
+                            "default",
+                            request.withRunEvidenceContext(new RunEvidenceContext(
+                                    child.runId(), child.agentVersionId(), "alice", "child-search")),
+                            frozen,
+                            List.of());
+                    String childRef = childSnapshot.snapshotRef();
+                    store.validate(child, childRef);
+                    assertThatThrownBy(() -> store.validateDelegated(child, run, childRef))
+                            .isInstanceOf(IllegalStateException.class);
+                    sql.update("""
+                            UPDATE agent_run SET status='SUCCEEDED',result_status='SUCCESS',completed_at=clock_timestamp()
+                            WHERE id=?
+                            """, child.runId());
+                    assertThatThrownBy(() -> store.validateDelegated(child, run, childRef))
+                            .isInstanceOf(IllegalStateException.class);
+                    sql.update("""
+                            UPDATE agent_graph_dispatch SET status='ACKNOWLEDGED',completion_status='COMMITTED',
+                                completed_at=clock_timestamp(),completion_reason='ACCEPTED' WHERE run_id=?
+                            """, child.runId());
+                    store.validateDelegated(child, run, childRef);
+                    assertThat(store.available(child)).isFalse();
+                    assertThatThrownBy(() -> store.validate(child, childRef)).isInstanceOf(IllegalStateException.class);
+                    assertThatThrownBy(() -> store.read(child, childRef, childSnapshot.directoryCursor()))
+                            .isInstanceOf(IllegalStateException.class);
+                    assertThatThrownBy(() -> store.verificationGroups(child, childRef))
+                            .isInstanceOf(IllegalStateException.class);
+                    assertThatThrownBy(() -> store.validateDelegated(child, run + 1000, childRef))
+                            .isInstanceOf(IllegalStateException.class);
+                    assertThatThrownBy(() -> store.validateDelegated(child, run, next.snapshotRef()))
+                            .isInstanceOf(IllegalStateException.class);
+                    var other = new RunEvidenceStorePort.Access("default", child.runId(), child.agentVersionId(), "bob");
+                    assertThatThrownBy(() -> store.validateDelegated(other, run, childRef))
+                            .isInstanceOf(IllegalStateException.class);
                     sql.update(
                             "DELETE FROM knowledge_principal_scope_grant WHERE"
                                     + " principal_id='alice'");
+                    assertThatThrownBy(() -> store.validateDelegated(child, run, childRef))
+                            .isInstanceOf(RuntimeException.class);
                     assertThatThrownBy(() -> store.validate(access, next.snapshotRef()))
                             .isInstanceOf(IllegalStateException.class);
                     assertThatThrownBy(
@@ -384,6 +422,8 @@ class RunEvidenceSnapshotIntegrationTest extends KnowledgeDatabaseFixture {
                     sql.update(
                             "UPDATE knowledge_source SET enabled=false WHERE"
                                     + " source_code='knowledge/snapshot'");
+                    assertThatThrownBy(() -> store.validateDelegated(child, run, childRef))
+                            .isInstanceOf(IllegalStateException.class);
                     assertThatThrownBy(() -> store.coveredReferences(access, next.snapshotRef()))
                             .isInstanceOf(IllegalStateException.class);
                     sql.update(
@@ -429,6 +469,61 @@ class RunEvidenceSnapshotIntegrationTest extends KnowledgeDatabaseFixture {
                                     () -> store.save("default", capacityRequest, List.of(oversize)))
                             .hasMessageContaining("KNOWLEDGE_SNAPSHOT_CAPACITY_EXCEEDED");
                     assertThat(store.find("default", capacityRequest)).isEmpty();
+                    store.validateDelegated(child, run, childRef);
+                    sql.update("UPDATE agent_run SET status='PAUSED' WHERE id=?", run);
+                    assertThatThrownBy(() -> store.validateDelegated(child, run, childRef))
+                            .isInstanceOf(IllegalStateException.class);
                 });
+    }
+
+    private static RunEvidenceStorePort.Access reserveChild(JdbcTemplate sql, TransactionTemplate tx, long parent) {
+        return tx.execute(status -> {
+            sql.update("""
+                    UPDATE agent_graph_execution SET capability_hash='hash',lease_owner='worker',
+                        lease_expires_at=clock_timestamp()+interval '10 minutes' WHERE run_id=?
+                    """, parent);
+            sql.update("""
+                    INSERT INTO agent_graph_dispatch(tenant_code,run_id,command_id,status)
+                    VALUES('default',?,gen_random_uuid(),'RUNNING')
+                    """, parent);
+            sql.update("""
+                    INSERT INTO agent_graph_budget_operation(tenant_code,run_id,operation_id,kind,request_digest)
+                    VALUES('default',?,'intent:1','TOOL',repeat('a',64))
+                    """, parent);
+            long version = sql.queryForObject("""
+                    WITH expert AS (
+                        INSERT INTO agent_definition(tenant_code,agent_code,agent_name)
+                        VALUES('default','expert','expert') RETURNING id)
+                    INSERT INTO agent_definition_version(tenant_code,definition_id,version)
+                    SELECT 'default',id,1 FROM expert RETURNING id
+                    """, Long.class);
+            long child = sql.queryForObject("""
+                    INSERT INTO agent_run(tenant_code,idempotency_key,agent_version_id,status,deadline_at,
+                        execution_backend,requested_by,input_snapshot_json,trigger_type,parent_run_id,
+                        delegation_operation,delegation_digest,delegation_expert,delegation_wait_id)
+                    VALUES('default','snapshot-child',?,'QUEUED',clock_timestamp()+interval '5 minutes',
+                        'LANGGRAPH','alice','{"input":{}}','DELEGATED',?,'intent:1',repeat('a',64),'expert',
+                        'child:' || repeat('b',64)) RETURNING id
+                    """, Long.class, version, parent);
+            sql.update("""
+                    INSERT INTO agent_graph_execution(tenant_code,run_id,binding_json,binding_digest,input_json,
+                        principal_id,version_tools_json,node_tools_json)
+                    VALUES('default',?,'{}','child-digest','{}','alice','["knowledge_search"]','["knowledge_search"]')
+                    """, child);
+            sql.update("""
+                    INSERT INTO agent_graph_run_budget(tenant_code,run_id,logical_limit,physical_limit,validation_limit)
+                    VALUES('default',?,100,100,10)
+                    """, child);
+            sql.update("""
+                    INSERT INTO agent_graph_memory_policy(tenant_code,run_id,policy_json)
+                    VALUES('default',?,'{"version":2}')
+                    """, child);
+            sql.update("""
+                    INSERT INTO agent_graph_dispatch(tenant_code,run_id,command_id,status)
+                    VALUES('default',?,gen_random_uuid(),'RUNNING')
+                    """, child);
+            sql.update("UPDATE agent_run SET status='RUNNING',delegation_active=true WHERE id=?", child);
+            return new RunEvidenceStorePort.Access("default", child, version, "alice");
+        });
     }
 }

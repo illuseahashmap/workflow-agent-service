@@ -63,6 +63,7 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                     "AGENT_DECISION_UNVERIFIED",
                     "GRAPH_FACT_MISSING",
                     "GRAPH_FACT_REJECTED",
+                    "GRAPH_DELEGATION_RESULT_CONFLICT",
                     "GRAPH_FACT_CONFLICT");
     private final GraphEvidenceVerifier verifier;
     private final GraphToolGateway tools;
@@ -436,6 +437,11 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                     authority.authorize(capability, request.binding(), request.generation()))) {
                 throw new GraphGatewayException(AUTHORITY_DENIED);
             }
+            // Preflight and taking the model ticket may block. Recheck delegated data before
+            // charging another physical attempt or handing specialist content to a provider.
+            if (history.tools().stream().anyMatch(fact -> GraphDelegationPolicy.TOOL.equals(fact.toolCode()))) {
+                authorizeEvidence(run, history);
+            }
             require(providerRequest != null);
             var adapter = models.require(provider.type());
             providerRequest = providerRequest.withTimeout(ExecutionDeadline.remainingOrNull());
@@ -444,8 +450,7 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                             authority);
             String callAttempt = runBudget.reserveCall(run, request.request());
             GraphCallScope.dispatching(run, request.request(), callAttempt);
-            response = adapter.invoke(providerRequest);
-            GraphCallScope.returned(run, request.request());
+            response = GraphCallScope.invokeModel(run, request.request(), adapter, providerRequest);
             runBudget.settleCall(
                     run,
                     callAttempt,

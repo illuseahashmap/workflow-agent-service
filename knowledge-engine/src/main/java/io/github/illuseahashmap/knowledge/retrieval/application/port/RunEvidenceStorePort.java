@@ -87,6 +87,11 @@ public interface RunEvidenceStorePort {
 
     void validate(Access access, String snapshotRef);
 
+    /** Only the verified parent may reauthorize a committed child snapshot. Never returns evidence. */
+    default void validateDelegated(Access child, long parentRunId, String snapshotRef) {
+        throw new IllegalStateException("Delegated evidence validation unavailable");
+    }
+
     /** Backend-only bounded canonical text; never put this full string in a tool result. */
     String text(Access access, String snapshotRef, String groupId);
 

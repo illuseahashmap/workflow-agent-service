@@ -149,6 +149,7 @@ public record GraphToolPolicy(
         var policy = codec.read(codec.write(node), GraphToolPolicy.class);
         if (policy.delegation() != null) {
             require(policy.version() == 2 && policy.requiredTools().contains(GraphDelegationPolicy.TOOL));
+            policy.delegation().requireCompatibleResults(root, root);
         } else {
             require(!policy.commonTools().contains(GraphDelegationPolicy.TOOL)
                     && !policy.requiredFirst().equals(GraphDelegationPolicy.TOOL)
@@ -199,23 +200,64 @@ public record GraphToolPolicy(
                 && groups.values().stream().allMatch(codes::containsAll));
     }
 
-    public void requireCapacity(String schema, int models, int tools, GraphGatewayCodec codec) {
+    public record MinimumCalls(int models, int tools) {
+        public void requireFits(int availableModels, int availableTools) {
+            require(availableModels >= models && availableTools >= tools);
+        }
+    }
+
+    private static MinimumCalls minimumCalls(
+            String schema, GraphToolPolicy policy, boolean specialist, GraphGatewayCodec codec) {
         var root = root(schema, codec);
         var task = GraphTaskContract.parseSchema(schema, codec);
-        int count = task == null ? requiredTools.size()
-                : (int) task.requiredFacts().stream().map(GraphTaskContract.FactRule::tool).distinct().count();
-        int modelTurns = root.has("x-graph-planning") ? count
-                : count == 0 ? 0 : !requiredFirst.isEmpty() && count > 1 ? 2 : 1;
-        // One final response plus optional dedicated phases. No reservation of extra retries.
-        int minimum = modelTurns + 1 + (root.has("x-graph-routing") ? 1 : 0)
-                + (root.has("x-graph-planning") ? 1 : 0) + (root.has("x-graph-verification") ? 1 : 0);
-        if (delegation != null) {
-            // Delegate is a separate proposal. A child must at least produce its own answer.
-            minimum += 1 + (count > 1 && modelTurns == 1 ? 1 : 0)
-                    + 2 * (delegation.maxChildren() - 1);
-            count += delegation.maxChildren() - 1;
+        int count = task != null
+                ? (int) task.requiredFacts().stream().map(GraphTaskContract.FactRule::tool).distinct().count()
+                : policy == null ? 0 : policy.requiredTools().size();
+        // Specialists can be published without an explicit tool policy. Independent evidence
+        // contracts still need at least one knowledge lookup on a substantiated answer path.
+        if (specialist && count == 0 && (root.has("x-graph-verification") || root.has("x-workflow-decision")
+                || root.has("x-workflow-evidence") || root.has("x-workflow-citation-claim"))) {
+            count = 1;
         }
-        require(models >= minimum && tools >= count);
+        String first = policy == null ? "" : policy.requiredFirst();
+        int modelTurns = root.has("x-graph-planning") ? count
+                : count == 0 ? 0 : !first.isEmpty() && count > 1 ? 2 : 1;
+        if (policy != null && policy.delegation() != null) {
+            // No batch can contain delegate_agent. A failed consultation needs a new proposal.
+            int attempts = policy.delegation().maxChildren();
+            int regular = count - 1;
+            modelTurns = attempts + (regular > 0 ? 1 : 0)
+                    + (regular > 1 && !first.isEmpty() && !GraphDelegationPolicy.TOOL.equals(first) ? 1 : 0);
+            count = attempts + regular;
+        }
+        int models = modelTurns + 1 + (root.has("x-graph-routing") ? 1 : 0)
+                + (root.has("x-graph-planning") ? 1 : 0) + (root.has("x-graph-verification") ? 1 : 0);
+        return new MinimumCalls(models, count);
+    }
+
+    public void requireCapacity(String schema, int models, int tools, GraphGatewayCodec codec) {
+        var own = minimumCalls(schema, this, false, codec);
+        // The definition publisher also resolves each frozen expert and checks its actual costs.
+        int childAnswers = delegation == null ? 0 : delegation.maxChildren();
+        own.requireFits(models - childAnswers, tools);
+    }
+
+    public static MinimumCalls specialistMinimum(String schema, String separate, GraphGatewayCodec codec) {
+        var policy = parse(schema, separate, codec);
+        require(policy == null || policy.delegation() == null);
+        return minimumCalls(schema, policy, true, codec);
+    }
+
+    public void requireFamilyCapacity(
+            String schema, int models, int tools, List<MinimumCalls> experts, GraphGatewayCodec codec) {
+        require(delegation != null && experts.size() == delegation.experts().size());
+        // The model-heaviest and tool-heaviest legal selections need not be the same experts.
+        int attempts = delegation.maxChildren();
+        int childModels = experts.stream().map(MinimumCalls::models).sorted(java.util.Comparator.reverseOrder())
+                .limit(attempts).mapToInt(Integer::intValue).sum();
+        int childTools = experts.stream().map(MinimumCalls::tools).sorted(java.util.Comparator.reverseOrder())
+                .limit(attempts).mapToInt(Integer::intValue).sum();
+        minimumCalls(schema, this, false, codec).requireFits(models - childModels, tools - childTools);
     }
 
     public void requireInputSchema(String schema, GraphGatewayCodec codec) {
@@ -431,6 +473,10 @@ public record GraphToolPolicy(
     }
 
     void validate(History history, String output, GraphGatewayCodec codec) {
+        if (delegation != null && !delegation.matchesResult(history.tools(), output, codec)) {
+            throw failure("GRAPH_DELEGATION_RESULT_CONFLICT",
+                    "Required result fields must match the final successful specialist receipt");
+        }
         if (!outstanding(history).isEmpty()) {
             throw failure("GRAPH_FACT_MISSING", "A mandatory tool has no committed receipt");
         }

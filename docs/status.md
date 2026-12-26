@@ -1,5 +1,13 @@
 # 下一步计划与当前状态
 
+## 2026-12-26 计划复核
+
+请先看[已实现、待验收、后续开发及故障边界](architecture/agent-delegation-hardening.md)。V92/V93 已有单层串行主子委派和单名额交接。本轮补上专家结果字段约束、改派限制、交付后撤权检查、按实际专家配置预检预算、调用容量释放以及可选 Worker 进程隔离。Flowable 人工节点的规则命中和兜底选择进入运行审计。没有新数据库迁移。真实模型和生产负载仍未验收。发布说明见[远端主子验收](operations/remote-agent-delegation.md)。
+
+当前顺序为先在隔离租户验证同一模型和单槽交接，再验证多实例故障接管、未知外呼对账和容量。上线之前保留原生版本，独立评估业务切换。没有开启并行、多层委派或跨租户调用。
+
+## 历史进展（以下日期对应各自当时的基线）
+
 2026-12-04 已完成[邻片后续方案](architecture/adjacent-evidence-followup-20261204.md)：V87超长候选持久回读、独立导航、Unicode去重分页、当前授权与原始AND/OR覆盖校验；V88保守关系观察审计。旧NATIVE/policy1保留，父小节及一般语义过滤未默认开启。334项Java/Flowable/PG、118项Python及82项脚本测试通过，未调用真实模型。见[回归与边界](quality/adjacent-followup-regression-20261204.md)、[固定远端执行说明](operations/remote-adjacent-evaluation.md)。前轮摘要预算退化仍独立待排查。
 
 2026-12-03 运行内历史搜索、动态上下文预算、Unicode分页、结构化工作笔记及配对评测入口已进入实现验收；增加检索后自动邻片返回，沿用现有分片和向量。旧策略保留，新增V86和显式policy2/部署manifest，不自动切换演示。实际取舍见[设计实施决议](architecture/run-memory-retrieval-design-20261203.md)，测试结果见[交付记录](quality/run-memory-v2-regression.md)，真实模型任务统一见[远端执行说明](operations/remote-memory-evaluation.md)。本机没有执行真实模型评测，不包含Worker停滞与进程回收。

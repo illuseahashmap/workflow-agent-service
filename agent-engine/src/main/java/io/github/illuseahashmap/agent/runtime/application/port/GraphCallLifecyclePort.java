@@ -13,6 +13,8 @@ public interface GraphCallLifecyclePort extends GraphCallCapacityPort {
     void dispatching(String token, AuthorizedRun run, Invocation request, String budgetCallAttempt);
     /** Trusted synchronous adapter return, allowed after authority loss. Not a business success. */
     void returned(String token);
+    /** Transport proved a definitive rejection, without a successful model response. */
+    default void rejected(String token) { returned(token); }
     /** Local scope has exited: release proven unsent/returned envelopes, quarantine unknown dispatches. */
     void finished(String token);
     /** Recover only matching envelopes with durable proof; never turn a lease timeout into remote completion. */

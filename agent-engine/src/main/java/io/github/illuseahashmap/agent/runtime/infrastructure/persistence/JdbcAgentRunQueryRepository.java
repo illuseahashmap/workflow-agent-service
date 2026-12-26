@@ -36,6 +36,24 @@ public class JdbcAgentRunQueryRepository implements AgentRunQueryRepository {
             JOIN agent_definition d ON d.id = v.definition_id AND d.tenant_code = r.tenant_code
             """;
 
+    // Read only the receipt identity. Never infer delivery from an audit row or a successful child.
+    private static final String RUN_VIEW = """
+            SELECT r.*, d.agent_code, d.agent_name, v.version AS agent_version,
+                   (SELECT h.trace_id FROM agent_run_state_history h
+                    WHERE h.tenant_code = r.tenant_code AND h.agent_run_id = r.id
+                    ORDER BY h.created_at DESC, h.id DESC LIMIT 1) AS trace_id,
+                   CASE WHEN r.parent_run_id IS NOT NULL THEN EXISTS (
+                       SELECT 1 FROM agent_graph_reference t
+                       WHERE t.tenant_code=r.tenant_code AND t.run_id=r.parent_run_id
+                         AND t.operation_id=r.delegation_operation AND t.kind='TOOL_RECEIPT'
+                         AND t.tool_code='delegate_agent') ELSE false END AS delegation_received,
+                   CASE WHEN r.parent_run_id IS NOT NULL AND r.status='SUCCEEDED'
+                        AND r.result_status='SUCCESS' AND EXISTS (
+                            SELECT 1 FROM agent_graph_dispatch g WHERE g.tenant_code=r.tenant_code
+                              AND g.run_id=r.id AND g.completion_status='COMMITTED')
+                        THEN r.output_snapshot_json->>'content' END AS expert_content
+            """ + FROM_CLAUSE;
+
     private final NamedParameterJdbcTemplate jdbcTemplate;
 
     public JdbcAgentRunQueryRepository(NamedParameterJdbcTemplate jdbcTemplate) {
@@ -60,12 +78,7 @@ public class JdbcAgentRunQueryRepository implements AgentRunQueryRepository {
                 "SELECT COUNT(*) " + FROM_CLAUSE + where, parameters, Long.class);
         parameters.put("limit", criteria.pageSize());
         parameters.put("offset", (criteria.pageNum() - 1) * criteria.pageSize());
-        List<AgentRunView> items = jdbcTemplate.query("""
-                        SELECT r.*, d.agent_code, d.agent_name, v.version AS agent_version,
-                               (SELECT h.trace_id FROM agent_run_state_history h
-                                WHERE h.tenant_code = r.tenant_code AND h.agent_run_id = r.id
-                                ORDER BY h.created_at DESC, h.id DESC LIMIT 1) AS trace_id
-                        """ + FROM_CLAUSE + where
+        List<AgentRunView> items = jdbcTemplate.query(RUN_VIEW + where
                         + " ORDER BY r.created_at DESC, r.id DESC LIMIT :limit OFFSET :offset",
                 parameters,
                 (resultSet, rowNum) -> mapView(resultSet));
@@ -75,12 +88,7 @@ public class JdbcAgentRunQueryRepository implements AgentRunQueryRepository {
     @Override
     public Optional<AgentRunDetailView> findDetail(String tenantCode, long runId) {
         Map<String, Object> parameters = Map.of("tenantCode", tenantCode, "runId", runId);
-        List<AgentRunView> runs = jdbcTemplate.query("""
-                        SELECT r.*, d.agent_code, d.agent_name, v.version AS agent_version,
-                               (SELECT h.trace_id FROM agent_run_state_history h
-                                WHERE h.tenant_code = r.tenant_code AND h.agent_run_id = r.id
-                                ORDER BY h.created_at DESC, h.id DESC LIMIT 1) AS trace_id
-                        """ + FROM_CLAUSE + " WHERE r.tenant_code = :tenantCode AND r.id = :runId",
+        List<AgentRunView> runs = jdbcTemplate.query(RUN_VIEW + " WHERE r.tenant_code = :tenantCode AND r.id = :runId",
                 parameters,
                 (resultSet, rowNum) -> mapView(resultSet));
         if (runs.isEmpty()) {
@@ -100,24 +108,14 @@ public class JdbcAgentRunQueryRepository implements AgentRunQueryRepository {
     }
 
     private List<AgentRunView> children(Map<String, Object> parameters) {
-        return jdbcTemplate.query("""
-                        SELECT r.*, d.agent_code, d.agent_name, v.version AS agent_version,
-                               (SELECT h.trace_id FROM agent_run_state_history h
-                                WHERE h.tenant_code = r.tenant_code AND h.agent_run_id = r.id
-                                ORDER BY h.created_at DESC, h.id DESC LIMIT 1) AS trace_id
-                        """ + FROM_CLAUSE + " WHERE r.tenant_code = :tenantCode AND r.parent_run_id = :runId"
+        return jdbcTemplate.query(RUN_VIEW + " WHERE r.tenant_code = :tenantCode AND r.parent_run_id = :runId"
                         + " ORDER BY r.id",
                 parameters, (resultSet, rowNum) -> mapView(resultSet));
     }
 
     @Override
     public List<AgentRunView> findByProcessInstance(String tenantCode, String processInstanceId) {
-        return jdbcTemplate.query("""
-                        SELECT r.*, d.agent_code, d.agent_name, v.version AS agent_version,
-                               (SELECT h.trace_id FROM agent_run_state_history h
-                                WHERE h.tenant_code = r.tenant_code AND h.agent_run_id = r.id
-                                ORDER BY h.created_at DESC, h.id DESC LIMIT 1) AS trace_id
-                        """ + FROM_CLAUSE + " WHERE r.tenant_code = :tenantCode"
+        return jdbcTemplate.query(RUN_VIEW + " WHERE r.tenant_code = :tenantCode"
                         + " AND r.process_instance_id = :processInstanceId"
                         + " ORDER BY r.created_at ASC, r.id ASC",
                 Map.of("tenantCode", tenantCode, "processInstanceId", processInstanceId),
@@ -331,7 +329,12 @@ public class JdbcAgentRunQueryRepository implements AgentRunQueryRepository {
                 resultSet.getObject("updated_at", java.time.OffsetDateTime.class),
                 resultSet.getString("trigger_type"),
                 resultSet.getObject("parent_run_id", Long.class),
-                resultSet.getString("delegation_expert"));
+                resultSet.getString("delegation_expert"),
+                resultSet.getString("execution_backend"),
+                resultSet.getObject("parent_run_id") == null ? null : DelegationOutcome.display(
+                        resultSet.getString("status"), resultSet.getBoolean("delegation_active"),
+                        resultSet.getString("expert_content")),
+                resultSet.getBoolean("delegation_received"));
     }
 
     private java.time.OffsetDateTime offsetDateTime(ResultSet resultSet, String column) throws SQLException {

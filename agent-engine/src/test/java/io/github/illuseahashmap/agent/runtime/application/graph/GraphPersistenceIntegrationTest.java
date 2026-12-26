@@ -96,6 +96,7 @@ class GraphPersistenceIntegrationTest {
     private final java.util.concurrent.atomic.AtomicReference<String> lastModelPrompt =
             new java.util.concurrent.atomic.AtomicReference<>();
     private boolean rejectProviderPreflight;
+    private Runnable onProviderPreflight = () -> {};
     private String testInputSchema;
     private JdbcTemplate admin;
     private JdbcTemplate db;
@@ -8929,6 +8930,9 @@ class GraphPersistenceIntegrationTest {
                                             mode.equals("explained") ? "Remote service only" : "Invented policy",
                                             "Onsite approval conflicts with the service scope")))), java.nio.charset.StandardCharsets.UTF_8));
                                 }
+                                if (mode.equals("provider-rejected")) {
+                                    throw providerHttpFailure(429);
+                                }
                                 if (mode.equals("unknown")) {
                                     throw new IllegalStateException("lost response");
                                 }
@@ -9002,7 +9006,7 @@ class GraphPersistenceIntegrationTest {
                 assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_call_permit WHERE state<>'RELEASED'", Integer.class)).isZero();
                 return;
             }
-            if (List.of("unknown", "budget", "revoke").contains(mode)) {
+            if (List.of("unknown", "budget", "revoke", "provider-rejected").contains(mode)) {
                 assertThatThrownBy(() -> invoke(gateway, claim, validate))
                         .isInstanceOf(GraphGatewayException.class);
                 assertThat(
@@ -9015,6 +9019,10 @@ class GraphPersistenceIntegrationTest {
                                         Integer.class))
                         .isZero();
                 assertThat(calls.get()).isEqualTo(mode.equals("budget") ? 2 : 3);
+                if (mode.equals("provider-rejected") || mode.equals("unknown")) {
+                    assertThat(db.queryForObject("SELECT state FROM agent_graph_call_permit", String.class))
+                            .isEqualTo(mode.equals("unknown") ? "QUARANTINED" : "RELEASED");
+                }
                 return;
             }
             if (mode.equals("same")) {
@@ -9126,6 +9134,11 @@ class GraphPersistenceIntegrationTest {
 
     private GraphCognitionGateway delegationFixture(
             AtomicInteger calls, boolean reassign, long rootId, String policy) {
+        return delegationFixture(calls, reassign, rootId, policy, "{\"approved\":true}");
+    }
+
+    private GraphCognitionGateway delegationFixture(
+            AtomicInteger calls, boolean reassign, long rootId, String policy, String specialistReply) {
         db.execute("""
                 CREATE SEQUENCE child_id START 100;
                 ALTER TABLE agent_run ALTER COLUMN id SET DEFAULT nextval('child_id');
@@ -9156,10 +9169,14 @@ class GraphPersistenceIntegrationTest {
                         """.formatted(n == 1 ? "warranty" : "service"));
             }
             if (reassign && n == 2) {
-                return answer("{\"delegationStatus\":\"NOT_APPLICABLE\"}");
+                return answer(policy.contains("result_fields")
+                        ? "{\"delegationStatus\":\"NOT_APPLICABLE\",\"approved\":false}"
+                        : "{\"delegationStatus\":\"NOT_APPLICABLE\"}");
             }
-            return answer("{\"approved\":true}");
-        }, "{\"type\":\"object\"}", 40000, r -> "{}", false, policy);
+            return answer(n == 2 ? specialistReply : "{\"approved\":true}");
+        }, policy.contains("result_fields") ? """
+                {"type":"object","required":["approved"],"properties":{"approved":{"type":"boolean"}}}
+                """ : "{\"type\":\"object\"}", 40000, r -> "{}", false, policy);
         if (rootId != 1L) {
             // Checkpoint threads are scoped to tenant + Run, outside this disposable JDBC schema.
             db.update("UPDATE agent_run SET id=? WHERE id=1", rootId);
@@ -9170,6 +9187,13 @@ class GraphPersistenceIntegrationTest {
     }
 
     private void finishConsultation(GraphCognitionGateway gateway, Claim claim, List<String> refs) {
+        acknowledgeConsultation(gateway, claim, refs);
+        assertThat(completion(false).completeNext()).isTrue();
+        assertThat(db.queryForObject("SELECT status FROM agent_run WHERE id=?", String.class,
+                claim.binding().runId())).isEqualTo("SUCCEEDED");
+    }
+
+    private void acknowledgeConsultation(GraphCognitionGateway gateway, Claim claim, List<String> refs) {
         var response = invoke(gateway, claim, new Invocation("MODEL", "model:answer", List.copyOf(refs), null));
         var inputs = new ArrayList<>(refs);
         inputs.add(response.receiptRef());
@@ -9178,9 +9202,6 @@ class GraphPersistenceIntegrationTest {
         assertThat(verdict.accepted()).isTrue();
         assertThat(executions.acknowledge(claim, new Observation("CANDIDATE_READY", "cp:final",
                 response.decision().candidateRef(), verdict.receiptRef()))).isTrue();
-        assertThat(completion(false).completeNext()).isTrue();
-        assertThat(db.queryForObject("SELECT status FROM agent_run WHERE id=?", String.class,
-                claim.binding().runId())).isEqualTo("SUCCEEDED");
     }
 
     private Invocation proposeConsultation(GraphCognitionGateway gateway, Claim claim, List<String> refs) {
@@ -9202,7 +9223,10 @@ class GraphPersistenceIntegrationTest {
     @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
     void delegationSharesOneSlotThroughBothCrashesAndBoundedReassignment(boolean reassign) {
         var calls = new AtomicInteger();
-        var gateway = delegationFixture(calls, reassign);
+        var gateway = reassign
+                ? delegationFixture(calls, true, 1L, DELEGATION.replace("\"max_children\":2",
+                        "\"max_children\":2,\"result_fields\":[\"approved\"]"))
+                : delegationFixture(calls, false);
         var parent = executions.claim("alpha", "parent", 60).orElseThrow();
         var refs = new ArrayList<>(List.of(parent.binding().inputRef()));
         int count = reassign ? 2 : 1;
@@ -9236,6 +9260,10 @@ class GraphPersistenceIntegrationTest {
             var result = invoke(gateway, parent, action);
             assertThat(invoke(gateway, parent, action)).isEqualTo(result);
             refs.add(result.receiptRef());
+        }
+        if (reassign) {
+            // The v2 protocol authenticates the set, not the ordering of submitted references.
+            java.util.Collections.reverse(refs.subList(1, refs.size()));
         }
         finishConsultation(gateway, parent, refs);
         assertThat(db.queryForList("SELECT run_id FROM completion_test_outbox", Long.class)).containsExactly(1L);
@@ -9317,6 +9345,86 @@ class GraphPersistenceIntegrationTest {
         assertThat(verdict.accepted()).isFalse();
         assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_budget_operation WHERE kind='MODEL'",
                 Integer.class)).isEqualTo(5);
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(booleans = {true, false})
+    void delegationBindsExpertDecisionThroughFinalAcceptance(boolean agrees) {
+        String policy = DELEGATION.replace("\"max_children\":2",
+                "\"max_children\":2,\"result_fields\":[\"approved\"]");
+        var gateway = delegationFixture(new AtomicInteger(), false, 1L, policy, "{\"approved\":" + agrees + "}");
+        var parent = executions.claim("alpha", "parent", 60).orElseThrow();
+        var refs = new ArrayList<>(List.of(parent.binding().inputRef()));
+        var action = proposeConsultation(gateway, parent, refs);
+        assertThat(executions.defer(parent, "cp:yield", waitForConsultation(gateway, parent, action), Instant.now())).isTrue();
+        var child = executions.claim("alpha", "child", 60).orElseThrow();
+        finishConsultation(gateway, child, List.of(child.binding().inputRef()));
+        var resume = executions.claim("alpha", "resume", 60).orElseThrow();
+        refs.add(invoke(gateway, resume, action).receiptRef());
+        if (agrees) {
+            finishConsultation(gateway, resume, refs);
+        } else {
+            var response = invoke(gateway, resume, new Invocation("MODEL", "model:final", List.copyOf(refs), null));
+            refs.set(0, response.decision().candidateRef());
+            refs.add(response.receiptRef());
+            var verdict = invoke(gateway, resume, new Invocation("VALIDATE", "validate:answer", List.copyOf(refs), null));
+            assertThat(verdict.accepted()).isFalse();
+            assertThat(executions.acknowledge(resume, new Observation("REJECTED", "cp:final",
+                    response.decision().candidateRef(), verdict.receiptRef()))).isTrue();
+            assertThat(completion(false).completeNext()).isTrue();
+            assertThat(db.queryForObject("SELECT error_code FROM agent_run WHERE id=1 AND status='FAILED' "
+                    + "AND output_snapshot_json IS NULL", String.class)).isEqualTo("GRAPH_DELEGATION_RESULT_CONFLICT");
+        }
+    }
+
+    @Test
+    void delegationRevocationDuringParentPreflightPreventsSendingExpertData() {
+        var calls = new AtomicInteger();
+        var gateway = delegationFixture(calls, false);
+        var parent = executions.claim("alpha", "parent", 60).orElseThrow();
+        var refs = new ArrayList<>(List.of(parent.binding().inputRef()));
+        var action = proposeConsultation(gateway, parent, refs);
+        assertThat(executions.defer(parent, "cp:yield", waitForConsultation(gateway, parent, action), Instant.now())).isTrue();
+        var child = executions.claim("alpha", "child", 60).orElseThrow();
+        finishConsultation(gateway, child, List.of(child.binding().inputRef()));
+        var resume = executions.claim("alpha", "resume", 60).orElseThrow();
+        refs.add(invoke(gateway, resume, action).receiptRef());
+        onProviderPreflight = () -> db.update("UPDATE agent_definition SET enabled=0 WHERE id=12");
+        assertThatThrownBy(() -> invoke(gateway, resume,
+                new Invocation("MODEL", "model:answer", List.copyOf(refs), null))).isInstanceOf(GraphGatewayException.class);
+        assertThat(calls).hasValue(2);
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_run_stop WHERE run_id=1",
+                Integer.class)).isOne();
+    }
+
+    @Test
+    void delegationRechecksRevocationBetweenAckAndCommit() {
+        var gateway = delegationFixture(new AtomicInteger(), false);
+        var parent = executions.claim("alpha", "parent", 60).orElseThrow();
+        var action = proposeConsultation(gateway, parent, new ArrayList<>(List.of(parent.binding().inputRef())));
+        assertThat(executions.defer(parent, "cp:yield", waitForConsultation(gateway, parent, action), Instant.now())).isTrue();
+        var child = executions.claim("alpha", "child", 60).orElseThrow();
+        acknowledgeConsultation(gateway, child, List.of(child.binding().inputRef()));
+        db.update("UPDATE agent_tool_tenant_grant SET enabled=false WHERE tool_code='delegate_agent'");
+        assertThat(completion(false).completeNext()).isTrue();
+        assertThat(db.queryForObject("SELECT error_code FROM agent_run WHERE id=100 AND status='FAILED' "
+                + "AND output_snapshot_json IS NULL", String.class)).isEqualTo("AGENT_TOOL_NOT_AUTHORIZED");
+        assertThat(db.queryForObject("SELECT count(*) FROM completion_test_outbox", Integer.class)).isZero();
+    }
+
+    @Test
+    void delegationAmbiguousExpertStatusBlocksReassignment() {
+        var gateway = delegationFixture(new AtomicInteger(), false, 1L, DELEGATION,
+                "{\"delegationStatus\":\"FAILED\"}");
+        var parent = executions.claim("alpha", "parent", 60).orElseThrow();
+        var action = proposeConsultation(gateway, parent, new ArrayList<>(List.of(parent.binding().inputRef())));
+        assertThat(executions.defer(parent, "cp:yield", waitForConsultation(gateway, parent, action), Instant.now())).isTrue();
+        var child = executions.claim("alpha", "child", 60).orElseThrow();
+        finishConsultation(gateway, child, List.of(child.binding().inputRef()));
+        var resumed = executions.claim("alpha", "parent", 60).orElseThrow();
+        assertThatThrownBy(() -> invoke(gateway, resumed, action)).isInstanceOf(GraphGatewayException.class);
+        assertThat(db.queryForObject("SELECT reason FROM agent_graph_run_stop WHERE run_id=1", String.class))
+                .isEqualTo("AGENT_DELEGATION_OUTCOME_BLOCKED");
     }
 
     @Test
@@ -9422,11 +9530,74 @@ class GraphPersistenceIntegrationTest {
         var resumed = executions.claim("alpha", "resume", 60).orElseThrow();
         assertThatThrownBy(() -> invoke(gateway, resumed, action)).isInstanceOf(GraphGatewayException.class);
         assertThat(completion(false).completeNext()).isTrue();
+        assertThat(db.queryForObject("SELECT error_code FROM agent_run WHERE id=1", String.class))
+                .isEqualTo("AGENT_DELEGATION_OUTCOME_BLOCKED");
         assertThat(admitted()).isZero();
         assertThat(db.queryForObject("SELECT count(*) FROM agent_run WHERE parent_run_id=1", Integer.class)).isOne();
         assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_call_permit WHERE state<>'RELEASED'",
                 Integer.class)).isOne();
         assertThat(calls).hasValue(1);
+    }
+
+    private static io.github.illuseahashmap.agent.provider.application.port.ModelProviderException
+            providerHttpFailure(int status) {
+        var attempts = new io.github.illuseahashmap.agent.provider.application.port
+                .ModelProviderException.HttpAttempts();
+        attempts.started();
+        if (status > 0) {
+            attempts.completed(status);
+        }
+        return attempts.classify(new io.github.illuseahashmap.agent.provider.application.port
+                .ModelProviderException("PROVIDER_RATE_LIMITED",
+                status == 401
+                        ? io.github.illuseahashmap.agent.provider.application.port.ModelProviderFailureKind.PERMANENT
+                        : io.github.illuseahashmap.agent.provider.application.port.ModelProviderFailureKind.RETRYABLE,
+                "Synthetic failure"));
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({"401,true", "429,true", "503,false", "0,false"})
+    void confirmedProviderRejectionReleasesOnlyItsPhysicalPermit(int status, boolean confirmed) {
+        var calls = new AtomicInteger();
+        var delegate = cognition(calls, n -> {
+            if (n == 1) {
+                throw providerHttpFailure(status);
+            }
+            return answer("{\"count\":2}");
+        }, null, 40000);
+        var capacity = trackedCapacity();
+        db.update("UPDATE agent_graph_call_resource SET max_calls=1 WHERE resource_key='account:physical'");
+        var gateway = new GraphCapacityGateway(delegate, executions, capacity,
+                request -> List.of("account:physical"), codec);
+        executions.reserve("alpha", 1, "b".repeat(64), 4, 2, 2);
+        var first = executions.claim("alpha", "worker", 60).orElseThrow();
+        var request = new InvokeRequest(first.binding(), first.generation(),
+                new Invocation("MODEL", "model:first", List.of(first.binding().inputRef()), null));
+        assertThatThrownBy(() -> gateway.invoke(first.capability(), request))
+                .hasMessage(status == 401 ? "RUN_STOPPED" : "MODEL_TRANSIENT");
+        assertThat(db.queryForObject("SELECT state FROM agent_graph_call_permit", String.class))
+                .isEqualTo(confirmed ? "RELEASED" : "QUARANTINED");
+        assertThat(db.queryForObject("SELECT resolution FROM agent_graph_call_permit", String.class))
+                .isEqualTo(confirmed ? "physical-rejected" : "physical-outcome-unknown");
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_budget_call", Integer.class)).isOne();
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_budget_usage", Integer.class)).isZero();
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_call_outcome WHERE outcome='RETURNED'",
+                Integer.class)).isEqualTo(confirmed ? 1 : 0);
+        executions.reserve("alpha", 2, "b".repeat(64), 4, 2, 2);
+        var next = executions.claim("alpha", "worker-2", 60).orElseThrow();
+        var reply = gateway.invoke(next.capability(), new InvokeRequest(next.binding(), next.generation(),
+                new Invocation("MODEL", "model:next", List.of(next.binding().inputRef()), null)));
+        if (confirmed) {
+            assertThat(reply.receipt()).isNotNull();
+        } else {
+            assertThat(reply.deferred().reason()).isEqualTo("QUOTA");
+        }
+        assertThat(calls).hasValue(confirmed ? 2 : 1);
+    }
+
+    @Test
+    void confirmedVerifierRejectionReleasesOnlyItsPhysicalPermit() throws Exception {
+        isolatedVerification("provider-rejected");
     }
 
     private Claim completedGraph(AtomicInteger calls, boolean reject) {
@@ -9735,6 +9906,7 @@ class GraphPersistenceIntegrationTest {
                     }
 
                     public void preflight(ModelProviderRequest request) {
+                        onProviderPreflight.run();
                         if (rejectProviderPreflight) {
                             throw new io.github.illuseahashmap.agent.provider.application.port.ModelProviderException(
                                     "PROVIDER_CONTEXT_LIMIT_EXCEEDED",

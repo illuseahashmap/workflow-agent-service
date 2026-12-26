@@ -23,13 +23,19 @@ public class JdbcAssignmentFallbackCommandRepository implements AssignmentFallba
 
     @Override
     public void enqueue(String tenantId, String taskId, String processInstanceId, AssignmentFallbackAction action) {
-        jdbcTemplate.update("""
+        enqueueIfAbsent(tenantId, taskId, processInstanceId, action);
+    }
+
+    @Override
+    public boolean enqueueIfAbsent(String tenantId, String taskId, String processInstanceId,
+                                    AssignmentFallbackAction action) {
+        return jdbcTemplate.update("""
                 INSERT INTO workflow_assignment_fallback_command
                     (tenant_id, task_id, process_instance_id, action, status,
                      attempt_count, next_attempt_at, created_at, updated_at)
                 VALUES (?, ?, ?, ?, 'PENDING', 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
                 ON CONFLICT (task_id) DO NOTHING
-                """, tenantId, taskId, processInstanceId, action.name());
+                """, tenantId, taskId, processInstanceId, action.name()) == 1;
     }
 
     @Override

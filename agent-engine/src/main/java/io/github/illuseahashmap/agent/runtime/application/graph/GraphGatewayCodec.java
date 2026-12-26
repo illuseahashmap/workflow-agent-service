@@ -50,6 +50,31 @@ public final class GraphGatewayCodec {
             throw new GraphGatewayException(INVALID_REQUEST);
         }
         try {
+            // Legacy specialist policies predate field bindings. Normalize only a missing key;
+            // an explicit null must never silently remove a newly configured result constraint.
+            if (type == GraphDelegationPolicy.class || type == GraphToolPolicy.class) {
+                JsonNode root = json.readTree(bytes);
+                if (!(root instanceof ObjectNode)) {
+                    throw new GraphGatewayException(INVALID_REQUEST);
+                }
+                var policy = type == GraphDelegationPolicy.class ? root : root.get("delegation");
+                if (policy instanceof ObjectNode object) {
+                    if (!object.has("result_fields")) {
+                        object.putNull("result_fields");
+                    } else {
+                        var fields = object.get("result_fields");
+                        if (!fields.isArray()) {
+                            throw new GraphGatewayException(INVALID_REQUEST);
+                        }
+                        for (var field : fields) {
+                            if (!field.isTextual()) {
+                                throw new GraphGatewayException(INVALID_REQUEST);
+                            }
+                        }
+                    }
+                }
+                return json.treeToValue(root, type);
+            }
             if (type == GraphMemory.Policy.class) {
                 JsonNode node = json.readTree(bytes);
                 if (node instanceof ObjectNode object

@@ -26,7 +26,7 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -762,7 +762,7 @@ final class JdbcGraphV2CognitionStore implements GraphCognitionPort {
                         ? Integer.MAX_VALUE
                         : current.ordinal() + (model && !localRead ? 0 : 1);
         var expected = new HashSet<String>();
-        var factsByRef = new HashMap<String, ToolFact>();
+        var factsByRef = new LinkedHashMap<String, ToolFact>();
         int superseded = new JdbcGraphCorrectionStore(jdbc, codec).supersededOrdinal(run);
         for (Call call : all) {
             if (call.ordinal() >= until) {
@@ -810,8 +810,12 @@ final class JdbcGraphV2CognitionStore implements GraphCognitionPort {
         if (submitted.size() != expected.size() || !expected.equals(new HashSet<>(submitted))) {
             throw new GraphGatewayException(REFERENCE_DENIED);
         }
-        var facts =
-                submitted.stream().filter(factsByRef::containsKey).map(factsByRef::get).toList();
+        // A consultation may only succeed after an unsuccessful attempt. The client can
+        // present the same receipt set in a different order. Only persisted model ordinals
+        // and the tool positions within each decision establish that chronology.
+        var facts = factsByRef.values().stream().anyMatch(fact -> "delegate_agent".equals(fact.toolCode()))
+                ? List.copyOf(factsByRef.values())
+                : submitted.stream().filter(factsByRef::containsKey).map(factsByRef::get).toList();
         String input =
                 jdbc.queryForObject(
                         "SELECT input_json FROM agent_graph_execution WHERE tenant_code=:tenant AND"

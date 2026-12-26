@@ -24,6 +24,11 @@ public interface AgentTool {
     default void validateResultAccess(ResultAccessContext context, String output) {
     }
 
+    /** A parent may recheck a successful child's evidence without acquiring a child read capability. */
+    default void validateDelegatedResultAccess(ResultAccessContext child, long parentRunId, String output) {
+        validateResultAccess(child, output);
+    }
+
     record ResultAccessContext(String tenantCode, Long agentVersionId, String principalId,
                                String versionToolSetJson, String nodeToolSetJson, long runId) {
         public ResultAccessContext(String tenantCode, Long agentVersionId, String principalId,

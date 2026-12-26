@@ -23,6 +23,9 @@ import io.github.illuseahashmap.agent.provider.domain.AgentProviderRepository;
 import io.github.illuseahashmap.agent.provider.domain.AgentProviderType;
 import io.github.illuseahashmap.agent.runtime.application.AgentExecutionException;
 import io.github.illuseahashmap.agent.runtime.application.AgentOutputSchemaValidator;
+import io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayCodec;
+import io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayException;
+import io.github.illuseahashmap.agent.runtime.application.graph.GraphToolPolicy;
 import io.github.illuseahashmap.workflow.shared.context.CurrentPrincipalProvider;
 import io.github.illuseahashmap.workflow.shared.context.TenantProvider;
 import io.github.illuseahashmap.workflow.shared.exception.BusinessException;
@@ -574,11 +577,15 @@ public class AgentDefinitionServiceImpl implements AgentDefinitionService {
             if (!"object".equals(input.path("type").textValue())) {
                 throw incompatibleSpecialist();
             }
+            var codec = new GraphGatewayCodec();
+            var minimums = new ArrayList<GraphToolPolicy.MinimumCalls>();
+            var output = StringUtils.hasText(parent.outputSchema()) ? objectMapper.readTree(parent.outputSchema()) : null;
             for (var expert : delegation.experts()) {
                 var child = versionRepository.findByVersionId(tenant, expert.versionId())
                         .orElseThrow(this::incompatibleSpecialist);
                 var binding = runtimeBinding.read(tenant, child.id());
                 var tools = parseToolCodes(child.toolSetJson());
+                var childOutput = StringUtils.hasText(child.outputSchema()) ? objectMapper.readTree(child.outputSchema()) : null;
                 if (!child.published() || child.definitionId() == parent.definitionId()
                         || !requireDefinition(tenant, child.definitionId()).enabled()
                         || child.executionMode() != AgentExecutionMode.PLATFORM_AGENT
@@ -586,18 +593,23 @@ public class AgentDefinitionServiceImpl implements AgentDefinitionService {
                         || !parent.modelName().equals(child.modelName())
                         || !"LANGGRAPH".equals(binding.backend()) || binding.stateSchemaVersion() != 2
                         || !runtime.artifactDigest().equals(binding.artifactDigest())
-                        || !StringUtils.hasText(child.inputSchema()) || !StringUtils.hasText(child.outputSchema())
+                        || !StringUtils.hasText(child.inputSchema()) || childOutput == null
                         || !input.equals(objectMapper.readTree(child.inputSchema()))
-                        || !"object".equals(objectMapper.readTree(child.outputSchema()).path("type").asText())
-                        || (child.toolPolicyJson() != null && objectMapper.readTree(child.toolPolicyJson()).has("delegation"))
+                        || !"object".equals(childOutput.path("type").asText())
                         || (!tools.isEmpty() && (!tools.equals(List.of("knowledge_search"))
                                 || !policy.requiredTools().contains("knowledge_search")
                                 || parent.retrievalProfileVersionId() == null
                                 || !parent.retrievalProfileVersionId().equals(child.retrievalProfileVersionId())))) {
                     throw incompatibleSpecialist();
                 }
+                delegation.requireCompatibleResults(output, childOutput);
+                var demand = GraphToolPolicy.specialistMinimum(child.outputSchema(), child.toolPolicyJson(), codec);
+                demand.requireFits(binding.maxModelCalls(), binding.maxToolCalls());
+                minimums.add(demand);
             }
-        } catch (java.io.IOException invalid) {
+            policy.requireFamilyCapacity(parent.outputSchema(), runtime.maxModelCalls(),
+                    runtime.maxToolCalls(), minimums, codec);
+        } catch (java.io.IOException | GraphGatewayException invalid) {
             throw incompatibleSpecialist();
         }
     }

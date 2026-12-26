@@ -260,14 +260,35 @@ public class AgentToolRegistry implements AgentToolCatalogPort {
 
     /** A delegated tool result cannot be a portal into another level of delegation. */
     public void validateDelegatedResultAccess(AgentTool.ResultAccessContext child) {
+        validateDelegatedScope(child);
+        validateRunResultAccess(new RunHistory(child, child.runId(), true));
+    }
+
+    /** Called only after the delegation port verifies the parent, child and exact terminal envelope. */
+    public void validateDelegatedResultAccess(AgentTool.ResultAccessContext child, long parentRunId,
+            boolean hasOpinion) {
+        validateDelegatedScope(child);
+        if (parentRunId <= 0 || child.runId() <= 0 || parentRunId == child.runId()) {
+            throw toolProtocol("AGENT_TOOL_NOT_AUTHORIZED", "Invalid delegation identity");
+        }
+        // A failed, timed-out or declined consultation has no business content to authorize.
+        if (hasOpinion) {
+            validateRunResultAccess(new RunHistory(child, child.runId(), true), parentRunId);
+        }
+    }
+
+    private void validateDelegatedScope(AgentTool.ResultAccessContext child) {
         if (child.versionToolSetJson() == null || !Set.of("knowledge_search")
                 .containsAll(availableToolCodes(child.versionToolSetJson(), child.nodeToolSetJson()))) {
             throw toolProtocol("AGENT_TOOL_NOT_AUTHORIZED", "Invalid child tool scope");
         }
-        validateRunResultAccess(new RunHistory(child, child.runId(), true));
     }
 
     public int validateRunResultAccess(RunHistory history) {
+        return validateRunResultAccess(history, null);
+    }
+
+    private int validateRunResultAccess(RunHistory history, Long parentRunId) {
         var context = history.context;
         long runId = history.runId;
         var ledger = history.entries;
@@ -296,7 +317,12 @@ public class AgentToolRegistry implements AgentToolCatalogPort {
                     || !row.toolCode().equals(committed.toolCode()) || !row.argumentsHash().equals(committed.argumentsHash())) {
                 throw toolProtocol("AGENT_CHECKPOINT_INVALID", "Invalid or ambiguous tool result member");
             }
-            implementations.get(row.toolCode()).validateResultAccess(context, committed.output());
+            var tool = implementations.get(row.toolCode());
+            if (parentRunId == null) {
+                tool.validateResultAccess(context, committed.output());
+            } else {
+                tool.validateDelegatedResultAccess(context, parentRunId, committed.output());
+            }
             ledger.put(key, committed);
         }
         if (!seen.containsAll(ledger.keySet())) {

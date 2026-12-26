@@ -2,6 +2,10 @@ package io.github.illuseahashmap.agent.runtime.application.graph;
 
 import static io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayContract.require;
 
+import io.github.illuseahashmap.agent.provider.application.port.ModelProviderException;
+import io.github.illuseahashmap.agent.provider.application.port.ModelProviderPort;
+import io.github.illuseahashmap.agent.provider.application.port.ModelProviderRequest;
+import io.github.illuseahashmap.agent.provider.application.port.ModelProviderResponse;
 import io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayContract.Invocation;
 import io.github.illuseahashmap.agent.runtime.application.port.GraphCallLifecyclePort;
 import io.github.illuseahashmap.agent.runtime.application.port.GraphRunAuthorityPort.AuthorizedRun;
@@ -49,6 +53,30 @@ public final class GraphCallScope implements AutoCloseable {
         require(!scope.dispatched);
         scope.lifecycle.dispatching(scope.token, run, request, budgetCallAttempt);
         scope.dispatched = true;
+    }
+
+    /** A definitive rejection releases only the physical permit. It is not a model result,
+     * a verdict, evidence of zero billing or a reason to restore a consumed budget attempt. */
+    static ModelProviderResponse invokeModel(
+            AuthorizedRun run,
+            Invocation operation,
+            ModelProviderPort adapter,
+            ModelProviderRequest request) {
+        ModelProviderResponse response;
+        try {
+            response = adapter.invoke(request);
+        } catch (ModelProviderException failure) {
+            var scope = CURRENT.get();
+            if (scope != null && failure.confirmedRejection()) {
+                scope.verify(run, operation);
+                require(scope.dispatched && !scope.returned);
+                scope.lifecycle.rejected(scope.token);
+                scope.returned = true;
+            }
+            throw failure;
+        }
+        returned(run, operation);
+        return response;
     }
 
     public static void returned(AuthorizedRun run, Invocation request) {

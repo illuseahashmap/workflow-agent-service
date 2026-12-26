@@ -294,13 +294,22 @@ public final class JdbcGraphCallCapacityStore implements GraphCallLifecyclePort 
 
     @Override
     public void returned(String token) {
+        returned(token, "physical-returned");
+    }
+
+    @Override
+    public void rejected(String token) {
+        returned(token, "physical-rejected");
+    }
+
+    private void returned(String token, String resolution) {
         transaction.executeWithoutResult(
                 status -> {
                     GraphCapacityLock.lock(jdbc);
                     var permit = permit(token);
                     require(permit.tracking() == 1 && dispatched(permit));
                     recordOutcome(permit, "RETURNED");
-                    release(permit, "physical-returned");
+                    release(permit, resolution);
                 });
     }
 

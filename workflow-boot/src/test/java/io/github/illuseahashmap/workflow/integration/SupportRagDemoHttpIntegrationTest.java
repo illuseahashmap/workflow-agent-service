@@ -558,6 +558,16 @@ class SupportRagDemoHttpIntegrationTest {
         incompatible = new java.util.LinkedHashMap<>(settings);
         incompatible.put("modelName", "different-model");
         rejectDelegation(parent, incompatible, expert.version());
+        // Both versions independently validate. Cross-version binding is enforced at publication.
+        incompatible = new java.util.LinkedHashMap<>(settings);
+        incompatible.put("outputSchema", """
+                {"type":"object","properties":{"opinion":{"type":"boolean"}},"required":["opinion"]}
+                """);
+        rejectDelegation(parent, incompatible, expert.version(), "opinion");
+        incompatible.put("outputSchema", """
+                {"type":"object","properties":{"area":{"type":"string"}},"required":["area"]}
+                """);
+        rejectDelegation(parent, incompatible, expert.version(), "area");
 
         write("POST", "/agents/" + expert.definition(), definition(expert.code(), false));
         rejectDelegation(parent, settings, expert.version());
@@ -592,15 +602,27 @@ class SupportRagDemoHttpIntegrationTest {
     }
 
     private void rejectDelegation(Draft parent, Map<String, Object> settings, long child) throws Exception {
+        rejectDelegation(parent, settings, child, null);
+    }
+
+    private void rejectDelegation(Draft parent, Map<String, Object> settings, long child,
+            String resultField) throws Exception {
         var configured = new java.util.LinkedHashMap<>(settings);
+        var delegation = new java.util.LinkedHashMap<String, Object>();
+        delegation.put("max_children", 1);
+        delegation.put("timeout_seconds", 60);
+        delegation.put("reserve_seconds", 15);
+        delegation.put("experts", java.util.List.of(Map.of(
+                "alias", "support", "version_id", child, "description", "Support specialist")));
+        if (resultField != null) {
+            delegation.put("result_fields", java.util.List.of(resultField));
+        }
         configured.put("toolPolicy", Map.of(
                 "version", 2, "required_first", "",
                 "required_tools", java.util.List.of("delegate_agent"),
                 "common_tools", java.util.List.of("delegate_agent"),
                 "selector", "", "groups", Map.of(), "missing_guards", java.util.List.of(),
-                "delegation", Map.of("max_children", 1, "timeout_seconds", 60, "reserve_seconds", 15,
-                        "experts", java.util.List.of(Map.of(
-                                "alias", "support", "version_id", child, "description", "Support specialist")))));
+                "delegation", delegation));
         write("POST", parent.path(), configured);
         send("POST", parent.path() + "/publish", Map.of(), get("/auth/csrf").asText(), 400);
     }

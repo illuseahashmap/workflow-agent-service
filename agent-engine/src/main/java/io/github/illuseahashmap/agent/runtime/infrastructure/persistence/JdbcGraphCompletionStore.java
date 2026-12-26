@@ -195,6 +195,12 @@ public final class JdbcGraphCompletionStore implements GraphCompletionPort {
                                     mark(key, "BLOCKED", "GRAPH_RECEIPT_INVALID");
                                     return true;
                                 }
+                                // A child can lose its delegation grant between ACK and acceptance.
+                                if (pending.getFirst().delegated()
+                                        && !JdbcGraphDelegationStore.originAllowed(
+                                                jdbc, pendingResult.run())) {
+                                    outcome = new Outcome(false, "REJECTED", "AGENT_TOOL_NOT_AUTHORIZED", null);
+                                }
                                 // Deadline is checked after local validation, not at the start of a
                                 // potentially blocked SQL call.
                                 Instant now =

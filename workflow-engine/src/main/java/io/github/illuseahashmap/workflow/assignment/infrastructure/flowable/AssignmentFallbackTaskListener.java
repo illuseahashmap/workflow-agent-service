@@ -10,7 +10,10 @@ import org.flowable.engine.TaskService;
 import org.flowable.engine.delegate.TaskListener;
 import org.flowable.identitylink.api.IdentityLink;
 import org.flowable.task.service.delegate.DelegateTask;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 @Component("assignmentFallbackTaskListener")
 public class AssignmentFallbackTaskListener implements TaskListener {
@@ -18,16 +21,27 @@ public class AssignmentFallbackTaskListener implements TaskListener {
     private final AssignmentRuleService assignmentRuleService;
     private final AssignmentFallbackCommandRepository fallbackCommandRepository;
     private final TaskService taskService;
+    private final AssignmentDecisionAudit decisions;
 
     public AssignmentFallbackTaskListener(AssignmentRuleService assignmentRuleService,
                                           AssignmentFallbackCommandRepository fallbackCommandRepository,
                                           TaskService taskService) {
+        this(assignmentRuleService, fallbackCommandRepository, taskService, null);
+    }
+
+    @Autowired
+    public AssignmentFallbackTaskListener(AssignmentRuleService assignmentRuleService,
+                                          AssignmentFallbackCommandRepository fallbackCommandRepository,
+                                          TaskService taskService,
+                                          AssignmentDecisionAudit decisions) {
         this.assignmentRuleService = assignmentRuleService;
         this.fallbackCommandRepository = fallbackCommandRepository;
         this.taskService = taskService;
+        this.decisions = decisions;
     }
 
     @Override
+    @Transactional(propagation = Propagation.MANDATORY)
     public void notify(DelegateTask delegateTask) {
         if (hasHandler(delegateTask)) {
             return;
@@ -40,11 +54,16 @@ public class AssignmentFallbackTaskListener implements TaskListener {
         if (rule == null) {
             return;
         }
-        switch (rule.emptyUserStrategy()) {
-            case TO_ASSIGNEE -> assignFallback(delegateTask, rule);
+        boolean selected = switch (rule.emptyUserStrategy()) {
+            case TO_ASSIGNEE -> {
+                assignFallback(delegateTask, rule);
+                yield true;
+            }
             case AUTO_COMPLETE -> enqueue(delegateTask, AssignmentFallbackAction.AUTO_COMPLETE);
             case AUTO_REJECT -> enqueue(delegateTask, AssignmentFallbackAction.AUTO_REJECT);
-            default -> throw new IllegalStateException("Unsupported empty user strategy: " + rule.emptyUserStrategy());
+        };
+        if (selected && decisions != null) {
+            decisions.fallback(delegateTask, rule);
         }
     }
 
@@ -64,8 +83,13 @@ public class AssignmentFallbackTaskListener implements TaskListener {
         delegateTask.setAssignee(fallbackAssignees.getFirst());
     }
 
-    private void enqueue(DelegateTask delegateTask, AssignmentFallbackAction action) {
-        fallbackCommandRepository.enqueue(
+    private boolean enqueue(DelegateTask delegateTask, AssignmentFallbackAction action) {
+        if (decisions == null) {
+            fallbackCommandRepository.enqueue(delegateTask.getTenantId(), delegateTask.getId(),
+                    delegateTask.getProcessInstanceId(), action);
+            return true;
+        }
+        return fallbackCommandRepository.enqueueIfAbsent(
                 delegateTask.getTenantId(),
                 delegateTask.getId(),
                 delegateTask.getProcessInstanceId(),

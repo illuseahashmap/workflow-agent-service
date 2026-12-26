@@ -6,14 +6,25 @@ import pytest
 from fake_gateway import LedgerGateway
 from langgraph.checkpoint.sqlite import SqliteSaver
 
-from workflow_agent_runtime.contracts import Deferred, ResumeSignal, SliceBudget
-from workflow_agent_runtime.worker import BoundedGraphWorker, GraphClaim
+from workflow_agent_runtime.contracts import (
+    Deferred,
+    ResumeSignal,
+    RuntimeContractError,
+    SliceBudget,
+)
+from workflow_agent_runtime.worker import (
+    BoundedGraphWorker,
+    GraphClaim,
+    _FencedGateway,
+    renew_claims,
+)
 
 
 class Dispatch:
     def __init__(self, claim):
         self.ready = claim
         self.calls = 0
+        self.renewals = 0
         self.deferred = []
         self.completed = []
         self.connection_open = False
@@ -27,6 +38,7 @@ class Dispatch:
         return claim
 
     def renew(self, claim):
+        self.renewals += 1
         self.renewed.set()
         return self.renew_ok
 
@@ -170,6 +182,7 @@ def test_inflight_rpc_keeps_slot_and_lost_lease_stops_subsequent_calls(
     if batch:
 
         def rejected_batch(claims):
+            dispatch.renewals += 1
             dispatch.renewed.set()
             return [False] * len(claims)
 
@@ -180,7 +193,9 @@ def test_inflight_rpc_keeps_slot_and_lost_lease_stops_subsequent_calls(
         initial_claims = dispatch.calls
         drive(worker, lambda: dispatch.renewed.is_set())
         for _ in range(10):
+            time.sleep(0.003)
             worker.poll()
+        assert dispatch.renewals == 1
         assert dispatch.calls == initial_claims  # no queued claims while HTTP is blocked
         assert len(worker.jobs) == 1
         release.set()
@@ -210,5 +225,72 @@ def test_stopped_worker_releases_session_without_ack_or_defer(tmp_path, binding,
         assert not dispatch.connection_open
         assert not dispatch.completed
         assert not dispatch.deferred
+    finally:
+        worker.close()
+
+
+def test_lease_loss_during_authorization_prevents_invoke():
+    lost = threading.Event()
+
+    class Gateway:
+        def authorize(self, *_):
+            lost.set()
+
+        def invoke(self, *_):
+            pytest.fail("must not invoke after losing the lease")
+
+    with pytest.raises(RuntimeContractError, match="GRAPH_LEASE_LOST"):
+        _FencedGateway(Gateway(), lost).invoke(None, None, None)
+
+
+def test_single_renewal_publishes_failure_before_next_rpc_and_bad_batch_never_falls_back():
+    dispatch = Dispatch(None)
+    dispatch.renew_ok = False
+    results = renew_claims(dispatch, [None, None])
+    assert not next(results)
+    assert dispatch.renewals == 1
+    assert list(results) == [False]
+    dispatch.renew_batch = lambda _: [True, "false"]
+    assert list(renew_claims(dispatch, [None, None])) == [False, False]
+    assert dispatch.renewals == 2
+
+
+def test_thread_worker_never_renews_past_run_deadline(tmp_path, binding, session):
+    entered, release = threading.Event(), threading.Event()
+
+    class SlowGateway(LedgerGateway):
+        def invoke(self, binding, session, request):
+            entered.set()
+            assert release.wait(5)
+            return super().invoke(binding, session, request)
+
+    gateway = SlowGateway(tmp_path / "ledger.db")
+    worker, dispatch = make_worker(tmp_path, binding, session, gateway)
+    try:
+        worker.poll()
+        assert entered.wait(5)
+        worker.clock_ms = lambda: binding.deadline_epoch_ms
+        time.sleep(0.01)
+        worker.poll()
+        assert dispatch.renewals == 0
+        assert len(worker.jobs) == 1
+        release.set()
+        drive(worker, lambda: not worker.jobs)
+        assert not dispatch.deferred and not dispatch.completed
+    finally:
+        release.set()
+        worker.close()
+
+
+def test_thread_worker_rejects_stale_claim_before_checkpoint(tmp_path, binding, session):
+    worker, dispatch = make_worker(tmp_path, binding, session, None)
+    try:
+        current = dispatch.ready
+        dispatch.ready = current.model_copy(update={"lease_expires_epoch_ms": 1000})
+        assert worker.poll() == ["LEASE_LOST"]
+        worker.clock_ms = lambda: binding.deadline_epoch_ms
+        dispatch.ready = current
+        assert worker.poll() == ["RUN_DEADLINE"]
+        assert not worker.jobs and not dispatch.connection_open
     finally:
         worker.close()

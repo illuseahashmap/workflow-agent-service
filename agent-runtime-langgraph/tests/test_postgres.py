@@ -1,5 +1,6 @@
 import json
 import os
+import secrets
 import subprocess
 import sys
 
@@ -14,12 +15,22 @@ from workflow_agent_runtime.postgres import exclusive_postgres_checkpoint
 pytestmark = pytest.mark.postgres
 
 
-def test_exclusive_session_and_connection_loss(postgres_dsn, binding):
+@pytest.fixture
+def pg_binding(binding):
+    # The checkpoint database outlives tmp_path and its fake ledger. Share a Run between
+    # crash and replay within one case, never across independent pytest invocations.
+    return binding.model_copy(update={"run_id": secrets.randbelow(2**52) + 1})
+
+
+def test_exclusive_session_and_connection_loss(postgres_dsn, pg_binding):
+    binding = pg_binding
     with exclusive_postgres_checkpoint(postgres_dsn, binding.thread_id) as old:
         with pytest.raises(RuntimeBusy):
             with exclusive_postgres_checkpoint(postgres_dsn, binding.thread_id):
                 pytest.fail("same thread acquired twice")
-        with exclusive_postgres_checkpoint(postgres_dsn, fingerprint("another-thread")):
+        with exclusive_postgres_checkpoint(
+            postgres_dsn, fingerprint(["another-thread", binding.run_id])
+        ):
             pass  # no global serialization
         pid = old.conn.info.backend_pid
         with psycopg.connect(postgres_dsn, autocommit=True) as admin:
@@ -48,8 +59,8 @@ def test_exclusive_session_and_connection_loss(postgres_dsn, binding):
             )
 
 
-def test_wait_releases_postgres_ownership(postgres_dsn, tmp_path, binding, session):
-    current = binding.model_copy(update={"run_id": 91000})
+def test_wait_releases_postgres_ownership(postgres_dsn, tmp_path, pg_binding, session):
+    current = pg_binding
     gateway = LedgerGateway(tmp_path / "ledger.db")
     gateway.defer = 1
     with exclusive_postgres_checkpoint(postgres_dsn, current.thread_id) as saver:
@@ -83,12 +94,8 @@ with exclusive_postgres_checkpoint(os.environ['TEST_DSN'], binding.thread_id) as
 
 
 @pytest.mark.parametrize("crash", ["tool:1", "model:2", "validate:1", "none"])
-def test_process_exit_and_recovery(postgres_dsn, tmp_path, binding, crash):
-    current = binding.model_copy(
-        update={
-            "run_id": 92000 + ["tool:1", "model:2", "validate:1", "none"].index(crash),
-        }
-    )
+def test_process_exit_and_recovery(postgres_dsn, tmp_path, pg_binding, crash):
+    current = pg_binding
     ledger = tmp_path / "ledger.db"
     env = {
         **os.environ,

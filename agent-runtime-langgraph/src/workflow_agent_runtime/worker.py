@@ -7,7 +7,7 @@ threads are deliberately bounded rather than described as asynchronous I/O.
 
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import AbstractContextManager
 from typing import Protocol
@@ -46,19 +46,51 @@ class DispatchClient(Protocol):
 
 
 class _FencedGateway:
-    def __init__(self, delegate: GovernedGateway, lost: threading.Event):
+    def __init__(
+        self,
+        delegate: GovernedGateway,
+        lost: threading.Event,
+        progress: Callable[[], None] | None = None,
+    ):
+        self.progress = progress
         self.delegate, self.lost = delegate, lost
 
     def authorize(self, binding, session):
         if self.lost.is_set():
             raise RuntimeContractError("GRAPH_LEASE_LOST")
         self.delegate.authorize(binding, session)
+        if self.lost.is_set():  # loss while the authorization RPC was in flight
+            raise RuntimeContractError("GRAPH_LEASE_LOST")
 
     def invoke(self, binding, session, request):
         self.authorize(binding, session)
         result = self.delegate.invoke(binding, session, request)
         self.authorize(binding, session)
+        if self.progress:
+            self.progress()
         return result
+
+
+def renew_claims(dispatch: DispatchClient, claims: list[GraphClaim]) -> Iterator[bool]:
+    """Fail closed on malformed or unavailable renewals. Never retry an ambiguous batch."""
+    if not claims:
+        return
+    if hasattr(dispatch, "renew_batch"):
+        try:
+            accepted = list(dispatch.renew_batch(claims))
+            if len(accepted) != len(claims) or any(type(ok) is not bool for ok in accepted):
+                raise RuntimeContractError("INVALID_RENEWAL_BATCH")
+        except Exception:
+            accepted = [False] * len(claims)
+        yield from accepted
+        return
+    for claim in claims:
+        try:
+            ok = dispatch.renew(claim) is True
+        except Exception:
+            ok = False
+        # Fence a rejected claim before blocking on the next independent RPC.
+        yield ok
 
 
 class BoundedGraphWorker:
@@ -98,40 +130,39 @@ class BoundedGraphWorker:
         with self.lock:
             if self.closed:
                 return outcomes
+            now = self.clock_ms()
+            for claim, lost, _ in self.jobs.values():
+                if now >= claim.binding.deadline_epoch_ms:
+                    lost.set()
             due = [
                 (f, item)
                 for f, item in self.jobs.items()
-                if not f.done() and time.monotonic() - item[2] >= self.renew_interval
+                if not item[1].is_set()
+                and not f.done()
+                and time.monotonic() - item[2] >= self.renew_interval
             ]
-            if due and hasattr(self.dispatch, "renew_batch"):
-                try:
-                    renewed = self.dispatch.renew_batch([item[0] for _, item in due])
-                    if len(renewed) != len(due):
-                        raise RuntimeContractError("INVALID_RENEWAL_BATCH")
-                except Exception:
-                    renewed = [False] * len(due)
-                for (future, (claim, lost, _)), accepted in zip(due, renewed, strict=True):
-                    if not accepted:
-                        lost.set()
-                    self.jobs[future] = (claim, lost, time.monotonic())
-            for future, (claim, lost, renewed_at) in list(self.jobs.items()):
+            renewed = renew_claims(self.dispatch, [item[0] for _, item in due])
+            for (future, (claim, lost, _)), accepted in zip(due, renewed, strict=True):
+                if not accepted:
+                    lost.set()
+                self.jobs[future] = (claim, lost, time.monotonic())
+            for future in list(self.jobs):
                 if future.done():
                     del self.jobs[future]
                     try:
                         outcomes.append(future.result())
                     except Exception:
                         outcomes.append("RECOVERY_REQUIRED")
-                elif time.monotonic() - renewed_at >= self.renew_interval:
-                    try:
-                        if not self.dispatch.renew(claim):
-                            lost.set()
-                    except Exception:
-                        lost.set()
-                    self.jobs[future] = (claim, lost, time.monotonic())
             # At most one bounded claim RPC per poll; filling a large pool cannot starve renewal.
             for _ in range(min(1, self.slots - len(self.jobs))):
                 claim = self.dispatch.claim_next()
                 if claim is None:
+                    break
+                if self.clock_ms() >= claim.binding.deadline_epoch_ms:
+                    outcomes.append("RUN_DEADLINE")
+                    break
+                if claim.lease_expires_epoch_ms and self.clock_ms() >= claim.lease_expires_epoch_ms:
+                    outcomes.append("LEASE_LOST")
                     break
                 lost = threading.Event()
                 future = self.executor.submit(self._execute, claim, lost)
@@ -139,45 +170,20 @@ class BoundedGraphWorker:
         return outcomes
 
     def _execute(self, claim: GraphClaim, lost: threading.Event) -> str:
-        with self.checkpoint(claim.binding) as saver:
-            graph = GovernedAgentGraph(
-                binding=claim.binding,
-                session=claim.session,
-                gateway=_FencedGateway(self.gateway, lost),
-                checkpointer=saver,
-                artifact_digest=self.artifact_digest,
-                slice_budget=self.slice_budget,
-                clock_ms=self.clock_ms,
-            )
-            # Lost defer ACK may leave a newer wait than the command carried.
-            # Read the latest authority; never try to resume a historical checkpoint.
-            snapshot = graph.graph.get_state(graph.config)
-            waiting = snapshot.values.get("waiting") if snapshot.values else None
-            # The gateway wait is checkpointed before the interrupt node runs. Recovering
-            # between those writes must complete that node before sending a resume signal.
-            if (
-                waiting
-                and any(task.interrupts for task in snapshot.tasks)
-                and waiting["not_before_epoch_ms"] <= self.clock_ms()
-            ):
-                view = graph.advance(
-                    ResumeSignal(
-                        checkpoint_id=snapshot.config["configurable"]["checkpoint_id"],
-                        wait_id=waiting["wait_id"],
-                    )
-                )
-            else:
-                view = graph.advance()
-        # Release session lock/connection BEFORE allowing the next generation to claim.
-        if view.status == "STOPPED":
-            return "RUN_STOPPED"
+        view = advance_claim(
+            claim,
+            gateway=self.gateway,
+            checkpoint=self.checkpoint,
+            artifact_digest=self.artifact_digest,
+            slice_budget=self.slice_budget,
+            clock_ms=self.clock_ms,
+            lost=lost,
+        )
+        if self.clock_ms() >= claim.binding.deadline_epoch_ms:
+            return "RUN_DEADLINE"
         if lost.is_set():
             return "LEASE_LOST"
-        if view.status == "WAITING":
-            accepted = self.dispatch.defer(claim, view)
-        else:
-            accepted = self.dispatch.acknowledge(claim, view)
-        return view.status if accepted else "RECOVERY_REQUIRED"
+        return handoff(self.dispatch, claim, view)
 
     def close(self) -> None:
         with self.lock:
@@ -186,3 +192,59 @@ class BoundedGraphWorker:
                 lost.set()
         # No thread-kill fiction: an already in-flight RPC retains its slot until it returns.
         self.executor.shutdown(wait=True)
+
+
+def advance_claim(
+    claim: GraphClaim,
+    *,
+    gateway: GovernedGateway,
+    checkpoint: Callable[[RunBinding], AbstractContextManager[BaseCheckpointSaver]],
+    artifact_digest: str,
+    slice_budget: SliceBudget,
+    clock_ms: Callable[[], int],
+    lost: threading.Event,
+    progress: Callable[[], None] | None = None,
+) -> RuntimeView:
+    with checkpoint(claim.binding) as saver:
+        graph = GovernedAgentGraph(
+            binding=claim.binding,
+            session=claim.session,
+            gateway=_FencedGateway(gateway, lost, progress),
+            checkpointer=saver,
+            artifact_digest=artifact_digest,
+            slice_budget=slice_budget,
+            clock_ms=clock_ms,
+        )
+        # Lost defer ACK may leave a newer wait than the command carried.
+        # Read the latest authority; never try to resume a historical checkpoint.
+        snapshot = graph.graph.get_state(graph.config)
+        waiting = snapshot.values.get("waiting") if snapshot.values else None
+        # The gateway wait is checkpointed before the interrupt node runs. Recovering
+        # between those writes must complete that node before sending a resume signal.
+        if (
+            waiting
+            and any(task.interrupts for task in snapshot.tasks)
+            and waiting["not_before_epoch_ms"] <= clock_ms()
+        ):
+            view = graph.advance(
+                ResumeSignal(
+                    checkpoint_id=snapshot.config["configurable"]["checkpoint_id"],
+                    wait_id=waiting["wait_id"],
+                )
+            )
+        else:
+            view = graph.advance()
+    return view
+
+
+def handoff(dispatch: DispatchClient, claim: GraphClaim, view: RuntimeView) -> str:
+    """Called only after closing the checkpoint session, before admitting a successor."""
+    if view.status == "STOPPED":
+        return "RUN_STOPPED"
+    if view.thread_id != claim.binding.thread_id:
+        return "RECOVERY_REQUIRED"
+    if view.status == "WAITING":
+        accepted = dispatch.defer(claim, view)
+    else:
+        accepted = dispatch.acknowledge(claim, view)
+    return view.status if accepted else "RECOVERY_REQUIRED"

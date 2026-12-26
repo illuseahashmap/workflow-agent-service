@@ -8,6 +8,7 @@ import dev.langchain4j.http.client.HttpRequest;
 import dev.langchain4j.http.client.SuccessfulHttpResponse;
 import dev.langchain4j.http.client.sse.ServerSentEventListener;
 import dev.langchain4j.http.client.sse.ServerSentEventParser;
+import io.github.illuseahashmap.agent.provider.application.port.ModelProviderException;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
@@ -19,17 +20,19 @@ public final class BoundedLangChain4jHttpClientBuilder implements HttpClientBuil
     private final ProviderEndpointValidator endpointValidator;
     private final long inputAllowance;
     private final boolean preflight;
+    private final ModelProviderException.HttpAttempts attempts;
     private Duration connectTimeout = Duration.ofSeconds(10);
     private Duration readTimeout;
 
     public BoundedLangChain4jHttpClientBuilder(int maximumResponseBytes, ProviderEndpointValidator endpointValidator) {
-        this(maximumResponseBytes, endpointValidator, Long.MAX_VALUE, false);
+        this(maximumResponseBytes, endpointValidator, Long.MAX_VALUE, false, new ModelProviderException.HttpAttempts());
     }
 
     BoundedLangChain4jHttpClientBuilder(
             int maximumResponseBytes, ProviderEndpointValidator endpointValidator,
-            long inputAllowance, boolean preflight) {
+            long inputAllowance, boolean preflight, ModelProviderException.HttpAttempts attempts) {
         this.inputAllowance = inputAllowance;
+        this.attempts = attempts;
         this.preflight = preflight;
         this.maximumResponseBytes = maximumResponseBytes;
         this.endpointValidator = java.util.Objects.requireNonNull(endpointValidator, "endpointValidator");
@@ -66,11 +69,13 @@ public final class BoundedLangChain4jHttpClientBuilder implements HttpClientBuil
                 }
                 builder.method(request.method().name(), java.net.http.HttpRequest.BodyPublishers.noBody());
                 try {
+                    attempts.started();
                     var response = GovernedHttpTransport.send(builder.build(), payload,
                             javax.net.ssl.SSLContext.getDefault(), connectTimeout, endpointValidator, maximumResponseBytes);
                     byte[] bytes;
                     try (var stream = response.body()) { bytes = stream.readAllBytes(); }
                     if (bytes.length > maximumResponseBytes) { throw new ResponseTooLargeException(); }
+                    attempts.completed(response.statusCode());
                     if (response.statusCode() < 200 || response.statusCode() >= 300) {
                         throw new HttpException(response.statusCode(), new String(bytes, StandardCharsets.UTF_8));
                     }

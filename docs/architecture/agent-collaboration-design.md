@@ -497,8 +497,7 @@ AgentRun
     └── AgentRunStep(VALIDATION)
 ```
 
-后续子 Agent、并行分支和委派继续复用 `AgentRunStep`，通过 `parentStepId`、
-`childRunId` 和独立命名空间表达，不修改 `AgentRun` 的基本语义。
+V92/V93 的子 Agent 有独立 Run，`agent_run.parent_run_id` 和稳定委派意图标识父子关系。父端以工具回执记录意见。并行分支及 Step 级命名空间仍属远期设计。
 
 所有 Provider、工具、检索器和校验器使用统一结果信封：
 
@@ -1356,7 +1355,7 @@ Flowable 恢复动作，并参考 OpenTelemetry GenAI 语义约定命名。Promp
 | 评测与反馈 | Dataset/Case/Run/Evaluator 逻辑模型和运行关联键 | 离线实验、线上抽样、人工标注、A/B、发布门禁和回滚 |
 | 记忆与上下文 | 作用域、保留期、版本、摘要和删除契约 | 长期记忆、用户画像、共享记忆和外部 Memory Provider |
 | 人工协作 | 暂停原因、待办主体、恢复令牌和人工修改审计 | 多轮 Copilot、审批/编辑/拒绝、SLA 升级和委派 |
-| 多 Agent | 父子 Run、parentStepId、命名空间、深度和预算限制 | Agent-as-tool、handoff、并行协作和领域专家团队 |
+| 多 Agent | 父子 Run、单层交接、受限改派、共享预算 | 多层命名空间、并行协作和领域专家团队 |
 | 多模态 | ContentReference、媒体类型、解析器端口和对象存储引用 | OCR、表格、图像、音频、视频和实时语音 |
 | 调度与容量 | priority、availableAt、deadlineAt、租户/Provider 并发和配额 | 公平队列、优先级老化、弹性 Worker、跨区域调度和容量预测 |
 | Token 与运行优化 | SemanticExecutionSpec、RuntimeOptimizationPolicy、有效运行快照、缓存 Token 明细和旁路约束 | Provider Prefix Cache、Embedding Cache、受控 Retrieval Cache 和批处理优化 |
@@ -1390,7 +1389,7 @@ Flowable 恢复动作，并参考 OpenTelemetry GenAI 语义约定命名。Promp
 1. `EvaluationDataset`、`EvaluationCase`、`EvaluationRun`、`Evaluator` 和人工反馈模型。
 2. Provider 能力协商、模型路由和受控降级；MVP 仍只执行一个明确模型。
 3. 记忆保留、摘要、删除和 Memory Provider 端口；MVP 默认无跨流程长期记忆。
-4. 子 Agent 的父子 Run、Step 命名空间、最大深度和预算传播；MVP 不允许子 Agent。
+4. 已有单层串行委派和共享预算，见[委派约束](agent-delegation-hardening.md)。多层委派与并行分支仍待设计。
 5. Human Interrupt 的暂停载荷、恢复令牌和人工修改审计；MVP 只通过 BPMN 失败路由接管。
 6. 多模态 `ContentReference` 和内容解析端口；MVP 可只支持文本和文件引用。
 7. 工具协议版本和能力协商；MVP 只开放受治理的只读工具。

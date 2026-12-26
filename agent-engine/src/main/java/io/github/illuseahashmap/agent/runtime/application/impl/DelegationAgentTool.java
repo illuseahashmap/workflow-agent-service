@@ -106,7 +106,7 @@ public final class DelegationAgentTool implements AgentTool {
                 || child.principalId() == null || !Objects.equals(parent.principalId(), child.principalId())) {
             throw denied();
         }
-        registry.get().validateDelegatedResultAccess(child);
+        registry.get().validateDelegatedResultAccess(child, parent.runId(), "SUCCEEDED".equals(status));
     }
 
     private JsonNode object(String json) {
@@ -130,8 +130,10 @@ public final class DelegationAgentTool implements AgentTool {
         } catch (GraphGatewayException failure) {
             // A revoked grant or indeterminate child must stop the parent, never trigger reassignment.
             switch (failure.code()) {
-                case AUTHORITY_DENIED, REFERENCE_DENIED, TOOL_OUTCOME_UNKNOWN, TOOL_REJECTED,
-                        INVALID_REQUEST, BINDING_MISMATCH -> throw denied();
+                case AUTHORITY_DENIED, REFERENCE_DENIED, INVALID_REQUEST, BINDING_MISMATCH -> throw denied();
+                case TOOL_REJECTED, TOOL_OUTCOME_UNKNOWN -> throw new AgentExecutionException(new AgentFailure(
+                        "AGENT_DELEGATION_OUTCOME_BLOCKED", AgentFailureCategory.RESULT_POLICY,
+                        false, ResultStatus.REJECTED, "Specialist outcome cannot authorize a new assignment"));
                 case TOOL_BUDGET_EXHAUSTED, DEADLINE_EXPIRED -> throw new AgentExecutionException(
                         new AgentFailure("AGENT_DELEGATION_BUDGET_EXHAUSTED", AgentFailureCategory.TOOL_PROTOCOL,
                                 false, ResultStatus.FAILED, "Insufficient remaining delegation budget"));

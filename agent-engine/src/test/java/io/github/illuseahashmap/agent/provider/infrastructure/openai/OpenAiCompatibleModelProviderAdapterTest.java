@@ -122,6 +122,40 @@ class OpenAiCompatibleModelProviderAdapterTest {
     }
 
     @Test
+    void preservesConfirmedRejectionAfterNormalizingAndRedactingTheErrorHint() throws Exception {
+        String message = "  unauthorized\r\n\tAuthorization: Bearer " + "private".repeat(80)
+                + ", API-key=private-token, Bearer private-value  ";
+        var json = new ObjectMapper();
+        startServer(401, json.writeValueAsString(java.util.Map.of("message", message)));
+        var adapter = new OpenAiCompatibleModelProviderAdapter(json);
+
+        assertThatThrownBy(() -> adapter.invoke(request()))
+                .isInstanceOfSatisfying(ModelProviderException.class, exception -> {
+                    assertThat(exception.confirmedRejection()).isTrue();
+                    assertThat(exception.failureKind()).isEqualTo(ModelProviderFailureKind.PERMANENT);
+                    assertThat(exception.errorCode()).isEqualTo("PROVIDER_AUTHENTICATION_FAILED");
+                    assertThat(exception.safeDetail()).isEqualTo(
+                            "unauthorized Authorization=[REDACTED], API-key=[REDACTED], Bearer=[REDACTED]");
+                    assertThat(exception.getMessage()).doesNotContain("private");
+                });
+    }
+
+    @Test
+    void whitespaceAndLongHintsDoNotChangeRejectionClassification() throws Exception {
+        String message = "   " + "a".repeat(401) + "\r\n\t";
+        var json = new ObjectMapper();
+        startServer(429, json.writeValueAsString(java.util.Map.of("message", message)));
+        var adapter = new OpenAiCompatibleModelProviderAdapter(json);
+
+        assertThatThrownBy(() -> adapter.invoke(request()))
+                .isInstanceOfSatisfying(ModelProviderException.class, exception -> {
+                    assertThat(exception.confirmedRejection()).isTrue();
+                    assertThat(exception.failureKind()).isEqualTo(ModelProviderFailureKind.RETRYABLE);
+                    assertThat(exception.safeDetail()).isEqualTo("a".repeat(400));
+                });
+    }
+
+    @Test
     void rejectsResponseThatExceedsConfiguredLimit() throws Exception {
         startServer(200, "x".repeat(2048));
         var adapter = new OpenAiCompatibleModelProviderAdapter(

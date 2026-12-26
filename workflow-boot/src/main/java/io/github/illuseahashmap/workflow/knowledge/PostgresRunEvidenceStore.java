@@ -153,6 +153,10 @@ public final class PostgresRunEvidenceStore implements RunEvidenceStorePort {
 
     private void authorize(Access a, Frozen f) {
         requireRun(a);
+        authorizeSources(a, f);
+    }
+
+    private void authorizeSources(Access a, Frozen f) {
         require(f.textCodecVersion() == 1);
         require(
                 f.context().runId() == a.runId()
@@ -202,6 +206,12 @@ public final class PostgresRunEvidenceStore implements RunEvidenceStorePort {
 
     private Stored load(Access a, String snapshotRef) {
         requireRun(a);
+        var stored = storedSnapshot(a, snapshotRef);
+        authorize(a, stored.frozen());
+        return stored;
+    }
+
+    private Stored storedSnapshot(Access a, String snapshotRef) {
         require(snapshotRef != null && snapshotRef.startsWith(PREFIX));
         UUID id;
         try {
@@ -226,9 +236,7 @@ public final class PostgresRunEvidenceStore implements RunEvidenceStorePort {
                                         r.getString(4),
                                         r.getTimestamp(5).toInstant()));
         require(found.size() == 1);
-        var stored = found.getFirst();
-        authorize(a, stored.frozen());
-        return stored;
+        return found.getFirst();
     }
 
     private Continuation continuation(Stored s) {
@@ -632,6 +640,48 @@ public final class PostgresRunEvidenceStore implements RunEvidenceStorePort {
     @Override
     public void validate(Access a, String ref) {
         load(a, ref);
+    }
+
+    @Override
+    public void validateDelegated(Access child, long parentRunId, String ref) {
+        // A committed child no longer has a read lease. Only the live parent may recheck
+        // the evidence behind its opinion. The child's deadline cannot extend the parent's.
+        require(child != null && child.runId() > 0 && child.agentVersionId() > 0
+                && child.tenantCode() != null && child.principalId() != null
+                && parentRunId > 0 && parentRunId != child.runId());
+        var p = keys(child);
+        p.put("parent", parentRunId);
+        p.put("version", child.agentVersionId());
+        p.put("principal", child.principalId());
+        require(Boolean.TRUE.equals(jdbc.queryForObject(
+                """
+                SELECT EXISTS (
+                    SELECT 1 FROM agent_run c
+                    JOIN agent_run r ON r.tenant_code=c.tenant_code AND r.id=c.parent_run_id
+                    JOIN agent_graph_execution ce ON ce.tenant_code=c.tenant_code AND ce.run_id=c.id
+                    JOIN agent_graph_execution pe ON pe.tenant_code=r.tenant_code AND pe.run_id=r.id
+                    JOIN agent_graph_dispatch d ON d.tenant_code=c.tenant_code AND d.run_id=c.id
+                    JOIN agent_graph_memory_policy m ON m.tenant_code=c.tenant_code AND m.run_id=c.id
+                    JOIN agent_graph_budget_operation b ON b.tenant_code=r.tenant_code AND b.run_id=r.id
+                        AND b.operation_id=c.delegation_operation AND b.request_digest=c.delegation_digest
+                    WHERE c.tenant_code=:tenant AND c.id=:run AND c.agent_version_id=:version
+                      AND c.trigger_type='DELEGATED' AND c.delegation_active AND b.kind='TOOL'
+                      AND c.status='SUCCEEDED' AND c.result_status='SUCCESS' AND d.completion_status='COMMITTED'
+                      AND c.execution_backend='LANGGRAPH' AND r.execution_backend='LANGGRAPH'
+                      AND r.id=:parent AND r.parent_run_id IS NULL AND r.status='RUNNING'
+                      AND r.deadline_at>clock_timestamp() AND ce.state='ACTIVE' AND pe.state='ACTIVE'
+                      AND c.requested_by=:principal AND r.requested_by=:principal
+                      AND ce.principal_id=:principal AND pe.principal_id=:principal
+                      AND ce.version_tools_json::jsonb='["knowledge_search"]'::jsonb
+                      AND ce.node_tools_json::jsonb=ce.version_tools_json::jsonb
+                      AND pe.version_tools_json::jsonb @> '["delegate_agent","knowledge_search"]'::jsonb
+                      AND (pe.node_tools_json IS NULL
+                           OR pe.node_tools_json::jsonb @> '["delegate_agent","knowledge_search"]'::jsonb)
+                      AND m.policy_json::jsonb->>'version'='2'
+                      AND NOT EXISTS (SELECT 1 FROM agent_graph_run_stop s
+                          WHERE s.tenant_code=r.tenant_code AND s.run_id IN (r.id,c.id)))
+                """, p, Boolean.class)));
+        authorizeSources(child, storedSnapshot(child, ref).frozen());
     }
 
     @Override

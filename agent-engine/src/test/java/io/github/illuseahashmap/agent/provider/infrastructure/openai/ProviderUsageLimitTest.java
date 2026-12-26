@@ -73,6 +73,7 @@ class ProviderUsageLimitTest {
                     .isInstanceOfSatisfying(
                             ModelProviderException.class,
                             failure -> {
+                                assertThat(failure.confirmedRejection()).isTrue();
                                 assertThat(failure.failureKind())
                                         .isEqualTo(
                                                 suspended
@@ -89,6 +90,62 @@ class ProviderUsageLimitTest {
         } finally {
             server.stop(0);
         }
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "true,401,true", "false,401,true",
+        "true,409,false", "false,409,false",
+        "true,503,false", "false,503,false",
+        "true,0,false", "false,0,false"
+    })
+    void onlyACompleteDefinitiveHttpRefusalProvesRejection(
+            boolean framework, int status, boolean confirmed) throws Exception {
+        var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        String endpoint = "/v1/chat/completions";
+        server.createContext(endpoint, exchange -> {
+            try (exchange) {
+                exchange.getRequestBody().readAllBytes();
+                // An exception message or provider-controlled code must never stand in for proof.
+                byte[] body = "{\"error\":{\"code\":\"PROVIDER_RATE_LIMITED\",\"message\":\"401\"}}"
+                        .getBytes(StandardCharsets.UTF_8);
+                if (status == 0) {
+                    exchange.sendResponseHeaders(429, body.length + 100);
+                } else {
+                    exchange.sendResponseHeaders(status, body.length);
+                }
+                exchange.getResponseBody().write(body);
+            }
+        });
+        server.start();
+        try {
+            var json = new ObjectMapper();
+            ModelProviderPort adapter = framework
+                    ? new LangChain4jOpenAiModelProviderAdapter(json, new ProviderEndpointValidator(true), 1024)
+                    : new OpenAiCompatibleModelProviderAdapter(json, new ProviderEndpointValidator(true), 1024);
+            var request = new ModelProviderRequest(
+                    "http://127.0.0.1:" + server.getAddress().getPort() + endpoint,
+                    "synthetic-key", "model", "system", "input", Duration.ofSeconds(2), "status-test");
+            assertThatThrownBy(() -> adapter.invoke(request))
+                    .isInstanceOfSatisfying(ModelProviderException.class,
+                            failure -> assertThat(failure.confirmedRejection()).isEqualTo(confirmed));
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void aSchemaRejectionDoesNotMaskAnUncertainFallback() {
+        var attempts = new ModelProviderException.HttpAttempts();
+        attempts.started();
+        attempts.completed(400);
+        attempts.started();
+        var failure = new ModelProviderException(
+                "PROVIDER_REQUEST_REJECTED", ModelProviderFailureKind.RETRYABLE, "stream reset");
+        assertThat(failure.confirmedRejection()).isFalse();
+        assertThat(attempts.classify(failure).confirmedRejection()).isFalse();
+        attempts.completed(503);
+        assertThat(attempts.classify(failure).confirmedRejection()).isFalse();
     }
 
     @Test
