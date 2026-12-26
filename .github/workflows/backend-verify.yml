@@ -37,6 +37,7 @@ jobs:
 
       - name: Check OpenAPI endpoint coverage
         run: |
+          node --test scripts/test-openapi-coverage.mjs
           npx --no-install redocly bundle docs/api/openapi.yaml \
             --output "$RUNNER_TEMP/openapi-current.json" --ext json
           node scripts/check-openapi-coverage.mjs "$RUNNER_TEMP/openapi-current.json" .

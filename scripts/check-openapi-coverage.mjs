@@ -23,15 +23,18 @@ for (const file of javaFiles(sourceRoot)) {
   if (!source.includes('@RestController')) {
     continue;
   }
-  const classMapping = source.match(/@RequestMapping\s*\(\s*"([^"]*)"\s*\)/)?.[1] ?? '';
+  const classPaths = mappingPaths(source.match(/@RequestMapping\s*\(([^)]*)\)/)?.[1] ?? '');
   const mappingPattern = /@(Get|Post|Put|Patch|Delete)Mapping\s*(?:\(([^)]*)\))?/g;
   for (const match of source.matchAll(mappingPattern)) {
     const method = match[1].toLowerCase();
-    const argumentsText = match[2] ?? '';
-    const methodPath = argumentsText.match(/(?:value\s*=\s*)?"([^"]*)"/)?.[1] ?? '';
-    const route = normalize(`${classMapping}/${methodPath}`);
-    if (!documented.has(`${method} ${route}`)) {
-      missing.push(`${method.toUpperCase()} ${route} (${path.relative(sourceRoot, file)})`);
+    const methodPaths = mappingPaths(match[2] ?? '');
+    for (const prefix of classPaths) {
+      for (const suffix of methodPaths) {
+        const route = normalize(`${prefix}/${suffix}`);
+        if (!documented.has(`${method} ${route}`)) {
+          missing.push(`${method.toUpperCase()} ${route} (${path.relative(sourceRoot, file)})`);
+        }
+      }
     }
   }
 }
@@ -44,6 +47,14 @@ if (missing.length > 0) {
   process.exit(1);
 }
 console.log('OpenAPI coverage check passed.');
+
+function mappingPaths(args) {
+  // Only positional, value and path literals contribute routes. Media types are not paths.
+  const named = args.match(/(?:^|,)\s*(?:value|path)\s*=\s*/);
+  const value = named ? args.slice(named.index + named[0].length) : args.trimStart();
+  const literals = value.match(/^(?:"[^"]*"|\{(?:\s*"[^"]*"\s*,?)+\})/)?.[0];
+  return literals ? [...literals.matchAll(/"([^"]*)"/g)].map(match => match[1]) : [''];
+}
 
 function normalize(value) {
   const route = `/${value}`.replaceAll(/\/+/g, '/');

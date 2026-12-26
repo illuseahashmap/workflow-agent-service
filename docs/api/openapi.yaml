@@ -125,7 +125,7 @@ paths:
     get:
       tags: [Agent]
       operationId: listQuarantinedGraphCalls
-      summary: List up to 200 quarantined calls and immutable evidence proposals (platform admin)
+      summary: List up to 200 legacy unbound calls and immutable evidence proposals (platform admin)
       responses:
         '200':
           description: External outcomes remain unknown until independently verified
@@ -158,7 +158,67 @@ paths:
         '400': { description: Invalid receipt or evidence digest }
         '403': { description: Platform administrator and CSRF token required }
         '404': { description: Call does not exist }
-        '409': { description: Call is not quarantined }
+        '409': { description: Call is not quarantined or requires a signed receipt }
+  /agent-runtime/call-reconciliations/page:
+    get:
+      tags: [Agent]
+      operationId: pageGraphCallReconciliations
+      summary: Page through one tenant's quarantined calls, signed settlements and disputes
+      description: Requires a platform administrator user. Results are ordered by descending claim time, then token.
+      parameters:
+        - name: tenantCode
+          in: query
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 64, pattern: '\S' }
+        - name: runId
+          in: query
+          description: Positive signed 64-bit decimal ID. A root ID also matches its children.
+          schema: { type: string, pattern: '^[1-9][0-9]{0,18}$' }
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/GraphCallReconciliationStatus' }
+        - { $ref: '#/components/parameters/PageNum' }
+        - { $ref: '#/components/parameters/PageSize' }
+      responses:
+        '200':
+          description: Reconciliation metadata without request bodies or receipt contents
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GraphCallReconciliationPageApiResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /agent-runtime/call-reconciliations/{token}/settle:
+    post:
+      tags: [Agent]
+      operationId: settleGraphCall
+      summary: Verify a signed terminal receipt and release the matching quarantined permit
+      description: Requires a platform administrator user and terminal states for both the run and its root. Settlement does not resume either run.
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: X-XSRF-TOKEN
+          in: header
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        description: Original UTF-8 JSON file bytes, at most 8192 bytes. The envelope contains exactly two standard Base64 strings, payload and signature.
+        content:
+          application/octet-stream:
+            schema: { type: string, format: binary, maxLength: 8192 }
+      responses:
+        '200':
+          description: SETTLED releases the permit. DUPLICATE acknowledges an identical receipt without releasing it twice.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GraphCallSettlementApiResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { description: 'Missing trust, unmatched or ineligible dispatch, unresolved dispute or conflicting evidence' }
+        '413': { description: Receipt exceeds 8192 bytes }
+        '415': { description: Only application/octet-stream is accepted }
   /agent-runtime/call-reconciliations/{id}/approve:
     post:
       tags: [Agent]
@@ -209,10 +269,13 @@ paths:
       tags: [Agent]
       operationId: configureAgentRuntimeBinding
       summary: Configure a draft version runtime; published versions are immutable
+      description: The request is limited to 16384 bytes. Omit familyBudget to retain existing draft limits. Switch an enabled draft to NATIVE only with an explicit disable command.
       requestBody:
         required: true
         content:
           application/json:
+            schema: { $ref: '#/components/schemas/AgentRuntimeBinding' }
+          application/*+json:
             schema: { $ref: '#/components/schemas/AgentRuntimeBinding' }
       responses:
         '200':
@@ -224,6 +287,7 @@ paths:
         '403': { description: Agent management permission required }
         '404': { description: Version unavailable in the current tenant }
         '409': { description: Published version or unavailable graph artifact }
+        '415': { description: A JSON media type is required }
   /agent-runtime/capacity:
     get:
       tags: [Tenant]
@@ -1958,9 +2022,101 @@ components:
         evidence_uri: { type: string, nullable: true }
         evidence_sha256: { type: string, nullable: true }
         proposed_by: { type: string, nullable: true }
+    GraphCallReconciliationStatus:
+      type: string
+      enum: [WAITING_TERMINAL, PENDING, SETTLED, LEGACY, DISPUTED]
+    GraphCallReconciliationRow:
+      type: object
+      required:
+        - token
+        - tenantCode
+        - runId
+        - rootRunId
+        - operationId
+        - generation
+        - state
+        - status
+        - claimedAt
+      properties:
+        token: { type: string, format: uuid }
+        tenantCode: { type: string }
+        runId: { type: string }
+        rootRunId: { type: string, nullable: true }
+        operationId: { type: string }
+        generation: { type: integer, format: int64 }
+        state: { type: string, enum: [QUARANTINED, RELEASED] }
+        status: { $ref: '#/components/schemas/GraphCallReconciliationStatus' }
+        claimedAt: { type: string, format: date-time }
+        resourceKey: { type: string, nullable: true }
+        providerId: { type: string, nullable: true }
+        clientRequestId: { type: string, format: uuid, nullable: true }
+        bodySha256: { type: string, pattern: '^[a-f0-9]{64}$', nullable: true }
+        attemptId: { type: string, format: uuid, nullable: true }
+        keyId: { type: string, nullable: true }
+        evidenceId: { type: string, nullable: true }
+        outcome: { type: string, enum: [COMPLETED, REJECTED, CANCELLED, null], nullable: true }
+        inputTokens: { type: integer, format: int64, minimum: 0, nullable: true }
+        outputTokens: { type: integer, format: int64, minimum: 0, nullable: true }
+        operatorId: { type: string, nullable: true }
+        recordedAt: { type: string, format: date-time, nullable: true }
+        disputeReason: { type: string, nullable: true }
+    GraphCallReconciliationPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMetadata'
+        - type: object
+          properties:
+            records: { type: array, items: { $ref: '#/components/schemas/GraphCallReconciliationRow' } }
+    GraphCallReconciliationPageApiResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/GraphCallReconciliationPage' }
+    GraphCallSettlementApiResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [SETTLED, DUPLICATE] }
+    AgentFamilyBudgetLimits:
+      type: object
+      additionalProperties: false
+      required: [enabled, maxTokens, maxCostMicros]
+      description: Shared model limits for the LANGGRAPH root and delegated runs. Costs use millionths of CNY.
+      properties:
+        enabled: { type: boolean, enum: [true] }
+        maxTokens: { type: integer, format: int64, minimum: 1, maximum: 1000000000000 }
+        maxCostMicros: { type: integer, format: int64, minimum: 1, maximum: 1000000000000 }
+    AgentFamilyBudgetLedger:
+      type: object
+      description: Shared root ledger. Missing usage remains held. Disputed or over-limit measurements block further calls and report zero remaining.
+      required: [rootRunId, currency, priceVersion, maxTokens, maxCostMicros, usedTokens, usedCostMicros, heldTokens, heldCostMicros, remainingTokens, remainingCostMicros, pendingCalls, blocked]
+      properties:
+        rootRunId: { type: string }
+        currency: { type: string, enum: [CNY] }
+        priceVersion: { type: string }
+        maxTokens: { type: integer, format: int64 }
+        maxCostMicros: { type: integer, format: int64 }
+        usedTokens: { type: integer, minimum: 0 }
+        usedCostMicros: { type: integer, minimum: 0 }
+        heldTokens: { type: integer, minimum: 0 }
+        heldCostMicros: { type: integer, minimum: 0 }
+        remainingTokens: { type: integer, format: int64, minimum: 0 }
+        remainingCostMicros: { type: integer, format: int64, minimum: 0 }
+        pendingCalls: { type: integer, format: int64, minimum: 0 }
+        blocked: { type: boolean }
     AgentRuntimeBinding:
       type: object
       required: [backend, stateSchemaVersion, maxModelCalls, maxToolCalls]
+      not:
+        required: [familyBudget]
+        properties:
+          backend: { type: string, enum: [NATIVE] }
+          familyBudget: { type: object, properties: { enabled: { type: boolean, enum: [true] } } }
       properties:
         backend: { type: string, enum: [NATIVE, LANGGRAPH] }
         artifactDigest:
@@ -1971,12 +2127,26 @@ components:
         stateSchemaVersion: { type: integer, enum: [2] }
         maxModelCalls: { type: integer, minimum: 1, maximum: 100 }
         maxToolCalls: { type: integer, minimum: 0, maximum: 200 }
+        familyBudget:
+          description: Omission preserves draft limits on PUT. Send only enabled=false to disable. Disabled limits are absent from responses.
+          oneOf:
+            - $ref: '#/components/schemas/AgentFamilyBudgetLimits'
+            - type: object
+              additionalProperties: false
+              required: [enabled]
+              properties:
+                enabled: { type: boolean, enum: [false] }
     AgentRuntimeBindingApiResponse:
       allOf:
         - $ref: '#/components/schemas/ApiResponse'
         - type: object
           properties:
-            data: { $ref: '#/components/schemas/AgentRuntimeBinding' }
+            data:
+              allOf:
+                - $ref: '#/components/schemas/AgentRuntimeBinding'
+                - type: object
+                  properties:
+                    familyBudget: { $ref: '#/components/schemas/AgentFamilyBudgetLimits' }
     AgentVersionApiResponse:
       allOf:
         - $ref: '#/components/schemas/ApiResponse'
@@ -2797,6 +2967,7 @@ components:
           description: Graph-only read projection; native lists keep their original meaning. Latest checkpoint summary is not complete Python history. No capabilities or worker tokens are exposed.
           properties:
             source: { type: string, enum: [LANGGRAPH_GOVERNED_LEDGER] }
+            familyBudget: { $ref: '#/components/schemas/AgentFamilyBudgetLedger' }
             models: { type: array, maxItems: 200, items: { type: object } }
             steps: { type: array, maxItems: 500, items: { type: object } }
             checkpointSummaries: { type: array, items: { type: object } }
