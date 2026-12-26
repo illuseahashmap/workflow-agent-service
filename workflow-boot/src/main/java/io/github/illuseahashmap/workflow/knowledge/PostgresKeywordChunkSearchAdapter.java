@@ -271,12 +271,17 @@ public final class PostgresKeywordChunkSearchAdapter implements ChunkSearchPort 
         while (matcher.find()) {
             String token = matcher.group();
             if (isHan(token)) {
-                if (token.length() == 1) {
+                // One Han character may occupy two UTF-16 units. Advance one code point per bigram.
+                int start = 0;
+                int next = token.offsetByCodePoints(start, 1);
+                if (next == token.length()) {
                     terms.add(token);
-                } else {
-                    for (int index = 0; index < token.length() - 1; index++) {
-                        terms.add(token.substring(index, index + 2));
-                    }
+                }
+                while (next < token.length()) {
+                    int end = token.offsetByCodePoints(next, 1);
+                    terms.add(token.substring(start, end));
+                    start = next;
+                    next = end;
                 }
             } else if (token.length() >= 2) {
                 terms.add(token.toLowerCase(Locale.ROOT));

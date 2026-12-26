@@ -35,7 +35,10 @@ import io.github.illuseahashmap.agent.runtime.application.port.GraphRunBudgetPor
 import io.github.illuseahashmap.agent.runtime.domain.AgentFailure;
 import io.github.illuseahashmap.agent.runtime.domain.AgentFailureCategory;
 import io.github.illuseahashmap.agent.runtime.domain.ResultStatus;
+import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -100,6 +103,23 @@ class GraphDelegationGatewayTest {
     }
 
     private AgentToolRegistry registry() { return registry; }
+
+    @ParameterizedTest @ValueSource(longs = {800, 1})
+    void childWaitStopsWhenThereIsNoFutureRetrySlot(long remaining) {
+        var now = Instant.ofEpochMilli(binding.deadlineEpochMs() - remaining);
+        var tools = new GraphToolGateway(authority, refs, registry, codec, Clock.fixed(now, ZoneOffset.UTC), () -> 0L);
+        when(port.delegate(parent, intent, "repair")).thenReturn(new Outcome(3, "repair", "WAITING", null));
+        if (remaining == 1) {
+            assertThatThrownBy(() -> tools.invoke("claim", request))
+                    .isInstanceOf(GraphGatewayException.class).hasMessage("DEADLINE_EXPIRED");
+        } else {
+            var wait = tools.invoke("claim", request).deferred();
+            assertThat(wait.notBeforeEpochMs()).isEqualTo(binding.deadlineEpochMs() - 1);
+            assertThat(wait.reason()).isEqualTo("RETRY");
+        }
+        verify(port).delegate(parent, intent, "repair");
+        assertThat(saved).isNull();
+    }
 
     @Test void waitingDoesNotPublishOrClaimPhysicalCapacityAndReplayReauthorizes() {
         when(port.delegate(parent, intent, "repair"))

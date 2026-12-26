@@ -13,13 +13,20 @@ import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from multiprocessing.connection import Connection
+from multiprocessing.connection import Connection, wait
 from multiprocessing.process import BaseProcess
 
 from .contracts import RuntimeView, SliceBudget
 from .http_gateway import HttpGovernedGateway
 from .postgres import exclusive_postgres_checkpoint
-from .worker import DispatchClient, GraphClaim, advance_claim, handoff, renew_claims
+from .worker import (
+    DispatchClient,
+    GraphClaim,
+    advance_claim,
+    handoff,
+    renew_claims,
+    wait_for_activity,
+)
 
 _MAX_FRAME = 2048
 
@@ -177,6 +184,7 @@ class IsolatedGraphWorker:
         self.jobs: list[_Job] = []
         self.lock = threading.Lock()
         self.closed = False
+        self._refill = False
 
     def _spawn(self, claim: GraphClaim):
         read, send = self.ctx.Pipe(duplex=False)
@@ -206,9 +214,10 @@ class IsolatedGraphWorker:
         if time.monotonic() - job.progress_at >= self.stall:
             job.abort = "STALL_TIMEOUT"
 
-    def poll(self) -> list[str]:
+    def poll(self, *, stop: threading.Event | None = None) -> list[str]:
         outcomes = []
         with self.lock:
+            self._refill = False
             if self.closed:
                 return outcomes
             due = []
@@ -257,9 +266,9 @@ class IsolatedGraphWorker:
                     except Exception:
                         outcomes.append("RECOVERY_REQUIRED")
 
-            if len(self.jobs) < self.slots:
+            if len(self.jobs) < self.slots and not (stop and stop.is_set()):
                 claim = self.dispatch.claim_next()
-                if claim is not None:
+                if claim is not None and not (stop and stop.is_set()):
                     now = self.clock_ms()
                     if now >= claim.binding.deadline_epoch_ms:
                         outcomes.append("RUN_DEADLINE")
@@ -267,7 +276,23 @@ class IsolatedGraphWorker:
                         outcomes.append("LEASE_LOST")
                     else:
                         self._spawn(claim)
+                        self._refill = len(self.jobs) < self.slots
         return outcomes
+
+    def wait_for_poll(self, stop: threading.Event) -> None:
+        with self.lock:
+            if self.closed or self._refill:
+                return
+            pending = bool(self.jobs)
+
+        def completed(timeout):
+            # Progress frames are not exits. Protect OS handles against concurrent close.
+            with self.lock:
+                if self.closed or not self.jobs:
+                    return True
+                return bool(wait([job.process.sentinel for job in self.jobs], timeout))
+
+        wait_for_activity(stop, completed if pending else None)
 
     def close(self, timeout_seconds: float = 5):
         with self.lock:

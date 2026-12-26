@@ -150,10 +150,11 @@ public final class GraphToolGateway
                                     budget.remaining();
                                 });
                 if (delegated.isEmpty()) {
-                    var wait = new GraphGatewayContract.Deferred(
+                    var wait = GraphGatewayContract.Deferred.afterBackoff(
+                            run.binding(),
                             "child:" + GraphGatewayCodec.sha256(request.operationId()),
                             "RETRY",
-                            Math.min(clock.millis() + 1000, run.binding().deadlineEpochMs() - 1));
+                            clock.millis());
                     return new Reply(bindingDigest, request.operationId(), codec.fingerprint(request), null, wait);
                 }
                 result = delegated.get();

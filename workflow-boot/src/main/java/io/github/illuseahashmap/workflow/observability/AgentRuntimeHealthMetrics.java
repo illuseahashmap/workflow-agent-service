@@ -1,5 +1,6 @@
 package io.github.illuseahashmap.workflow.observability;
 
+import io.github.illuseahashmap.workflow.shared.context.TrustedDataAccessContext;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;
@@ -54,6 +55,11 @@ public class AgentRuntimeHealthMetrics {
 
     @Scheduled(fixedDelayString = "${workflow.agent.metrics.refresh-delay-ms:15000}")
     public void refresh() {
+        // The scheduler has no tenant. Set the worker scope before borrowing any RLS connection.
+        TrustedDataAccessContext.runAsSystemWorker(this::refreshPlatformAggregates);
+    }
+
+    private void refreshPlatformAggregates() {
         Map<String, Long> counts = jdbcTemplate.query("""
                 SELECT status, COUNT(*) AS total
                 FROM agent_run

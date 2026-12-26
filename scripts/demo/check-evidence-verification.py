@@ -24,6 +24,7 @@ if args.init_test_checkpoints and not args.with_delegation:
     parser.error("--init-test-checkpoints requires --with-delegation")
 
 graph_cases = [
+    "injectedToolObservationCannotExpandBusinessScopeOrPublishPartialBatch",
     "familySharesOneBudgetAcrossDelegationReplayAndReassignment",
     "familyOneUnitShortStopsBothBeforeSendingChild",
     "familyUnknownRetryUsesOneHoldPerAttemptAndSignedUsageSettlesOnce",
@@ -70,6 +71,12 @@ graph_cases = [
     "v2TransientProviderFailureDoesNotBecomeAPermanentStop",
 ]
 suites = [
+    "TextChunkerTest",
+    "DocumentIngestionServiceTest",
+    "PostgresKeywordChunkSearchAdapterTest",
+    "SectionKeywordSearchIntegrationTest",
+    "KeywordRetrieverTest",
+    "GraphGatewayBackoffTest",
     "GraphFamilyPricesTest",
     "AgentRuntimeBindingFamilyBudgetTest",
     "GraphReceiptTrustTest",
@@ -167,6 +174,8 @@ if args.with_delegation:
     )
     suites.extend(
         [
+            "AgentRuntimeHealthMetricsRlsIntegrationTest",
+            "MicrometerAgentRuntimeMetricsTest",
             "AgentRuntimeBindingIntegrationTest",
             "GraphPythonRecoveryIntegrationTest",
             "GraphGatewayIntegrationTest",
@@ -194,6 +203,7 @@ if args.with_delegation:
             "pytest",
             "-q",
             "tests/test_worker.py",
+            "tests/test_worker_polling.py",
             "tests/test_worker_isolated.py",
         ],
         cwd=root / "agent-runtime-langgraph",

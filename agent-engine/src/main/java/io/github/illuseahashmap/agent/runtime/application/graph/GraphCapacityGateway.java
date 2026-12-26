@@ -43,7 +43,9 @@ public final class GraphCapacityGateway implements GraphGatewayPort {
             catch (GraphGatewayException pending) {
                 if (pending.code()!=GraphGatewayException.Code.PLAN_SWITCH_PENDING) { throw pending; }
                 return new Reply(codec.fingerprint(request.binding()),request.request().operationId(),codec.fingerprint(request.request()),null,
-                        new Deferred("plan-switch:"+codec.fingerprint(List.of(request.binding(),request.request())),"RETRY",System.currentTimeMillis()+1000));
+                        Deferred.afterBackoff(request.binding(),
+                                "plan-switch:" + codec.fingerprint(List.of(request.binding(), request.request())),
+                                "RETRY", System.currentTimeMillis()));
             }
         }
         var run = authority.authorize(capability, request.binding(), request.generation());
@@ -64,7 +66,9 @@ public final class GraphCapacityGateway implements GraphGatewayPort {
                 : lifecycle.acquireTracked(run, request.request(), () -> resources.apply(request));
         if (token.isEmpty()) {
             return new Reply(codec.fingerprint(request.binding()), request.request().operationId(), codec.fingerprint(request.request()), null,
-                    new Deferred("capacity:" + codec.fingerprint(List.of(request.binding(), request.request())), "QUOTA", System.currentTimeMillis() + 1000));
+                    Deferred.afterBackoff(request.binding(),
+                            "capacity:" + codec.fingerprint(List.of(request.binding(), request.request())),
+                            "QUOTA", System.currentTimeMillis()));
         }
         if (lifecycle != null) {
             try (var scope = GraphCallScope.open(lifecycle, token.get(), run, request.request())) {

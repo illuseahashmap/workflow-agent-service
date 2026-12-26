@@ -60,6 +60,16 @@ public final class GraphGatewayContract {
             require("QUOTA".equals(reason) || "RETRY".equals(reason));
             require(notBeforeEpochMs >= 0);
         }
+
+        /** Dispatch accepts only instants strictly before the Run deadline. Never retry immediately. */
+        static Deferred afterBackoff(Binding binding, String waitId, String reason, long nowEpochMs) {
+            long latest = binding.deadlineEpochMs() - 1;
+            if (nowEpochMs >= latest) {
+                // No future millisecond is admissible. Leave terminal handling to the Run sweeper.
+                throw new GraphGatewayException(GraphGatewayException.Code.DEADLINE_EXPIRED);
+            }
+            return new Deferred(waitId, reason, nowEpochMs + Math.min(1_000L, latest - nowEpochMs));
+        }
     }
     public record Receipt(String bindingDigest, String operationId, String requestDigest,
                           String receiptRef, Decision decision, Boolean accepted) { }

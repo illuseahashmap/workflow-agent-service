@@ -10,7 +10,19 @@ from .history import start_history_server
 from .http_dispatch import HttpDispatchClient
 from .http_gateway import HttpGovernedGateway
 from .postgres import exclusive_postgres_checkpoint
-from .worker import BoundedGraphWorker
+from .worker import POLL_INTERVAL, BoundedGraphWorker
+
+
+def _serve(worker, stop: threading.Event) -> None:
+    while not stop.is_set() and not worker.closed:
+        try:
+            for outcome in worker.poll(stop=stop):
+                logging.info("graph slice outcome: %s", outcome)
+            worker.wait_for_poll(stop)
+        except Exception:
+            # Do not log server payloads, credentials, DSNs or business context.
+            logging.warning("graph dispatch unavailable; durable lease recovery retained")
+            stop.wait(POLL_INTERVAL)
 
 
 def main():
@@ -64,14 +76,7 @@ def main():
         )
     history = start_history_server()
     try:
-        while not stop.is_set():
-            try:
-                for outcome in worker.poll():
-                    logging.info("graph slice outcome: %s", outcome)
-            except Exception:
-                # Do not log server payloads, credentials, DSNs or business context.
-                logging.warning("graph dispatch unavailable; durable lease recovery retained")
-            stop.wait(0.5)
+        _serve(worker, stop)
     finally:
         if history:
             history.shutdown()

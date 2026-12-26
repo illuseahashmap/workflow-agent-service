@@ -33,6 +33,9 @@ public final class TextChunker {
             int end = Math.min(start + maxCharacters, normalized.length());
             if (end < normalized.length()) {
                 end = preferredBoundary(normalized, start, end);
+                if (splitsSurrogatePair(normalized, end)) {
+                    end--;
+                }
             }
             String text = normalized.substring(start, end).trim();
             if (!text.isBlank()) {
@@ -42,8 +45,18 @@ public final class TextChunker {
                 break;
             }
             start = Math.max(end - overlapCharacters, start + 1);
+            // Keep UTF-16 coordinates and the configured overlap bound. The previous
+            // chunk already contains the entire character at a split overlap boundary.
+            if (splitsSurrogatePair(normalized, start)) {
+                start++;
+            }
         }
         return List.copyOf(chunks);
+    }
+
+    private static boolean splitsSurrogatePair(String text, int offset) {
+        return offset > 0 && offset < text.length()
+                && Character.isSurrogatePair(text.charAt(offset - 1), text.charAt(offset));
     }
 
     private String normalize(String content) {

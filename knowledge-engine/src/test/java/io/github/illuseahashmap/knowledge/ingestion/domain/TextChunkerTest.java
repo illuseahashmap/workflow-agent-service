@@ -26,6 +26,42 @@ class TextChunkerTest {
     }
 
     @Test
+    void movesAWholeSupplementaryCharacterToTheNextChunkAtAHardLimit() {
+        String prefix = "甲".repeat(127);
+        String suffix = "\uD840\uDC00乙";
+        var chunks = new TextChunker(128, 0).chunk(new DocumentSnapshot(VERSION, prefix + suffix));
+
+        assertThat(chunks).containsExactly(Chunk.of(VERSION, 0, prefix), Chunk.of(VERSION, 1, suffix));
+    }
+
+    @Test
+    void shortensOverlapByOneCodeUnitInsteadOfStartingWithAnUnpairedSurrogate() {
+        String prefix = "a".repeat(111) + "\uD83D\uDE80";
+        String tail = "b".repeat(24);
+        var chunks = new TextChunker(128, 16).chunk(new DocumentSnapshot(VERSION, prefix + tail));
+
+        assertThat(chunks).extracting(Chunk::text).containsExactly(prefix + "b".repeat(15), tail);
+    }
+
+    @Test
+    void advancesByAWholeCharacterWhenParagraphIsShorterThanOverlap() {
+        String first = "\uD83D\uDE80" + "a".repeat(42);
+        var chunks = new TextChunker(128, 63).chunk(new DocumentSnapshot(VERSION, first + "\n\n" + "b".repeat(98)));
+
+        assertThat(chunks.get(0).text()).isEqualTo(first);
+        assertThat(chunks.get(1).text()).startsWith("a".repeat(42));
+    }
+
+    @Test
+    void preservesExistingBmpBoundariesAndFingerprints() {
+        String content = "甲".repeat(120) + "乙".repeat(30);
+        var chunks = new TextChunker(128, 16).chunk(new DocumentSnapshot(VERSION, content));
+
+        assertThat(chunks).containsExactly(Chunk.of(VERSION, 0, content.substring(0, 128)),
+                Chunk.of(VERSION, 1, content.substring(112)));
+    }
+
+    @Test
     void splitsLongTextWithBoundedChunkSizeAndOrderedOrdinals() {
         String content = "a".repeat(140) + "\n" + "b".repeat(140);
         var chunks = new TextChunker(128, 16).chunk(new DocumentSnapshot(VERSION, content));

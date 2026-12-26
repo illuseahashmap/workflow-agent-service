@@ -8,7 +8,7 @@ threads are deliberately bounded rather than described as asynchronous I/O.
 import threading
 import time
 from collections.abc import Callable, Iterator
-from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from contextlib import AbstractContextManager
 from typing import Protocol
 
@@ -26,6 +26,22 @@ from .contracts import (
     SliceBudget,
 )
 from .graph import GovernedAgentGraph
+
+POLL_INTERVAL = 0.5
+
+
+def wait_for_activity(stop: threading.Event, completed: Callable[[float], bool] | None) -> None:
+    """Sleep until a slot finishes or the next dispatch scan. Never poll Java here."""
+    if completed is None:
+        stop.wait(POLL_INTERVAL)
+        return
+    # Futures and process sentinels cannot wait on a threading.Event at the same time.
+    # Bound shutdown latency without adding a supervisor thread or extra claim RPCs.
+    deadline = time.monotonic() + POLL_INTERVAL
+    while not stop.is_set():
+        remaining = deadline - time.monotonic()
+        if remaining <= 0 or completed(min(remaining, 0.05)):
+            return
 
 
 class GraphClaim(Contract):
@@ -123,11 +139,13 @@ class BoundedGraphWorker:
         self.jobs: dict[Future, tuple[GraphClaim, threading.Event, float]] = {}
         self.lock = threading.Lock()
         self.closed = False
+        self._refill = False
 
-    def poll(self) -> list[str]:
+    def poll(self, *, stop: threading.Event | None = None) -> list[str]:
         """One bounded scan. Return sanitized outcomes, never tokens or raw exceptions."""
         outcomes = []
         with self.lock:
+            self._refill = False
             if self.closed:
                 return outcomes
             now = self.clock_ms()
@@ -154,20 +172,33 @@ class BoundedGraphWorker:
                     except Exception:
                         outcomes.append("RECOVERY_REQUIRED")
             # At most one bounded claim RPC per poll; filling a large pool cannot starve renewal.
-            for _ in range(min(1, self.slots - len(self.jobs))):
+            if len(self.jobs) < self.slots and not (stop and stop.is_set()):
                 claim = self.dispatch.claim_next()
-                if claim is None:
-                    break
+                if claim is None or (stop and stop.is_set()):
+                    return outcomes
                 if self.clock_ms() >= claim.binding.deadline_epoch_ms:
                     outcomes.append("RUN_DEADLINE")
-                    break
+                    return outcomes
                 if claim.lease_expires_epoch_ms and self.clock_ms() >= claim.lease_expires_epoch_ms:
                     outcomes.append("LEASE_LOST")
-                    break
+                    return outcomes
                 lost = threading.Event()
                 future = self.executor.submit(self._execute, claim, lost)
                 self.jobs[future] = (claim, lost, time.monotonic())
+                self._refill = len(self.jobs) < self.slots
         return outcomes
+
+    def wait_for_poll(self, stop: threading.Event) -> None:
+        """Only skip the delay after a successful claim with room for another."""
+        with self.lock:
+            if self.closed or self._refill:
+                return
+            pending = tuple(self.jobs)
+
+        def completed(timeout):
+            return bool(wait(pending, timeout=timeout, return_when=FIRST_COMPLETED).done)
+
+        wait_for_activity(stop, completed if pending else None)
 
     def _execute(self, claim: GraphClaim, lost: threading.Event) -> str:
         view = advance_claim(

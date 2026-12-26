@@ -85,7 +85,7 @@ def _broken(_settings, _claim, _progress):
 def _worker(tmp_path, binding, session, runner, **options):
     dispatch = Dispatch(GraphClaim(command_id="command-one", binding=binding, session=session))
     worker = IsolatedGraphWorker(
-        slots=1,
+        slots=options.pop("slots", 1),
         dispatch=dispatch,
         endpoint=str(tmp_path / "ledger.db"),
         checkpoint_dsn=str(tmp_path / "checkpoint.db"),
@@ -116,6 +116,39 @@ def _active(worker):
 
 def _gone(pid):
     return all(child.pid != pid for child in mp.active_children())
+
+
+def test_refill_then_wake_on_process_exit_before_reusing_slot(
+    tmp_path, binding, session, monkeypatch
+):
+    worker, dispatch = _worker(tmp_path, binding, session, _live, slots=2)
+    stop = threading.Event()
+    monkeypatch.setattr("workflow_agent_runtime.worker.POLL_INTERVAL", 15)
+    try:
+        worker.poll()
+        with monkeypatch.context() as patch:
+            patch.setattr(
+                "workflow_agent_runtime.isolated.wait_for_activity",
+                lambda *_: pytest.fail("free slot must be scanned immediately"),
+            )
+            worker.wait_for_poll(stop)
+        assert dispatch.polls == 1
+        worker.poll()  # The second claim found nothing. Now wait for actual exit.
+        assert dispatch.polls == 2
+        process = worker.jobs[0].process
+        Path(worker.settings.checkpoint_dsn).touch()
+        waiter = threading.Thread(target=worker.wait_for_poll, args=(stop,))
+        waiter.start()
+        waiter.join(timeout=10)
+        assert not waiter.is_alive()
+        assert process.exitcode == 0 and len(worker.jobs) == 1
+        assert dispatch.polls == 2 and not dispatch.completed
+        assert worker.poll() == ["CANDIDATE_READY"]
+        assert dispatch.renewals == 1 and len(dispatch.completed) == 1
+        assert not worker.jobs
+    finally:
+        stop.set()
+        worker.close()
 
 
 def test_heartbeat_cannot_fake_progress_and_slot_is_reused_only_after_exit(

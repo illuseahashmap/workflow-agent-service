@@ -16,6 +16,27 @@ class PostgresKeywordChunkSearchAdapterTest {
     }
 
     @Test
+    void formsOverlappingHanBigramsAcrossSupplementaryCharacters() {
+        String han = "\uD840\uDC00";
+        assertThat(PostgresKeywordChunkSearchAdapter.fallbackTerms("甲" + han + "乙丙 " + han))
+                .containsExactly("甲" + han, han + "乙", "乙丙", han);
+    }
+
+    @Test
+    void samplesCompleteSupplementaryBigramsWithinTheSameLimit() {
+        var query = new StringBuilder();
+        for (int i = 0; i < 200; i++) {
+            query.appendCodePoint(0x20000 + i);
+        }
+        var terms = PostgresKeywordChunkSearchAdapter.fallbackTerms(query.toString());
+        assertThat(terms)
+                .hasSize(128)
+                .startsWith(query.substring(0, 4))
+                .endsWith(query.substring(query.length() - 4))
+                .allSatisfy(term -> assertThat(term.codePointCount(0, term.length())).isEqualTo(2));
+    }
+
+    @Test
     void preservesLatinTermsAndIgnoresBlankQueries() {
         assertThat(PostgresKeywordChunkSearchAdapter.fallbackTerms("budget POLICY-2026"))
                 .containsExactly("budget", "policy-2026");
