@@ -9,6 +9,7 @@ import dev.langchain4j.http.client.SuccessfulHttpResponse;
 import dev.langchain4j.http.client.sse.ServerSentEventListener;
 import dev.langchain4j.http.client.sse.ServerSentEventParser;
 import io.github.illuseahashmap.agent.provider.application.port.ModelProviderException;
+import io.github.illuseahashmap.agent.provider.application.port.ModelProviderWire;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
@@ -21,6 +22,7 @@ public final class BoundedLangChain4jHttpClientBuilder implements HttpClientBuil
     private final long inputAllowance;
     private final boolean preflight;
     private final ModelProviderException.HttpAttempts attempts;
+    private final ModelProviderWire wire;
     private Duration connectTimeout = Duration.ofSeconds(10);
     private Duration readTimeout;
 
@@ -31,6 +33,13 @@ public final class BoundedLangChain4jHttpClientBuilder implements HttpClientBuil
     BoundedLangChain4jHttpClientBuilder(
             int maximumResponseBytes, ProviderEndpointValidator endpointValidator,
             long inputAllowance, boolean preflight, ModelProviderException.HttpAttempts attempts) {
+        this(maximumResponseBytes, endpointValidator, inputAllowance, preflight, attempts, null);
+    }
+
+    BoundedLangChain4jHttpClientBuilder(
+            int maximumResponseBytes, ProviderEndpointValidator endpointValidator,
+            long inputAllowance, boolean preflight, ModelProviderException.HttpAttempts attempts, ModelProviderWire wire) {
+        this.wire = wire;
         this.inputAllowance = inputAllowance;
         this.attempts = attempts;
         this.preflight = preflight;
@@ -71,7 +80,7 @@ public final class BoundedLangChain4jHttpClientBuilder implements HttpClientBuil
                 try {
                     attempts.started();
                     var response = GovernedHttpTransport.send(builder.build(), payload,
-                            javax.net.ssl.SSLContext.getDefault(), connectTimeout, endpointValidator, maximumResponseBytes);
+                            javax.net.ssl.SSLContext.getDefault(), connectTimeout, endpointValidator, maximumResponseBytes, wire);
                     byte[] bytes;
                     try (var stream = response.body()) { bytes = stream.readAllBytes(); }
                     if (bytes.length > maximumResponseBytes) { throw new ResponseTooLargeException(); }

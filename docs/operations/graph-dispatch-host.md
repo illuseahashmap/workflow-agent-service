@@ -17,6 +17,8 @@ Java `application.yml` 提供显式环境变量：
 | 环境变量 | 含义 |
 | --- | --- |
 | `WORKFLOW_GRAPH_ENABLED` | 默认 `false`；`true` 才装配宿主和账户管理 API |
+| WORKFLOW_GRAPH_RECEIPT_AUDIENCE | 默认空。启用签名核销时设置环境唯一的受众名称 |
+| WORKFLOW_GRAPH_RECEIPT_KEYS | 默认空。与受众一起配置受信网关公钥数组，先核对所有适用账户的签发能力。详见[协议与验收](version-runtime-and-call-reconciliation.md#v94-签名核销) |
 | `WORKFLOW_GRAPH_WORKER_TOKEN` | 独立随机凭据，32–256 个允许字符；由受控部署注入，不写入仓库 |
 | `WORKFLOW_GRAPH_ARTIFACT_DIGEST` | 已部署图的 64 位小写 SHA-256；必须与冻结绑定、Worker 一致 |
 | `WORKFLOW_GRAPH_LEASE_SECONDS` | 默认 90，允许 30–120；不超过业务 deadline |

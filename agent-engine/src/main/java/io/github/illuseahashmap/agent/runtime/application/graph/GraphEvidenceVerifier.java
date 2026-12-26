@@ -9,7 +9,6 @@ import io.github.illuseahashmap.agent.definition.domain.AgentDefinitionVersion;
 import io.github.illuseahashmap.agent.provider.application.ModelProviderRegistry;
 import io.github.illuseahashmap.agent.provider.application.port.AgentCredentialResolver;
 import io.github.illuseahashmap.agent.provider.application.port.ModelProviderRequest;
-import io.github.illuseahashmap.agent.provider.application.port.ModelProviderResponse;
 import io.github.illuseahashmap.agent.provider.domain.AgentProviderRepository;
 import io.github.illuseahashmap.agent.provider.domain.AgentProviderType;
 import io.github.illuseahashmap.agent.runtime.application.graph.EvidenceVerification.Packet;
@@ -124,18 +123,18 @@ public record GraphEvidenceVerifier(
                 throw new Busy();
             }
             GraphCallScope.dispatching(run, operation, call);
-            ModelProviderResponse response;
+            GraphCallScope.ModelResult result;
             try {
-                response = GraphCallScope.invokeModel(run, operation, adapter, request);
+                result = GraphCallScope.invokeModel(run, operation, provider.id(), adapter, request, budget);
             } catch (RuntimeException unknown) {
                 // Even a confirmed rejection has no verification verdict. Never fabricate one.
                 return stop(run);
             }
-            budget.settleCall(
-                    run,
-                    call,
-                    Math.max(0, response.inputTokens()),
-                    Math.max(0, response.outputTokens()));
+            if (!result.settle(budget, run, call)) {
+                // V89 requires actual usage for a verdict. Missing accounting is not zero.
+                return stop(run);
+            }
+            var response = result.response();
             recheck.run();
             String reason = decide(packet, response);
             String body = response.content() == null ? "" : response.content();

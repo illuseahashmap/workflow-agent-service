@@ -11,6 +11,7 @@ import io.github.illuseahashmap.agent.provider.application.port.ModelProviderFai
 import io.github.illuseahashmap.agent.provider.application.port.ModelProviderPort;
 import io.github.illuseahashmap.agent.provider.application.port.ModelProviderRequest;
 import io.github.illuseahashmap.agent.provider.application.port.ModelProviderResponse;
+import io.github.illuseahashmap.agent.provider.application.port.ModelProviderWire;
 import io.github.illuseahashmap.agent.provider.domain.AgentProviderType;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,7 +32,7 @@ import java.util.Locale;
 
 @Component
 @ConditionalOnProperty(name = "workflow.agent.provider.openai.adapter", havingValue = "legacy")
-public class OpenAiCompatibleModelProviderAdapter implements ModelProviderPort {
+public class OpenAiCompatibleModelProviderAdapter implements ModelProviderPort.Http {
 
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(10);
 
@@ -108,6 +109,15 @@ public class OpenAiCompatibleModelProviderAdapter implements ModelProviderPort {
 
     @Override
     public ModelProviderResponse invoke(ModelProviderRequest request) {
+        return invokeOnce(request, null);
+    }
+
+    @Override
+    public ModelProviderResponse invokeBound(ModelProviderRequest request, ModelProviderWire wire) {
+        return invokeOnce(request, java.util.Objects.requireNonNull(wire));
+    }
+
+    private ModelProviderResponse invokeOnce(ModelProviderRequest request, ModelProviderWire wire) {
         validate(request);
         long startedNanos = System.nanoTime();
         try {
@@ -131,7 +141,8 @@ public class OpenAiCompatibleModelProviderAdapter implements ModelProviderPort {
                             payload,
                             httpClient,
                             endpointValidator,
-                            maximumResponseBytes);
+                            maximumResponseBytes,
+                            wire);
             String responseBody;
             try (InputStream body = response.body()) {
                 byte[] bytes = body.readNBytes(maximumResponseBytes + 1);

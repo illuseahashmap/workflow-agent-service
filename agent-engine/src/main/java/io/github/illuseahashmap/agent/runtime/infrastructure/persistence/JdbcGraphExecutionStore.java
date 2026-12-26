@@ -871,18 +871,10 @@ public final class JdbcGraphExecutionStore
         require(inputTokens >= 0 && outputTokens >= 0);
         // Trusted late facts remain auditable after fencing. They never restore budget or authorize
         // output.
-        atomic(
-                () ->
-                        jdbc.update(
-                                """
-                                INSERT INTO agent_graph_budget_usage VALUES(:tenant,:run,CAST(:id AS uuid),:input,:output) ON CONFLICT DO NOTHING
-                                """,
-                                new org.springframework.jdbc.core.namedparam.MapSqlParameterSource(
-                                                "tenant", run.binding().tenantCode())
-                                        .addValue("run", run.binding().runId())
-                                        .addValue("id", id)
-                                        .addValue("input", inputTokens)
-                                        .addValue("output", outputTokens)));
+        atomic(() -> {
+            JdbcGraphWireFacts.usage(jdbc, run, UUID.fromString(id), inputTokens, outputTokens);
+            return null;
+        });
     }
 
     private int toolAttemptLimit(

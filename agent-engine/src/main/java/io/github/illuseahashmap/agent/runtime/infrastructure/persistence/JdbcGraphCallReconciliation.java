@@ -2,6 +2,7 @@ package io.github.illuseahashmap.agent.runtime.infrastructure.persistence;
 
 import io.github.illuseahashmap.workflow.shared.exception.BusinessException;
 import io.github.illuseahashmap.workflow.shared.exception.ErrorCode;
+import io.github.illuseahashmap.workflow.shared.response.PageResult;
 
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -15,13 +16,29 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Two-operator, immutable attestation of externally confirmed termination. Never restarts a Run.
+ * Signed terminal receipts for bound attempts. Legacy permits retain two-operator attestation.
  */
 public final class JdbcGraphCallReconciliation {
     private final NamedParameterJdbcTemplate jdbc;
     private final TransactionTemplate tx;
 
+    private final JdbcTrustedCallReceipts receipts;
+
     public JdbcGraphCallReconciliation(NamedParameterJdbcTemplate jdbc) {
+        this(jdbc, new GraphReceiptTrust("", ""));
+    }
+
+    public String settle(UUID token, byte[] file, String operator) {
+        return receipts.settle(token, file, operator);
+    }
+
+    public PageResult<JdbcCallReconciliationPage.Row> page(
+            String tenantCode, String runId, String status, int pageNum, int pageSize) {
+        return JdbcCallReconciliationPage.read(jdbc, tenantCode, runId, status, pageNum, pageSize);
+    }
+
+    public JdbcGraphCallReconciliation(NamedParameterJdbcTemplate jdbc, GraphReceiptTrust trust) {
+        receipts = new JdbcTrustedCallReceipts(jdbc, trust);
         this.jdbc = jdbc;
         tx =
                 new TransactionTemplate(
@@ -43,7 +60,8 @@ public final class JdbcGraphCallReconciliation {
                     + " p.token,p.tenant_code,p.run_id,p.operation_id,p.request_digest,p.generation,p.claimed_at,r.id"
                     + " AS reconciliation_id,r.external_request_id,r.outcome,r.evidence_uri,r.evidence_sha256,r.proposed_by"
                     + " FROM agent_graph_call_permit p LEFT JOIN agent_graph_call_reconciliation r"
-                    + " ON r.token=p.token WHERE p.state='QUARANTINED' ORDER BY"
+                    + " ON r.token=p.token WHERE p.state='QUARANTINED'"
+                    + " AND NOT EXISTS (SELECT 1 FROM agent_graph_call_wire w WHERE w.token=p.token) ORDER BY"
                     + " p.claimed_at,p.token,r.created_at LIMIT 200",
                 Map.of());
     }
@@ -153,6 +171,11 @@ public final class JdbcGraphCallReconciliation {
                         Map.of("token", token));
         if (rows.isEmpty()) {
             throw new BusinessException(ErrorCode.NOT_FOUND, "Call does not exist");
+        }
+        if (Boolean.TRUE.equals(jdbc.queryForObject(
+                "SELECT EXISTS(SELECT 1 FROM agent_graph_call_wire WHERE token=:token)",
+                Map.of("token", token), Boolean.class))) {
+            throw conflict("A signed receipt is required for bound calls");
         }
         return rows.getFirst();
     }

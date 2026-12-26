@@ -1,7 +1,10 @@
 package io.github.illuseahashmap.workflow.agent.graph;
 
+import io.github.illuseahashmap.agent.runtime.infrastructure.persistence.GraphReceiptTrust;
+import io.github.illuseahashmap.agent.runtime.infrastructure.persistence.JdbcGraphCallReconciliation;
 import io.github.illuseahashmap.agent.runtime.infrastructure.persistence.JdbcGraphCapacityConfiguration;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -9,11 +12,16 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 @Configuration(proxyBeanMethods = false)
 public class GraphCapacityAdminConfiguration {
     @Bean
-    public io.github.illuseahashmap.agent.runtime.infrastructure.persistence
-                    .JdbcGraphCallReconciliation
-            graphCallReconciliation(NamedParameterJdbcTemplate jdbc) {
-        return new io.github.illuseahashmap.agent.runtime.infrastructure.persistence
-                .JdbcGraphCallReconciliation(jdbc);
+    public GraphReceiptTrust graphReceiptTrust(
+            @Value("${workflow.agent.graph.receipt.audience:}") String audience,
+            @Value("${workflow.agent.graph.receipt.keys:}") String keys) {
+        return new GraphReceiptTrust(audience, keys);
+    }
+
+    @Bean
+    public JdbcGraphCallReconciliation graphCallReconciliation(
+            NamedParameterJdbcTemplate jdbc, GraphReceiptTrust trust) {
+        return new JdbcGraphCallReconciliation(jdbc, trust);
     }
 
     @Bean

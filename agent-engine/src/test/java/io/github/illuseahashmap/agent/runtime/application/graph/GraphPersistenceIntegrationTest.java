@@ -29,6 +29,10 @@ import io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayCont
 import io.github.illuseahashmap.agent.runtime.application.port.AgentTool;
 import io.github.illuseahashmap.agent.runtime.application.port.GraphDispatchPort.Claim;
 import io.github.illuseahashmap.agent.runtime.application.port.GraphDispatchPort.Observation;
+import io.github.illuseahashmap.agent.runtime.application.port.GraphRunAuthorityPort.AuthorizedRun;
+import io.github.illuseahashmap.agent.runtime.infrastructure.persistence.JdbcGraphCallCapacityStore;
+import io.github.illuseahashmap.agent.runtime.infrastructure.persistence.JdbcGraphCallReconciliation;
+import io.github.illuseahashmap.workflow.shared.exception.BusinessException;
 import io.github.illuseahashmap.agent.runtime.infrastructure.persistence.JdbcAgentRunExecutionRepository;
 import io.github.illuseahashmap.agent.runtime.infrastructure.persistence.JdbcAgentToolGovernanceRepository;
 import io.github.illuseahashmap.agent.runtime.infrastructure.persistence.JdbcGraphCognitionStore;
@@ -257,6 +261,14 @@ class GraphPersistenceIntegrationTest {
                 "../platform-migrations/src/main/resources/db/migration/platform/V91__store_agent_tool_policy.sql")));
         db.execute(Files.readString(Path.of(
                 "../platform-migrations/src/main/resources/db/migration/platform/V92__share_delegated_run_capacity.sql")));
+        db.execute("""
+                CREATE FUNCTION reject_agent_tool_snapshot_rewrite() RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN RAISE EXCEPTION 'immutable'; END $$;
+                """);
+        db.execute(Files.readString(Path.of(
+                "../platform-migrations/src/main/resources/db/migration/platform/V83__audit_graph_call_reconciliation.sql")));
+        db.execute(Files.readString(Path.of(
+                "../platform-migrations/src/main/resources/db/migration/platform/V94__bind_graph_call_receipts.sql")));
         reconnectStores();
     }
 
@@ -9510,6 +9522,283 @@ class GraphPersistenceIntegrationTest {
         var root = executions.authorize(resumed.capability(), resumed.binding(), resumed.generation());
         executions.reserveCall(root, new Invocation("MODEL", "model:last", List.of(resumed.binding().inputRef()), null));
         assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_budget_call", Integer.class)).isEqualTo(5);
+    }
+
+    private record BoundCall(JdbcGraphCallCapacityStore capacity, AuthorizedRun run, String attempt,
+            UUID token, UUID client) {}
+
+    private BoundCall bindCall(Claim claim, String name) {
+        trackedCapacity();
+        db.update("""
+                INSERT INTO agent_graph_resource_binding VALUES('alpha','PROVIDER','1','account:physical')
+                ON CONFLICT (tenant_code,kind,target_id) DO UPDATE SET resource_key=EXCLUDED.resource_key
+                """);
+        var run = executions.authorize(claim.capability(), claim.binding(), claim.generation());
+        var request = new Invocation("MODEL", "model:" + name, List.of(claim.binding().inputRef()), null);
+        var capacity = new JdbcGraphCallCapacityStore(named, executions, codec, "uat");
+        executions.admit(run, request);
+        var token = capacity.acquireTracked(run, request, () -> List.of("account:physical")).orElseThrow();
+        var attempt = executions.reserveCall(run, request);
+        capacity.dispatching(token, run, request, attempt);
+        assertThatThrownBy(() -> capacity.bindModelRequest(token, run, request, attempt, 2, "c".repeat(64)))
+                .isInstanceOf(GraphGatewayException.class);
+        var client = capacity.bindModelRequest(token, run, request, attempt, 1, "c".repeat(64));
+        assertThatThrownBy(() -> capacity.bindModelRequest(token, run, request, attempt, 1, "c".repeat(64)))
+                .isInstanceOf(GraphGatewayException.class);
+        capacity.finished(token);
+        return new BoundCall(capacity, run, attempt, UUID.fromString(token), client);
+    }
+
+    private BoundCall stoppedCall() {
+        delegationFixture(new AtomicInteger(), false);
+        var bound = bindCall(executions.claim("alpha", "owner", 60).orElseThrow(), "receipt");
+        executions.stop(bound.run(), "GRAPH_MODEL_BUDGET_EXHAUSTED");
+        assertThat(completion(false).completeNext()).isTrue();
+        return bound;
+    }
+
+    @Test
+    void trustedReceiptSettlesObservedHttpAttemptAfterAmbiguousFailure() throws Exception {
+        delegationFixture(new AtomicInteger(), false);
+        trackedCapacity();
+        db.update("""
+                INSERT INTO agent_graph_resource_binding VALUES('alpha','PROVIDER','1','account:physical')
+                ON CONFLICT (tenant_code,kind,target_id) DO UPDATE SET resource_key=EXCLUDED.resource_key
+                """);
+        var claim = executions.claim("alpha", "owner", 60).orElseThrow();
+        var run = executions.authorize(claim.capability(), claim.binding(), claim.generation());
+        var operation = new Invocation("MODEL", "model:wire", List.of(claim.binding().inputRef()), null);
+        var capacity = new JdbcGraphCallCapacityStore(named, executions, codec, "uat");
+        var token = capacity.acquireTracked(run, operation, () -> List.of("account:physical")).orElseThrow();
+        var attempt = executions.reserveCall(run, operation);
+        var observedId = new java.util.concurrent.atomic.AtomicReference<String>();
+        var observedBytes = new java.util.concurrent.atomic.AtomicReference<byte[]>();
+        var received = new AtomicInteger();
+        var server = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/v1/chat/completions", exchange -> {
+            try (exchange) {
+                received.incrementAndGet();
+                observedId.set(exchange.getRequestHeaders().getFirst("X-Client-Request-Id"));
+                observedBytes.set(exchange.getRequestBody().readAllBytes());
+                exchange.sendResponseHeaders(503, -1);
+            }
+        });
+        server.start();
+        try (var scope = GraphCallScope.open(capacity, token, run, operation)) {
+            var adapter = new io.github.illuseahashmap.agent.provider.infrastructure.openai
+                    .OpenAiCompatibleModelProviderAdapter(new ObjectMapper());
+            var request = new ModelProviderRequest(
+                    "http://127.0.0.1:" + server.getAddress().getPort() + "/v1/chat/completions",
+                    "fixture-only", "mock", "system", "区域限制", java.time.Duration.ofSeconds(10), "test");
+            GraphCallScope.dispatching(run, operation, attempt);
+            assertThatThrownBy(() -> GraphCallScope.invokeModel(run, operation, 1, adapter, request, executions))
+                    .isInstanceOf(io.github.illuseahashmap.agent.provider.application.port.ModelProviderException.class);
+        } finally {
+            server.stop(0);
+        }
+        assertThat(received).hasValue(1);
+        var issuer = new TestCallIssuer();
+        var store = new JdbcGraphCallReconciliation(named, issuer.trust());
+        var digest = java.util.HexFormat.of().formatHex(
+                java.security.MessageDigest.getInstance("SHA-256").digest(observedBytes.get()));
+        var file = issuer.file(UUID.fromString(observedId.get()), "gateway.1", "COMPLETED", true, digest);
+        assertThat(store.page("alpha", "1", "WAITING_TERMINAL", 1, 5).total()).isOne();
+        executions.stop(run, "GRAPH_MODEL_BUDGET_EXHAUSTED");
+        assertThat(completion(false).completeNext()).isTrue();
+        assertThat(store.settle(UUID.fromString(token), file, "operator")).isEqualTo("SETTLED");
+        assertThat(db.queryForList("SELECT resolution FROM agent_graph_call_permit", String.class))
+                .containsExactly("signed-terminal");
+        assertThat(db.queryForList("SELECT input_tokens FROM agent_graph_budget_usage", Long.class))
+                .containsExactly(12L);
+    }
+
+    @Test
+    void trustedReceiptWorkerCanSettleButTenantCannotReadEvidenceOrInsertUsage() throws Exception {
+        var bound = stoppedCall();
+        var issuer = new TestCallIssuer();
+        var file = issuer.file(bound.client(), "external.rls", "COMPLETED", true, "c".repeat(64));
+        String role = "receipts_" + UUID.randomUUID().toString().replace("-", "");
+        admin.execute("CREATE ROLE " + role + " NOLOGIN NOSUPERUSER NOBYPASSRLS");
+        try (var connection = DriverManager.getConnection(url, user, password);
+                var stmt = connection.createStatement()) {
+            admin.execute("GRANT USAGE ON SCHEMA " + schema + " TO " + role);
+            admin.execute("GRANT SELECT,INSERT,UPDATE ON ALL TABLES IN SCHEMA " + schema + " TO " + role);
+            stmt.execute("SET ROLE " + role);
+            stmt.execute("SET search_path=" + schema);
+            stmt.execute("SET app.tenant_code='alpha'");
+            stmt.execute("SET app.platform_admin='true'");
+            stmt.execute("SET app.system_worker='false'");
+            var source = new org.springframework.jdbc.datasource.SingleConnectionDataSource(connection, true);
+            var ordinary = new NamedParameterJdbcTemplate(source);
+            var store = new JdbcGraphCallReconciliation(ordinary, issuer.trust());
+            assertThat(store.page("alpha", null, null, 1, 10).total()).isZero();
+            assertThatThrownBy(() -> stmt.execute("""
+                    INSERT INTO agent_graph_budget_usage
+                    SELECT tenant_code,run_id,call_attempt_id,1,1 FROM agent_graph_budget_call
+                    """)).isInstanceOf(java.sql.SQLException.class)
+                    .satisfies(ex -> assertThat(((java.sql.SQLException) ex).getSQLState()).isEqualTo("42501"));
+            stmt.execute("SET app.system_worker='true'");
+            assertThat(store.page("alpha", null, "PENDING", 1, 10).total()).isOne();
+            assertThat(store.settle(bound.token(), file, "operator")).isEqualTo("SETTLED");
+            assertThat(store.page("alpha", null, "SETTLED", 1, 10).total()).isOne();
+            stmt.execute("SET app.system_worker='false'");
+            for (var table : List.of("agent_graph_call_wire", "agent_graph_call_receipt")) {
+                assertThat(ordinary.getJdbcTemplate().queryForObject(
+                        "SELECT count(*) FROM " + table, Integer.class)).isZero();
+            }
+            assertThat(ordinary.getJdbcTemplate().queryForObject(
+                    "SELECT input_tokens FROM agent_graph_budget_usage", Long.class)).isEqualTo(12L);
+        } finally {
+            admin.execute("REVOKE ALL ON ALL TABLES IN SCHEMA " + schema + " FROM " + role);
+            admin.execute("REVOKE USAGE ON SCHEMA " + schema + " FROM " + role);
+            admin.execute("DROP ROLE " + role);
+        }
+    }
+
+    @Test
+    void trustedReceiptChecksActualBindingAndRetainsLegacyFence() throws Exception {
+        var bound = stoppedCall();
+        var issuer = new TestCallIssuer();
+        var store = new JdbcGraphCallReconciliation(named, issuer.trust());
+        assertThat(store.page("alpha", "1", "PENDING", 1, 20).records()).singleElement().satisfies(row -> {
+            assertThat(row.clientRequestId()).isEqualTo(bound.client().toString());
+            assertThat(row.attemptId()).isEqualTo(bound.attempt());
+            assertThat(row.providerId()).isEqualTo("1");
+        });
+        assertThat(store.page("beta", null, null, 1, 20).total()).isZero();
+        assertThat(store.page("alpha", "1", null, 2, 1).records()).isEmpty();
+        assertThatThrownBy(() -> store.page("alpha", "9223372036854775808", null, 1, 1))
+                .isInstanceOf(BusinessException.class);
+        assertThat(store.pending()).isEmpty();
+        assertThat(bound.capacity().reconcile(bound.token().toString(), "unverified")).isFalse();
+        assertThatThrownBy(() -> store.propose(new JdbcGraphCallReconciliation.Evidence(
+                bound.token(), "request", "COMPLETED", "https://audit.invalid", "f".repeat(64)), "op"))
+                .isInstanceOf(BusinessException.class);
+        assertThatThrownBy(() -> db.update("UPDATE agent_graph_call_permit SET state='RELEASED' WHERE token=?",
+                bound.token())).hasMessageContaining("terminal evidence");
+        for (var wrong : List.of(
+                issuer.file(UUID.randomUUID(), "misbound", "COMPLETED", true, "c".repeat(64)),
+                issuer.file(bound.client(), "misbound", "COMPLETED", true, "b".repeat(64)))) {
+            assertThatThrownBy(() -> store.settle(bound.token(), wrong, "op"))
+                    .isInstanceOf(BusinessException.class);
+        }
+        var file = issuer.file(bound.client(), "terminal", "CANCELLED", false, "c".repeat(64));
+        assertThatThrownBy(() -> new JdbcGraphCallReconciliation(named).settle(bound.token(), file, "op"))
+                .isInstanceOf(BusinessException.class);
+        assertThat(store.page("alpha", null, "PENDING", 1, 20).total()).isOne();
+        assertThat(store.settle(bound.token(), file, "op")).isEqualTo("SETTLED");
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_budget_usage", Integer.class)).isZero();
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_call_outcome", Integer.class)).isZero();
+        assertThatThrownBy(() -> db.update("DELETE FROM agent_graph_call_receipt WHERE token=?", bound.token()))
+                .isInstanceOf(org.springframework.dao.DataAccessException.class);
+        assertThat(store.page("alpha", null, "SETTLED", 1, 20).records().getFirst().inputTokens()).isNull();
+        assertThat(admitted()).isZero();
+    }
+
+    @Test
+    void trustedReceiptSettlesOnceAndDetectsLateDisagreements() throws Exception {
+        var bound = stoppedCall();
+        var issuer = new TestCallIssuer();
+        var store = new JdbcGraphCallReconciliation(named, issuer.trust());
+        var file = issuer.file(bound.client(), "external.1", "COMPLETED", true, "c".repeat(64));
+        var start = new CountDownLatch(1);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            java.util.concurrent.Callable<String> submit = () -> {
+                start.await();
+                return store.settle(bound.token(), file, "operator");
+            };
+            var first = pool.submit(submit);
+            var second = pool.submit(submit);
+            start.countDown();
+            assertThat(List.of(first.get(10, TimeUnit.SECONDS), second.get(10, TimeUnit.SECONDS)))
+                    .containsExactlyInAnyOrder("SETTLED", "DUPLICATE");
+        }
+        executions.settleCall(bound.run(), bound.attempt(), 12, 7);
+        assertThat(store.page("alpha", null, "SETTLED", 1, 20).records().getFirst().operatorId())
+                .isEqualTo("operator");
+        executions.settleCall(bound.run(), bound.attempt(), 20, 0);
+        bound.capacity().rejected(bound.token().toString());
+        assertThat(store.page("alpha", null, "DISPUTED", 1, 20).records()).singleElement()
+                .satisfies(row -> assertThat(row.state()).isEqualTo("RELEASED"));
+        assertThat(db.queryForList("SELECT reason FROM agent_graph_call_dispute", String.class))
+                .containsExactlyInAnyOrder("USAGE_CONFLICT", "LATE_OUTCOME_CONFLICT");
+        assertThat(db.queryForList("SELECT input_tokens FROM agent_graph_budget_usage", Long.class))
+                .containsExactly(12L);
+        assertThatThrownBy(() -> store.settle(bound.token(), file, "operator"))
+                .isInstanceOf(BusinessException.class);
+    }
+
+    @Test
+    void trustedReceiptHonorsLocalReturnAndPreservesConflictingSignature() throws Exception {
+        var bound = stoppedCall();
+        bound.capacity().returned(bound.token().toString());
+        var issuer = new TestCallIssuer();
+        var store = new JdbcGraphCallReconciliation(named, issuer.trust());
+        var file = issuer.file(bound.client(), "duplicate", "COMPLETED", true, "c".repeat(64));
+        assertThatThrownBy(() -> store.settle(bound.token(), file, "operator"))
+                .isInstanceOf(BusinessException.class);
+        var other = issuer.file(bound.client(), "dispute", "REJECTED", true, "c".repeat(64));
+        assertThatThrownBy(() -> store.settle(bound.token(), other, "operator"))
+                .isInstanceOf(BusinessException.class);
+        assertThat(db.queryForList("SELECT evidence_id FROM agent_graph_call_dispute_evidence", String.class))
+                .containsExactly("dispute");
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_call_receipt", Integer.class)).isZero();
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_budget_usage", Integer.class)).isZero();
+    }
+
+    @Test
+    void trustedChildReceiptCannotAuthorizeReassignmentOrReplay() throws Exception {
+        var calls = new AtomicInteger();
+        var gateway = delegationFixture(calls, true);
+        var parent = executions.claim("alpha", "parent", 60).orElseThrow();
+        var action = proposeConsultation(gateway, parent, new ArrayList<>(List.of(parent.binding().inputRef())));
+        assertThat(executions.defer(parent, "cp:yield", waitForConsultation(gateway, parent, action),
+                Instant.now())).isTrue();
+        var child = executions.claim("alpha", "child", 60).orElseThrow();
+        var bound = bindCall(child, "child");
+        executions.stop(bound.run(), "GRAPH_MODEL_BUDGET_EXHAUSTED");
+        assertThat(completion(false).completeNext()).isTrue();
+        var issuer = new TestCallIssuer();
+        var store = new JdbcGraphCallReconciliation(named, issuer.trust());
+        var file = issuer.file(bound.client(), "terminal", "COMPLETED", true, "c".repeat(64));
+        assertThat(store.page("alpha", "1", "WAITING_TERMINAL", 1, 10).records()).singleElement()
+                .satisfies(row -> assertThat(row.runId()).isEqualTo(Long.toString(child.binding().runId())));
+        assertThatThrownBy(() -> store.settle(bound.token(), file, "operator"))
+                .isInstanceOf(BusinessException.class);
+        var resumed = executions.claim("alpha", "resume", 60).orElseThrow();
+        assertThatThrownBy(() -> invoke(gateway, resumed, action)).isInstanceOf(GraphGatewayException.class);
+        assertThat(completion(false).completeNext()).isTrue();
+        assertThat(store.settle(bound.token(), file, "operator")).isEqualTo("SETTLED");
+        assertThat(db.queryForObject("SELECT error_code FROM agent_run WHERE id=1", String.class))
+                .isEqualTo("AGENT_DELEGATION_OUTCOME_BLOCKED");
+        assertThat(executions.claim("alpha", "no-replay", 60)).isEmpty();
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_run WHERE parent_run_id=1", Integer.class)).isOne();
+        assertThat(calls).hasValue(1);
+    }
+
+    @Test
+    void trustedReceiptReservesEvidenceIdEvenWhenFirstClaimWasDisputed() throws Exception {
+        delegationFixture(new AtomicInteger(), false);
+        db.update("UPDATE agent_graph_capacity_policy SET max_calls=3,tenant_calls=3");
+        var claim = executions.claim("alpha", "worker", 60).orElseThrow();
+        var first = bindCall(claim, "first");
+        var second = bindCall(claim, "second");
+        executions.settleCall(first.run(), first.attempt(), 3, 5);
+        executions.stop(first.run(), "GRAPH_MODEL_BUDGET_EXHAUSTED");
+        assertThat(completion(false).completeNext()).isTrue();
+        var issuer = new TestCallIssuer();
+        var store = new JdbcGraphCallReconciliation(named, issuer.trust());
+        for (var bound : List.of(first, second)) {
+            var file = issuer.file(bound.client(), "reused", "COMPLETED", true, "c".repeat(64));
+            assertThatThrownBy(() -> store.settle(bound.token(), file, "operator"))
+                    .isInstanceOf(BusinessException.class);
+        }
+        assertThat(db.queryForList("SELECT reason FROM agent_graph_call_dispute", String.class))
+                .containsExactlyInAnyOrder("USAGE_CONFLICT", "REUSED_EVIDENCE_ID");
+        assertThat(db.queryForList("SELECT state FROM agent_graph_call_permit", String.class))
+                .containsExactly("QUARANTINED", "QUARANTINED");
+        assertThat(db.queryForList("SELECT input_tokens FROM agent_graph_budget_usage", Long.class))
+                .containsExactly(3L);
     }
 
     @Test

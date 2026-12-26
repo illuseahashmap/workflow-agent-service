@@ -19,6 +19,7 @@ import io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayCode
 import io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayContract;
 import io.github.illuseahashmap.agent.runtime.application.graph.GraphToolGateway;
 import io.github.illuseahashmap.agent.runtime.application.port.AgentRunEventPublisher;
+import io.github.illuseahashmap.agent.runtime.infrastructure.persistence.GraphReceiptTrust;
 import io.github.illuseahashmap.agent.runtime.infrastructure.persistence.JdbcGraphCallCapacityStore;
 import io.github.illuseahashmap.agent.runtime.infrastructure.persistence.JdbcGraphCognitionStore;
 import io.github.illuseahashmap.agent.runtime.infrastructure.persistence.JdbcGraphCompletionStore;
@@ -31,10 +32,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 @Configuration(proxyBeanMethods = false)
+@Import(GraphCapacityAdminConfiguration.class)
 @ConditionalOnProperty(name = "workflow.agent.graph.enabled", havingValue = "true")
 public class GraphHostConfiguration {
     @Bean
@@ -106,8 +109,9 @@ public class GraphHostConfiguration {
 
     @Bean
     public JdbcGraphCallCapacityStore graphCallCapacity(
-            NamedParameterJdbcTemplate jdbc, JdbcGraphExecutionStore executions) {
-        return new JdbcGraphCallCapacityStore(jdbc, executions, new GraphGatewayCodec());
+            NamedParameterJdbcTemplate jdbc, JdbcGraphExecutionStore executions,
+            GraphReceiptTrust trust) {
+        return new JdbcGraphCallCapacityStore(jdbc, executions, new GraphGatewayCodec(), trust.audience());
     }
 
     @Bean

@@ -450,12 +450,10 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                             authority);
             String callAttempt = runBudget.reserveCall(run, request.request());
             GraphCallScope.dispatching(run, request.request(), callAttempt);
-            response = GraphCallScope.invokeModel(run, request.request(), adapter, providerRequest);
-            runBudget.settleCall(
-                    run,
-                    callAttempt,
-                    Math.max(0, response.inputTokens()),
-                    Math.max(0, response.outputTokens()));
+            var result = GraphCallScope.invokeModel(
+                    run, request.request(), provider.id(), adapter, providerRequest, runBudget);
+            response = result.response();
+            result.settle(runBudget, run, callAttempt);
             ExecutionDeadline.remainingOrNull();
             // Commit raw response before interpreting policy, tool JSON, or a final answer.
             store.saveResponse(run, request.request(), claim.ticket(), response);

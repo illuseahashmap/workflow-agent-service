@@ -31,6 +31,7 @@ import io.github.illuseahashmap.agent.provider.application.port.ModelProviderFai
 import io.github.illuseahashmap.agent.provider.application.port.ModelProviderPort;
 import io.github.illuseahashmap.agent.provider.application.port.ModelProviderRequest;
 import io.github.illuseahashmap.agent.provider.application.port.ModelProviderResponse;
+import io.github.illuseahashmap.agent.provider.application.port.ModelProviderWire;
 import io.github.illuseahashmap.agent.provider.domain.AgentProviderType;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -50,7 +51,7 @@ import java.util.List;
         name = "workflow.agent.provider.openai.adapter",
         havingValue = "langchain4j",
         matchIfMissing = true)
-public class LangChain4jOpenAiModelProviderAdapter implements ModelProviderPort {
+public class LangChain4jOpenAiModelProviderAdapter implements ModelProviderPort.Http {
 
     private final ObjectMapper objectMapper;
     private final ProviderEndpointValidator endpointValidator;
@@ -103,7 +104,7 @@ public class LangChain4jOpenAiModelProviderAdapter implements ModelProviderPort 
             // Use the SDK serializer itself, including native tools, messages and structured output.
             invokeProvider(
                     contextBudget.withDefaults(request), endpoint, endpoint.getPath().endsWith("/responses"),
-                    true, true, new ModelProviderException.HttpAttempts());
+                    true, true, new ModelProviderException.HttpAttempts(), null);
             throw new IllegalStateException("Provider preflight did not stop at the transport boundary");
         } catch (BoundedLangChain4jHttpClientBuilder.PreflightComplete complete) {
             // Local encoding and budget check succeeded.
@@ -120,16 +121,25 @@ public class LangChain4jOpenAiModelProviderAdapter implements ModelProviderPort 
 
     @Override
     public ModelProviderResponse invoke(ModelProviderRequest request) {
+        return invokeOnce(request, null);
+    }
+
+    @Override
+    public ModelProviderResponse invokeBound(ModelProviderRequest request, ModelProviderWire wire) {
+        return invokeOnce(request, java.util.Objects.requireNonNull(wire));
+    }
+
+    private ModelProviderResponse invokeOnce(ModelProviderRequest request, ModelProviderWire wire) {
         var attempts = new ModelProviderException.HttpAttempts();
         try {
-            return invokeTracked(request, attempts);
+            return invokeTracked(request, attempts, wire);
         } catch (ModelProviderException failure) {
             throw attempts.classify(failure);
         }
     }
 
     private ModelProviderResponse invokeTracked(
-            ModelProviderRequest request, ModelProviderException.HttpAttempts attempts) {
+            ModelProviderRequest request, ModelProviderException.HttpAttempts attempts, ModelProviderWire wire) {
         validate(request);
         request = contextBudget.withDefaults(request);
         URI endpoint = endpointUri(request.baseUrl());
@@ -139,9 +149,9 @@ public class LangChain4jOpenAiModelProviderAdapter implements ModelProviderPort 
         try {
             ChatResponse response;
             try {
-                response = invokeProvider(request, endpoint, responsesApi, true, false, attempts);
+                response = invokeProvider(request, endpoint, responsesApi, true, false, attempts, wire);
             } catch (NonRetriableException exception) {
-                if (!isStructuredSchemaUnsupported(request, exception)) {
+                if (wire != null || !isStructuredSchemaUnsupported(request, exception)) {
                     throw exception;
                 }
                 Duration remaining =
@@ -152,7 +162,7 @@ public class LangChain4jOpenAiModelProviderAdapter implements ModelProviderPort 
                 }
                 response =
                         invokeProvider(
-                                withTimeout(request, remaining), endpoint, responsesApi, false, false, attempts);
+                                withTimeout(request, remaining), endpoint, responsesApi, false, false, attempts, null);
             }
             long latencyMillis = Duration.ofNanos(System.nanoTime() - startedNanos).toMillis();
             return toPlatformResponse(response, latencyMillis);
@@ -216,9 +226,10 @@ public class LangChain4jOpenAiModelProviderAdapter implements ModelProviderPort 
             boolean responsesApi,
             boolean strictSchema,
             boolean preflight,
-            ModelProviderException.HttpAttempts attempts) {
+            ModelProviderException.HttpAttempts attempts,
+            ModelProviderWire wire) {
         var httpClient = new BoundedLangChain4jHttpClientBuilder(
-                maximumResponseBytes, endpointValidator, contextBudget.inputAllowance(request), preflight, attempts);
+                maximumResponseBytes, endpointValidator, contextBudget.inputAllowance(request), preflight, attempts, wire);
         return responsesApi
                 ? invokeResponses(request, endpoint, strictSchema, httpClient)
                 : invokeChatCompletions(request, endpoint, strictSchema, httpClient);

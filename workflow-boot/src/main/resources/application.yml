@@ -53,6 +53,9 @@ workflow:
   agent:
     graph:
       enabled: ${WORKFLOW_GRAPH_ENABLED:false}
+      receipt:
+        audience: ${WORKFLOW_GRAPH_RECEIPT_AUDIENCE:}
+        keys: ${WORKFLOW_GRAPH_RECEIPT_KEYS:}
       worker-token: ${WORKFLOW_GRAPH_WORKER_TOKEN:}
       artifact-digest: ${WORKFLOW_GRAPH_ARTIFACT_DIGEST:}
       lease-seconds: ${WORKFLOW_GRAPH_LEASE_SECONDS:90}

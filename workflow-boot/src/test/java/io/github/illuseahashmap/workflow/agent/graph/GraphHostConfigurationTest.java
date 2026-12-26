@@ -46,6 +46,27 @@ class GraphHostConfigurationTest {
                     assertThat(context.getBean(GraphHostConfiguration.GraphHostSettings.class).toString()).doesNotContain("x".repeat(32));
                 });
     }
+    @Test void modelSendAndImportShareTheSameTrustConfiguration() throws Exception {
+        var enabled = runner.withPropertyValues(
+                "workflow.agent.graph.enabled=true", "workflow.agent.graph.worker-token=" + "x".repeat(32),
+                "workflow.agent.graph.artifact-digest=" + "a".repeat(64));
+        var capacity = io.github.illuseahashmap.agent.runtime.infrastructure.persistence.JdbcGraphCallCapacityStore.class;
+        var trust = io.github.illuseahashmap.agent.runtime.infrastructure.persistence.GraphReceiptTrust.class;
+        enabled.run(context -> assertThat(context.getBean(capacity).wireEnabled()).isFalse());
+        var named = enabled.withPropertyValues("workflow.agent.graph.receipt.audience=uat");
+        named.run(context -> assertThat(context).hasFailed());
+        var publicKey = java.security.KeyPairGenerator.getInstance("Ed25519").generateKeyPair().getPublic();
+        var keys = """
+                [{"keyId":"edge","providerId":1,"resourceKey":"account:physical","publicKey":"%s",
+                  "validFromMs":1,"validUntilMs":4102444800000}]
+                """.formatted(java.util.Base64.getEncoder().encodeToString(publicKey.getEncoded()));
+        named.withPropertyValues("workflow.agent.graph.receipt.keys=" + keys).run(context -> {
+            assertThat(context).hasNotFailed().hasSingleBean(trust);
+            assertThat(context.getBean(trust).audience()).isEqualTo("uat");
+            assertThat(context.getBean(capacity).wireEnabled()).isTrue();
+        });
+    }
+
     @Test void enabledHostFailsClosedWithInvalidWorkerConfiguration() {
         runner.withPropertyValues("workflow.agent.graph.enabled=true", "workflow.agent.graph.worker-token=short",
                 "workflow.agent.graph.artifact-digest=" + "a".repeat(64)).run(context -> assertThat(context).hasFailed());

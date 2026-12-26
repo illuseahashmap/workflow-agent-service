@@ -14,9 +14,23 @@ parser.add_argument(
     action="store_true",
     help="Also check Worker isolation, cold recovery, capacity, migration and Spring HTTP handoff (Docker required)",
 )
+parser.add_argument(
+    "--init-test-checkpoints",
+    action="store_true",
+    help="Apply the official checkpoint migrations to the disposable test DSN before delegation tests",
+)
 args = parser.parse_args()
+if args.init_test_checkpoints and not args.with_delegation:
+    parser.error("--init-test-checkpoints requires --with-delegation")
 
 graph_cases = [
+    "trustedReceiptWorkerCanSettleButTenantCannotReadEvidenceOrInsertUsage",
+    "trustedReceiptSettlesObservedHttpAttemptAfterAmbiguousFailure",
+    "trustedReceiptChecksActualBindingAndRetainsLegacyFence",
+    "trustedReceiptSettlesOnceAndDetectsLateDisagreements",
+    "trustedReceiptHonorsLocalReturnAndPreservesConflictingSignature",
+    "trustedChildReceiptCannotAuthorizeReassignmentOrReplay",
+    "trustedReceiptReservesEvidenceIdEvenWhenFirstClaimWasDisputed",
     "delegationRevocationDuringParentPreflightPreventsSendingExpertData",
     "delegationBindsExpertDecisionThroughFinalAcceptance",
     "delegationRechecksRevocationBetweenAckAndCommit",
@@ -49,6 +63,10 @@ graph_cases = [
     "v2TransientProviderFailureDoesNotBecomeAPermanentStop",
 ]
 suites = [
+    "GraphReceiptTrustTest",
+    "GraphCallScopeTest",
+    "ModelProviderWireTest",
+    "GraphCallReconciliationControllerTest",
     "DelegationOutcomeTest",
     "ProviderUsageLimitTest",
     "LangChain4jOpenAiModelProviderAdapterTest",
@@ -90,6 +108,24 @@ if args.with_delegation:
         raise SystemExit(
             "Set WORKFLOW_LANGGRAPH_CHECKPOINT_DSN for a disposable checkpoint database"
         )
+    # The first cold-recovery probe must work even before any other test starts a Worker.
+    import psycopg
+
+    dsn = env["WORKFLOW_LANGGRAPH_CHECKPOINT_DSN"]
+    if args.init_test_checkpoints:
+        from workflow_agent_runtime.postgres import initialize_checkpoint_store
+
+        initialize_checkpoint_store(dsn)
+    with psycopg.connect(dsn, connect_timeout=5) as connection:
+        ready = connection.execute(
+            "SELECT to_regclass('checkpoints'), to_regclass('checkpoint_writes'), "
+            "to_regclass('checkpoint_blobs'), to_regclass('checkpoint_migrations')"
+        ).fetchone()
+    if not ready or not all(ready):
+        raise SystemExit(
+            "Missing test checkpoint schema. For a disposable test database only, "
+            "rerun with --with-delegation --init-test-checkpoints."
+        )
     env["WORKFLOW_DELEGATION_HTTP_PROBE"] = "1"
     graph_cases.extend(
         [
@@ -122,6 +158,7 @@ if args.with_delegation:
     )
     suites.extend(
         [
+            "AgentRuntimeBindingIntegrationTest",
             "GraphPythonRecoveryIntegrationTest",
             "GraphGatewayIntegrationTest",
             "GraphHostConfigurationTest",

@@ -4,6 +4,11 @@ import io.github.illuseahashmap.agent.provider.domain.AgentProviderType;
 
 public interface ModelProviderPort {
 
+    /** Only HTTP implementations that can bind the final serialized bytes may opt in. */
+    interface Http extends ModelProviderPort {
+        ModelProviderResponse invokeBound(ModelProviderRequest request, ModelProviderWire wire);
+    }
+
     AgentProviderType providerType();
 
     /** Provider-specific capabilities; runtimes must not infer them from credentials. */

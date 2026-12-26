@@ -1,5 +1,11 @@
 package io.github.illuseahashmap.agent.provider.infrastructure.openai;
 
+import com.fasterxml.jackson.core.StreamReadFeature;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.json.JsonMapper;
+
+import io.github.illuseahashmap.agent.provider.application.port.ModelProviderWire;
 import io.github.illuseahashmap.workflow.shared.context.ExecutionDeadline;
 
 import org.apache.hc.client5.http.config.ConnectionConfig;
@@ -30,6 +36,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public final class GovernedHttpTransport {
     private static final ScheduledThreadPoolExecutor DEADLINES = deadlines();
+    private static final String CLIENT_REQUEST_ID = "X-Client-Request-Id";
+    private static final JsonMapper USAGE = JsonMapper.builder()
+            .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+            .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+            .build();
 
     private GovernedHttpTransport() {}
 
@@ -53,13 +64,15 @@ public final class GovernedHttpTransport {
             ProviderEndpointValidator policy,
             int maximumBytes)
             throws IOException, InterruptedException {
-        return send(
-                request,
-                payload,
-                configuration.sslContext(),
-                configuration.connectTimeout().orElse(Duration.ofSeconds(10)),
-                policy,
-                maximumBytes);
+        return send(request, payload, configuration, policy, maximumBytes, null);
+    }
+
+    static HttpResponse<InputStream> send(
+            HttpRequest request, byte[] payload, HttpClient configuration,
+            ProviderEndpointValidator policy, int maximumBytes, ModelProviderWire wire)
+            throws IOException, InterruptedException {
+        return send(request, payload, configuration.sslContext(),
+                configuration.connectTimeout().orElse(Duration.ofSeconds(10)), policy, maximumBytes, wire);
     }
 
     public static HttpResponse<InputStream> send(
@@ -70,6 +83,14 @@ public final class GovernedHttpTransport {
             ProviderEndpointValidator policy,
             int maximumBytes)
             throws IOException, InterruptedException {
+        return send(request, payload, sslContext, connectTimeout, policy, maximumBytes, null);
+    }
+
+    static HttpResponse<InputStream> send(
+            HttpRequest request, byte[] payload, javax.net.ssl.SSLContext sslContext, Duration connectTimeout,
+            ProviderEndpointValidator policy, int maximumBytes, ModelProviderWire wire)
+            throws IOException, InterruptedException {
+        long started = System.nanoTime();
         if (Thread.currentThread().isInterrupted()) {
             throw new InterruptedException("Outbound call interrupted");
         }
@@ -119,6 +140,21 @@ public final class GovernedHttpTransport {
                                 payload, org.apache.hc.core5.http.ContentType.APPLICATION_JSON));
             }
             var configured = request.timeout().orElse(Duration.ofSeconds(60));
+            if (wire != null) {
+                // These are the final bytes of the Apache entity, not a re-serialization of the intent.
+                if (payload == null || !"POST".equals(request.method()) || outbound.containsHeader(CLIENT_REQUEST_ID)) {
+                    throw new IllegalStateException("Invalid request for governed model dispatch");
+                }
+                var requestId = wire.bind(sha256(payload));
+                outbound.setHeader(CLIENT_REQUEST_ID, requestId.toString());
+                configured = configured.minusNanos(System.nanoTime() - started);
+                if (configured.isZero() || configured.isNegative()) {
+                    throw new java.net.http.HttpTimeoutException("Model dispatch registration exceeded deadline");
+                }
+                if (Thread.currentThread().isInterrupted()) {
+                    throw new InterruptedException("Model dispatch interrupted");
+                }
+            }
             var scoped = ExecutionDeadline.remainingOrNull();
             long timeout =
                     Math.max(
@@ -129,6 +165,7 @@ public final class GovernedHttpTransport {
                                     .toMillis());
             outbound.setConfig(
                     RequestConfig.custom()
+                            .setAuthenticationEnabled(wire == null)
                             .setResponseTimeout(Timeout.ofMilliseconds(timeout))
                             .build());
             var deadline =
@@ -154,6 +191,9 @@ public final class GovernedHttpTransport {
                                     throw new ResponseTooLargeException();
                                 }
                             }
+                            if (wire != null && response.getCode() >= 200 && response.getCode() < 300) {
+                                observeUsage(wire, request.uri().getPath().endsWith("/responses"), bytes);
+                            }
                             var headers = new HashMap<String, List<String>>();
                             for (var header : response.getHeaders()) {
                                 headers.computeIfAbsent(
@@ -175,6 +215,36 @@ public final class GovernedHttpTransport {
             }
             throw exception;
         }
+    }
+
+    private static String sha256(byte[] payload) {
+        try {
+            return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(payload));
+        } catch (java.security.NoSuchAlgorithmException unavailable) {
+            throw new IllegalStateException("SHA-256 unavailable", unavailable);
+        }
+    }
+
+    // SDKs may silently default omitted usage to zero. Only a complete raw pair is accounting proof.
+    private static void observeUsage(ModelProviderWire wire, boolean responsesApi, byte[] body) {
+        try {
+            var root = USAGE.readTree(body);
+            if (root == null) {
+                return;
+            }
+            var usage = root.path("usage");
+            var input = usage.path(responsesApi ? "input_tokens" : "prompt_tokens");
+            var output = usage.path(responsesApi ? "output_tokens" : "completion_tokens");
+            if (count(input) && count(output)) {
+                wire.observeUsage(input.intValue(), output.intValue());
+            }
+        } catch (IOException invalid) {
+            // The adapter still validates the business response. Usage stays unknown.
+        }
+    }
+
+    private static boolean count(JsonNode value) {
+        return value.isIntegralNumber() && value.canConvertToInt() && value.intValue() >= 0;
     }
 
     private record Response(

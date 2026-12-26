@@ -22,12 +22,14 @@ uv run --project agent-runtime-langgraph --frozen python -m unittest discover -s
 
 已有干净检出时先在产品根目录切换同一分支、`git pull --ff-only`，再从子模块更新开始。不要用 `--remote` 替换产品锁定的提交。下文命令在后端根目录执行。准备 JDK 25、uv、Python、PostgreSQL、Redis 和两个独立数据库，参见[安装与启动](local-development.md)。
 
-**离线复验**使用隔离环境，不需要模型 Key。按[离线检查](remote-evidence-verification.md#1-离线检查)配置测试专用 PostgreSQL 18 + pgvector，设置 `WORKFLOW_LANGGRAPH_JDBC_URL`、`WORKFLOW_LANGGRAPH_JDBC_USER` 和 `WORKFLOW_LANGGRAPH_JDBC_PASSWORD`。另设 `WORKFLOW_LANGGRAPH_CHECKPOINT_DSN` 指向可丢弃的测试检查点库。不能连接后续真实业务或真实验收库。
+**离线复验**使用隔离环境，不需要模型 Key。按[离线检查](remote-evidence-verification.md#1-离线检查)配置测试专用 PostgreSQL 18 + pgvector，设置 `WORKFLOW_LANGGRAPH_JDBC_URL`、`WORKFLOW_LANGGRAPH_JDBC_USER` 和 `WORKFLOW_LANGGRAPH_JDBC_PASSWORD`。另设 `WORKFLOW_LANGGRAPH_CHECKPOINT_DSN` 指向可丢弃的测试检查点库。不能连接后续真实业务或真实验收库。隔离实例使用测试专用的 `postgres` 管理角色，夹具要创建数据库、临时 schema 和角色，切换身份验证行级权限。不要给日常应用账号提权。
 
 有 Docker 的机器在服务根目录运行下列一条命令。它会跑 Worker 线程与隔离进程、脚本测试、图恢复、调用容量、权限、Flowable、迁移以及 Spring HTTP 单槽主子交接。脚本只为本次进程启用 HTTP 探针，使用模拟 Provider。缺报告、漏方法、跳过和失败均不通过。
 
+首次使用空的测试检查点库时，`--init-test-checkpoints` 显式运行官方表迁移。已由迁移账号初始化时可省略此参数。此选项仅限隔离测试库，运行时 Worker 不执行建表。
+
 ```sh
-uv run --project agent-runtime-langgraph --frozen python scripts/demo/check-evidence-verification.py --with-delegation
+uv run --project agent-runtime-langgraph --frozen python scripts/demo/check-evidence-verification.py --with-delegation --init-test-checkpoints
 ```
 
 没有 Docker 时保留下面三项，回传时标出未覆盖的容器用例。最后一项应运行直接委派和一次改派两个参数用例且零跳过。Windows 使用 `mvnw.cmd`。
@@ -35,12 +37,12 @@ uv run --project agent-runtime-langgraph --frozen python scripts/demo/check-evid
 ```sh
 uv run --project agent-runtime-langgraph --frozen python scripts/demo/check-evidence-verification.py
 (cd agent-runtime-langgraph && uv run --frozen pytest tests/test_worker.py tests/test_worker_isolated.py -q)
-./mvnw -pl agent-engine -am test '-Dtest=GraphPythonRecoveryIntegrationTest#pythonDelegationSharesSingleSlotThroughWorkerHandoff' -Dsurefire.failIfNoSpecifiedTests=false
+sh mvnw -pl agent-engine -am test '-Dtest=GraphPythonRecoveryIntegrationTest#pythonDelegationSharesSingleSlotThroughWorkerHandoff' -Dsurefire.failIfNoSpecifiedTests=false
 ```
 
 ## 2. 启动部署
 
-1. 使用独立验收库。Java 由 Flyway 自动迁移到 V93。V92 负责父子关系、准入和停止，V93 注册内置委派工具及租户授权。已有 V91 环境按正常迁移升级，不能修改原迁移。确认目标租户允许 `delegate_agent`，已有版本不需要重发。
+1. 使用独立验收库。Java 由 Flyway 自动迁移到 V94。V94 的[签名核销](version-runtime-and-call-reconciliation.md#v94-签名核销)为可选功能，常规主子验收保持关闭。V92 负责父子关系、准入和停止，V93 注册内置委派工具及租户授权。已有 V91 环境按正常迁移升级，不能修改原迁移。确认目标租户允许 `delegate_agent`，已有版本不需要重发。
 2. 本轮 Worker 源码已变。按[制品生成](run-memory-v2.md)为实际部署版本生成指纹，不沿用旧摘要，不修改历史 Run。`WORKFLOW_GRAPH_ARTIFACT_DIGEST`、`GRAPH_ARTIFACT_DIGEST` 和下方 `artifactDigest` 三者一致。若部署使用 `GRAPH_MEMORY_MANIFEST`，Java 和 Worker 使用同一份新清单。旧的活跃 Run 应继续由匹配旧制品的 Worker 处理，或先排空。
 3. 按[图宿主](graph-dispatch-host.md)启用 `WORKFLOW_GRAPH_ENABLED=true`，配置 Java 和 Python 匹配的 Worker 凭据，设置 `GRAPH_GATEWAY_URL`、独立的 `WORKFLOW_LANGGRAPH_CHECKPOINT_DSN`。首次使用由迁移账号初始化检查点。只在隔离本机使用回环 HTTP，Java 和 Worker 两端都显式开启回环开关。出站模型地址仍遵循平台原有策略。
 4. Java 启动后，使用平台管理员在资源设置核对目标租户的 `PROVIDER` 映射。`target` 是 Provider ID 的十进制字符串，指向可用且 `maxCalls` 大于零的物理资源。无需为 `delegate_agent` 创建外部工具资源。确认模型有结构化响应能力、权限和额度。脚本只读取资源配置，不改写平台上限。

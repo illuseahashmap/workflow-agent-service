@@ -1,5 +1,6 @@
 package io.github.illuseahashmap.agent.runtime.infrastructure.persistence;
 
+import static io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayContract.digest;
 import static io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayContract.reference;
 import static io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayContract.require;
 
@@ -27,12 +28,23 @@ public final class JdbcGraphCallCapacityStore implements GraphCallLifecyclePort 
     private final JdbcGraphExecutionStore executions;
     private final GraphGatewayCodec codec;
     private final TransactionTemplate transaction;
+    private final String audience;
 
     public JdbcGraphCallCapacityStore(
             NamedParameterJdbcTemplate jdbc,
             JdbcGraphExecutionStore executions,
             GraphGatewayCodec codec) {
+        this(jdbc, executions, codec, "");
+    }
+
+    public JdbcGraphCallCapacityStore(
+            NamedParameterJdbcTemplate jdbc,
+            JdbcGraphExecutionStore executions,
+            GraphGatewayCodec codec,
+            String audience) {
         executions.requireSameDataSource(jdbc);
+        require(audience != null && audience.length() <= 256 && audience.equals(audience.strip()));
+        this.audience = audience;
         this.jdbc = jdbc;
         this.executions = executions;
         this.codec = codec;
@@ -202,6 +214,7 @@ public final class JdbcGraphCallCapacityStore implements GraphCallLifecyclePort 
                                     .addValue("run", run.binding().runId())
                                     .addValue("operation", operation.operationId())
                                     .addValue("digest", codec.fingerprint(operation))
+                                    .addValue("generation", run.generation())
                                     .addValue("receipt", receipt);
                     jdbc.query(
                             "SELECT id FROM agent_run WHERE tenant_code=:tenant AND id=:run FOR"
@@ -212,7 +225,8 @@ public final class JdbcGraphCallCapacityStore implements GraphCallLifecyclePort 
                     jdbc.update(
                             """
                             UPDATE agent_graph_call_permit SET state='RELEASED',resolution=:receipt,settled_at=clock_timestamp()
-                            WHERE tenant_code=:tenant AND run_id=:run AND operation_id=:operation AND request_digest=:digest AND state<>'RELEASED' AND tracking_version=0
+                            WHERE tenant_code=:tenant AND run_id=:run AND operation_id=:operation AND request_digest=:digest
+                              AND generation=:generation AND state='ACTIVE' AND tracking_version=0
                             """,
                             params);
                 });
@@ -230,6 +244,8 @@ public final class JdbcGraphCallCapacityStore implements GraphCallLifecyclePort 
             String token, AuthorizedRun run, Invocation operation, String budgetCallAttempt) {
         Boolean dispatched = transaction.execute(
                 status -> {
+                    // Same order as binding and orphan recovery. The RPC starts only after commit.
+                    GraphCapacityLock.lock(jdbc);
                     var key =
                             new MapSqlParameterSource("tenant", run.binding().tenantCode())
                                     .addValue("run", run.binding().runId());
@@ -293,6 +309,50 @@ public final class JdbcGraphCallCapacityStore implements GraphCallLifecyclePort 
     }
 
     @Override
+    public boolean wireEnabled() {
+        return !audience.isEmpty();
+    }
+
+    @Override
+    public UUID bindModelRequest(
+            String token,
+            AuthorizedRun run,
+            Invocation operation,
+            String budgetCallAttempt,
+            long providerId,
+            String bodySha256) {
+        require(wireEnabled() && run.binding().stateSchemaVersion() == 2
+                && "MODEL".equals(operation.kind()) && budgetCallAttempt != null && providerId > 0);
+        digest(bodySha256);
+        UUID attempt = UUID.fromString(budgetCallAttempt);
+        UUID requestId = transaction.execute(status -> {
+            GraphCapacityLock.lock(jdbc);
+            jdbc.query("SELECT id FROM agent_run WHERE tenant_code=:tenant AND id=:run FOR UPDATE",
+                    Map.of("tenant", run.binding().tenantCode(), "run", run.binding().runId()),
+                    (rs, n) -> rs.getLong(1));
+            if (!executions.verifyPhysicalTurn(run)) {
+                return null; // Preserve the durable stop before reporting revocation.
+            }
+            var permit = permit(token);
+            require(permit.tracking() == 1 && "ACTIVE".equals(permit.state())
+                    && permit.tenant().equals(run.binding().tenantCode())
+                    && permit.run() == run.binding().runId()
+                    && permit.generation() == run.generation()
+                    && permit.operation().equals(operation.operationId())
+                    && permit.digest().equals(codec.fingerprint(operation))
+                    && dispatched(permit) && outcome(permit) == null);
+            UUID id = JdbcGraphWireFacts.bind(jdbc, permit.token(), run, attempt,
+                    providerId, bodySha256, audience);
+            executions.verifyCurrent(run);
+            return id;
+        });
+        if (requestId == null) {
+            throw new GraphGatewayException(GraphGatewayException.Code.RUN_STOPPED);
+        }
+        return requestId;
+    }
+
+    @Override
     public void returned(String token) {
         returned(token, "physical-returned");
     }
@@ -309,6 +369,8 @@ public final class JdbcGraphCallCapacityStore implements GraphCallLifecyclePort 
                     var permit = permit(token);
                     require(permit.tracking() == 1 && dispatched(permit));
                     recordOutcome(permit, "RETURNED");
+                    JdbcGraphWireFacts.returned(jdbc, permit.token(),
+                            "physical-rejected".equals(resolution) ? "REJECTED" : "COMPLETED");
                     release(permit, resolution);
                 });
     }
@@ -421,7 +483,8 @@ public final class JdbcGraphCallCapacityStore implements GraphCallLifecyclePort 
         return jdbc.update(
                 "UPDATE agent_graph_call_permit SET"
                     + " state='RELEASED',resolution=:reason,settled_at=clock_timestamp() WHERE"
-                    + " token=:token AND state<>'RELEASED'",
+                    + " token=:token AND state<>'RELEASED'"
+                    + " AND NOT EXISTS (SELECT 1 FROM agent_graph_call_dispute WHERE token=:token)",
                 params(permit).addValue("reason", reason));
     }
 
@@ -498,7 +561,10 @@ public final class JdbcGraphCallCapacityStore implements GraphCallLifecyclePort 
                             return jdbc.update(
                                             """
                                             UPDATE agent_graph_call_permit SET state=:state,resolution=:reason,settled_at=clock_timestamp()
-                                            WHERE token=:token AND state<>'RELEASED' AND (:recovery OR tracking_version=0) AND (:recovery OR state='ACTIVE' OR :state='RELEASED')
+                                            WHERE token=:token AND tracking_version=0
+                                              AND ((:recovery AND state='QUARANTINED')
+                                                OR (NOT :recovery AND (state='ACTIVE'
+                                                    OR (state='QUARANTINED' AND :state='RELEASED'))))
                                             """,
                                             Map.of(
                                                     "token",
