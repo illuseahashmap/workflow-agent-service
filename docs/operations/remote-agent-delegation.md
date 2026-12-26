@@ -9,7 +9,7 @@
 ## 1. 检出确定版本
 
 ```sh
-git clone --branch codex/integration-hardening --recurse-submodules https://github.com/illuseahashmap/workflow-agent.git
+git clone --branch main --recurse-submodules https://github.com/illuseahashmap/workflow-agent.git
 cd workflow-agent
 git submodule update --init --recursive
 python scripts/check-release.py

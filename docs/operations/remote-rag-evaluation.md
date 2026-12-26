@@ -14,12 +14,14 @@
 | 查看上轮结果 | [三组效果报告](../quality/rag400-v3-remote-review-20261129.md) |
 | 安装整个产品、运行无模型测试 | [本地开发](local-development.md)，产品根仓库 `docs/AI-BOOTSTRAP.md` |
 
-统一使用 `codex/integration-hardening`；根仓库通过 release-manifest 和子模块指针锁定前后端。旧 main、路由分支已包含于集成分支，无需把旧分支反复合并。不要使用 `git submodule update --remote` 混搭未验收提交，不中途拉新代码续跑旧批次。
+产品仓库和前后端统一使用 `main`。产品仓库通过清单与子模块指针锁定前后端。新批次开始前再更新，正在执行的批次继续使用原提交。
 
 后端独立克隆的远端，在仓库内执行：
 
 ```sh
-git pull --ff-only origin codex/integration-hardening
+git fetch origin --prune
+git switch main
+git pull --ff-only origin main
 uv sync --project agent-runtime-langgraph --frozen
 npm ci --ignore-scripts --no-audit --no-fund
 ```

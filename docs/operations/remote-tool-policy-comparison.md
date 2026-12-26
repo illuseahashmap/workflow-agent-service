@@ -14,7 +14,7 @@
 新工作目录内运行。已有干净检出可切换到同一产品分支并用 `git pull --ff-only` 更新，再初始化锁定的子模块。回传时记录本轮三个完整提交号。不要加 `--remote`，子模块默认主线可能还没有本轮代码。
 
 ```sh
-git clone --branch codex/integration-hardening --recurse-submodules https://github.com/illuseahashmap/workflow-agent.git
+git clone --branch main --recurse-submodules https://github.com/illuseahashmap/workflow-agent.git
 cd workflow-agent
 git submodule update --init --recursive
 python scripts/check-release.py
