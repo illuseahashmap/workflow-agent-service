@@ -1,5 +1,9 @@
 # 下一步计划与当前状态
 
+## 2026-12-26 主子 Agent 整组模型预算
+
+V95/V96 为 LangGraph v2 根版本增加可选 Token 总量和人民币费用上限。主任务、历次专家、改派、物理重试与独立核验模型共用根账本。发送前按上界预占，计量未知保留冻结，启用需要 V94 受信网关。旧版本默认行为不变。见[两轮交叉审查和设计](architecture/agent-family-budget.md)及[部署、离线和远端验收](operations/agent-family-budget.md)。真实计费待远端核验。
+
 ## 2026-12-26 可信对账
 
 V94 为 LangGraph v2 的模型 HTTP 外呼增加可选发送绑定与签名核销。平台管理员可以按租户、主子 Run 查看隔离、已核销和争议记录，导入受信网关回执。已有 V83 双人核销只适用于未绑定许可。默认不开启，部署前需先准备签发端。见[两轮审查](architecture/trusted-call-reconciliation.md)和[部署与验收](operations/version-runtime-and-call-reconciliation.md#v94-签名核销)。

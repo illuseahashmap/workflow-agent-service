@@ -1,5 +1,6 @@
 package io.github.illuseahashmap.workflow.agent.graph;
 
+import io.github.illuseahashmap.agent.runtime.infrastructure.persistence.GraphFamilyPrices;
 import io.github.illuseahashmap.agent.runtime.infrastructure.persistence.GraphReceiptTrust;
 import io.github.illuseahashmap.agent.runtime.infrastructure.persistence.JdbcGraphCallReconciliation;
 import io.github.illuseahashmap.agent.runtime.infrastructure.persistence.JdbcGraphCapacityConfiguration;
@@ -16,6 +17,12 @@ public class GraphCapacityAdminConfiguration {
             @Value("${workflow.agent.graph.receipt.audience:}") String audience,
             @Value("${workflow.agent.graph.receipt.keys:}") String keys) {
         return new GraphReceiptTrust(audience, keys);
+    }
+
+    @Bean
+    public GraphFamilyPrices graphFamilyPrices(
+            @Value("${workflow.agent.graph.price-cards:}") String cards, GraphReceiptTrust trust) {
+        return new GraphFamilyPrices(cards, trust);
     }
 
     @Bean

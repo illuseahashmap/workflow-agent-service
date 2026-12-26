@@ -92,6 +92,18 @@ public class OpenAiCompatibleModelProviderAdapter implements ModelProviderPort.H
         }
     }
 
+    @Override
+    public java.util.OptionalInt defaultOutputLimit() {
+        return contextBudget.defaultOutputLimit();
+    }
+
+    @Override
+    public void preflightBudgeted(ModelProviderRequest request, ModelProviderWire.Terms terms) {
+        validate(request);
+        boolean responses = isResponsesEndpoint(endpointUri(request.baseUrl()));
+        GovernedHttpTransport.checkBudget(payload(request, responses), responses, java.util.Objects.requireNonNull(terms));
+    }
+
     private byte[] payload(ModelProviderRequest request, boolean responsesApi) {
         var effective = contextBudget.withDefaults(request);
         try {

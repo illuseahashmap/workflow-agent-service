@@ -8,9 +8,10 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.when;
 
+import io.github.illuseahashmap.agent.provider.application.port.ModelProviderCapabilities;
 import io.github.illuseahashmap.agent.provider.application.port.ModelProviderException;
 import io.github.illuseahashmap.agent.provider.application.port.ModelProviderFailureKind;
 import io.github.illuseahashmap.agent.provider.application.port.ModelProviderPort;
@@ -32,7 +33,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 class GraphCallScopeTest {
     private static final String DIGEST = "d".repeat(64);
     private final GraphCallLifecyclePort capacity = mock(GraphCallLifecyclePort.class);
-    private final GraphRunBudgetPort budget = mock(GraphRunBudgetPort.class);
+    private final GraphRunBudgetPort budget = mock(GraphRunBudgetPort.class, CALLS_REAL_METHODS);
     private final ModelProviderRequest request = new ModelProviderRequest("https://invalid.example",
             "synthetic", "model", "system", "input", Duration.ofSeconds(1), "trace");
     private final ModelProviderResponse answer = new ModelProviderResponse("ok", "model", "id", "STOP", 0, 0, 0, 2);
@@ -68,7 +69,8 @@ class GraphCallScopeTest {
             if (usage) {
                 verify(budget).settleCall(run, "attempt", 0, 3);
             } else {
-                verifyNoInteractions(budget);
+                verify(budget, never()).settleCall(eq(run), eq("attempt"),
+                        org.mockito.ArgumentMatchers.anyLong(), org.mockito.ArgumentMatchers.anyLong());
             }
         }
         verify(capacity).bindModelRequest("token", run, operation, "attempt", 45L, DIGEST);
@@ -130,6 +132,87 @@ class GraphCallScopeTest {
         verify(capacity, never()).returned("token");
         verify(capacity, never()).rejected("token");
         verify(capacity).finished("token");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"model:reply,0,31", "verify-evidence:sample,15,15", "summary:sample,60,31", "route:1,31,31"})
+    void preparedLimitUsesActualModelAndCannotBeEnlargedBeforeSending(String id, int existing, int expected) {
+        var run = run(2);
+        var op = new Invocation("MODEL", id, List.of("input"), null);
+        var adapter = mock(ModelProviderPort.Http.class);
+        when(adapter.capabilities(request.baseUrl())).thenReturn(
+                new ModelProviderCapabilities("test", false, false, false, true));
+        when(capacity.wireEnabled()).thenReturn(true);
+        when(budget.modelOutputLimit(run, 45L, "model", request.baseUrl(), true)).thenReturn(31);
+        var original = existing == 0 ? request : request.withContextBudget(512, existing, 32);
+        try (var ignored = GraphCallScope.open(capacity, "token", run, op)) {
+            var priced = GraphCallScope.preflightModel(run, op, 45L, adapter, original, budget);
+            var terms = new ModelProviderWire.Terms("model", expected);
+            assertThat(priced.maximumOutputTokens()).isEqualTo(expected);
+            assertThat(priced.contextWindow()).isEqualTo(original.contextWindow());
+            verify(adapter).preflightBudgeted(priced, terms);
+            assertThatThrownBy(() -> GraphCallScope.dispatchingModel(
+                    run, op, "attempt", 45L, priced.withMaximumOutputTokens(expected + 1)))
+                    .isInstanceOf(GraphGatewayException.class);
+            assertThatThrownBy(() -> GraphCallScope.dispatching(run, op, "attempt"))
+                    .isInstanceOf(GraphGatewayException.class);
+            var actual = priced.withTimeout(Duration.ofMillis(500));
+            GraphCallScope.dispatchingModel(run, op, "attempt", 45L, actual);
+            verify(capacity).dispatchingModel("token", run, op, "attempt", 45L, "model", expected);
+            assertThatThrownBy(() -> GraphCallScope.invokeModel(run, op, 45L, adapter, priced, budget))
+                    .isInstanceOf(GraphGatewayException.class);
+            assertThatThrownBy(() -> GraphCallScope.invokeModel(run, op, 46L, adapter, actual, budget))
+                    .isInstanceOf(GraphGatewayException.class);
+            when(capacity.bindModelRequest("token", run, op, "attempt", 45L, DIGEST)).thenReturn(UUID.randomUUID());
+            when(adapter.invokeBound(eq(actual), any())).thenAnswer(call -> {
+                ModelProviderWire wire = call.getArgument(1);
+                assertThat(wire.terms()).isEqualTo(terms);
+                wire.bind(DIGEST);
+                return answer;
+            });
+            GraphCallScope.invokeModel(run, op, 45L, adapter, actual, budget);
+            verify(adapter, never()).invoke(any());
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({"false,true,true", "true,false,true", "true,true,false"})
+    void rejectsUnmeteredSendsBeforePreflightOrAdapterCall(boolean http, boolean enabled, boolean cap) {
+        var run = run(2);
+        var op = new Invocation("MODEL", "model:metered", List.of("input"), null);
+        ModelProviderPort adapter = http ? mock(ModelProviderPort.Http.class) : mock(ModelProviderPort.class);
+        when(adapter.capabilities(request.baseUrl())).thenReturn(
+                new ModelProviderCapabilities("test", false, false, false, cap));
+        when(capacity.wireEnabled()).thenReturn(enabled);
+        when(budget.modelOutputLimit(run, 45L, "model", request.baseUrl(), false))
+                .thenThrow(new GraphGatewayException(GraphGatewayException.Code.RUN_STOPPED));
+        try (var ignored = GraphCallScope.open(capacity, "token", run, op)) {
+            assertThatThrownBy(() -> GraphCallScope.preflightModel(run, op, 45L, adapter, request, budget))
+                    .hasMessage("RUN_STOPPED");
+            assertThatThrownBy(() -> GraphCallScope.invokeModel(run, op, 45L, adapter, request, budget))
+                    .hasMessage("RUN_STOPPED");
+        }
+        assertThatThrownBy(() -> GraphCallScope.invokeModel(run, op, 45L, adapter, request, budget))
+                .hasMessage("RUN_STOPPED");
+        verify(adapter, never()).preflight(any());
+        verify(adapter, never()).invoke(any());
+    }
+
+    @Test
+    void pricingNeverEnlargesTheImplicitProviderDefault() {
+        var run = run(2);
+        var op = new Invocation("MODEL", "model:default", List.of("input"), null);
+        var adapter = mock(ModelProviderPort.Http.class);
+        when(adapter.capabilities(request.baseUrl())).thenReturn(
+                new ModelProviderCapabilities("test", false, false, false, true));
+        when(adapter.defaultOutputLimit()).thenReturn(java.util.OptionalInt.of(19));
+        when(capacity.wireEnabled()).thenReturn(true);
+        when(budget.modelOutputLimit(run, 45L, "model", request.baseUrl(), true)).thenReturn(31);
+        try (var ignored = GraphCallScope.open(capacity, "token", run, op)) {
+            var priced = GraphCallScope.preflightModel(run, op, 45L, adapter, request, budget);
+            assertThat(priced.maximumOutputTokens()).isEqualTo(19);
+            verify(adapter).preflightBudgeted(priced, new ModelProviderWire.Terms("model", 19));
+        }
     }
 
     @Test

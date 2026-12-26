@@ -1,6 +1,6 @@
 # AI 接手与本地运行
 
-当前平台迁移到 V94。[外呼签名核销](docs/operations/version-runtime-and-call-reconciliation.md#v94-签名核销)默认关闭。主子 Agent 先读[设计和审查记录](docs/architecture/agent-delegation-recovery.md)，再按[远端验收说明](docs/operations/remote-agent-delegation.md)预检、发布和启动。真实模型只在远端显式启动。
+当前平台迁移到 V96。V95/V96 的[主子整组预算](docs/operations/agent-family-budget.md)默认关闭，仅对显式配置的 LangGraph v2 根版本启用。[外呼签名核销](docs/operations/version-runtime-and-call-reconciliation.md#v94-签名核销)默认关闭。主子 Agent 先读[设计和审查记录](docs/architecture/agent-delegation-recovery.md)，再按[远端验收说明](docs/operations/remote-agent-delegation.md)预检、发布和启动。真实模型只在远端显式启动。
 
 V91 起，在 Agent 版本表单配置[工具范围、必需回执与可选前置工具](docs/operations/graph-tool-policy.md)。旧版策略兼容读取。远端按[V91 分组验收](docs/operations/remote-tool-policy-comparison.md)部署、启动和回传。
 

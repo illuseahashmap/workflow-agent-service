@@ -25,6 +25,11 @@ record ProviderContextBudget(
         }
     }
 
+    java.util.OptionalInt defaultOutputLimit() {
+        return contextTokens > 0
+                ? java.util.OptionalInt.of(defaultOutputTokens) : java.util.OptionalInt.empty();
+    }
+
     ModelProviderRequest withDefaults(ModelProviderRequest request) {
         if (contextTokens > 0 && request.maximumOutputTokens() == null) {
             return request.withMaximumOutputTokens(defaultOutputTokens);

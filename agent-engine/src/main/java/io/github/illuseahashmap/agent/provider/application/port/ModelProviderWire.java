@@ -7,13 +7,33 @@ import java.util.function.Function;
 
 /** One synchronous physical send. No prompts, credentials, headers or raw replies reach the ledger. */
 public final class ModelProviderWire {
+    /** Frozen model and billable output ceiling of a single budget reservation. */
+    public record Terms(String model, int outputLimit) {
+        public Terms {
+            if (model == null || model.isBlank() || outputLimit <= 0) {
+                throw new IllegalArgumentException("Invalid physical model budget");
+            }
+        }
+    }
+
+    private final Terms terms;
     private final Function<String, UUID> bind;
     private final AtomicBoolean attempted = new AtomicBoolean();
     private UUID clientRequestId;
     private Usage usage;
 
     public ModelProviderWire(Function<String, UUID> bind) {
+        this(bind, null);
+    }
+
+    public ModelProviderWire(Function<String, UUID> bind, Terms terms) {
         this.bind = Objects.requireNonNull(bind);
+        this.terms = terms;
+    }
+
+    /** Null for unmetered V94 requests. */
+    public Terms terms() {
+        return terms;
     }
 
     public UUID bind(String bodySha256) {

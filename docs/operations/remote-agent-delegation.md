@@ -42,7 +42,7 @@ sh mvnw -pl agent-engine -am test '-Dtest=GraphPythonRecoveryIntegrationTest#pyt
 
 ## 2. 启动部署
 
-1. 使用独立验收库。Java 由 Flyway 自动迁移到 V94。V94 的[签名核销](version-runtime-and-call-reconciliation.md#v94-签名核销)为可选功能，常规主子验收保持关闭。V92 负责父子关系、准入和停止，V93 注册内置委派工具及租户授权。已有 V91 环境按正常迁移升级，不能修改原迁移。确认目标租户允许 `delegate_agent`，已有版本不需要重发。
+1. 使用独立验收库。Java 由 Flyway 自动迁移到 V96。整组上限默认关闭，专项用例先按[整组预算部署与验收](agent-family-budget.md)准备价格、签名和草稿配置。V94 的[签名核销](version-runtime-and-call-reconciliation.md#v94-签名核销)为可选功能，常规主子验收保持关闭。V92 负责父子关系、准入和停止，V93 注册内置委派工具及租户授权。已有 V91 环境按正常迁移升级，不能修改原迁移。确认目标租户允许 `delegate_agent`，已有版本不需要重发。
 2. 本轮 Worker 源码已变。按[制品生成](run-memory-v2.md)为实际部署版本生成指纹，不沿用旧摘要，不修改历史 Run。`WORKFLOW_GRAPH_ARTIFACT_DIGEST`、`GRAPH_ARTIFACT_DIGEST` 和下方 `artifactDigest` 三者一致。若部署使用 `GRAPH_MEMORY_MANIFEST`，Java 和 Worker 使用同一份新清单。旧的活跃 Run 应继续由匹配旧制品的 Worker 处理，或先排空。
 3. 按[图宿主](graph-dispatch-host.md)启用 `WORKFLOW_GRAPH_ENABLED=true`，配置 Java 和 Python 匹配的 Worker 凭据，设置 `GRAPH_GATEWAY_URL`、独立的 `WORKFLOW_LANGGRAPH_CHECKPOINT_DSN`。首次使用由迁移账号初始化检查点。只在隔离本机使用回环 HTTP，Java 和 Worker 两端都显式开启回环开关。出站模型地址仍遵循平台原有策略。
 4. Java 启动后，使用平台管理员在资源设置核对目标租户的 `PROVIDER` 映射。`target` 是 Provider ID 的十进制字符串，指向可用且 `maxCalls` 大于零的物理资源。无需为 `delegate_agent` 创建外部工具资源。确认模型有结构化响应能力、权限和额度。脚本只读取资源配置，不改写平台上限。

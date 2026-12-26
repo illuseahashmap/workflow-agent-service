@@ -73,6 +73,10 @@ public final class BoundedLangChain4jHttpClientBuilder implements HttpClientBuil
                 byte[] payload = request.body() == null ? null : request.body().getBytes(StandardCharsets.UTF_8);
                 ProviderContextBudget.check(payload, inputAllowance);
                 if (preflight) {
+                    if (wire != null) {
+                        GovernedHttpTransport.checkBudget(
+                                payload, URI.create(request.url()).getPath().endsWith("/responses"), wire.terms());
+                    }
                     // Stop before all transport work. No fake model response is parsed or persisted.
                     throw new PreflightComplete();
                 }

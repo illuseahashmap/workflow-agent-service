@@ -19,6 +19,7 @@ import io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayCode
 import io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayContract;
 import io.github.illuseahashmap.agent.runtime.application.graph.GraphToolGateway;
 import io.github.illuseahashmap.agent.runtime.application.port.AgentRunEventPublisher;
+import io.github.illuseahashmap.agent.runtime.infrastructure.persistence.GraphFamilyPrices;
 import io.github.illuseahashmap.agent.runtime.infrastructure.persistence.GraphReceiptTrust;
 import io.github.illuseahashmap.agent.runtime.infrastructure.persistence.JdbcGraphCallCapacityStore;
 import io.github.illuseahashmap.agent.runtime.infrastructure.persistence.JdbcGraphCognitionStore;
@@ -98,8 +99,8 @@ public class GraphHostConfiguration {
     }
 
     @Bean
-    public JdbcGraphExecutionStore graphExecutions(NamedParameterJdbcTemplate jdbc) {
-        return new JdbcGraphExecutionStore(jdbc, new GraphGatewayCodec());
+    public JdbcGraphExecutionStore graphExecutions(NamedParameterJdbcTemplate jdbc, GraphFamilyPrices prices) {
+        return new JdbcGraphExecutionStore(jdbc, new GraphGatewayCodec(), prices);
     }
 
     @Bean

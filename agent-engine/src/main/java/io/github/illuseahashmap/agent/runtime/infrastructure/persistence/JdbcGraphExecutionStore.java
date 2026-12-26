@@ -70,7 +70,14 @@ public final class JdbcGraphExecutionStore
     private final GraphGatewayCodec codec;
     private final TransactionTemplate transaction;
 
+    private final JdbcGraphFamilySpending spending;
+
     public JdbcGraphExecutionStore(NamedParameterJdbcTemplate jdbc, GraphGatewayCodec codec) {
+        this(jdbc, codec, GraphFamilyPrices.disabled());
+    }
+
+    public JdbcGraphExecutionStore(NamedParameterJdbcTemplate jdbc, GraphGatewayCodec codec, GraphFamilyPrices prices) {
+        this.spending = new JdbcGraphFamilySpending(jdbc, Objects.requireNonNull(prices));
         this.jdbc = Objects.requireNonNull(jdbc);
         this.codec = Objects.requireNonNull(codec);
         this.transaction =
@@ -134,7 +141,7 @@ public final class JdbcGraphExecutionStore
             int schemaVersion,
             Policy budget,
             GraphLoopPolicy loopPolicy) {
-        return new JdbcGraphReservationStore(jdbc, codec)
+        return new JdbcGraphReservationStore(jdbc, codec, spending)
                 .reserve(
                         tenant,
                         run,
@@ -673,6 +680,33 @@ public final class JdbcGraphExecutionStore
         budgetAdmission(run, request, false);
     }
 
+    JdbcGraphFamilySpending spending() {
+        return spending;
+    }
+
+    @Override
+    public Integer modelOutputLimit(AuthorizedRun run, long providerId, String model, String baseUrl, boolean eligible) {
+        if (run.binding().stateSchemaVersion() != 2 || !spending.limited(run)) {
+            return null;
+        }
+        // Eligibility, including a governed scope, must be checked before adapter preflight.
+        // Dispatch repeats all mutable checks in the transaction that places the actual hold.
+        Integer limit = atomic(() -> {
+            GraphCapacityLock.lock(jdbc);
+            var family = spending.lock(run);
+            require(family != null);
+            lockRun(run.binding().tenantCode(), run.binding().runId());
+            if (!verifyPhysicalTurn(run)) {
+                return null;
+            }
+            return spending.outputLimit(family, providerId, model, baseUrl, eligible);
+        });
+        if (limit == null) {
+            throw new GraphGatewayException(GraphGatewayException.Code.RUN_STOPPED);
+        }
+        return limit;
+    }
+
     @Override
     public String reserveCall(AuthorizedRun run, Invocation request) {
         return budgetAdmission(run, request, true);
@@ -871,10 +905,20 @@ public final class JdbcGraphExecutionStore
         require(inputTokens >= 0 && outputTokens >= 0);
         // Trusted late facts remain auditable after fencing. They never restore budget or authorize
         // output.
-        atomic(() -> {
+        boolean conflict = atomic(() -> {
+            JdbcGraphFamilySpending.Family family = null;
+            if (spending.limited(run)) {
+                GraphCapacityLock.lock(jdbc);
+                family = spending.lock(run);
+                require(family != null);
+                lockRun(run.binding().tenantCode(), run.binding().runId());
+            }
             JdbcGraphWireFacts.usage(jdbc, run, UUID.fromString(id), inputTokens, outputTokens);
-            return null;
+            return family != null && spending.stopIfInconsistent(family);
         });
+        if (conflict) {
+            throw new GraphGatewayException(GraphGatewayException.Code.RUN_STOPPED);
+        }
     }
 
     private int toolAttemptLimit(

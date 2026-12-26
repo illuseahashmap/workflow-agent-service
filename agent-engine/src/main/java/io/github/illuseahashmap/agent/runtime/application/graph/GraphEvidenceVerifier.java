@@ -75,6 +75,7 @@ public record GraphEvidenceVerifier(
         var adapter = models.require(provider.type());
         var capabilities = adapter.capabilities(provider.baseUrl());
         if (capabilities == null || !capabilities.outputTokenLimit()) {
+            budget.modelOutputLimit(run, provider.id(), policy.model(), provider.baseUrl(), false);
             return "VERIFICATION_MODEL_UNSUPPORTED";
         }
         var operation = new Invocation("MODEL", PREFIX + packet.digest(), List.of(candidate), null);
@@ -115,14 +116,15 @@ public record GraphEvidenceVerifier(
                                     null)
                             .withContextBudget(
                                     limits.contextTokens(), limits.outputTokens(), limits.safetyTokens());
-            adapter.preflight(request);
+            request = GraphCallScope.preflightModel(
+                    run, operation, provider.id(), adapter, request, budget);
             recheck.run();
             request = request.withTimeout(ExecutionDeadline.remainingOrNull());
             String call = budget.reserveCall(run, operation);
             if (!ledger.claim(run, candidate, packet.digest(), policy.model(), call)) {
                 throw new Busy();
             }
-            GraphCallScope.dispatching(run, operation, call);
+            GraphCallScope.dispatchingModel(run, operation, call, provider.id(), request);
             GraphCallScope.ModelResult result;
             try {
                 result = GraphCallScope.invokeModel(run, operation, provider.id(), adapter, request, budget);

@@ -53,6 +53,7 @@ workflow:
   agent:
     graph:
       enabled: ${WORKFLOW_GRAPH_ENABLED:false}
+      price-cards: ${WORKFLOW_GRAPH_PRICE_CARDS:}
       receipt:
         audience: ${WORKFLOW_GRAPH_RECEIPT_AUDIENCE:}
         keys: ${WORKFLOW_GRAPH_RECEIPT_KEYS:}

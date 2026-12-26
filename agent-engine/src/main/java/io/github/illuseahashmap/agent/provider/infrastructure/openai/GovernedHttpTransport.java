@@ -5,6 +5,8 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 
+import io.github.illuseahashmap.agent.provider.application.port.ModelProviderException;
+import io.github.illuseahashmap.agent.provider.application.port.ModelProviderFailureKind;
 import io.github.illuseahashmap.agent.provider.application.port.ModelProviderWire;
 import io.github.illuseahashmap.workflow.shared.context.ExecutionDeadline;
 
@@ -37,7 +39,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class GovernedHttpTransport {
     private static final ScheduledThreadPoolExecutor DEADLINES = deadlines();
     private static final String CLIENT_REQUEST_ID = "X-Client-Request-Id";
-    private static final JsonMapper USAGE = JsonMapper.builder()
+    private static final JsonMapper STRICT_JSON = JsonMapper.builder()
             .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
             .build();
@@ -145,6 +147,7 @@ public final class GovernedHttpTransport {
                 if (payload == null || !"POST".equals(request.method()) || outbound.containsHeader(CLIENT_REQUEST_ID)) {
                     throw new IllegalStateException("Invalid request for governed model dispatch");
                 }
+                checkBudget(payload, request.uri().getPath().endsWith("/responses"), wire.terms());
                 var requestId = wire.bind(sha256(payload));
                 outbound.setHeader(CLIENT_REQUEST_ID, requestId.toString());
                 configured = configured.minusNanos(System.nanoTime() - started);
@@ -225,17 +228,47 @@ public final class GovernedHttpTransport {
         }
     }
 
+    /** Both the local serializer probe and the final transport must enforce the very same reservation. */
+    static void checkBudget(byte[] payload, boolean responsesApi, ModelProviderWire.Terms terms) {
+        if (terms == null) {
+            return;
+        }
+        try {
+            var body = payload == null ? null : STRICT_JSON.readTree(payload);
+            if (body != null && body.isObject() && terms.model().equals(body.path("model").textValue())) {
+                // Each supported serializer has one cap. Conflicting aliases are unsafe even if equal.
+                boolean singular = responsesApi
+                        ? !body.has("max_tokens") && !body.has("max_completion_tokens")
+                        : !body.has("max_output_tokens") && body.has("max_tokens") != body.has("max_completion_tokens");
+                var limit = body.path(responsesApi ? "max_output_tokens"
+                        : body.has("max_tokens") ? "max_tokens" : "max_completion_tokens");
+                var choices = body.path("n");
+                if (singular && count(limit) && limit.intValue() == terms.outputLimit()
+                        && (choices.isMissingNode() || count(choices) && choices.intValue() == 1)) {
+                    return;
+                }
+            }
+        } catch (IOException invalid) {
+            // Avoid including the provider payload in the failure or stack trace.
+        }
+        throw new ModelProviderException("PROVIDER_REQUEST_INVALID", ModelProviderFailureKind.PERMANENT,
+                "Model request does not match the reserved model and output limit");
+    }
+
     // SDKs may silently default omitted usage to zero. Only a complete raw pair is accounting proof.
     private static void observeUsage(ModelProviderWire wire, boolean responsesApi, byte[] body) {
         try {
-            var root = USAGE.readTree(body);
+            var root = STRICT_JSON.readTree(body);
             if (root == null) {
                 return;
             }
             var usage = root.path("usage");
             var input = usage.path(responsesApi ? "input_tokens" : "prompt_tokens");
             var output = usage.path(responsesApi ? "output_tokens" : "completion_tokens");
-            if (count(input) && count(output)) {
+            var total = usage.path("total_tokens");
+            if (count(input) && count(output)
+                    && (total.isMissingNode() || total.isIntegralNumber() && total.canConvertToLong()
+                        && total.longValue() == input.longValue() + output.longValue())) {
                 wire.observeUsage(input.intValue(), output.intValue());
             }
         } catch (IOException invalid) {

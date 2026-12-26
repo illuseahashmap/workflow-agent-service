@@ -25,6 +25,7 @@ import io.github.illuseahashmap.agent.runtime.application.AgentToolRegistry;
 import io.github.illuseahashmap.agent.runtime.application.checkpoint.CheckpointContextPolicy;
 import io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayContract.AuthorizationRequest;
 import io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayContract.Authorized;
+import io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayContract.Invocation;
 import io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayContract.InvokeRequest;
 import io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayContract.Receipt;
 import io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayContract.Reply;
@@ -361,7 +362,7 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
     }
 
     private ModelProviderRequest preflightProvider(
-            AuthorizedRun run, Prepared prepared, GraphCognitionPort.History history) {
+            AuthorizedRun run, Invocation operation, Prepared prepared, GraphCognitionPort.History history) {
         var provider = prepared.provider();
         String credential =
                 provider.type() == AgentProviderType.OPENAI_COMPATIBLE
@@ -385,13 +386,13 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                                 : List.of(),
                         null);
         if (history.memory() != null && history.memory().policy().version() == 2) {
-            require(capabilities != null && capabilities.outputTokenLimit());
             var limits = history.memory().policy().limits();
             providerRequest = providerRequest.withContextBudget(
                     limits.contextTokens(), limits.outputTokens(), limits.safetyTokens());
         }
-        adapter.preflight(providerRequest);
-        return providerRequest;
+        return GraphCallScope.preflightModel(
+                run, operation, provider.id(), adapter, providerRequest,
+                io.github.illuseahashmap.agent.runtime.application.port.GraphRunBudgetPort.from(authority));
     }
 
     private Receipt model(
@@ -406,7 +407,7 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
         if (!store.hasResponse(run, request.request())) {
             checkContext(request, history, prepared);
             // Reject oversized payloads before recording delivery or claiming a physical call.
-            providerRequest = preflightProvider(run, prepared, history);
+            providerRequest = preflightProvider(run, request.request(), prepared, history);
         }
         if (prepared.manifest() != null) {
             store.recordDelivery(run, request.request(), text(codec.canonicalTree(prepared.manifest())));
@@ -449,7 +450,7 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                     io.github.illuseahashmap.agent.runtime.application.port.GraphRunBudgetPort.from(
                             authority);
             String callAttempt = runBudget.reserveCall(run, request.request());
-            GraphCallScope.dispatching(run, request.request(), callAttempt);
+            GraphCallScope.dispatchingModel(run, request.request(), callAttempt, provider.id(), providerRequest);
             var result = GraphCallScope.invokeModel(
                     run, request.request(), provider.id(), adapter, providerRequest, runBudget);
             response = result.response();

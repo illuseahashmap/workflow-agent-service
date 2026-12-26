@@ -4,6 +4,7 @@ import io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayCode
 import io.github.illuseahashmap.workflow.shared.exception.BusinessException;
 import io.github.illuseahashmap.workflow.shared.exception.ErrorCode;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.sql.Types;
 import java.util.Map;
 import java.util.Objects;
 
@@ -24,10 +26,16 @@ public class JdbcAgentRuntimeBindingStore
     private final String artifact;
     private final JdbcGraphExecutionStore executions;
 
+    public JdbcAgentRuntimeBindingStore(NamedParameterJdbcTemplate jdbc, boolean enabled, String artifact) {
+        this(jdbc, enabled, artifact, null);
+    }
+
+    @Autowired
     public JdbcAgentRuntimeBindingStore(
             NamedParameterJdbcTemplate jdbc,
             @Value("${workflow.agent.graph.enabled:false}") boolean enabled,
-            @Value("${workflow.agent.graph.artifact-digest:}") String artifact) {
+            @Value("${workflow.agent.graph.artifact-digest:}") String artifact,
+            GraphFamilyPrices prices) {
         this.jdbc = jdbc;
         this.enabled = enabled;
         this.artifact = artifact;
@@ -35,7 +43,9 @@ public class JdbcAgentRuntimeBindingStore
                 new TransactionTemplate(
                         new DataSourceTransactionManager(
                                 Objects.requireNonNull(jdbc.getJdbcTemplate().getDataSource())));
-        this.executions = new JdbcGraphExecutionStore(jdbc, new GraphGatewayCodec());
+        this.executions = prices == null
+                ? new JdbcGraphExecutionStore(jdbc, new GraphGatewayCodec())
+                : new JdbcGraphExecutionStore(jdbc, new GraphGatewayCodec(), prices);
     }
 
     public Configuration read(String tenant, long version) {
@@ -51,7 +61,10 @@ public class JdbcAgentRuntimeBindingStore
                                         rs.getString("artifact_digest"),
                                         rs.getInt("state_schema_version"),
                                         rs.getInt("max_model_calls"),
-                                        rs.getInt("max_tool_calls")));
+                                        rs.getInt("max_tool_calls"),
+                                        rs.getObject("max_group_tokens") == null ? null
+                                                : new FamilyBudget(true, rs.getLong("max_group_tokens"),
+                                                        rs.getLong("max_group_cost_micros"))));
         return rows.isEmpty() ? Configuration.nativeRuntime() : rows.getFirst();
     }
 
@@ -65,6 +78,11 @@ public class JdbcAgentRuntimeBindingStore
                                 ErrorCode.CONFLICT,
                                 "Create a new draft to change execution backend");
                     }
+                    // Resolve omissions after locking the draft, so a stale client cannot clear a limit.
+                    var budget = value.familyBudget() != null
+                            ? value.familyBudget() : read(tenant, version).familyBudget();
+                    var effective = value.withFamilyBudget(budget != null && budget.enabled() ? budget : null);
+                    effective.validate();
                     if ("LANGGRAPH".equals(value.backend())) {
                         requireAvailable(value);
                         requireMemoryArtifact(tenant, version, value);
@@ -76,26 +94,31 @@ public class JdbcAgentRuntimeBindingStore
                                     .addValue("artifact", value.artifactDigest())
                                     .addValue("schema", value.stateSchemaVersion())
                                     .addValue("models", value.maxModelCalls())
-                                    .addValue("tools", value.maxToolCalls());
+                                    .addValue("tools", value.maxToolCalls())
+                                    .addValue("tokens", budget == null ? null : budget.maxTokens(), Types.BIGINT)
+                                    .addValue("cost", budget == null ? null : budget.maxCostMicros(), Types.BIGINT);
                     jdbc.update(
                             """
-                            INSERT INTO agent_version_runtime VALUES(:tenant,:version,:backend,:artifact,:schema,:models,:tools)
+                            INSERT INTO agent_version_runtime(tenant_code,agent_version_id,backend,artifact_digest,
+                                state_schema_version,max_model_calls,max_tool_calls,max_group_tokens,max_group_cost_micros)
+                            VALUES(:tenant,:version,:backend,:artifact,:schema,:models,:tools,:tokens,:cost)
                             ON CONFLICT(tenant_code,agent_version_id) DO UPDATE SET backend=excluded.backend,artifact_digest=excluded.artifact_digest,
-                            state_schema_version=excluded.state_schema_version,max_model_calls=excluded.max_model_calls,max_tool_calls=excluded.max_tool_calls
+                            state_schema_version=excluded.state_schema_version,max_model_calls=excluded.max_model_calls,max_tool_calls=excluded.max_tool_calls,
+                            max_group_tokens=excluded.max_group_tokens,max_group_cost_micros=excluded.max_group_cost_micros
                             """,
                             params);
                     params.addValue("actor", actor)
                             .addValue(
                                     "body",
                                     new String(
-                                            new GraphGatewayCodec().write(value),
+                                            new GraphGatewayCodec().write(effective),
                                             java.nio.charset.StandardCharsets.UTF_8));
                     jdbc.update(
                             "INSERT INTO"
                                 + " agent_version_runtime_audit(tenant_code,agent_version_id,actor,configuration)"
                                 + " VALUES(:tenant,:version,:actor,CAST(:body AS jsonb))",
                             params);
-                    return value;
+                    return effective;
                 });
     }
 

@@ -43,7 +43,38 @@ def schema(fields):
     )
 
 
-def version_spec(config, specialist=None):
+def group_budget(tokens, micros):
+    if tokens is None and micros is None:
+        return None
+    if not all(type(v) is int and 1 <= v <= 10**12 for v in (tokens, micros)):
+        raise ValueError(
+            "--group-max-tokens and --group-max-cost-micros must both be integers in 1..1000000000000"
+        )
+    return {"enabled": True, "maxTokens": tokens, "maxCostMicros": micros}
+
+
+def agent_codes(bind_results, budget):
+    codes = (PARENT_V2, CHILD_V2) if bind_results else (PARENT, CHILD)
+    if not budget:
+        return codes
+    # A different ceiling requires a fresh immutable version. Keep codes below 64 chars.
+    suffix = f"_g{budget['maxTokens']:x}_{budget['maxCostMicros']:x}"
+    return codes[0] + suffix, codes[1] + suffix
+
+
+def verify_limits(api, version, budget):
+    runtime = api.call("GET", f"/agents/versions/{version}/runtime")
+    actual = runtime.get("familyBudget")
+    if (
+        actual != budget
+        or actual["enabled"] is not True
+        or type(actual["maxTokens"]) is not int
+        or type(actual["maxCostMicros"]) is not int
+    ):
+        raise ValueError("Parent familyBudget missing or changed on the server")
+
+
+def version_spec(config, specialist=None, budget=None):
     child = specialist is None
     runtime = {
         "backend": "LANGGRAPH",
@@ -52,6 +83,8 @@ def version_spec(config, specialist=None):
         "maxModelCalls": 2 if child else MODEL_LIMIT,
         "maxToolCalls": 0 if child else 1,
     }
+    if budget and not child:
+        runtime["familyBudget"] = budget.copy()
     version = {
         "executionMode": "PLATFORM_AGENT",
         "providerId": config["providerId"],
@@ -101,15 +134,15 @@ def version_spec(config, specialist=None):
     return version, runtime
 
 
-def publish(api, config, state, save, specialist=None):
-    parent, child = (
-        (PARENT_V2, CHILD_V2) if config.get("bindResults", False) else (PARENT, CHILD)
-    )
+def publish(api, config, state, save, specialist=None, budget=None):
+    parent, child = agent_codes(config.get("bindResults", False), budget)
     code = child if specialist is None else parent
     name = "主子验收 · 上门区域专员" if specialist is None else "主子验收 · 客服主管"
     if config.get("bindResults", False):
         name += "（结果绑定）"
-    expected, runtime = version_spec(config, specialist)
+    if budget:
+        name += "（整组预算）"
+    expected, runtime = version_spec(config, specialist, budget)
     record = state.setdefault(code, {})
     existing = [
         row
@@ -145,8 +178,14 @@ def publish(api, config, state, save, specialist=None):
     if versions[0]["status"] == "DRAFT" and not record.get("published"):
         api.call("POST", f"/agents/{definition}/versions/{version}", expected)
         api.call("PUT", f"/agents/versions/{version}/runtime", runtime)
+        # An older host might silently ignore unknown fields. Do not publish a draft
+        # without proof of its limits, or start a paid run after configuration drift.
+        if budget and specialist is not None:
+            verify_limits(api, version, budget)
         api.call("POST", f"/agents/{definition}/versions/{version}/publish", {})
     graph.verify_publication(api, definition, version, expected, runtime)
+    if budget and specialist is not None:
+        verify_limits(api, version, budget)
     record["published"] = True
     save()
     return version
@@ -169,7 +208,7 @@ def verify_run(detail, code, run_id, parent_id=None):
         or (child and (run.get("delegationExpert") != EXPERT or detail["children"]))
     ):
         raise ValueError(f"Run {run_id} failed or did not match its expected role")
-    if code in (PARENT_V2, CHILD_V2):
+    if code.startswith((PARENT_V2, CHILD_V2)):
         if run.get("executionBackend") != "LANGGRAPH":
             raise ValueError(f"Expected LangGraph execution for Run {run_id}")
         if child and (
@@ -213,8 +252,55 @@ def verify_run(detail, code, run_id, parent_id=None):
     }
 
 
-def exercise(api, state, save, wait_seconds, bind_results=False):
-    parent_code, child_code = (PARENT_V2, CHILD_V2) if bind_results else (PARENT, CHILD)
+def verify_ledger(parent, child, run_id, budget):
+    fields = (
+        "maxTokens",
+        "maxCostMicros",
+        "usedTokens",
+        "usedCostMicros",
+        "heldTokens",
+        "heldCostMicros",
+        "remainingTokens",
+        "remainingCostMicros",
+        "pendingCalls",
+    )
+    result = {}
+    for detail in (parent, child):
+        row = detail["graphTrace"].get("familyBudget")
+        if (
+            not isinstance(row, dict)
+            or row.get("rootRunId") != str(run_id)
+            or row.get("currency") != "CNY"
+            or not isinstance(row.get("priceVersion"), str)
+            or not row["priceVersion"].strip()
+            or row.get("blocked") is not False
+            or any(type(row.get(k)) is not int or row[k] < 0 for k in fields)
+            or row["pendingCalls"]
+            or row["heldTokens"]
+            or row["heldCostMicros"]
+            or not row["usedTokens"]
+        ):
+            raise ValueError("Missing, blocked or unsettled familyBudget")
+        for unit in ("Tokens", "CostMicros"):
+            limit = budget["max" + unit]
+            if (
+                row["max" + unit] != limit
+                or row["used" + unit] + row["remaining" + unit] != limit
+            ):
+                raise ValueError("Incorrect familyBudget limit or balance")
+        # Keep the report restricted to known, public projection fields.
+        current = {
+            key: row[key]
+            for key in (*fields, "rootRunId", "currency", "priceVersion", "blocked")
+        }
+        if result and current != result:
+            raise ValueError("Parent and child familyBudget differ")
+        result = current
+    return result
+
+
+def exercise(api, state, save, wait_seconds, bind_results=False, budget=None):
+    parent_code, child_code = agent_codes(bind_results, budget)
     if "runId" not in state:
         # Manual tests use server-generated idempotency keys. A lost HTTP response is ambiguous.
         if state.get("pending"):
@@ -248,12 +334,14 @@ def exercise(api, state, save, wait_seconds, bind_results=False):
     if len(detail["children"]) != 1:
         raise ValueError(f"Expected exactly one child for Run {run_id}")
     child_id = detail["children"][0]["id"]
-    child = verify_run(
-        api.call("GET", f"/agent-runs/{child_id}"), child_code, child_id, run_id
-    )
+    child_detail = api.call("GET", f"/agent-runs/{child_id}")
+    child = verify_run(child_detail, child_code, child_id, run_id)
     if parent["physicalModelCalls"] + child["physicalModelCalls"] > MODEL_LIMIT:
         raise ValueError("Shared model budget exceeded")
-    return {"status": "PASSED", "parent": parent, "child": child}
+    report = {"status": "PASSED", "parent": parent, "child": child}
+    if budget:
+        report["familyBudget"] = verify_ledger(detail, child_detail, run_id, budget)
+    return report
 
 
 def check_provider_binding(api, tenant, provider_id):
@@ -312,7 +400,16 @@ def exclusive_state(state_path):
         yield
 
 
-def run(config, state_path, start_case=False, wait_seconds=300):
+def run(
+    config,
+    state_path,
+    start_case=False,
+    wait_seconds=300,
+    *,
+    group_max_tokens=None,
+    group_max_cost_micros=None,
+):
+    budget = group_budget(group_max_tokens, group_max_cost_micros)
     state_path = Path(state_path).resolve()
     if base.ROOT == state_path or base.ROOT in state_path.parents:
         raise ValueError("Keep state outside the checkout")
@@ -327,14 +424,14 @@ def run(config, state_path, start_case=False, wait_seconds=300):
     ):
         raise ValueError("Check provider, model, worker SHA-256 and wait time")
     with exclusive_state(state_path):
-        return run_locked(config, state_path, start_case, wait_seconds)
+        return run_locked(config, state_path, start_case, wait_seconds, budget)
 
 
-def run_locked(config, state_path, start_case, wait_seconds):
+def run_locked(config, state_path, start_case, wait_seconds, budget):
     installation = {
         "target": [config["baseUrl"], config["username"]],
         "child": version_spec(config),
-        "parent": version_spec(config, 1),
+        "parent": version_spec(config, 1, budget),
         "input": CASE,
     }
     identity = hashlib.sha256(
@@ -374,23 +471,37 @@ def run_locked(config, state_path, start_case, wait_seconds):
         ):
             raise ValueError("Provider must be enabled")
         check_provider_binding(api, tenant, config["providerId"])
-        child = publish(api, config, state, save)
-        parent = publish(api, config, state, save, child)
+        child = publish(api, config, state, save, budget=budget)
+        parent = publish(api, config, state, save, child, budget)
         if start_case:
             return exercise(
-                api, state, save, wait_seconds, config.get("bindResults", False)
+                api, state, save, wait_seconds, config.get("bindResults", False), budget
             )
         return {
             "status": "PUBLISHED",
             "parentVersionId": parent,
             "childVersionId": child,
+            **({"familyBudget": budget} if budget else {}),
         }
     finally:
         api.close()
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+def limit_arg(value):
+    if not re.fullmatch(r"[0-9]{1,13}", value) or not 1 <= int(value) <= 10**12:
+        raise argparse.ArgumentTypeError("expected an integer in 1..1000000000000")
+    return int(value)
+
+
+class SingleLimit(argparse.Action):
+    def __call__(self, parser, namespace, values, option_string=None):
+        if getattr(namespace, self.dest) is not None:
+            parser.error(f"{option_string} was supplied more than once")
+        setattr(namespace, self.dest, values)
+
+
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--state", type=Path, required=True)
     parser.add_argument(
@@ -402,8 +513,38 @@ if __name__ == "__main__":
         help="Publish isolated v2 agents and require exact decision/reviewCode binding",
     )
     parser.add_argument("--wait-seconds", type=int, default=300)
-    args = parser.parse_args()
+    parser.add_argument(
+        "--group-max-tokens",
+        type=limit_arg,
+        action=SingleLimit,
+        help="Root token cap, requires --group-max-cost-micros and a separate --state",
+    )
+    parser.add_argument(
+        "--group-max-cost-micros",
+        type=limit_arg,
+        action=SingleLimit,
+        help="Root model cost cap in micro-yuan, requires --group-max-tokens",
+    )
+    args = parser.parse_args(argv)
+    if (args.group_max_tokens is None) != (args.group_max_cost_micros is None):
+        parser.error("specify both --group-max-tokens and --group-max-cost-micros")
+    return args
+
+
+if __name__ == "__main__":
+    args = parse_args()
     config = base.read(args.config)
     if args.bind_results:
         config["bindResults"] = True
-    print(json.dumps(run(config, args.state, args.start_case, args.wait_seconds)))
+    print(
+        json.dumps(
+            run(
+                config,
+                args.state,
+                args.start_case,
+                args.wait_seconds,
+                group_max_tokens=args.group_max_tokens,
+                group_max_cost_micros=args.group_max_cost_micros,
+            )
+        )
+    )

@@ -160,6 +160,136 @@ class DelegationAcceptance(unittest.TestCase):
     def execute(self, start=True):
         return check.run(self.config, self.state, start)
 
+    def budget_case(self, tokens=500_000, cost=2_000_000, start=True):
+        return check.run(
+            self.config,
+            self.state,
+            start,
+            group_max_tokens=tokens,
+            group_max_cost_micros=cost,
+        )
+
+    def test_budget_cli_and_strict_limits(self):
+        args = ["--config", "demo", "--state", "state"]
+        tokens, micros = "--group-max-tokens", "--group-max-cost-micros"
+        self.assertIsNone(check.parse_args(args).group_max_tokens)
+        valid = check.parse_args(args + [tokens, "1", micros, "1000000000000"])
+        self.assertEqual(
+            (1, 10**12), (valid.group_max_tokens, valid.group_max_cost_micros)
+        )
+        for extra in (
+            [tokens, "1"],
+            [micros, "2"],
+            [tokens, "1", micros, "2", micros, "100"],
+            *[
+                [tokens, "2", micros, value]
+                for value in ("0", "-1", "1.0", "1e2", "1_000", "1000000000001")
+            ],
+        ):
+            with (
+                self.subTest(extra=extra),
+                patch("sys.stderr"),
+                self.assertRaises(SystemExit),
+            ):
+                check.parse_args(args + extra)
+        for invalid in (0, True, None, 1.0, "2", 10**12 + 1):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                self.budget_case(tokens=invalid)
+        self.assertFalse(self.api.definitions)
+
+    def test_budget_isolated_from_unbounded_deployment_and_checked_before_start(self):
+        self.config["bindResults"] = True
+        self.execute(False)
+        with self.assertRaisesRegex(ValueError, "Installation changed"):
+            self.budget_case()
+        self.state = self.state.with_name("budget.json")
+        published = self.budget_case(start=False)
+        child = self.api.runtime[published["childVersionId"]]
+        parent = self.api.runtime[published["parentVersionId"]]
+        self.assertNotIn("familyBudget", child)
+        self.assertEqual(
+            {"enabled": True, "maxTokens": 500000, "maxCostMicros": 2000000},
+            parent["familyBudget"],
+        )
+        self.assertEqual(parent["familyBudget"], published["familyBudget"])
+        self.assertNotEqual(check.PARENT_V2, self.api.definitions[4]["code"])
+        with self.assertRaisesRegex(ValueError, "Installation changed"):
+            self.budget_case(tokens=10)
+        with self.assertRaisesRegex(ValueError, "Installation changed"):
+            self.execute()
+        parent.pop("familyBudget")
+        with self.assertRaisesRegex(ValueError, "runtime"):
+            self.budget_case()
+        self.assertEqual(0, self.api.starts)
+
+    def test_older_host_dropping_budget_cannot_publish_parent_or_start(self):
+        send = self.api.call
+
+        def legacy(method, path, body=None):
+            if method == "PUT":
+                body = {k: v for k, v in body.items() if k != "familyBudget"}
+            return send(method, path, body)
+
+        with (
+            patch.object(self.api, "call", side_effect=legacy),
+            self.assertRaisesRegex(ValueError, "familyBudget"),
+        ):
+            self.budget_case()
+        self.assertEqual("DRAFT", self.api.versions[2]["status"])
+        self.assertEqual(0, self.api.starts)
+
+    def test_budget_success_requires_shared_settled_ledger_and_can_resume(self):
+        self.config["bindResults"] = True
+        self.budget_case(start=False)
+        ledger = {
+            "rootRunId": "101",
+            "priceVersion": "v1",
+            "currency": "CNY",
+            "blocked": False,
+            "maxTokens": 500000,
+            "maxCostMicros": 2000000,
+            "usedTokens": 120,
+            "usedCostMicros": 7,
+            "heldTokens": 0,
+            "heldCostMicros": 0,
+            "remainingTokens": 499880,
+            "remainingCostMicros": 1999993,
+            "pendingCalls": 0,
+        }
+        for key, is_child in ((1, True), (2, False)):
+            row = detail(is_child, bound=True)
+            row["run"]["agentCode"] = self.api.definitions[key]["code"]
+            row["graphTrace"]["familyBudget"] = {**ledger, "private": "must not export"}
+            if is_child:
+                self.api.child = row
+            else:
+                self.api.parent = row
+        child_trace = self.api.child["graphTrace"]
+        for change in (
+            None,
+            {"priceVersion": "other"},
+            {"blocked": True},
+            {"rootRunId": "102"},
+            {"maxTokens": 1},
+            {"pendingCalls": 1},
+            {"heldCostMicros": 1},
+            {"remainingTokens": 0},
+            {"heldTokens": False},
+            {"usedCostMicros": 7.0},
+        ):
+            with (
+                self.subTest(change=change),
+                self.assertRaisesRegex(ValueError, "familyBudget"),
+            ):
+                child_trace["familyBudget"] = {**ledger, **change} if change else None
+                self.budget_case()
+        child_trace["familyBudget"] = ledger
+        report = self.budget_case()
+        self.assertEqual("PASSED", report["status"])
+        self.assertEqual(ledger, report["familyBudget"])
+        self.assertEqual(report, self.budget_case())
+        self.assertEqual(1, self.api.starts)
+
     def test_concurrent_state_is_excluded_across_processes(self):
         command = [
             sys.executable,

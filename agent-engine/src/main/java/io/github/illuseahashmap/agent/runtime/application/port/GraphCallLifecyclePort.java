@@ -13,6 +13,12 @@ public interface GraphCallLifecyclePort extends GraphCallCapacityPort {
     Optional<String> acquireTracked(AuthorizedRun run, Invocation request, Supplier<List<String>> resources);
     /** Must commit before entering an external adapter. Released permits cannot dispatch. */
     void dispatching(String token, AuthorizedRun run, Invocation request, String budgetCallAttempt);
+    /** Metered stores must reserve the frozen price and token allowance before recording dispatch. */
+    default void dispatchingModel(
+            String token, AuthorizedRun run, Invocation operation, String budgetCallAttempt,
+            long providerId, String model, Integer outputLimit) {
+        dispatching(token, run, operation, budgetCallAttempt);
+    }
     /** Only upgraded stores may opt into a durable, single-send HTTP binding. */
     default boolean wireEnabled() { return false; }
 

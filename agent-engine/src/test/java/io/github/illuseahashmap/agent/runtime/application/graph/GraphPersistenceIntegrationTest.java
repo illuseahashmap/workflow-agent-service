@@ -30,6 +30,7 @@ import io.github.illuseahashmap.agent.runtime.application.port.AgentTool;
 import io.github.illuseahashmap.agent.runtime.application.port.GraphDispatchPort.Claim;
 import io.github.illuseahashmap.agent.runtime.application.port.GraphDispatchPort.Observation;
 import io.github.illuseahashmap.agent.runtime.application.port.GraphRunAuthorityPort.AuthorizedRun;
+import io.github.illuseahashmap.agent.runtime.infrastructure.persistence.JdbcGraphFamilyLedger;
 import io.github.illuseahashmap.agent.runtime.infrastructure.persistence.JdbcGraphCallCapacityStore;
 import io.github.illuseahashmap.agent.runtime.infrastructure.persistence.JdbcGraphCallReconciliation;
 import io.github.illuseahashmap.workflow.shared.exception.BusinessException;
@@ -106,6 +107,9 @@ class GraphPersistenceIntegrationTest {
     private JdbcTemplate db;
     private NamedParameterJdbcTemplate named;
     private JdbcGraphExecutionStore executions;
+    private FamilyBudgetProbe metered;
+    private long familyTokens;
+    private long familyMicros;
     private JdbcGraphReferenceStore references;
     private String schema;
     private String url;
@@ -269,11 +273,22 @@ class GraphPersistenceIntegrationTest {
                 "../platform-migrations/src/main/resources/db/migration/platform/V83__audit_graph_call_reconciliation.sql")));
         db.execute(Files.readString(Path.of(
                 "../platform-migrations/src/main/resources/db/migration/platform/V94__bind_graph_call_receipts.sql")));
+        db.execute("""
+                CREATE TABLE agent_version_runtime(tenant_code TEXT,agent_version_id BIGINT,backend TEXT,artifact_digest TEXT,
+                    state_schema_version INT,max_model_calls INT,max_tool_calls INT,PRIMARY KEY(tenant_code,agent_version_id));
+                """);
+        db.execute(Files.readString(Path.of(
+                "../platform-migrations/src/main/resources/db/migration/platform/V95__configure_agent_family_limits.sql")));
+        db.execute(Files.readString(Path.of(
+                "../platform-migrations/src/main/resources/db/migration/platform/V96__freeze_graph_family_spending.sql")));
         reconnectStores();
     }
 
     @AfterEach
     void cleanup() {
+        if (metered != null) {
+            metered.close();
+        }
         if (admin != null && schema != null) {
             admin.execute("DROP SCHEMA " + schema + " CASCADE");
         }
@@ -952,7 +967,8 @@ class GraphPersistenceIntegrationTest {
     }
 
     private void reconnectStores() {
-        executions = new JdbcGraphExecutionStore(named, codec);
+        executions = metered == null ? new JdbcGraphExecutionStore(named, codec)
+                : new JdbcGraphExecutionStore(named, codec, metered.prices(1_000_000));
         references = new JdbcGraphReferenceStore(named, executions, codec);
     }
 
@@ -9159,11 +9175,10 @@ class GraphPersistenceIntegrationTest {
                     ADD COLUMN input_schema TEXT DEFAULT '{"type":"object"}', ADD COLUMN timeout_seconds INT DEFAULT 90,
                     ADD COLUMN retrieval_profile_version_id BIGINT;
                 CREATE TABLE agent_definition(id BIGINT,tenant_code TEXT,enabled INT);
-                CREATE TABLE agent_provider(id BIGINT,tenant_code TEXT,enabled INT);
+                CREATE TABLE agent_provider(id BIGINT,tenant_code TEXT,enabled INT,
+                    provider_type TEXT DEFAULT 'OPENAI_COMPATIBLE',base_url TEXT DEFAULT 'https://provider.invalid/v1');
                 INSERT INTO agent_definition VALUES(1,'alpha',1),(12,'alpha',1),(13,'alpha',1);
                 INSERT INTO agent_provider VALUES(1,'alpha',1);
-                CREATE TABLE agent_version_runtime(tenant_code TEXT,agent_version_id BIGINT,backend TEXT,artifact_digest TEXT,
-                    state_schema_version INT,max_model_calls INT,max_tool_calls INT);
                 INSERT INTO agent_version_runtime VALUES('alpha',12,'LANGGRAPH',repeat('b',64),2,4,0),
                     ('alpha',13,'LANGGRAPH',repeat('b',64),2,4,0);
                 INSERT INTO agent_definition_version(id,tenant_code,status,definition_id,tool_set_json)
@@ -9173,6 +9188,17 @@ class GraphPersistenceIntegrationTest {
                 UPDATE agent_graph_capacity_policy SET max_outstanding=1,tenant_outstanding=1,
                     max_active=1,tenant_active=1,max_calls=1,tenant_calls=1;
                 """);
+        if (metered != null) {
+            trackedCapacity();
+            db.update("UPDATE agent_provider SET base_url=?", metered.url);
+            db.update("""
+                    INSERT INTO agent_graph_resource_binding VALUES('alpha','PROVIDER','1','account:physical')
+                    ON CONFLICT (tenant_code,kind,target_id) DO UPDATE SET resource_key=EXCLUDED.resource_key
+                    """);
+            db.update("""
+                    INSERT INTO agent_version_runtime VALUES('alpha',11,'LANGGRAPH',repeat('b',64),2,5,2,?,?)
+                    """, familyTokens, familyMicros);
+        }
         testInputSchema = "{\"type\":\"object\"}";
         var gateway = cognition(calls, n -> {
             if (n == 1 || reassign && n == 3) {
@@ -9801,6 +9827,227 @@ class GraphPersistenceIntegrationTest {
                 .containsExactly(3L);
     }
 
+    private GraphCognitionGateway meteredFamily(long tokens, long micros, boolean reassign) throws Exception {
+        metered = new FamilyBudgetProbe(reassign);
+        familyTokens = tokens;
+        familyMicros = micros;
+        reconnectStores();
+        return delegationFixture(new AtomicInteger(), reassign);
+    }
+
+    private Map<String, Object> familyBalance(long run) {
+        return JdbcGraphFamilyLedger.summary(named, "alpha", run);
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+    void familySharesOneBudgetAcrossDelegationReplayAndReassignment(boolean reassign) throws Exception {
+        // Just enough to cover each previous actual charge and reserve two more complete turns.
+        int attempts = reassign ? 5 : 3;
+        var gateway = meteredFamily(42000 + (attempts - 2) * 24, 44000 + (attempts - 2) * 28, reassign);
+        var parent = executions.claim("alpha", "parent", 60).orElseThrow();
+        var refs = new ArrayList<>(List.of(parent.binding().inputRef()));
+        for (int turn = 0; turn < (reassign ? 2 : 1); turn++) {
+            var action = proposeConsultation(gateway, parent, refs);
+            var wait = waitForConsultation(gateway, parent, action);
+            assertThat(executions.defer(parent, "cp:yield", wait, Instant.now())).isTrue();
+            var child = executions.claim("alpha", "child", 60).orElseThrow();
+            assertThat(familyBalance(child.binding().runId())).isEqualTo(familyBalance(1));
+            db.update("UPDATE agent_graph_execution SET lease_expires_at=clock_timestamp()-interval '1 second' WHERE run_id=?",
+                    child.binding().runId());
+            reconnectStores();
+            var successor = executions.claim("alpha", "child-resumed", 60).orElseThrow();
+            finishConsultation(gateway, successor, List.of(child.binding().inputRef()));
+            parent = executions.claim("alpha", "parent-resumed", 60).orElseThrow();
+            var result = invoke(gateway, parent, action);
+            assertThat(invoke(gateway, parent, action)).isEqualTo(result);
+            refs.add(result.receiptRef());
+        }
+        finishConsultation(gateway, parent, refs);
+        assertThat(metered.requests).hasValue(attempts);
+        assertThat(familyBalance(1)).containsEntry("usedTokens", 24L * attempts)
+                .containsEntry("usedCostMicros", 28L * attempts)
+                .containsEntry("remainingTokens", 41952L).containsEntry("remainingCostMicros", 43944L)
+                .containsEntry("pendingCalls", 0L).containsEntry("blocked", false);
+        assertThat(familyBalance(100)).isEqualTo(familyBalance(1));
+        assertThat(JdbcGraphFamilyLedger.summary(named, "beta", 1)).isNull();
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_family_budget", Integer.class)).isOne();
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_family_hold", Integer.class)).isEqualTo(attempts);
+        assertThat(db.queryForList("SELECT run_id FROM completion_test_outbox", Long.class)).containsExactly(1L);
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+            "42023,44028,GRAPH_FAMILY_TOKEN_LIMIT", "42024,44027,GRAPH_FAMILY_COST_LIMIT"})
+    void familyOneUnitShortStopsBothBeforeSendingChild(long tokens, long micros, String reason) throws Exception {
+        var gateway = meteredFamily(tokens, micros, false);
+        var parent = executions.claim("alpha", "parent", 60).orElseThrow();
+        var action = proposeConsultation(gateway, parent, new ArrayList<>(List.of(parent.binding().inputRef())));
+        assertThat(executions.defer(parent, "cp:yield", waitForConsultation(gateway, parent, action),
+                Instant.now())).isTrue();
+        var child = executions.claim("alpha", "child", 60).orElseThrow();
+        var request = new Invocation("MODEL", "model:child", List.of(child.binding().inputRef()), null);
+        assertThatThrownBy(() -> invoke(gateway, child, request)).isInstanceOf(GraphGatewayException.class);
+        assertThat(metered.requests).hasValue(1);
+        assertThat(db.queryForList("SELECT reason FROM agent_graph_run_stop ORDER BY run_id", String.class))
+                .containsExactly(reason, "PARENT_STOPPED");
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_call_dispatch", Integer.class)).isOne();
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_call_permit WHERE state<>'RELEASED'",
+                Integer.class)).isZero();
+        assertThat(familyBalance(1)).containsEntry("usedTokens", 24L).containsEntry("heldTokens", 0L);
+        assertThat(completion(false).completeNext()).isTrue();
+        assertThat(completion(false).completeNext()).isTrue();
+        assertThat(db.queryForObject("SELECT error_code FROM agent_run WHERE id=1", String.class)).isEqualTo(reason);
+        assertThat(admitted()).isZero();
+        assertThat(executions.claim("alpha", "no-reassign", 60)).isEmpty();
+    }
+
+    private BoundCall holdModel(Claim claim, String name, String model, int output) {
+        var run = executions.authorize(claim.capability(), claim.binding(), claim.generation());
+        var op = new Invocation("MODEL", "model:" + name, List.of(claim.binding().inputRef()), null);
+        var capacity = new JdbcGraphCallCapacityStore(named, executions, codec, "uat");
+        var token = capacity.acquireTracked(run, op, () -> List.of("account:physical")).orElseThrow();
+        try {
+            assertThat(executions.modelOutputLimit(run, 1, model, metered.url, true)).isGreaterThanOrEqualTo(output);
+            var attempt = executions.reserveCall(run, op);
+            capacity.dispatchingModel(token, run, op, attempt, 1, model, output);
+            var client = capacity.bindModelRequest(token, run, op, attempt, 1, "c".repeat(64));
+            return new BoundCall(capacity, run, attempt, UUID.fromString(token), client);
+        } finally {
+            capacity.finished(token);
+        }
+    }
+
+    @Test
+    void familyUnknownRetryUsesOneHoldPerAttemptAndSignedUsageSettlesOnce() throws Exception {
+        meteredFamily(100000, 100000, false);
+        db.update("UPDATE agent_graph_capacity_policy SET max_calls=3,tenant_calls=3");
+        var claim = executions.claim("alpha", "parent", 60).orElseThrow();
+        // A still-quarantined operation cannot be dispatched again. A returned physical
+        // attempt, however, can be retried and needs a fresh hold, even for the same ID.
+        var prior = holdModel(claim, "retry", "fixture", 1000);
+        prior.capacity().returned(prior.token().toString());
+        executions.settleCall(prior.run(), prior.attempt(), 0, 0);
+        var first = holdModel(claim, "retry", "fixture", 1000);
+        assertThat(first.attempt()).isNotEqualTo(prior.attempt());
+        var second = holdModel(claim, "independent", "fixture", 1000);
+        assertThat(second.attempt()).isNotEqualTo(first.attempt());
+        var verify = holdModel(claim, "verifier", "small", 100);
+        assertThat(familyBalance(1)).containsEntry("heldTokens", 45100L)
+                .containsEntry("heldCostMicros", 44350L).containsEntry("pendingCalls", 3L);
+        verify.capacity().returned(verify.token().toString());
+        // A local response without usage still has its whole hold.
+        assertThat(familyBalance(1)).containsEntry("heldTokens", 45100L);
+        executions.settleCall(verify.run(), verify.attempt(), 11, 3);
+        executions.settleCall(verify.run(), verify.attempt(), 11, 3);
+        assertThat(familyBalance(1)).containsEntry("usedCostMicros", 4L).containsEntry("heldCostMicros", 44000L);
+        executions.stop(first.run(), "GRAPH_MODEL_BUDGET_EXHAUSTED");
+        assertThat(completion(false).completeNext()).isTrue();
+        var store = new JdbcGraphCallReconciliation(named, metered.issuer.trust());
+        var missing = metered.issuer.file(first.client(), "unknown", "CANCELLED", false, "c".repeat(64));
+        assertThat(store.settle(first.token(), missing, "reviewer")).isEqualTo("SETTLED");
+        assertThat(familyBalance(1)).containsEntry("heldTokens", 42000L);
+        var known = metered.issuer.file(second.client(), "known", "COMPLETED", true, "c".repeat(64));
+        assertThat(store.settle(second.token(), known, "reviewer")).isEqualTo("SETTLED");
+        assertThat(store.settle(second.token(), known, "reviewer")).isEqualTo("DUPLICATE");
+        assertThat(familyBalance(1)).containsEntry("usedCostMicros", 30L)
+                .containsEntry("usedTokens", 33L).containsEntry("heldTokens", 21000L);
+        executions.settleCall(first.run(), first.attempt(), 0, 0);
+        assertThat(familyBalance(1)).containsEntry("pendingCalls", 0L).containsEntry("usedTokens", 33L);
+        executions.settleCall(second.run(), second.attempt(), 500, 100);
+        assertThat(familyBalance(1)).containsEntry("blocked", true).containsEntry("remainingTokens", 0L)
+                .containsEntry("usedTokens", 33L).containsEntry("heldTokens", 20981L);
+        assertThat(executions.claim("alpha", "no-replay", 60)).isEmpty();
+    }
+
+    @Test
+    void familyOverMeteredResponseIsRecordedAndStopsBeforeBusinessAcceptance() throws Exception {
+        meteredFamily(60000, 60000, false);
+        var claim = executions.claim("alpha", "parent", 60).orElseThrow();
+        var bound = holdModel(claim, "over", "fixture", 1000);
+        assertThatThrownBy(() -> executions.settleCall(bound.run(), bound.attempt(), 20001, 2))
+                .isInstanceOf(GraphGatewayException.class).hasMessage("RUN_STOPPED");
+        assertThat(familyBalance(1)).containsEntry("usedTokens", 20003L).containsEntry("heldTokens", 998L)
+                .containsEntry("blocked", true).containsEntry("remainingCostMicros", 0L);
+        assertThat(completion(false).completeNext()).isTrue();
+        assertThat(db.queryForObject("SELECT error_code FROM agent_run WHERE id=1", String.class))
+                .isEqualTo("GRAPH_FAMILY_USAGE_CONFLICT");
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"legacy", "noScope", "model", "endpoint", "tariff", "account"})
+    void familyPolicyRejectsMissingOrChangedTrustBeforeSend(String mode) throws Exception {
+        meteredFamily(60000, 60000, false);
+        var claim = executions.claim("alpha", "host", 60).orElseThrow();
+        var run = executions.authorize(claim.capability(), claim.binding(), claim.generation());
+        if ("legacy".equals(mode)) {
+            var op = new Invocation("MODEL", "model:attempt", List.of(claim.binding().inputRef()), null);
+            var capacity = new JdbcGraphCallCapacityStore(named, executions, codec);
+            var token = capacity.acquireTracked(run, op, () -> List.of("account:physical")).orElseThrow();
+            var attempt = executions.reserveCall(run, op);
+            assertThatThrownBy(() -> capacity.dispatching(token, run, op, attempt)).hasMessage("RUN_STOPPED");
+            capacity.finished(token);
+        } else {
+            if ("tariff".equals(mode)) {
+                executions = new JdbcGraphExecutionStore(named, codec, metered.prices(999_999));
+            }
+            if ("account".equals(mode)) {
+                db.update("DELETE FROM agent_graph_resource_binding WHERE tenant_code='alpha'");
+            }
+            assertThatThrownBy(() -> executions.modelOutputLimit(run, 1,
+                    "model".equals(mode) ? "no-rate" : "fixture",
+                    "endpoint".equals(mode) ? "https://other.invalid" : metered.url, !"noScope".equals(mode)))
+                    .hasMessage("RUN_STOPPED");
+        }
+        assertThat(metered.requests).hasValue(0);
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_call_dispatch", Integer.class)).isZero();
+        assertThat(db.queryForList("SELECT reason FROM agent_graph_run_stop", String.class))
+                .containsExactly("GRAPH_FAMILY_PRICE_INVALID");
+    }
+
+    @Test
+    void familyCompetingAttemptsCannotBothSpendTheLastAllowance() throws Exception {
+        meteredFamily(21000, 22000, false);
+        db.update("UPDATE agent_graph_capacity_policy SET max_calls=2,tenant_calls=2");
+        var claim = executions.claim("alpha", "host", 60).orElseThrow();
+        var run = executions.authorize(claim.capability(), claim.binding(), claim.generation());
+        var capacity = new JdbcGraphCallCapacityStore(named, executions, codec, "uat");
+        var barrier = new java.util.concurrent.CyclicBarrier(2);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var results = new ArrayList<java.util.concurrent.Future<Boolean>>();
+            for (String name : List.of("left", "right")) {
+                var op = new Invocation("MODEL", "model:" + name, List.of(claim.binding().inputRef()), null);
+                var token = capacity.acquireTracked(run, op, () -> List.of("account:physical")).orElseThrow();
+                var id = executions.reserveCall(run, op);
+                results.add(pool.submit(() -> {
+                    barrier.await(10, TimeUnit.SECONDS);
+                    try {
+                        capacity.dispatchingModel(token, run, op, id, 1, "fixture", 1000);
+                        return true;
+                    } catch (GraphGatewayException rejected) {
+                        assertThat(rejected).hasMessage("RUN_STOPPED");
+                        return false;
+                    } finally {
+                        capacity.finished(token);
+                    }
+                }));
+            }
+            assertThat(List.of(results.getFirst().get(20, TimeUnit.SECONDS), results.getLast().get(20, TimeUnit.SECONDS)))
+                    .containsExactlyInAnyOrder(true, false);
+        }
+        assertThat(familyBalance(1)).containsEntry("heldTokens", 21000L).containsEntry("remainingTokens", 0L)
+                .containsEntry("remainingCostMicros", 0L).containsEntry("pendingCalls", 1L);
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_call_dispatch", Integer.class)).isOne();
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({"20999,22000","21000,21999"})
+    void familyRejectsUnfundedRootBeforeQueueing(long tokens, long micros) {
+        assertThatThrownBy(() -> meteredFamily(tokens, micros, false)).isInstanceOf(BusinessException.class);
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_execution", Integer.class)).isZero();
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_family_budget", Integer.class)).isZero();
+    }
+
     @Test
     void delegationUncertainModelCallBlocksReassignmentAndRemainsCounted() {
         var calls = new AtomicInteger();
@@ -10219,6 +10466,13 @@ class GraphPersistenceIntegrationTest {
                         return responses.apply(calls.incrementAndGet());
                     }
                 };
+        if (metered != null) {
+            when(providers.findById("alpha", 1)).thenReturn(Optional.of(
+                    new AgentProvider(1L, "alpha", "fixture", "Fixture", AgentProviderType.OPENAI_COMPATIBLE,
+                            metered.url, "fixture", true, false, null, null, null)));
+            model = new io.github.illuseahashmap.agent.provider.infrastructure.openai
+                    .OpenAiCompatibleModelProviderAdapter(new ObjectMapper());
+        }
         return new GraphCognitionGateway(
                 new GraphToolGateway(executions, references, registry, codec),
                 executions,
@@ -10226,6 +10480,9 @@ class GraphPersistenceIntegrationTest {
                 versions,
                 providers,
                 (tenant, id) -> {
+                    if (metered != null) {
+                        return "loopback-only";
+                    }
                     throw new AssertionError("no credentials");
                 },
                 new ModelProviderRegistry(List.of(model)),
@@ -10250,6 +10507,13 @@ class GraphPersistenceIntegrationTest {
     }
 
     private Receipt invoke(GraphCognitionGateway gateway, Claim claim, Invocation request) {
+        if (metered != null && "MODEL".equals(request.kind())) {
+            var governed = new GraphCapacityGateway(gateway, executions,
+                    new JdbcGraphCallCapacityStore(named, executions, codec, "uat"),
+                    r -> List.of("account:physical"), codec);
+            return governed.invoke(claim.capability(),
+                    new InvokeRequest(claim.binding(), claim.generation(), request)).receipt();
+        }
         return gateway.invoke(
                         claim.capability(),
                         new InvokeRequest(claim.binding(), claim.generation(), request))

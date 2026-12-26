@@ -29,7 +29,10 @@ final class JdbcGraphReservationStore {
     private final GraphGatewayCodec codec;
     private final TransactionTemplate transaction;
 
-    JdbcGraphReservationStore(NamedParameterJdbcTemplate jdbc, GraphGatewayCodec codec) {
+    private final JdbcGraphFamilySpending spending;
+
+    JdbcGraphReservationStore(NamedParameterJdbcTemplate jdbc, GraphGatewayCodec codec, JdbcGraphFamilySpending spending) {
+        this.spending = spending;
         this.jdbc = jdbc;
         this.codec = codec;
         this.transaction =
@@ -184,6 +187,9 @@ final class JdbcGraphReservationStore {
                                         .addValue("logical", budget.logicalCalls())
                                         .addValue("physical", budget.physicalCalls())
                                         .addValue("validation", budget.validationCalls()));
+                        if (!delegated) {
+                            spending.freeze(tenant, run, s.version());
+                        }
                         jdbc.update(
                                 "INSERT INTO agent_graph_tool_retry_policy VALUES(:tenant,:run,2)",
                                 key);

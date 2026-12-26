@@ -6,6 +6,16 @@ public interface ModelProviderPort {
 
     /** Only HTTP implementations that can bind the final serialized bytes may opt in. */
     interface Http extends ModelProviderPort {
+        /** Implicit per-call output cap, only used if a request has no explicit maximum. */
+        default java.util.OptionalInt defaultOutputLimit() {
+            return java.util.OptionalInt.empty();
+        }
+
+        /** Validate the actual serializer output without reserving or sending a physical call. */
+        default void preflightBudgeted(ModelProviderRequest request, ModelProviderWire.Terms terms) {
+            throw new IllegalStateException("Adapter cannot verify model budget constraints");
+        }
+
         ModelProviderResponse invokeBound(ModelProviderRequest request, ModelProviderWire wire);
     }
 

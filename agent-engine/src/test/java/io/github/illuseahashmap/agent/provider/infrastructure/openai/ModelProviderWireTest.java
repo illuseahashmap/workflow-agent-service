@@ -129,6 +129,73 @@ class ModelProviderWireTest {
         assertThat(calls.get()).isZero();
     }
 
+    @ParameterizedTest
+    @CsvSource({"true,true", "true,false", "false,true", "false,false"})
+    void priceCardChecksBothTheSerializerAndTheActualWireBeforeSending(boolean framework, boolean responses)
+            throws Exception {
+        var request = start(responses, 200, responses ? RESPONSES : CHAT).withMaximumOutputTokens(29);
+        var adapter = adapter(framework);
+        var terms = new ModelProviderWire.Terms("model", 29);
+        for (var mismatch : List.of(new ModelProviderWire.Terms("expensive", 29),
+                new ModelProviderWire.Terms("model", 28))) {
+            assertThatThrownBy(() -> adapter.preflightBudgeted(request, mismatch))
+                    .isInstanceOf(ModelProviderException.class);
+            var refused = new ModelProviderWire(hash -> UUID.randomUUID(), mismatch);
+            assertThatThrownBy(() -> adapter.invokeBound(request, refused))
+                    .isInstanceOf(ModelProviderException.class);
+            assertThat(refused.bound()).isFalse();
+        }
+        adapter.preflightBudgeted(request, terms);
+        assertThat(calls.get()).isZero();
+        var wire = new ModelProviderWire(hash -> UUID.randomUUID(), terms);
+        assertThat(adapter.invokeBound(request, wire).content()).isEqualTo("ok");
+        var json = new ObjectMapper().readTree(body.get());
+        String field = responses ? "max_output_tokens" : framework ? "max_tokens" : "max_completion_tokens";
+        assertThat(json.get(field).intValue()).isEqualTo(29);
+        assertThat(wire.usage()).isEqualTo(new ModelProviderWire.Usage(7, 2));
+        assertThat(calls.get()).isOne();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "\"max_tokens\":7,\"max_completion_tokens\":7",
+            "\"max_tokens\":7,\"max_output_tokens\":7",
+            "\"max_tokens\":7,\"max_tokens\":7",
+            "\"max_tokens\":\"7\"",
+            "\"max_tokens\":7.0",
+            "\"max_tokens\":7,\"n\":2",
+            "\"n\":1",
+            "\"max_output_tokens\":7"
+    })
+    void rejectsMissingDuplicateOrAmbiguousOutputLimits(String fields) {
+        var payload = ("{\"model\":\"model\"," + fields + "}").getBytes(StandardCharsets.UTF_8);
+        assertThatThrownBy(() -> GovernedHttpTransport.checkBudget(
+                payload, false, new ModelProviderWire.Terms("model", 7)))
+                .isInstanceOf(ModelProviderException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"10", "0", "-1", "null", "9.0", "\"9\""})
+    void contradictoryOrMalformedTotalNeverCreatesACostFact(String total) throws Exception {
+        var request = start(false, 200, CHAT.replace("\"total_tokens\":9", "\"total_tokens\":" + total));
+        var wire = new ModelProviderWire(hash -> UUID.randomUUID(), new ModelProviderWire.Terms("model", 31));
+        assertThat(adapter(false).invokeBound(request.withMaximumOutputTokens(31), wire).content()).isEqualTo("ok");
+        assertThat(wire.usage()).isNull();
+        assertThat(calls.get()).isOne();
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void onlyConfiguredGlobalWindowsAddAnImplicitOutputLimit(boolean framework) {
+        assertThat(adapter(framework).defaultOutputLimit()).isEmpty();
+        var budget = new ProviderContextBudget(4000, 301, 100);
+        var policy = new ProviderEndpointValidator(true);
+        ModelProviderPort.Http configured = framework
+                ? new LangChain4jOpenAiModelProviderAdapter(new ObjectMapper(), policy, 8192, budget)
+                : new OpenAiCompatibleModelProviderAdapter(new ObjectMapper(), policy, 8192, budget);
+        assertThat(configured.defaultOutputLimit()).hasValue(301);
+    }
+
     @Test
     void structuredSchemaRejectionCannotStartASecondRequest() throws Exception {
         var base = start(false, 400, """

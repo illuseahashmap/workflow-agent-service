@@ -242,10 +242,25 @@ public final class JdbcGraphCallCapacityStore implements GraphCallLifecyclePort 
     @Override
     public void dispatching(
             String token, AuthorizedRun run, Invocation operation, String budgetCallAttempt) {
+        dispatch(token, run, operation, budgetCallAttempt, 0, null, null);
+    }
+
+    @Override
+    public void dispatchingModel(
+            String token, AuthorizedRun run, Invocation operation, String budgetCallAttempt,
+            long providerId, String model, Integer outputLimit) {
+        require("MODEL".equals(operation.kind()));
+        dispatch(token, run, operation, budgetCallAttempt, providerId, model, outputLimit);
+    }
+
+    private void dispatch(
+            String token, AuthorizedRun run, Invocation operation, String budgetCallAttempt,
+            long providerId, String model, Integer outputLimit) {
         Boolean dispatched = transaction.execute(
                 status -> {
-                    // Same order as binding and orphan recovery. The RPC starts only after commit.
+                    // V92 stop propagation takes root before child. No network under these locks.
                     GraphCapacityLock.lock(jdbc);
+                    var family = "MODEL".equals(operation.kind()) ? executions.spending().lock(run) : null;
                     var key =
                             new MapSqlParameterSource("tenant", run.binding().tenantCode())
                                     .addValue("run", run.binding().runId());
@@ -295,6 +310,11 @@ public final class JdbcGraphCallCapacityStore implements GraphCallLifecyclePort 
                     } else {
                         require(attempt == null);
                     }
+                    if (family != null && !executions.spending().hold(
+                            family, permit.token(), attempt, providerId, model, outputLimit, audience)) {
+                        // Commit the group stop. Scope cleanup sees a proven unsent attempt.
+                        return false;
+                    }
                     jdbc.update(
                             "INSERT INTO"
                                 + " agent_graph_call_dispatch(token,tenant_code,run_id,budget_call_attempt)"
@@ -327,6 +347,7 @@ public final class JdbcGraphCallCapacityStore implements GraphCallLifecyclePort 
         UUID attempt = UUID.fromString(budgetCallAttempt);
         UUID requestId = transaction.execute(status -> {
             GraphCapacityLock.lock(jdbc);
+            var family = executions.spending().lock(run);
             jdbc.query("SELECT id FROM agent_run WHERE tenant_code=:tenant AND id=:run FOR UPDATE",
                     Map.of("tenant", run.binding().tenantCode(), "run", run.binding().runId()),
                     (rs, n) -> rs.getLong(1));
@@ -341,6 +362,10 @@ public final class JdbcGraphCallCapacityStore implements GraphCallLifecyclePort 
                     && permit.operation().equals(operation.operationId())
                     && permit.digest().equals(codec.fingerprint(operation))
                     && dispatched(permit) && outcome(permit) == null);
+            if (family != null && !executions.spending().allowWire(
+                    family, permit.token(), attempt, providerId, audience)) {
+                return null;
+            }
             UUID id = JdbcGraphWireFacts.bind(jdbc, permit.token(), run, attempt,
                     providerId, bodySha256, audience);
             executions.verifyCurrent(run);

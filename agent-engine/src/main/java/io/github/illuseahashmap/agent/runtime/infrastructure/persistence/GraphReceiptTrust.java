@@ -77,6 +77,12 @@ public final class GraphReceiptTrust {
         return audience;
     }
 
+    boolean covers(long providerId, String resource) {
+        long now = clock.millis();
+        return issuers.values().stream().anyMatch(issuer -> issuer.provider() == providerId
+                && issuer.resource().equals(resource) && issuer.validFrom() <= now && now < issuer.validUntil());
+    }
+
     Receipt verify(byte[] file) {
         if (issuers.isEmpty()) {
             throw new BusinessException(ErrorCode.CONFLICT, "No receipt trust configured");

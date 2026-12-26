@@ -26,6 +26,11 @@ public final class JdbcGraphRunTraceQuery {
         }
         var result = new LinkedHashMap<String, Object>();
         result.put("source", "LANGGRAPH_GOVERNED_LEDGER");
+        var family = JdbcGraphFamilyLedger.summary(
+                jdbc, (String) key.get("tenantCode"), Long.parseLong(key.get("runId").toString()));
+        if (family != null) {
+            result.put("familyBudget", family);
+        }
         result.put(
                 "models",
                 jdbc.queryForList(

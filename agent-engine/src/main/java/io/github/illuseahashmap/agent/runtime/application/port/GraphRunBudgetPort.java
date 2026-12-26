@@ -21,6 +21,15 @@ public interface GraphRunBudgetPort {
 
     void admit(AuthorizedRun run, Invocation request);
 
+    /**
+     * Return a positive cap for a metered Run, or null when no family budget applies.
+     * A metered Run must stop durably if the requested endpoint cannot enforce the budget.
+     */
+    default Integer modelOutputLimit(
+            AuthorizedRun run, long providerId, String model, String baseUrl, boolean eligible) {
+        return null;
+    }
+
     String reserveCall(AuthorizedRun run, Invocation request);
 
     void settleCall(AuthorizedRun run, String callAttemptId, long inputTokens, long outputTokens);

@@ -19,6 +19,11 @@ public final class GraphCallScope implements AutoCloseable {
     private final String token;
     private final AuthorizedRun run;
     private final Invocation request;
+    private ModelProviderRequest prepared;
+    private ModelProviderRequest dispatchedModel;
+    private ModelProviderPort preparedAdapter;
+    private long preparedProvider;
+    private ModelProviderWire.Terms terms;
     private String budgetCallAttempt;
     private boolean dispatched;
     private boolean modelAttempted;
@@ -54,9 +59,67 @@ public final class GraphCallScope implements AutoCloseable {
             return;
         } // Direct gateways have no capacity envelope; deployment uses GraphCapacityGateway.
         scope.verify(run, request);
-        require(!scope.dispatched);
+        require(!scope.dispatched && scope.prepared == null);
         scope.lifecycle.dispatching(scope.token, run, request, budgetCallAttempt);
         scope.budgetCallAttempt = budgetCallAttempt;
+        scope.dispatched = true;
+    }
+
+    /** Look up pricing using the actual model (including the verifier), before serializer preflight. */
+    static ModelProviderRequest preflightModel(
+            AuthorizedRun run, Invocation operation, long providerId,
+            ModelProviderPort adapter, ModelProviderRequest request, GraphRunBudgetPort budget) {
+        var scope = CURRENT.get();
+        if (scope != null) {
+            scope.verify(run, operation);
+            require(!scope.dispatched && scope.prepared == null);
+        }
+        var capabilities = adapter.capabilities(request.baseUrl());
+        boolean capped = capabilities != null && capabilities.outputTokenLimit();
+        boolean eligible = scope != null && "MODEL".equals(operation.kind()) && providerId > 0
+                && scope.lifecycle.wireEnabled() && adapter instanceof ModelProviderPort.Http && capped;
+        Integer ceiling = run.binding().stateSchemaVersion() == 2
+                ? budget.modelOutputLimit(run, providerId, request.model(), request.baseUrl(), eligible)
+                : null;
+        ModelProviderWire.Terms terms = null;
+        require(request.contextWindow() == null || capped);
+        if (ceiling != null) {
+            require(eligible && ceiling > 0);
+            var http = (ModelProviderPort.Http) adapter;
+            int existing = request.maximumOutputTokens() == null
+                    ? http.defaultOutputLimit().orElse(ceiling) : request.maximumOutputTokens();
+            int output = Math.min(ceiling, existing);
+            request = request.withMaximumOutputTokens(output);
+            terms = new ModelProviderWire.Terms(request.model(), output);
+            http.preflightBudgeted(request, terms);
+        } else {
+            adapter.preflight(request);
+        }
+        if (scope != null) {
+            scope.prepared = request;
+            scope.preparedAdapter = adapter;
+            scope.preparedProvider = providerId;
+            scope.terms = terms;
+        }
+        return request;
+    }
+
+    /** The sole permitted change after local preflight is refreshing the remaining timeout. */
+    static void dispatchingModel(
+            AuthorizedRun run, Invocation operation, String attempt,
+            long providerId, ModelProviderRequest request) {
+        var scope = CURRENT.get();
+        if (scope == null) {
+            return; // Direct unmetered gateway. invokeModel checks this again.
+        }
+        scope.verify(run, operation);
+        require(!scope.dispatched && scope.prepared != null && providerId == scope.preparedProvider
+                && scope.prepared.equals(request.withTimeout(scope.prepared.timeout()))
+                && (scope.terms == null || scope.lifecycle.wireEnabled()));
+        scope.lifecycle.dispatchingModel(
+                scope.token, run, operation, attempt, providerId, request.model(), request.maximumOutputTokens());
+        scope.dispatchedModel = request;
+        scope.budgetCallAttempt = attempt;
         scope.dispatched = true;
     }
 
@@ -70,11 +133,22 @@ public final class GraphCallScope implements AutoCloseable {
             ModelProviderRequest request,
             GraphRunBudgetPort budget) {
         var scope = CURRENT.get();
+        boolean bound = scope != null && run.binding().stateSchemaVersion() == 2
+                && scope.lifecycle.wireEnabled() && adapter instanceof ModelProviderPort.Http;
+        if (scope != null && scope.prepared != null) {
+            scope.verify(run, operation);
+            require(scope.dispatched && !scope.returned && request == scope.dispatchedModel
+                    && scope.preparedProvider == providerId && scope.preparedAdapter == adapter
+                    && (scope.terms == null || bound));
+        } else if (run.binding().stateSchemaVersion() == 2) {
+            // Old direct invocations and unscoped adapters cannot bypass a budgeted preflight.
+            require(budget.modelOutputLimit(run, providerId, request.model(), request.baseUrl(), false) == null);
+        }
         ModelProviderWire wire = null;
         ModelProviderResponse response;
         try {
-            if (scope != null && adapter instanceof ModelProviderPort.Http http
-                    && run.binding().stateSchemaVersion() == 2 && scope.lifecycle.wireEnabled()) {
+            if (bound) {
+                var http = (ModelProviderPort.Http) adapter;
                 scope.verify(run, operation);
                 require(scope.dispatched && !scope.returned && !scope.modelAttempted && scope.budgetCallAttempt != null
                         && "MODEL".equals(operation.kind()) && providerId > 0);
@@ -83,7 +157,7 @@ public final class GraphCallScope implements AutoCloseable {
                     require(CURRENT.get() == scope && !scope.returned);
                     return scope.lifecycle.bindModelRequest(scope.token, run, operation,
                             scope.budgetCallAttempt, providerId, digest);
-                });
+                }, scope.terms);
                 response = http.invokeBound(request, wire);
                 require(wire.bound());
             } else {

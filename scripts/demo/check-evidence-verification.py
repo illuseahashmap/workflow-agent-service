@@ -24,6 +24,13 @@ if args.init_test_checkpoints and not args.with_delegation:
     parser.error("--init-test-checkpoints requires --with-delegation")
 
 graph_cases = [
+    "familySharesOneBudgetAcrossDelegationReplayAndReassignment",
+    "familyOneUnitShortStopsBothBeforeSendingChild",
+    "familyUnknownRetryUsesOneHoldPerAttemptAndSignedUsageSettlesOnce",
+    "familyOverMeteredResponseIsRecordedAndStopsBeforeBusinessAcceptance",
+    "familyPolicyRejectsMissingOrChangedTrustBeforeSend",
+    "familyCompetingAttemptsCannotBothSpendTheLastAllowance",
+    "familyRejectsUnfundedRootBeforeQueueing",
     "trustedReceiptWorkerCanSettleButTenantCannotReadEvidenceOrInsertUsage",
     "trustedReceiptSettlesObservedHttpAttemptAfterAmbiguousFailure",
     "trustedReceiptChecksActualBindingAndRetainsLegacyFence",
@@ -63,6 +70,8 @@ graph_cases = [
     "v2TransientProviderFailureDoesNotBecomeAPermanentStop",
 ]
 suites = [
+    "GraphFamilyPricesTest",
+    "AgentRuntimeBindingFamilyBudgetTest",
     "GraphReceiptTrustTest",
     "GraphCallScopeTest",
     "ModelProviderWireTest",

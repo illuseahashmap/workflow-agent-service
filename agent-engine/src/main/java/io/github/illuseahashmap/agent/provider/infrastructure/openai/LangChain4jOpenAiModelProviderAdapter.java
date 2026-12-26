@@ -95,16 +95,31 @@ public class LangChain4jOpenAiModelProviderAdapter implements ModelProviderPort.
 
     @Override
     public void preflight(ModelProviderRequest request) {
-        if (request.contextWindow() == null && contextBudget.contextTokens() == 0) {
-            return;
+        if (request.contextWindow() != null || contextBudget.contextTokens() != 0) {
+            checkSerialization(request, null);
         }
+    }
+
+    @Override
+    public java.util.OptionalInt defaultOutputLimit() {
+        return contextBudget.defaultOutputLimit();
+    }
+
+    @Override
+    public void preflightBudgeted(ModelProviderRequest request, ModelProviderWire.Terms terms) {
+        checkSerialization(request, new ModelProviderWire(digest -> {
+            throw new IllegalStateException("Preflight must not attempt to send");
+        }, java.util.Objects.requireNonNull(terms)));
+    }
+
+    private void checkSerialization(ModelProviderRequest request, ModelProviderWire probe) {
         validate(request);
         URI endpoint = endpointUri(request.baseUrl());
         try {
             // Use the SDK serializer itself, including native tools, messages and structured output.
             invokeProvider(
                     contextBudget.withDefaults(request), endpoint, endpoint.getPath().endsWith("/responses"),
-                    true, true, new ModelProviderException.HttpAttempts(), null);
+                    true, true, new ModelProviderException.HttpAttempts(), probe);
             throw new IllegalStateException("Provider preflight did not stop at the transport boundary");
         } catch (BoundedLangChain4jHttpClientBuilder.PreflightComplete complete) {
             // Local encoding and budget check succeeded.
