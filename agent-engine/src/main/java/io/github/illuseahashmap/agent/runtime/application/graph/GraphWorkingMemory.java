@@ -58,6 +58,17 @@ public final class GraphWorkingMemory {
         return List.copyOf(allowed);
     }
 
+    /** Advance the incremental preview cursor without granting new citation rights. */
+    public static List<String> previewedSources(
+            GraphMemory.Summary previous, List<String> eligible, List<String> authorized) {
+        var processed = new HashSet<>(eligible);
+        if (previous != null) {
+            processed.addAll(previous.sources());
+        }
+        require(authorized.containsAll(processed));
+        return authorized.stream().filter(processed::contains).toList();
+    }
+
     public static String merge(
             String proposed,
             String previous,

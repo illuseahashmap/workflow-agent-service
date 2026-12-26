@@ -69,6 +69,20 @@ class GraphWorkingMemoryTest {
     }
 
     @Test
+    void omittedPreviewIsStillPendingAfterRepeatedCompression() {
+        var refs = List.of("r:1", "r:2", "r:3");
+        var previous = new GraphMemory.Summary("memory:old", "old", List.of("r:1"));
+        var processed = GraphWorkingMemory.previewedSources(previous, List.of("r:3"), refs);
+        assertThat(processed).containsExactly("r:1", "r:3");
+        var next = new GraphMemory.Summary("memory:next", "next", processed);
+        var context = new GraphMemory.Context(null, next, null);
+        var facts = refs.stream().map(ref -> new io.github.illuseahashmap.agent.runtime.application.port
+                .GraphCognitionPort.ToolFact(ref, "lookup", "{}", "data", "digest")).toList();
+        assertThat(context.delta(facts)).containsExactly(facts.get(1));
+        assertThat(GraphWorkingMemory.previewedSources(next, List.of("r:2"), refs)).isEqualTo(refs);
+    }
+
+    @Test
     void authorizedButUndeliveredSourceCannotBeCitedInSummary() {
         var codec = new GraphGatewayCodec();
         String previous = "{\"notes\":\"prior\",\"source_refs\":[\"r:1\"],\"open_questions\":[]}";

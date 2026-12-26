@@ -43,8 +43,7 @@ final class JdbcGraphToolArgumentRepairStore {
                     && grant.get(1).equals(request.operationId())
                     && grant.get(2).equals(codec.fingerprint(request));
         }
-        if (request.operationId().startsWith(GraphToolArgumentRepair.PREFIX)
-                || !new JdbcGraphCorrectionStore(jdbc, codec).hasBudget(run)) {
+        if (request.operationId().startsWith(GraphToolArgumentRepair.PREFIX)) {
             return false;
         }
         var source = jdbc.query(
@@ -53,7 +52,16 @@ final class JdbcGraphToolArgumentRepairStore {
                         + " AND request_digest=:digest AND response_json IS NOT NULL AND receipt_json IS NULL", p,
                 (rs, n) -> new Source(rs.getInt(1), read(rs.getString(2))));
         require(source.size() == 1);
-        GraphToolArgumentRepair.envelope(source.getFirst().response());
+        var envelope = GraphToolArgumentRepair.envelope(source.getFirst().response());
+        int tools = "TOOL_CALLS".equals(envelope.path("action").asText())
+                ? envelope.path("tools").size() : 1;
+        boolean verify = Boolean.TRUE.equals(jdbc.queryForObject(
+                "SELECT jsonb_exists(output_schema::jsonb, 'x-graph-verification')"
+                        + " FROM agent_definition_version WHERE tenant_code=:tenant AND id=:version",
+                p.addValue("version", run.binding().agentVersionId()), Boolean.class));
+        if (!new JdbcGraphCorrectionStore(jdbc, codec).hasBudget(run, verify ? 3 : 2, tools)) {
+            return false;
+        }
         jdbc.update(
                 "INSERT INTO agent_graph_correction(tenant_code,run_id,operation_id,trigger_operation_id,trigger_digest,source_ordinal,reason)"
                         + " VALUES(:tenant,:run,:repair,:trigger,:digest,:ordinal,'FORMAT_INVALID')",

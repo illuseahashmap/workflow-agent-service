@@ -167,6 +167,8 @@ final class JdbcGraphMemoryStore {
                         && !notes.isBlank()
                         && (context.policy().version() == 2
                                 || notes.length() <= context.policy().summaryCharacters()));
+        var authorized = facts.stream().map(ToolFact::receiptRef).toList();
+        var processed = authorized;
         if (context.policy().version() == 2) {
             String previous = context.summary() == null ? null : context.summary().notes();
             String delivery =
@@ -180,8 +182,10 @@ final class JdbcGraphMemoryStore {
                             .summarySources(
                                     previous,
                                     delivery,
-                                    facts.stream().map(ToolFact::receiptRef).toList(),
+                                    authorized,
                                     codec);
+            processed = io.github.illuseahashmap.agent.runtime.application.graph.GraphWorkingMemory
+                    .previewedSources(context.summary(), eligibleSources, authorized);
             notes =
                     io.github.illuseahashmap.agent.runtime.application.graph.GraphWorkingMemory
                             .merge(
@@ -199,8 +203,7 @@ final class JdbcGraphMemoryStore {
                         .addValue(
                                 "parent",
                                 context.summary() == null ? null : context.summary().reference())
-                        .addValue(
-                                "sources", text(facts.stream().map(ToolFact::receiptRef).toList()))
+                        .addValue("sources", text(processed))
                         .addValue("notes", notes)
                         .addValue("receipt", receipt.receiptRef()));
     }

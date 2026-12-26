@@ -104,7 +104,11 @@ public final class GraphGatewayCodec {
     }
 
     public String fingerprint(Object value) {
-        return sha256(write(sorted(json.valueToTree(value))));
+        return sha256(write(canonicalTree(value)));
+    }
+
+    JsonNode canonicalTree(Object value) {
+        return sorted(json.valueToTree(value));
     }
 
     public Map<String, Object> arguments(String value) {

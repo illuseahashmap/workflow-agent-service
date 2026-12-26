@@ -19,6 +19,13 @@ class GraphToolArgumentRepairTest {
     }
 
     @Test
+    void oversizedVersionCannotOptInByIntegerTruncation() {
+        var codec = new GraphGatewayCodec();
+        var schema = "{\"x-graph-tool-argument-repair\":{\"version\":4294967297}}";
+        org.assertj.core.api.Assertions.assertThat(GraphToolArgumentRepair.enabled(codec, schema)).isFalse();
+    }
+
+    @Test
     void repairsShapeButStillRequiresTheOrdinarySchemaGate() {
         var original = new GraphToolArgumentRepair.Context(response(proposal("{\"tags\":\"same\"}")));
         assertThatCode(() -> GraphToolArgumentRepair.requirePreserved(original,

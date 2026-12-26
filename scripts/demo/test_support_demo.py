@@ -103,11 +103,25 @@ class VerifiedGraphDemo(unittest.TestCase):
             graph.verification_schema(source, dict(config, verificationVersion=3), manifest)
         with self.assertRaises(ValueError):
             graph.verification_schema(source, dict(config, verificationModel="unknown"), manifest)
+        inherited = {**source, "outputSchema": json.dumps(repair | {"x-graph-tool-argument-repair": {"version": 1}})}
+        self.assertNotIn("x-graph-tool-argument-repair", json.loads(graph.verification_schema(inherited, config, manifest)))
         class Api(FakeApi):
             calls = []
+            runtime = {}
+            target = {"id": 8, "status": "DRAFT"}
             def call(self, method, path, body=None):
                 if path == "/agents/1/versions":
                     return [source]
+                if path == "/agents/6/versions":
+                    return [self.target]
+                if path == "/agents/6/versions/8":
+                    self.target.update(body)
+                if path == "/agents/6/versions/8/publish":
+                    self.target["status"] = "PUBLISHED"
+                if path == "/agents/versions/8/runtime":
+                    if method == "PUT":
+                        self.runtime.update(body)
+                    return self.runtime
                 return super().call(method,path,body)
         with TemporaryDirectory() as tmp, patch.object(graph.base,"Api",Api), patch.dict(os.environ,{"DEMO_TEST_PASSWORD":"test"}):
             path = Path(tmp)/"state.json"
@@ -121,5 +135,17 @@ class VerifiedGraphDemo(unittest.TestCase):
             self.assertTrue(all(set(b["variables"])=={"ticket"} for b in starts))
             self.assertNotIn("expectedDecision",json.dumps(starts))
             self.assertNotIn("DEMO_TEST_PASSWORD",path.read_text())
+            native = dict(definitionId=1,versionId=2)
+            with self.assertRaisesRegex(ValueError,"Tenant differs"):
+                graph.install(config, dict(native, tenantCode="other"),path,manifest,True)
+            with self.assertRaisesRegex(ValueError,"require --verification-manifest"):
+                graph.install(dict(config, verificationVersion=4),native,path)
+            Api.runtime["maxModelCalls"] = 99
+            with self.assertRaisesRegex(ValueError,"runtime differs"):
+                graph.install(config,native,path,manifest,True)
+            Api.target["outputSchema"] = "{}"
+            with self.assertRaisesRegex(ValueError,"outputSchema differs"):
+                graph.install(config,native,path,manifest,True)
+            self.assertEqual(2,len([p for _,p,_ in Api.calls if p.endswith("/activate")]))
 
 if __name__=='__main__':unittest.main()

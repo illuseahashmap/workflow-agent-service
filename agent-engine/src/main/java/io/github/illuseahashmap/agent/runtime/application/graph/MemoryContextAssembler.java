@@ -16,14 +16,18 @@ public final class MemoryContextAssembler {
     public record Assembly(String context, Map<String, Object> manifest) {}
 
     public static int estimate(String prompt, String context, GraphGatewayCodec codec) {
-        return codec.write(
-                                Map.of(
-                                        "messages",
-                                        List.of(
-                                                Map.of("role", "system", "content", prompt),
-                                                Map.of("role", "user", "content", context))))
-                        .length
-                + 512;
+        try {
+            var messages = List.of(
+                    Map.of("role", "system", "content", prompt),
+                    Map.of("role", "user", "content", context));
+            return codec.write(Map.of("messages", messages)).length + 512;
+        } catch (GraphGatewayException overflow) {
+            if (overflow.code() != GraphGatewayException.Code.INVALID_REQUEST) {
+                throw overflow;
+            }
+            // This packet contains only strings. Exceeding the wire cap is also over budget.
+            return Integer.MAX_VALUE;
+        }
     }
 
     public static Assembly assemble(
@@ -75,6 +79,9 @@ public final class MemoryContextAssembler {
                     context + "\nNon-authoritative candidate notes:\n" + memory.summary().notes();
             if (estimate(prompt, next, codec) <= allowance) {
                 context = next;
+            } else if (summary) {
+                // Replacing notes without showing them to the summarizer loses prior constraints.
+                denied();
             } else {
                 omitted.add(memory.summary().reference());
             }

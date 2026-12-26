@@ -69,6 +69,18 @@ class MemoryContextAssemblerTest {
     }
 
     @Test
+    void summaryCannotReplacePriorNotesItNeverSaw() {
+        var h = history(null, "short");
+        var old = new GraphMemory.Summary("memory:old", "需".repeat(950), List.of());
+        var withNotes = new GraphCognitionPort.History("{}", h.tools(), null, null, null,
+                new GraphMemory.Context(h.memory().policy(), old, null), null, null);
+        assertThatThrownBy(() -> MemoryContextAssembler.assemble("system", "input", withNotes, true, codec))
+                .hasMessage("CONTEXT_DENIED");
+        assertThatThrownBy(() -> MemoryContextAssembler.assemble("system",
+                "x".repeat(GraphGatewayCodec.MAX_WIRE_BYTES), h, false, codec)).hasMessage("CONTEXT_DENIED");
+    }
+
+    @Test
     void fixedInputOrEmptySummaryBudgetFailsExplicitly() {
         assertThatThrownBy(
                         () ->

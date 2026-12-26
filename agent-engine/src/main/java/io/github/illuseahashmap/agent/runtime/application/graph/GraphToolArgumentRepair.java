@@ -28,7 +28,7 @@ public final class GraphToolArgumentRepair {
                 && flag.isObject()
                 && flag.size() == 1
                 && flag.path("version").isIntegralNumber()
-                && flag.path("version").asInt() == 1;
+                && "1".equals(flag.path("version").asText());
     }
 
     public record Context(ModelProviderResponse original) {}
@@ -38,6 +38,7 @@ public final class GraphToolArgumentRepair {
         JsonNode value;
         if (response.toolCall() != null) {
             var node = new ObjectMapper().createObjectNode();
+            require(response.toolCall().argumentsJson() != null);
             node.put("action", "TOOL_CALL");
             node.put("tool", response.toolCall().name());
             node.set("arguments", codec.read(response.toolCall().argumentsJson()

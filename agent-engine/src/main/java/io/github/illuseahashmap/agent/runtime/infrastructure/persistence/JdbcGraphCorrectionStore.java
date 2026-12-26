@@ -93,18 +93,48 @@ final class JdbcGraphCorrectionStore {
     }
 
     boolean hasBudget(AuthorizedRun run) {
+        return hasBudget(run, 1, 0);
+    }
+
+    // An authorized argument repair can only return the same tool batch. Allow enough
+    // room for all of it, a business answer and, when enabled, the verifier. Admission
+    // still checks actual use on every call, including retries and later local reads.
+    boolean hasBudget(AuthorizedRun run, int modelsNeeded, int toolsNeeded) {
+        var memory = new JdbcGraphMemoryStore(jdbc, codec).policy(run);
         return Boolean.TRUE.equals(
                 jdbc.queryForObject(
                         """
-                        SELECT (SELECT count(*) FROM agent_graph_budget_operation WHERE tenant_code=:tenant AND run_id=:run AND kind<>'VALIDATE') < b.logical_limit
-                          AND (SELECT count(*) FROM agent_graph_budget_call WHERE tenant_code=:tenant AND run_id=:run) < b.physical_limit
-                          AND (SELECT count(*) FROM agent_graph_budget_operation WHERE tenant_code=:tenant AND run_id=:run AND kind='MODEL') < :models
-                          AND (SELECT COALESCE(sum(physical_calls),0) FROM agent_graph_v2_model_call WHERE tenant_code=:tenant AND run_id=:run) < :models
-                          AND (SELECT count(*) FROM agent_graph_budget_operation WHERE tenant_code=:tenant AND run_id=:run
-                            AND kind IN ('VALIDATE','READ_RESULT')) < b.validation_limit
-                        FROM agent_graph_run_budget b WHERE tenant_code=:tenant AND run_id=:run
+                        WITH logical AS (
+                          SELECT count(*) FILTER (WHERE kind <> 'VALIDATE') AS total,
+                                 count(*) FILTER (WHERE kind = 'MODEL') AS models,
+                                 count(*) FILTER (WHERE kind = 'TOOL') AS tools,
+                                 count(*) FILTER (WHERE kind = 'VALIDATE' OR
+                                     (NOT :memoryV2 AND kind = 'READ_RESULT')) AS validations
+                          FROM agent_graph_budget_operation WHERE tenant_code=:tenant AND run_id=:run
+                        ), physical AS (
+                          SELECT count(*) AS total,
+                                 count(*) FILTER (WHERE kind = 'MODEL') AS models,
+                                 count(*) FILTER (WHERE kind = 'TOOL') AS tools
+                          FROM agent_graph_budget_call JOIN agent_graph_budget_operation
+                            USING(tenant_code,run_id,operation_id)
+                          WHERE tenant_code=:tenant AND run_id=:run
+                        )
+                        SELECT l.total + :needed <= b.logical_limit
+                          AND p.total + :needed <= b.physical_limit
+                          AND greatest(l.models, p.models,
+                            (SELECT COALESCE(sum(physical_calls),0) FROM agent_graph_v2_model_call
+                               WHERE tenant_code=:tenant AND run_id=:run)) + :modelsNeeded <= :models
+                          AND greatest(l.tools, p.tools) + :toolsNeeded <= :tools
+                          AND l.validations < b.validation_limit
+                        FROM agent_graph_run_budget b CROSS JOIN logical l CROSS JOIN physical p
+                        WHERE b.tenant_code=:tenant AND b.run_id=:run
                         """,
-                        key(run).addValue("models", run.binding().maxModelCalls()),
+                        key(run).addValue("models", run.binding().maxModelCalls())
+                                .addValue("tools", run.binding().maxToolCalls())
+                                .addValue("needed", modelsNeeded + toolsNeeded)
+                                .addValue("modelsNeeded", modelsNeeded)
+                                .addValue("toolsNeeded", toolsNeeded)
+                                .addValue("memoryV2", memory != null && memory.version() == 2),
                         Boolean.class));
     }
 

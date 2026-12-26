@@ -99,3 +99,9 @@ python -m unittest discover -s scripts/memory-evaluation -p 'test_*.py'
 Windows 使用 `mvnw.cmd`，环境变量用 PowerShell `$env:NAME='...'` 设置；包含点号的 Maven `-D...` 参数建议整体加引号。pytest `-m java` 门禁还要求 Java 25 和 Maven 可用。Docker 环境下 Java Testcontainers 自动创建隔离库，无 Docker 时按现有原生验收指南提供独立测试 PostgreSQL。
 
 独立核验流程的部署、离线检查与五例真实验收见[远端原文核验](remote-evidence-verification.md)。
+
+## 增量摘要和跨进程恢复
+
+v2 新摘要的 sources_json 只累计进入摘要请求的预览来源。因预算被整项省略的回执仍在下一轮增量中，部分预览的未读范围继续用 ranges、complete 和分页记录判断。预览只代表交付，引用资格仍由保留的 source_refs 和本次可用范围决定。旧摘要不回填或改写。若合并时连上一次笔记都放不下，本次压缩以 GRAPH_CONTEXT_DENIED 结束，避免覆盖旧笔记。
+
+重放交付清单先校验原始字节摘要，允许旧记录的 JSON 对象键顺序不同。请求内容摘要、范围、值和数组元素顺序必须一致。独立核验的上下文字段顺序已固定，v2 以上业务输入支持解包一层 JSON 对象或数组。发布前排空仍在核验中的旧 Run，跨版本内容摘要不匹配会拒绝复用原裁决。

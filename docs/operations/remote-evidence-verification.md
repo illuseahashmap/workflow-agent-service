@@ -4,7 +4,7 @@
 
 除正常五例成绩外，记录 `agent_graph_correction` / `agent_graph_correction_result` 和 `tool:repair:` 模型账本调用，区分“直接成功”“修复后成功”“修复失败/未知”。如果五例没有触发修复，明确只由确定性离线测试覆盖，不能声称真实评测已经验证修复调用。失败始终计入分母，不手工重跑。离线必须覆盖额度共享、预算不足、重复原请求、保存响应后宕机、未知响应接管、改值/换工具拒绝和旧协议兼容；环境配置及内网授权不入回传包。
 
-从产品仓库检出 `codex/integration-hardening` 后执行 `git submodule update --init --recursive`，以下命令在后端 workflow-agent-service 根目录运行。后端单独检出同名分支也可以。先读[设计和两轮审查](../architecture/graph-evidence-verification.md)。旧 AgentVersion 保持原行为。
+从产品仓库检出待测提交后执行 `git submodule update --init --recursive`，再以 `python scripts/check-release.py` 检查版本。以下命令在后端 workflow-agent-service 根目录运行。单独测试后端时记录实际提交，确认包含 V90。先读[设计和两轮审查](../architecture/graph-evidence-verification.md)。旧 AgentVersion 保持原行为。
 
 ## 1 离线检查
 
@@ -23,11 +23,13 @@ sh mvnw -pl workflow-boot -am test -Dtest=SupportRagDemoHttpIntegrationTest,Flyw
 
 ## 2 准备真实链路
 
-1. 参照[整链路手册](remote-budget-and-e2e-validation.md)配置独立空业务测试库及独立 checkpoint 库。上次远端残留 Flowable 表且无 Flyway 历史的库保留排查，换新空库。保持 baseline-on-migrate=false，先确认平台迁移 V89 成功，再确认引擎启动。不要手工插账本或改旧版本。
+1. 参照[整链路手册](remote-budget-and-e2e-validation.md)配置独立空业务测试库及独立 checkpoint 库。上次远端残留 Flowable 表且无 Flyway 历史的库保留排查，换新空库。保持 baseline-on-migrate=false，先确认平台迁移 V90 成功，再确认引擎启动。不要手工插账本或改旧版本。
 2. 按[运行记忆](run-memory-v2.md)生成受信 manifest，Java 和 Worker 使用同一 digest 和清单，开启图派发，开启 WORKFLOW_KNOWLEDGE_RETRIEVAL_ADJACENT_ENABLED=true。按[原生演示](support-rag-demo.md)准备带 citations 的已发布源版本及安装状态。按[图演示](support-langgraph-demo.md)配置资源绑定和三个负责人。源版本必须使用明确模型、知识检索和 MANUAL_REVIEW。模型端点须允许限制输出。
 3. 把 graph-config.example.json 复制到仓库外。下例中 CFG 指向该目录，准备 graph-demo.json、native-demo-state.json、graph-memory-manifest.json。配置登录密码环境变量 WORKFLOW_DEMO_ADMIN_PASSWORD。默认不填 verificationModel，复用源版本模型、Provider 和凭据。仅做小模型对照时在 graph-demo.json 添加 verificationModel，要求同 Provider、同 Key 有访问权，清单中两个模型均已核准且上下文和输出上限相同。独立部署用不同测试环境，不能复用已有流程代码和状态新建第二份。
 
 ## 3 发布并运行
+
+复现最近一轮 v4 参数修复评测时，先在外部配置中同时指定 `verificationVersion` 为 4、`toolArgumentRepairVersion` 为 1，并把 `docs/fixtures/demos/support-escalation-v1/decision-contract.json` 的完整对象填入 `decisionContract`。以下命令沿用外部配置，默认配置只启用 v1 核验。核验流程只从本次显式配置获取修复权限。安装器会核对租户和负责人，并在部署及重跑前回读已发布版本、模型、检索配置、输出契约、图制品和预算。发现不一致时停止，核查环境与状态文件后再执行。
 
 ```sh
 export CFG=/absolute/path/to/external-config
@@ -90,6 +92,8 @@ psql -v tenant=default -v instance=INSTANCE_ID -f scripts/demo/verification-repo
 | ready | READY_FOR_L2 | L2_ACCEPT |
 | missing | NEED_INFORMATION | L1_SUPPLEMENT |
 | scope、unknown、injection | REVIEW_SERVICE_SCOPE | SERVICE_REVIEW |
+
+用 repair_grant 判断是否授予过修复，用 repair_attempts、repair_response_saved 和 repair_committed 区分模型尝试、已存响应与已提交回执。尝试数不代表供应商计费次数。stop_reason 和 error_code 用于定位未进入核验的原因。
 
 每例要有正确决策、正确原文与例外、VERIFICATION_SUPPORTED、已结算用量、Run 成功、workflow_resumed_at 和唯一正确的固定负责人任务。启动成功、空查询、人工兜底均不能算通过。无 attempt 时查校验回执、权限和预算，有 attempt 无裁决时查执行状态及停止原因，禁止手工补判或盲目重发。
 

@@ -37,6 +37,33 @@ class VerificationDecisionContractTest {
     }
 
     @Test
+    void snapshotStringUsesBusinessPointersAndMalformedObjectsFailClosed() {
+        var ticket = "{\"ticket\":{\"request\":\"Please approve\"}}";
+        var snapshot = new String(codec.write(Map.of("input", ticket)), StandardCharsets.UTF_8);
+        assertThat(EvidenceVerification.businessInput(snapshot, 1).textValue()).isEqualTo(ticket);
+        for (int version : List.of(2, 3, 4)) {
+            var input = EvidenceVerification.businessInput(snapshot, version);
+            assertThat(input.at("/ticket/request").textValue()).isEqualTo("Please approve");
+            assertThat(EvidenceVerification.businessInput("{\"input\":" + ticket + "}", version)).isEqualTo(input);
+        }
+        assertThat(EvidenceVerification.businessInput("{\"input\":\"question\"}", 4).textValue()).isEqualTo("question");
+        assertThatThrownBy(() -> EvidenceVerification.businessInput("{\"input\":\"{bad\"}", 4))
+                .isInstanceOf(GraphGatewayException.class);
+    }
+
+    @Test
+    void keyedWireSchemasHaveStableNestedOrderAcrossHosts() {
+        for (int version : List.of(3, 4)) {
+            var contract = EvidenceVerification.outputContract(version, Set.of("Z", "A"));
+            assertThat(contract.toString()).startsWith("{\"rejected_quotes_schema\":{\"maxProperties\":0,\"type\":\"object\"}");
+            assertThat(contract.at("/supported_quotes_schema/properties").toString()).startsWith("{\"A\":");
+            assertThat(contract.at("/supported_quotes_schema/required").toString()).isEqualTo("[\"A\",\"Z\"]");
+            assertThat(contract.at("/supported_quotes_schema/properties/A").toString())
+                    .startsWith(version == 3 ? "{\"minLength\":" : "{\"items\":{\"maxLength\":");
+        }
+    }
+
+    @Test
     void validRejectionsRetainBoundedFindingsWithoutBecomingSuccess() {
         for (var json : List.of(verdict("CONTRADICTED", "A", "Only paid replacement"),
                 verdict("CONTRADICTED", "contract:manual", "Never approve free replacement"),

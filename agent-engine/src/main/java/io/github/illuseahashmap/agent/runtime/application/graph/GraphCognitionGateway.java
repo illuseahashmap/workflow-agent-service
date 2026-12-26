@@ -368,7 +368,7 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
             checkContext(request, history, prepared);
         }
         if (prepared.manifest() != null) {
-            store.recordDelivery(run, request.request(), text(prepared.manifest()));
+            store.recordDelivery(run, request.request(), text(codec.canonicalTree(prepared.manifest())));
         }
         io.github.illuseahashmap.agent.runtime.application.port.GraphRunBudgetPort.from(authority)
                 .admit(run, request.request());
@@ -462,9 +462,11 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
         if (!new DefaultAgentResultPolicy(json).responseSignal(response).accepted()) {
             return store.finishModel(run, request.request(), null, null);
         }
-        if (run.binding().stateSchemaVersion() == 2
-                && response.toolCall() == null
-                && response.content() != null) {
+        boolean v2 = run.binding().stateSchemaVersion() == 2;
+        if (v2 && response.toolCall() != null) {
+            checkedProposal(run, response, definitions, history);
+        }
+        if (v2 && response.toolCall() == null && response.content() != null) {
             JsonNode batch;
             try {
                 batch = json.readTree(response.content());
@@ -493,14 +495,7 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                                 GraphMemory.ReadAction.class));
             }
             if (batch != null && "TOOL_CALLS".equals(batch.path("action").asText())) {
-                batch =
-                        codec.read(
-                                response.content().getBytes(StandardCharsets.UTF_8),
-                                JsonNode.class);
-                require(
-                        batch.path("tools").isArray()
-                                && !batch.path("tools").isEmpty()
-                                && batch.path("tools").size() <= 16);
+                batch = checkedProposal(run, response, definitions, history);
                 var calls = new java.util.ArrayList<ModelProviderResponse.ToolCall>();
                 for (var item : batch.path("tools")) {
                     String name = item.path("tool").asText();
@@ -531,10 +526,8 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                 node = null;
             }
             if (node != null && "TOOL_CALL".equals(node.path("action").asText())) {
-                node =
-                        codec.read(
-                                response.content().getBytes(StandardCharsets.UTF_8),
-                                JsonNode.class);
+                node = v2 ? checkedProposal(run, response, definitions, history)
+                        : codec.read(response.content().getBytes(StandardCharsets.UTF_8), JsonNode.class);
                 call =
                         new ModelProviderResponse.ToolCall(
                                 node.path("tool").asText(),
@@ -559,6 +552,41 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
         codec.arguments(call.argumentsJson());
         schemas.validateInput(definition.inputSchema(), call.argumentsJson());
         return store.finishModel(run, request.request(), call.name(), call.argumentsJson());
+    }
+
+    // Validate the entire persisted proposal before evaluating any sibling's schema.
+    // A bad model envelope must not look like a malformed Worker request or grant a repair.
+    private JsonNode checkedProposal(
+            AuthorizedRun run,
+            ModelProviderResponse response,
+            List<ModelProviderRequest.ToolDefinition> definitions,
+            GraphCognitionPort.History history) {
+        JsonNode proposal;
+        try {
+            proposal = GraphToolArgumentRepair.envelope(response);
+        } catch (GraphGatewayException invalid) {
+            if (invalid.code() != GraphGatewayException.Code.INVALID_REQUEST) {
+                throw invalid;
+            }
+            io.github.illuseahashmap.agent.runtime.application.port.GraphRunBudgetPort.from(authority)
+                    .stop(run, "AGENT_INPUT_SCHEMA_INVALID");
+            throw new GraphGatewayException(GraphGatewayException.Code.RUN_STOPPED);
+        }
+        Iterable<JsonNode> calls = "TOOL_CALL".equals(proposal.path("action").asText())
+                ? List.of(proposal) : proposal.path("tools");
+        for (JsonNode call : calls) {
+            String name = call.path("tool").asText();
+            if (history.route() != null && history.route().accepted() != null
+                    && !history.route().accepted().requestedTools().contains(name)) {
+                continue; // Existing routing validation owns this outcome.
+            }
+            if (definitions.stream().noneMatch(tool -> tool.name().equals(name))) {
+                io.github.illuseahashmap.agent.runtime.application.port.GraphRunBudgetPort.from(authority)
+                        .stop(run, "GRAPH_MODEL_REJECTED");
+                throw new GraphGatewayException(GraphGatewayException.Code.RUN_STOPPED);
+            }
+        }
+        return proposal;
     }
 
     private record Prepared(

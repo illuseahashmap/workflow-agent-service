@@ -4319,7 +4319,7 @@ class GraphPersistenceIntegrationTest {
     }
 
     @org.junit.jupiter.params.ParameterizedTest
-    @org.junit.jupiter.params.provider.ValueSource(strings = {"native", "text", "batch", "v1"})
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"native", "text", "batch", "v1", "missing", "array", "bad-sibling", "empty-batch", "unavailable"})
     void invalidToolArgumentsPersistStopWithoutWaitingForDeadline(String protocol) {
         toolInputSchema =
                 """
@@ -4334,6 +4334,12 @@ class GraphPersistenceIntegrationTest {
         var tools = new AtomicInteger();
         var response =
                 switch (protocol) {
+                    case "missing" -> answer("{\"action\":\"TOOL_CALL\",\"tool\":\"lookup\"}");
+                    case "array" -> answer("{\"action\":\"TOOL_CALL\",\"tool\":\"lookup\",\"arguments\":[]}");
+                    case "empty-batch" -> answer("{\"action\":\"TOOL_CALLS\",\"tools\":[]}");
+                    case "unavailable" -> answer("{\"action\":\"TOOL_CALL\",\"tool\":\"absent\",\"arguments\":{}}");
+                    case "bad-sibling" -> answer("{\"action\":\"TOOL_CALLS\",\"tools\":["
+                            + "{\"tool\":\"lookup\",\"arguments\":{}},{\"tool\":\"lookup\",\"arguments\":null}]}");
                     case "text" ->
                             answer(
                                     "{\"action\":\"TOOL_CALL\",\"tool\":\"lookup\",\"arguments\":"
@@ -4361,7 +4367,7 @@ class GraphPersistenceIntegrationTest {
                 cognition(
                         calls,
                         n -> response,
-                        null,
+                        protocol.equals("bad-sibling") ? "{\"x-graph-tool-argument-repair\":{\"version\":1}}" : null,
                         40000,
                         request -> {
                             tools.incrementAndGet();
@@ -4380,7 +4386,7 @@ class GraphPersistenceIntegrationTest {
             return;
         }
         assertThat(db.queryForObject("SELECT reason FROM agent_graph_run_stop", String.class))
-                .isEqualTo("AGENT_INPUT_SCHEMA_INVALID");
+                .isEqualTo(protocol.equals("unavailable") ? "GRAPH_MODEL_REJECTED" : "AGENT_INPUT_SCHEMA_INVALID");
         assertThat(
                         db.queryForObject(
                                 "SELECT response_json IS NOT NULL FROM agent_graph_v2_model_call",
@@ -4395,9 +4401,9 @@ class GraphPersistenceIntegrationTest {
         assertThat(db.queryForObject("SELECT status FROM agent_run WHERE id=1", String.class))
                 .isEqualTo("FAILED");
         assertThat(db.queryForObject("SELECT error_code FROM agent_run WHERE id=1", String.class))
-                .isEqualTo("AGENT_INPUT_SCHEMA_INVALID");
+                .isEqualTo(protocol.equals("unavailable") ? "GRAPH_MODEL_REJECTED" : "AGENT_INPUT_SCHEMA_INVALID");
         assertThat(db.queryForObject("SELECT error_code FROM agent_run_attempt", String.class))
-                .isEqualTo("AGENT_INPUT_SCHEMA_INVALID");
+                .isEqualTo(protocol.equals("unavailable") ? "GRAPH_MODEL_REJECTED" : "AGENT_INPUT_SCHEMA_INVALID");
         assertThat(db.queryForObject("SELECT count(*) FROM completion_test_outbox", Integer.class))
                 .isEqualTo(1);
         assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_budget_call", Integer.class))
@@ -4406,23 +4412,30 @@ class GraphPersistenceIntegrationTest {
     }
 
     @org.junit.jupiter.params.ParameterizedTest
-    @org.junit.jupiter.params.provider.ValueSource(strings = {"valid", "invalid", "changed", "budget", "unknown"})
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"valid", "invalid", "changed", "budget", "only-repair", "short-batch", "unknown"})
     void toolArgumentRepairIsSingleDurableAndBudgeted(String outcome) {
         toolInputSchema = "{\"type\":\"object\",\"required\":[\"word\"],\"properties\":{\"word\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}}}";
         String bad = "{\"action\":\"TOOL_CALL\",\"tool\":\"lookup\",\"arguments\":{\"word\":\"hi\"}}";
         String fixed = "{\"action\":\"TOOL_CALL\",\"tool\":\"lookup\",\"arguments\":{\"word\":[\"hi\"]}}";
         var calls = new AtomicInteger();
+        String batch = "{\"action\":\"TOOL_CALLS\",\"tools\":["
+                + "{\"tool\":\"lookup\",\"arguments\":{\"word\":\"hi\"}},"
+                + "{\"tool\":\"lookup\",\"arguments\":{\"word\":[\"other\"]}}]}";
         var gateway = cognition(calls,
-                n -> answer(n == 1 || n == 3 || "invalid".equals(outcome) ? bad
+                n -> answer("short-batch".equals(outcome) ? batch
+                        : n == 1 || n == 3 || "invalid".equals(outcome) ? bad
                         : "changed".equals(outcome) ? fixed.replace("hi", "other") : fixed),
                 "{\"x-graph-tool-argument-repair\":{\"version\":1}}", 40000);
-        executions.reserve("alpha", 1, "b".repeat(64), "budget".equals(outcome) ? 1 : 8, 4, 2);
+        boolean insufficient = List.of("budget", "only-repair", "short-batch").contains(outcome);
+        int modelLimit = "budget".equals(outcome) ? 1 : "only-repair".equals(outcome) ? 2 : 8;
+        int toolLimit = "short-batch".equals(outcome) ? 1 : 4;
+        executions.reserve("alpha", 1, "b".repeat(64), modelLimit, toolLimit, 2);
         var claim = executions.claim("alpha", "worker", 60).orElseThrow();
         var origin = new Invocation("MODEL", "model:original", List.of(claim.binding().inputRef()), null);
         assertThatThrownBy(() -> invoke(gateway, claim, origin))
-                .hasMessage("budget".equals(outcome) ? "RUN_STOPPED" : "CORRECTION_REQUIRED");
+                .hasMessage(insufficient ? "RUN_STOPPED" : "CORRECTION_REQUIRED");
         assertThat(lastModelPrompt.get()).contains("\"inputSchema\":{", "[\"value\"], not \"value\"");
-        if ("budget".equals(outcome)) {
+        if (insufficient) {
             assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_correction", Integer.class)).isZero();
             assertThat(calls).hasValue(1);
             return;
@@ -6163,6 +6176,19 @@ class GraphPersistenceIntegrationTest {
                                     "SELECT count(*) FROM agent_graph_memory_delivery",
                                     Integer.class))
                     .isEqualTo(5);
+            var saved = db.queryForObject("SELECT manifest_json FROM agent_graph_memory_delivery"
+                    + " WHERE operation_id='model:first'", String.class);
+            var body = (com.fasterxml.jackson.databind.node.ObjectNode) codec.read(
+                    saved.getBytes(java.nio.charset.StandardCharsets.UTF_8), com.fasterxml.jackson.databind.JsonNode.class);
+            body.set("associated_sources", body.remove("associated_sources"));
+            assertThat(body.toString()).isNotEqualTo(saved);
+            var current = executions.authorize(claim.capability(), claim.binding(), claim.generation());
+            var store = new JdbcGraphCognitionStore(named, executions, codec);
+            var original = new Invocation("MODEL", "model:first", List.of(claim.binding().inputRef()), null);
+            store.recordDelivery(current, original, body.toString());
+            body.put("request_content_digest", "changed");
+            assertThatThrownBy(() -> store.recordDelivery(current, original, body.toString()))
+                    .hasMessage("INVALID_REQUEST");
             assertThatThrownBy(() -> db.update("DELETE FROM agent_graph_memory_result"))
                     .isInstanceOf(DataAccessException.class);
         } finally {

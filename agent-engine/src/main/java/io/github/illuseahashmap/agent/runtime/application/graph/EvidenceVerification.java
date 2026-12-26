@@ -135,6 +135,20 @@ public final class EvidenceVerification {
         return new Policy(model, version, contract);
     }
 
+    // Flowable persists a JSON document inside the snapshot's input string. Decode exactly
+    // one layer for decision contracts so input:/... points into the same data the model sees.
+    static JsonNode businessInput(String snapshot, int version) {
+        var input = tree(snapshot).get("input");
+        require(input != null && !input.isNull());
+        if (version >= 2 && input.isTextual()) {
+            String value = input.textValue().stripLeading();
+            if (value.startsWith("{") || value.startsWith("[")) {
+                return tree(value);
+            }
+        }
+        return input;
+    }
+
     public static Packet prepare(
             AuthorizedRun run,
             History history,
@@ -146,8 +160,7 @@ public final class EvidenceVerification {
                         && history.memory() != null
                         && history.memory().policy().version() == 2);
         var limits = history.memory().policy().limits();
-        var input = tree(history.inputSnapshot()).get("input");
-        require(input != null && !input.isNull());
+        var input = businessInput(history.inputSnapshot(), policy.version());
         var answer = tree(history.candidate().content());
         var refs = answer.path("citations");
         require(refs.isArray() && !refs.isEmpty() && refs.size() <= 64);
@@ -195,17 +208,10 @@ public final class EvidenceVerification {
         content.put("input", input);
         content.put("candidate", answer);
         content.put("originals", sources);
-        if (policy.version() == 3) {
-            content.put("verification_output_contract", VerificationQuoteContract.describe(citations));
-        } else if (policy.version() == 4) {
-            content.put("verification_output_contract", VerificationExcerptContract.describe(citations));
+        if (policy.version() >= 3) {
+            content.put("verification_output_contract", outputContract(policy.version(), citations));
         }
-        String context =
-                new String(
-                        CODEC.write(
-                                policy.version() >= 3 ? content
-                                        : Map.of("input", input, "candidate", answer, "originals", sources)),
-                        StandardCharsets.UTF_8);
+        String context = new String(CODEC.write(content), StandardCharsets.UTF_8);
         require(
                 MemoryContextAssembler.estimate(prompt(policy), context, CODEC)
                         <= limits.contextTokens() - limits.outputTokens() - limits.safetyTokens());
@@ -220,6 +226,15 @@ public final class EvidenceVerification {
                                 GraphGatewayCodec.sha256(history.candidate().content()),
                                 GraphGatewayCodec.sha256(context)));
         return new Packet(digest, context, List.copyOf(sources), Set.copyOf(citations), policy);
+    }
+
+    // Map.of iteration order varies between JVMs. The wire bytes are part of the durable
+    // verification identity and must survive another host committing the same candidate.
+    static JsonNode outputContract(int version, Set<String> citations) {
+        require(version == 3 || version == 4);
+        return CODEC.canonicalTree(version == 3
+                ? VerificationQuoteContract.describe(citations)
+                : VerificationExcerptContract.describe(citations));
     }
 
     public static String decide(Packet packet, ModelProviderResponse response) {

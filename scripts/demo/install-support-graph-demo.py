@@ -8,6 +8,7 @@ import hashlib
 import importlib.util
 import json
 import os
+from urllib.parse import quote
 from pathlib import Path
 
 spec = importlib.util.spec_from_file_location("support_installer", Path(__file__).with_name("install-support-demo.py"))
@@ -46,6 +47,9 @@ def verification_schema(source, config, manifest):
         schema["x-graph-verification"] = {"version": verification_version, "decisionContract": config["decisionContract"]}
     if verifier != model:
         schema["x-graph-verification"]["model"] = verifier
+    # The source may carry an opt-in from another deployment. Only this installation
+    # can grant the new workflow a repair call.
+    schema.pop("x-graph-tool-argument-repair", None)
     if "toolArgumentRepairVersion" in config:
         if type(config["toolArgumentRepairVersion"]) is not int or config["toolArgumentRepairVersion"] != 1:
             raise ValueError("toolArgumentRepairVersion must be 1")
@@ -53,10 +57,30 @@ def verification_schema(source, config, manifest):
     return json.dumps(schema, ensure_ascii=False)
 
 
+def verify_publication(api, definition, version, expected, runtime):
+    versions = api.call("GET", f"/agents/{definition}/versions")
+    actual = next((row for row in versions if row["id"] == version), None)
+    if not actual or actual.get("status") != "PUBLISHED":
+        raise ValueError("Expected the published verification version")
+    for key, value in expected.items():
+        current = actual.get(key)
+        if key in ("inputSchema", "outputSchema"):
+            if not current or json.loads(current) != json.loads(value):
+                raise ValueError(f"Published {key} differs from the reviewed contract")
+        elif current != value:
+            raise ValueError(f"Published {key} differs from the source")
+    active = api.call("GET", f"/agents/versions/{version}/runtime")
+    if any(active.get(key) != value for key, value in runtime.items()):
+        raise ValueError("Published runtime differs from the reviewed deployment")
+
+
 def install(config, source_state, state_path, manifest=None, start_cases=False):
     state_path = Path(state_path).resolve()
     if base.ROOT == state_path or base.ROOT in state_path.parents:
         raise ValueError("Keep installation state outside the checkout")
+    if manifest is None and {"verificationModel", "verificationVersion", "decisionContract",
+                             "toolArgumentRepairVersion"}.intersection(config):
+        raise ValueError("Verification options require --verification-manifest")
     if start_cases and manifest is None:
         raise ValueError("--start-cases requires --verification-manifest")
     if manifest is not None:
@@ -85,6 +109,16 @@ def install(config, source_state, state_path, manifest=None, start_cases=False):
 
     try:
         api.call("POST", "/auth/login", {"username": config["username"], "password": password})
+        tenant = api.call("GET", "/auth/me")["tenantCode"]
+        if not tenant or source_state.get("tenantCode", tenant) != tenant or state.get("tenantCode", tenant) != tenant:
+            raise ValueError("Tenant differs from installation state")
+        bind_tenant = "tenantCode" not in state
+        state["tenantCode"] = tenant
+        for field in ("firstLineOwner", "secondLineOwner", "serviceOwner"):
+            owner = config[field]
+            users = api.call("GET", "/auth/directory/users?pageSize=100&keyword=" + quote(owner, safe=""))["records"]
+            if sum(user["username"] == owner for user in users) != 1:
+                raise ValueError("Fixed owner does not exist in tenant: " + field)
         versions = api.call("GET", f"/agents/{source_state['definitionId']}/versions")
         source = next(v for v in versions if v["id"] == source_state["versionId"])
         if source["status"] != "PUBLISHED":
@@ -102,12 +136,19 @@ def install(config, source_state, state_path, manifest=None, start_cases=False):
             state["versionId"] = api.call("GET", f"/agents/{definition}/versions")[0]["id"]
             save()
         version = state["versionId"]
+        keys = ("executionMode", "providerId", "modelName", "systemPrompt", "timeoutSeconds", "failurePolicy",
+                "inputSchema", "outputSchema", "toolCodes", "retrievalProfileVersionId")
+        expected = {k: source[k] for k in keys}
+        runtime = dict(backend="LANGGRAPH", artifactDigest=digest, stateSchemaVersion=2, maxModelCalls=8, maxToolCalls=4)
         if not state.get("published"):
-            keys = ("executionMode", "providerId", "modelName", "systemPrompt", "timeoutSeconds", "failurePolicy", "inputSchema", "outputSchema", "toolCodes", "retrievalProfileVersionId")
-            api.call("POST", f"/agents/{definition}/versions/{version}", {k: source[k] for k in keys})
-            api.call("PUT", f"/agents/versions/{version}/runtime", dict(backend="LANGGRAPH", artifactDigest=digest, stateSchemaVersion=2, maxModelCalls=8, maxToolCalls=4))
+            api.call("POST", f"/agents/{definition}/versions/{version}", expected)
+            api.call("PUT", f"/agents/versions/{version}/runtime", runtime)
             api.call("POST", f"/agents/{definition}/versions/{version}/publish", {})
             state["published"] = True
+            save()
+        if manifest is not None:
+            verify_publication(api, definition, version, expected, runtime)
+        if bind_tenant:
             save()
         if "deployment" not in state:
             xml = base.render(version, config).replace("support_escalation_demo_v1", code).replace("客户故障升级预检（RAG 演示）", name)

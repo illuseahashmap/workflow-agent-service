@@ -34,6 +34,9 @@ for suffix in ("URL", "USER", "PASSWORD"):
 
 subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "scripts/demo",
                 "-p", "test_support_demo.py"], cwd=root, check=True)
+# A renamed method can disappear silently while another method in the class passes.
+# Ignore stale reports left by earlier Maven executions.
+before = {p: p.stat().st_mtime_ns for p in root.glob("*/target/surefire-reports/TEST-*.xml")}
 wrapper = [str(root / "mvnw.cmd")] if os.name == "nt" else ["sh", str(root / "mvnw")]
 subprocess.run([*wrapper, "-pl", "workflow-boot", "-am",
                 "checkstyle:check@verify-java-conventions", "test", "-Dtest=" + tests,
@@ -44,8 +47,18 @@ for spec in tests.split(","):
     reports = list(root.glob("*/target/surefire-reports/TEST-*." + name + ".xml"))
     if len(reports) != 1:
         raise SystemExit("Missing or ambiguous report for " + name)
-    suite = ElementTree.parse(reports[0]).getroot()
-    if int(suite.attrib["skipped"]) or not int(suite.attrib["tests"]):
+    report = reports[0]
+    if before.get(report) == report.stat().st_mtime_ns:
+        raise SystemExit("Stale report for " + name)
+    suite = ElementTree.parse(report).getroot()
+    cases = suite.findall("testcase")
+    if (not cases or len(cases) != int(suite.attrib["tests"])
+            or any(int(suite.attrib[key]) for key in ("skipped", "errors", "failures"))):
         raise SystemExit("Incomplete test suite " + name)
-    count += int(suite.attrib["tests"])
+    if "#" in spec:
+        expected = set(spec.split("#")[1].split("+"))
+        observed = {case.attrib["name"].split("(")[0].split("[")[0] for case in cases}
+        if expected - observed:
+            raise SystemExit(f"Missing methods in {name}: {sorted(expected - observed)}")
+    count += len(cases)
 print("Java tests passed without skips:", count)

@@ -502,15 +502,19 @@ final class JdbcGraphV2CognitionStore implements GraphCognitionPort {
                                     + " VALUES(:tenant,:run,:op,:digest,:manifest) ON CONFLICT DO"
                                     + " NOTHING",
                             key);
-                    var digest =
+                    var saved =
                             jdbc.queryForObject(
-                                    "SELECT request_digest FROM agent_graph_memory_delivery WHERE"
+                                    "SELECT request_digest,manifest_json FROM agent_graph_memory_delivery WHERE"
                                             + " tenant_code=:tenant AND run_id=:run AND"
                                             + " operation_id=:op",
                                     key,
-                                    String.class);
-                    require(GraphGatewayCodec.sha256(manifest).equals(digest));
-                    var body = read(manifest, com.fasterxml.jackson.databind.JsonNode.class);
+                                    (rs, row) -> java.util.Map.entry(rs.getString(1), rs.getString(2)));
+                    require(saved != null && GraphGatewayCodec.sha256(saved.getValue()).equals(saved.getKey()));
+                    var body = read(saved.getValue(), com.fasterxml.jackson.databind.JsonNode.class);
+                    // Legacy JVMs emitted unordered object keys. Keep the original bytes and
+                    // require identical fields, list order and request_content_digest on replay.
+                    require(manifest.equals(saved.getValue())
+                            || body.equals(read(manifest, com.fasterxml.jackson.databind.JsonNode.class)));
                     var state =
                             java.util.Map.of(
                                     "associated_sources",
