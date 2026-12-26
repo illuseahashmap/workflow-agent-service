@@ -92,7 +92,15 @@ class VerifiedGraphDemo(unittest.TestCase):
         repair = json.loads(graph.verification_schema(source, dict(config, toolArgumentRepairVersion=1), manifest))
         self.assertEqual({"version": 1}, repair.pop("x-graph-tool-argument-repair"))
         self.assertEqual(json.loads(graph.verification_schema(source, config, manifest)), repair)
+        guarded = json.loads(graph.verification_schema(source, dict(config, toolPolicyVersion=1), manifest))
+        self.assertEqual(m.read(m.PACK / "tool-policy.json"), guarded.pop("x-graph-tool-policy"))
+        self.assertEqual(repair, guarded)
+        inherited_policy = dict(source, outputSchema=json.dumps(guarded | {"x-graph-tool-policy": {"version": 1}}))
+        self.assertNotIn("x-graph-tool-policy", json.loads(graph.verification_schema(inherited_policy, config, manifest)))
         for invalid in (True, 0, 2, "1"):
+            if invalid != 2:
+                with self.assertRaises(ValueError):
+                    graph.verification_schema(source, dict(config, toolPolicyVersion=invalid), manifest)
             with self.assertRaises(ValueError):
                 graph.verification_schema(source, dict(config, toolArgumentRepairVersion=invalid), manifest)
         with self.assertRaises(ValueError):
@@ -140,6 +148,10 @@ class VerifiedGraphDemo(unittest.TestCase):
                 graph.install(config, dict(native, tenantCode="other"),path,manifest,True)
             with self.assertRaisesRegex(ValueError,"require --verification-manifest"):
                 graph.install(dict(config, verificationVersion=4),native,path)
+            Api.target["toolPolicy"] = m.read(m.PACK / "tool-policy-v2.json")
+            with self.assertRaisesRegex(ValueError, "toolPolicy differs"):
+                graph.install(config, native, path, manifest, True)
+            del Api.target["toolPolicy"]
             Api.runtime["maxModelCalls"] = 99
             with self.assertRaisesRegex(ValueError,"runtime differs"):
                 graph.install(config,native,path,manifest,True)
@@ -147,5 +159,106 @@ class VerifiedGraphDemo(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"outputSchema differs"):
                 graph.install(config,native,path,manifest,True)
             self.assertEqual(2,len([p for _,p,_ in Api.calls if p.endswith("/activate")]))
+            with self.assertRaisesRegex(ValueError,"require --verification-manifest"):
+                graph.install(dict(config, toolPolicyVersion=1), native, path)
+            Api.calls.clear()
+            Api.target = {"id": 8, "status": "DRAFT"}
+            guarded_config = dict(config, toolPolicyVersion=1, verificationVersion=4,
+                                  decisionContract=contract, toolArgumentRepairVersion=1)
+            guarded_path = Path(tmp) / "guarded.json"
+            graph.install(guarded_config, native, guarded_path, manifest, True)
+            graph.install(guarded_config, native, guarded_path, manifest, True)
+            deploy = next(body for _, url, body in Api.calls if url.endswith("/deploy"))
+            self.assertEqual("support_escalation_guarded_v1", deploy["processDefinitionKey"])
+            self.assertIn('id="support_escalation_guarded_v1"', deploy["bpmnXml"])
+            self.assertNotIn("support_escalation_verified_v1", deploy["bpmnXml"])
+            schema = json.loads(Api.target["outputSchema"])
+            self.assertEqual(m.read(m.PACK / "tool-policy.json"), schema["x-graph-tool-policy"])
+            self.assertEqual(4, schema["x-graph-verification"]["version"])
+            self.assertEqual(1, schema["x-graph-tool-argument-repair"]["version"])
+            self.assertEqual(5, len([url for _, url, _ in Api.calls if url.endswith("/process/start")]))
+            Api.calls.clear()
+            Api.target = {"id": 8, "status": "DRAFT"}
+            current = dict(guarded_config, toolPolicyVersion=2)
+            graph.install(current, native, Path(tmp) / "composable.json", manifest, True)
+            self.assertEqual(m.read(m.PACK / "tool-policy-v2.json"), Api.target["toolPolicy"])
+            self.assertNotIn("x-graph-tool-policy", json.loads(Api.target["outputSchema"]))
+            self.assertEqual("support_escalation_guarded_v2", next(
+                b["processDefinitionKey"] for _, url, b in Api.calls if url.endswith("/deploy")))
+            self.assertEqual(5, len([url for _, url, _ in Api.calls if url.endswith("/process/start")]))
+
+class ComparisonTest(unittest.TestCase):
+    def setUp(self):
+        spec = importlib.util.spec_from_file_location("compare", Path(__file__).with_name("compare-tool-policy.py"))
+        self.module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.module)
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.cfg = Path(folder.name)
+        self.batch = self.cfg / "batch"
+        for stem, data in {
+            "graph-demo": dict(CONFIG, toolPolicyVersion=1, verificationModel="different"),
+            "native-demo-state": dict(tenantCode="demo", versionId=3),
+            "graph-memory-manifest": {"artifact_digest": "a"*64}
+        }.items():
+            (self.cfg / (stem + ".json")).write_text(json.dumps(data), encoding="utf-8")
+
+    @staticmethod
+    def publish(config, source, path, manifest, start=False):
+        version = 5 if "toolPolicyVersion" in config else 4
+        state = dict(tenantCode=source["tenantCode"], definitionId=version + 10, versionId=version,
+                     deployment={"processDefinitionId": str(version)})
+        path.write_text(json.dumps(state), encoding="utf-8")
+        return state
+
+    def test_paired_deployment_is_non_billable_and_checks_both_groups_before_start(self):
+        with patch.object(self.module.graph, "install", side_effect=self.publish) as install:
+            with self.assertRaisesRegex(ValueError, "Deploy both"):
+                self.module.compare(self.cfg, self.batch, True)
+            install.assert_not_called()
+            self.module.compare(self.cfg, self.batch)
+            self.assertEqual(install.call_count, 2)
+            control, guarded = [c.args[0] for c in install.call_args_list]
+            self.assertEqual(guarded, dict(control, toolPolicyVersion=2))
+            self.assertNotIn("toolPolicyVersion", control)
+            self.assertNotIn("verificationModel", control)
+            self.assertEqual(4, control["verificationVersion"])
+            self.assertEqual(1, control["toolArgumentRepairVersion"])
+            self.assertEqual(m.read(m.PACK / "decision-contract.json"), control["decisionContract"])
+            self.assertTrue(all(len(c.args) == 4 for c in install.call_args_list))
+            install.reset_mock()
+            self.module.compare(self.cfg, self.batch, True)
+            self.assertEqual([len(c.args) for c in install.call_args_list], [4, 4, 5, 5])
+            self.assertTrue(all(c.args[-1] is True for c in install.call_args_list[2:]))
+            path = self.batch / "guarded-state.json"
+            state = m.read(path)
+            state["case-scope"] = {"pending": True}
+            path.write_text(json.dumps(state), encoding="utf-8")
+            install.reset_mock()
+            with self.assertRaisesRegex(ValueError, "pending"):
+                self.module.compare(self.cfg, self.batch, True)
+            install.assert_not_called()
+
+    def test_report_preserves_ten_rows_and_flags_missing_and_different_versions(self):
+        with patch.object(self.module.graph, "install", side_effect=self.publish):
+            self.module.compare(self.cfg, self.batch)
+        for path in self.module.state_files(self.batch).values():
+            state = m.read(path)
+            state.update({"case-ready": {"processInstanceId": "p:1:x"}, "case-injection": {"pending": True},
+                          "case-scope": {"processInstanceId": "p:1:y"}})
+            path.write_text(json.dumps(state), encoding="utf-8")
+        def collect(cmd, **kwargs):
+            self.assertIn("tenant=demo", cmd)
+            self.assertIn("-w", cmd)
+            content = "agent_version_id,status\n" + ("4,SUCCEEDED\n" if "instance=p:1:x" in cmd else "")
+            return self.module.subprocess.CompletedProcess(cmd, 0, content)
+        with patch.object(self.module.subprocess, "run", side_effect=collect) as psql:
+            rows = self.module.report(self.batch)
+        self.assertEqual(10, len(rows))
+        self.assertEqual(4, psql.call_count)
+        self.assertCountEqual([r["collection"] for r in rows],
+                              ["PENDING", "NOT_STARTED", "NOT_STARTED", "MISSING_OR_MULTIPLE_RUNS"]*2
+                              + ["OTHER_VERSION", "COLLECTED"])
+
 
 if __name__=='__main__':unittest.main()

@@ -142,8 +142,6 @@ class DiagnoseToolArgumentRepair {
                         frozenSchema,
                         toolNode.path("capabilityType").asText("DIRECT"));
         List<ModelProviderRequest.ToolDefinition> definitions = List.of(definition);
-        String definitionsJson =
-                new String(codec.write(definitions), StandardCharsets.UTF_8);
         int contextCharacters = fixture.path("contextCharacters").asInt(40000);
         CheckpointContextPolicy contextBudget = new CheckpointContextPolicy(contextCharacters);
 
@@ -258,7 +256,7 @@ class DiagnoseToolArgumentRepair {
                                     () -> repairContext,
                                     mapper,
                                     codec));
-            checkContext(contextBudget, rendered, definitionsJson);
+            checkContext(contextBudget, rendered);
             String prompt = rendered.prompt();
             String context = rendered.context();
             String renderDigest = codec.fingerprint(List.of(prompt, context));
@@ -557,13 +555,11 @@ class DiagnoseToolArgumentRepair {
 
     private static void checkContext(
             CheckpointContextPolicy contextBudget,
-            GraphModelPrompt.Rendered rendered,
-            String definitionsJson) {
+            GraphModelPrompt.Rendered rendered) {
         try {
             contextBudget.requireFits(
                     (long) rendered.prompt().length()
-                            + rendered.context().length()
-                            + definitionsJson.length());
+                            + rendered.context().length());
         } catch (AgentExecutionException overBudget) {
             throw new IllegalStateException("Production context budget denies this request");
         }

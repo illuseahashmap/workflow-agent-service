@@ -49,6 +49,12 @@ def verification_schema(source, config, manifest):
         schema["x-graph-verification"]["model"] = verifier
     # The source may carry an opt-in from another deployment. Only this installation
     # can grant the new workflow a repair call.
+    schema.pop("x-graph-tool-policy", None)
+    if "toolPolicyVersion" in config:
+        if type(config["toolPolicyVersion"]) is not int or config["toolPolicyVersion"] not in (1, 2):
+            raise ValueError("toolPolicyVersion must be 1 or 2")
+        if config["toolPolicyVersion"] == 1:
+            schema["x-graph-tool-policy"] = base.read(base.PACK / "tool-policy.json")
     schema.pop("x-graph-tool-argument-repair", None)
     if "toolArgumentRepairVersion" in config:
         if type(config["toolArgumentRepairVersion"]) is not int or config["toolArgumentRepairVersion"] != 1:
@@ -62,6 +68,9 @@ def verify_publication(api, definition, version, expected, runtime):
     actual = next((row for row in versions if row["id"] == version), None)
     if not actual or actual.get("status") != "PUBLISHED":
         raise ValueError("Expected the published verification version")
+    # A legacy draft update can retain a standalone policy even when the request omitted it.
+    if actual.get("toolPolicy") != expected.get("toolPolicy"):
+        raise ValueError("Published toolPolicy differs from the comparison group")
     for key, value in expected.items():
         current = actual.get(key)
         if key in ("inputSchema", "outputSchema"):
@@ -79,12 +88,15 @@ def install(config, source_state, state_path, manifest=None, start_cases=False):
     if base.ROOT == state_path or base.ROOT in state_path.parents:
         raise ValueError("Keep installation state outside the checkout")
     if manifest is None and {"verificationModel", "verificationVersion", "decisionContract",
-                             "toolArgumentRepairVersion"}.intersection(config):
+                             "toolArgumentRepairVersion", "toolPolicyVersion"}.intersection(config):
         raise ValueError("Verification options require --verification-manifest")
     if start_cases and manifest is None:
         raise ValueError("--start-cases requires --verification-manifest")
     if manifest is not None:
         config = {**config, "verifiedManifestHash": hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()}
+    if "toolPolicyVersion" in config:
+        policy_path = base.PACK / ("tool-policy-v2.json" if config["toolPolicyVersion"] == 2 else "tool-policy.json")
+        config = {**config, "toolPolicyHash": hashlib.sha256(policy_path.read_bytes()).hexdigest()}
     digest = config["artifactDigest"]
     if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
         raise ValueError("Supply the deployed worker artifact SHA-256")
@@ -100,6 +112,12 @@ def install(config, source_state, state_path, manifest=None, start_cases=False):
     if manifest is not None:
         code = "support_escalation_verified_v1"
         name = "客户故障升级预检（原文核验演示）"
+        if "toolPolicyVersion" in config:
+            code = "support_escalation_guarded_v1"
+            name = "客户故障升级预检（分层工具核验）"
+            if config["toolPolicyVersion"] == 2:
+                code = "support_escalation_guarded_v2"
+                name = "客户故障升级预检（必查证据核验）"
 
     def save():
         state_path.parent.mkdir(parents=True, exist_ok=True)
@@ -139,6 +157,8 @@ def install(config, source_state, state_path, manifest=None, start_cases=False):
         keys = ("executionMode", "providerId", "modelName", "systemPrompt", "timeoutSeconds", "failurePolicy",
                 "inputSchema", "outputSchema", "toolCodes", "retrievalProfileVersionId")
         expected = {k: source[k] for k in keys}
+        if config.get("toolPolicyVersion") == 2:
+            expected["toolPolicy"] = base.read(policy_path)
         runtime = dict(backend="LANGGRAPH", artifactDigest=digest, stateSchemaVersion=2, maxModelCalls=8, maxToolCalls=4)
         if not state.get("published"):
             api.call("POST", f"/agents/{definition}/versions/{version}", expected)

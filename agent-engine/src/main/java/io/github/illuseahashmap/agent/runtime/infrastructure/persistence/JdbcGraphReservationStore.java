@@ -113,6 +113,7 @@ final class JdbcGraphReservationStore {
                             jdbc.query(
                                     """
                                     SELECT r.*, v.tool_set_json::text AS tools, v.output_schema AS output_schema, r.input_snapshot_json::text AS input,
+                                           v.tool_policy_json::text AS tool_policy,
                                            (r.input_snapshot_json->'nodeToolSet')::text AS node_tools
                                     FROM agent_run r JOIN agent_definition_version v ON v.id=r.agent_version_id AND v.tenant_code=r.tenant_code
                                     WHERE r.tenant_code=:tenant AND r.id=:run AND r.status='QUEUED' AND r.execution_backend='NATIVE'
@@ -132,7 +133,8 @@ final class JdbcGraphReservationStore {
                                                                     "deadline_at",
                                                                     OffsetDateTime.class)
                                                             .toInstant(),
-                                                    rs.getString("output_schema")));
+                                                    rs.getString("output_schema"),
+                                                    rs.getString("tool_policy")));
                     if (source.size() != 1) {
                         throw denied();
                     }
@@ -204,7 +206,9 @@ final class JdbcGraphReservationStore {
                                                                 .class)
                                                 .get("x-graph-planning");
                         require(planning == null || task != null);
-                        if (task != null) {
+                        var toolPolicy = io.github.illuseahashmap.agent.runtime.application.graph.GraphToolPolicy
+                                .parse(s.outputSchema(), s.toolPolicy(), codec);
+                        if (task != null || toolPolicy != null) {
                             var allowed = new java.util.HashSet<String>();
                             codec.read(
                                             s.tools().getBytes(StandardCharsets.UTF_8),
@@ -218,9 +222,17 @@ final class JdbcGraphReservationStore {
                                         .forEach(t -> node.add(t.asText()));
                                 allowed.retainAll(node);
                             }
-                            require(
-                                    task.requiredFacts().stream()
-                                            .allMatch(f -> allowed.contains(f.tool())));
+                            if (toolPolicy != null) {
+                                toolPolicy.requireCapacity(s.outputSchema(), modelBudget, toolBudget, codec);
+                                if (task == null) {
+                                    require(allowed.containsAll(toolPolicy.activeTools(s.input(), codec)));
+                                }
+                            }
+                            if (task != null) {
+                                require(task.requiredFacts().stream().allMatch(f -> allowed.contains(f.tool())));
+                            }
+                        }
+                        if (task != null) {
                             task.evaluate(s.input(), java.util.List.of(), codec);
                             jdbc.update(
                                     "INSERT INTO agent_graph_task_contract"
@@ -396,5 +408,6 @@ final class JdbcGraphReservationStore {
             String tools,
             String nodeTools,
             Instant deadline,
-            String outputSchema) {}
+            String outputSchema,
+            String toolPolicy) {}
 }

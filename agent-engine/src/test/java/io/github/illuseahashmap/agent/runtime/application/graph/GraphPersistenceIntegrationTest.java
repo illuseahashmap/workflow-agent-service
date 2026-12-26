@@ -95,6 +95,8 @@ class GraphPersistenceIntegrationTest {
             new java.util.concurrent.atomic.AtomicReference<>();
     private final java.util.concurrent.atomic.AtomicReference<String> lastModelPrompt =
             new java.util.concurrent.atomic.AtomicReference<>();
+    private boolean rejectProviderPreflight;
+    private String testInputSchema;
     private JdbcTemplate admin;
     private JdbcTemplate db;
     private NamedParameterJdbcTemplate named;
@@ -250,6 +252,8 @@ class GraphPersistenceIntegrationTest {
                                 "../platform-migrations/src/main/resources/db/migration/platform/V89__graph_evidence_verification.sql")));
         db.execute(Files.readString(Path.of(
                 "../platform-migrations/src/main/resources/db/migration/platform/V90__authorize_graph_tool_argument_repair.sql")));
+        db.execute(Files.readString(Path.of(
+                "../platform-migrations/src/main/resources/db/migration/platform/V91__store_agent_tool_policy.sql")));
         reconnectStores();
     }
 
@@ -4909,6 +4913,146 @@ class GraphPersistenceIntegrationTest {
     private static final String ROUTED =
             "{\"type\":\"object\",\"x-graph-routing\":{\"version\":1,\"allow_correction\":true}}";
 
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {
+        "normal", "skip", "bypass", "batch", "wrong-decision", "unmatched", "denied-node",
+        "replay", "revoked-group", "missing-group", "malformed-input"
+    })
+    void stagedToolPolicyIsEnforcedBeforeToolDispatchAndAgainAtValidation(String scenario) {
+        String schema = """
+                {"type":"object","properties":{"decision":{"enum":["READY","REVIEW"]}},
+                "required":["decision"],"x-graph-tool-policy":{
+                "version":1,"required_first":"lookup","common_tools":[],
+                "selector":"/word","groups":{"hi":["lookup_extra"]},
+                "missing_guards":[{"pointers":["/missing"],"unknown_values":["unknown"],"allow_only":["REVIEW"]}]}}
+                """;
+        if ("unmatched".equals(scenario)) {
+            schema = schema.replace("\"hi\"", "\"other\"");
+        }
+        var calls = new AtomicInteger();
+        var dispatched = new AtomicInteger();
+        var gateway = cognition(calls, n -> {
+            if (n == 1) {
+                return switch (scenario) {
+                    case "skip" -> answer("{\"decision\":\"REVIEW\"}");
+                    case "batch" -> answer("""
+                            {"action":"TOOL_CALLS","tools":[{"tool":"lookup","arguments":{"word":"hi"}},
+                            {"tool":"lookup_extra","arguments":{}}]}
+                            """);
+                    case "bypass" -> answer("""
+                            {"action":"TOOL_CALL","tool":"lookup_extra","arguments":{}}
+                            """);
+                    default -> toolResponse();
+                };
+            }
+            return answer("wrong-decision".equals(scenario)
+                    ? "{\"decision\":\"READY\"}" : "{\"decision\":\"REVIEW\"}");
+        }, schema, 40000, request -> {
+            dispatched.incrementAndGet();
+            return "{\"count\":2}";
+        }, true);
+        if (List.of("denied-node", "missing-group", "malformed-input").contains(scenario)) {
+            if ("malformed-input".equals(scenario)) {
+                db.update("UPDATE agent_run SET input_snapshot_json='{\"input\":\"hello\"}' WHERE id=1");
+            } else {
+                String selected = "denied-node".equals(scenario) ? "lookup_extra" : "lookup";
+                db.update("UPDATE agent_run SET input_snapshot_json=jsonb_set(input_snapshot_json,"
+                        + "'{nodeToolSet}', jsonb_build_array(CAST(? AS text))) WHERE id=1", selected);
+            }
+            assertThatThrownBy(() -> executions.reserve("alpha", 1, "b".repeat(64), 8, 4, 2))
+                    .isInstanceOf(GraphGatewayException.class);
+            assertThat(calls).hasValue(0);
+            return;
+        }
+        executions.reserve("alpha", 1, "b".repeat(64), 8, 4, 2);
+        var claim = executions.claim("alpha", "worker", 60).orElseThrow();
+        var model = new Invocation("MODEL", "model:1", List.of(claim.binding().inputRef()), null);
+        if (List.of("batch", "bypass").contains(scenario)) {
+            assertThatThrownBy(() -> invoke(gateway, claim, model)).hasMessage("RUN_STOPPED");
+            assertThat(dispatched).hasValue(0);
+            assertThat(db.queryForObject("SELECT reason FROM agent_graph_run_stop", String.class))
+                    .isEqualTo("GRAPH_MODEL_REJECTED");
+            return;
+        }
+        var first = invoke(gateway, claim, model);
+        assertThat(lastModelPrompt.get()).contains("First call lookup")
+                .doesNotContain("lookup_extra", "x-graph-tool-policy");
+        var candidate = first;
+        var refs = new java.util.ArrayList<String>();
+        refs.add(first.receiptRef());
+        if (!"skip".equals(scenario)) {
+            var intent = first.decision().tools().getFirst();
+            var receipt = invoke(gateway, claim,
+                    new Invocation("TOOL", intent.argumentsRef(), List.of(), intent));
+            if ("replay".equals(scenario)) {
+                db.update("UPDATE agent_graph_execution SET lease_expires_at=clock_timestamp()-interval '1 second'");
+                var successor = executions.claim("alpha", "successor", 60).orElseThrow();
+                assertThat(invoke(gateway, successor, model)).isEqualTo(first);
+                assertThat(calls).hasValue(1);
+                assertThat(dispatched).hasValue(1);
+                return;
+            }
+            refs.add(receipt.receiptRef());
+            if ("revoked-group".equals(scenario)) {
+                db.update("UPDATE agent_tool_tenant_grant SET enabled=false WHERE tool_code='lookup_extra'");
+                var next = new Invocation("MODEL", "model:2",
+                        List.of(claim.binding().inputRef(), first.receiptRef(), receipt.receiptRef()), null);
+                assertThatThrownBy(() -> gateway.preflight(claim.capability(),
+                        new InvokeRequest(claim.binding(), claim.generation(), next))).hasMessage("RUN_STOPPED");
+                assertThat(db.queryForObject("SELECT reason FROM agent_graph_run_stop", String.class))
+                        .isEqualTo("AGENT_TOOL_NOT_AUTHORIZED");
+                assertThat(calls).hasValue(1);
+                return;
+            }
+            candidate = invoke(gateway, claim, new Invocation("MODEL", "model:2",
+                    List.of(claim.binding().inputRef(), first.receiptRef(), receipt.receiptRef()), null));
+            refs.add(candidate.receiptRef());
+            assertThat(lastModelPrompt.get()).contains("Missing input restricts decision to [REVIEW]");
+            if ("unmatched".equals(scenario)) {
+                assertThat(lastModelPrompt.get()).doesNotContain("lookup_extra");
+            } else {
+                assertThat(lastModelPrompt.get()).contains("lookup_extra");
+            }
+            assertThat(dispatched).hasValue(1);
+        }
+        refs.addFirst(candidate.decision().candidateRef());
+        var verdict = invoke(gateway, claim, new Invocation("VALIDATE", "validate:1", refs, null));
+        String expected = switch (scenario) {
+            case "skip" -> "GRAPH_FACT_MISSING";
+            case "wrong-decision" -> "GRAPH_FACT_CONFLICT";
+            default -> "ACCEPTED";
+        };
+        assertThat(verdict.accepted()).isEqualTo("ACCEPTED".equals(expected));
+        assertThat(db.queryForObject("SELECT reason_code FROM agent_graph_v2_validation", String.class))
+                .isEqualTo(expected);
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"input", "provider", "context"})
+    void oversizedFirstCallPersistsStopWithoutModelOrDelivery(String reason) {
+        var calls = new AtomicInteger();
+        rejectProviderPreflight = "provider".equals(reason);
+        if ("input".equals(reason)) {
+            testInputSchema = "{\"properties\":{\"word\":{\"type\":\"string\",\"maxLength\":1}}}";
+        }
+        String outputSchema = "context".equals(reason)
+                ? "{\"type\":\"object\",\"description\":\"" + "a".repeat(5010) + "\"}" : null;
+        var gateway = cognition(calls, n -> answer("never"), outputSchema, 4096);
+        executions.reserve("alpha", 1, "b".repeat(64), 8, 4, 2);
+        var claim = executions.claim("alpha", "worker", 60).orElseThrow();
+        var model = new Invocation("MODEL", "model:1", List.of(claim.binding().inputRef()), null);
+        var request = new InvokeRequest(claim.binding(), claim.generation(), model);
+        assertThatThrownBy(() -> {
+            gateway.preflight(claim.capability(), request);
+            gateway.invoke(claim.capability(), request);
+        }).hasMessage("RUN_STOPPED");
+        assertThat(calls).hasValue(0);
+        assertThat(db.queryForObject("SELECT reason FROM agent_graph_run_stop", String.class))
+                .isEqualTo("input".equals(reason) ? "AGENT_INPUT_SCHEMA_INVALID" : "GRAPH_CONTEXT_DENIED");
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_v2_model_call", Integer.class)).isZero();
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_call_dispatch", Integer.class)).isZero();
+    }
+
     private String routeBody(String mode, String tools) {
         return "{\"schemaVersion\":\"1\",\"mode\":\""
                 + mode
@@ -5602,6 +5746,176 @@ class GraphPersistenceIntegrationTest {
             CHECKLIST.replace(
                     "\"type\":\"object\"",
                     "\"type\":\"object\",\"x-graph-planning\":{\"version\":1,\"mode\":\"PLANNED\"}");
+
+    private static final String POLICY_V2 =
+            """
+            {"version":2,"required_first":"","required_tools":["lookup"],
+            "common_tools":["lookup","lookup_extra"],"selector":"","groups":{},"missing_guards":[]}
+            """;
+
+    private static final String COMPOSED_PLAN =
+            PLANNED.replace(
+                            "\"expected\":true}",
+                            "\"expected\":true},{\"id\":\"budget\",\"tool\":\"lookup_extra\","
+                                    + "\"value_field\":\"budgeted\",\"expected\":true}")
+                    .replace(
+                            "\"type\":\"object\"",
+                            "\"type\":\"object\",\"x-graph-routing\":{\"version\":1,\"allow_correction\":false},"
+                                    + "\"x-graph-tool-policy\":" + POLICY_V2);
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"outside-group", "mandatory", "checklist"})
+    void composableToolPolicyRejectsInvalidRoutes(String reason) {
+        boolean outside = "outside-group".equals(reason);
+        boolean checklist = "checklist".equals(reason);
+        String policy = outside
+                ? POLICY_V2.replace("[\"lookup\",\"lookup_extra\"]", "[\"lookup\"]")
+                        .replace("\"selector\":\"\",\"groups\":{}",
+                                "\"selector\":\"/word\",\"groups\":{\"other\":[\"lookup_extra\"]}")
+                : POLICY_V2;
+        String schema = checklist ? COMPOSED_PLAN
+                : "{\"type\":\"object\",\"x-graph-routing\":{\"version\":1,\"allow_correction\":false},"
+                        + "\"x-graph-tool-policy\":" + policy + "}";
+        String proposed = outside ? routeBody("MCP", "[\"lookup\",\"lookup_extra\"]")
+                : checklist ? routeBody("DIRECT", "[\"lookup\"]")
+                : routeBody("MCP", "[\"lookup_extra\"]");
+        var calls = new AtomicInteger();
+        var gateway = cognition(calls, n -> answer(proposed), schema, 40000, r -> "{}", true);
+        executions.reserve("alpha", 1, "b".repeat(64), 10, 10, 2);
+        var claim = executions.claim("alpha", "worker", 60).orElseThrow();
+        var first = new Invocation("MODEL", "route:" + codec.fingerprint(claim.binding()),
+                List.of(claim.binding().inputRef()), null);
+        var proposal = invoke(gateway, claim, first);
+        if (outside) {
+            assertThat(lastModelPrompt.get()).contains("lookup").doesNotContain("lookup_extra");
+        }
+        var validation = routeValidation(claim, proposal,
+                List.of(claim.binding().inputRef(), proposal.receiptRef()));
+        var verdict = invoke(gateway, claim, validation);
+        assertThat(verdict.accepted()).isFalse();
+        assertThat(invoke(gateway, claim, validation)).isEqualTo(verdict);
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_route_verdict WHERE accepted",
+                Integer.class)).isZero();
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_tool_execution_audit", Integer.class)).isZero();
+        assertThat(calls).hasValue(1);
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(booleans = {true, false})
+    void composableToolPolicyChecksReceiptsWithoutForcingOrder(boolean finishRequiredTool) {
+        var calls = new AtomicInteger();
+        var gateway = cognition(calls, n -> {
+            if (n == 1) {
+                return answer("""
+                        {"action":"TOOL_CALL","tool":"lookup_extra","arguments":{"word":"hi"}}
+                        """);
+            }
+            return finishRequiredTool && n == 2 ? toolResponse() : answer("{\"approved\":true}");
+        }, "{\"type\":\"object\"}", 40000, r -> "{\"word\":\"hi\",\"approved\":true}", true, POLICY_V2);
+        assertThatThrownBy(() -> db.update(
+                "UPDATE agent_definition_version SET tool_policy_json=NULL WHERE id=11 AND tenant_code='alpha'"))
+                .isInstanceOf(DataAccessException.class);
+        executions.reserve("alpha", 1, "b".repeat(64), 8, 4, 2);
+        var claim = executions.claim("alpha", "worker", 60).orElseThrow();
+        var refs = new ArrayList<>(List.of(claim.binding().inputRef()));
+        // The first receipt even carries the right data; it is still from the wrong tool.
+        executePolicyAction(gateway, claim, refs, "lookup_extra");
+        if (finishRequiredTool) {
+            executePolicyAction(gateway, claim, refs, "lookup");
+        }
+        var candidate = invoke(gateway, claim, new Invocation("MODEL", "model:answer", List.copyOf(refs), null));
+        refs.add(candidate.receiptRef());
+        refs.set(0, candidate.decision().candidateRef());
+        var verdict = invoke(gateway, claim, new Invocation("VALIDATE", "validate:answer", List.copyOf(refs), null));
+        assertThat(verdict.accepted()).isEqualTo(finishRequiredTool);
+        assertThat(db.queryForObject("SELECT reason_code FROM agent_graph_v2_validation", String.class))
+                .isEqualTo(finishRequiredTool ? "ACCEPTED" : "GRAPH_FACT_MISSING");
+        assertThat(calls).hasValue(finishRequiredTool ? 3 : 2);
+    }
+
+    private void executePolicyAction(
+            GraphCognitionGateway gateway, Claim claim, List<String> refs, String name) {
+        var action = invoke(gateway, claim, new Invocation("MODEL", "model:" + name, List.copyOf(refs), null));
+        refs.add(action.receiptRef());
+        assertThat(action.decision().tools()).hasSize(1);
+        var intent = action.decision().tools().getFirst();
+        assertThat(intent.toolCode()).isEqualTo(name);
+        refs.add(invoke(gateway, claim, new Invocation("TOOL", intent.argumentsRef(), List.of(), intent))
+                .receiptRef());
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"flexible", "first", "invalid-dependency"})
+    void composableToolPolicyRoutesPlansAndRecovers(String order) {
+        boolean constrained = !"flexible".equals(order);
+        boolean forward = "first".equals(order);
+        String schema = constrained
+                ? COMPOSED_PLAN.replace("\"required_first\":\"\"", "\"required_first\":\"lookup\"")
+                : COMPOSED_PLAN;
+        var plan = new GraphPlan("p1", 1, 0,
+                codec.fingerprint(GraphTaskContract.parseSchema(schema, codec)), List.of("hi"),
+                "Collect approval and budget", List.of(
+                        new GraphPlan.Step("s1", List.of("approval"), List.of("lookup"),
+                                forward ? List.of() : List.of("s2"), List.of("approval"), "REJECT"),
+                        new GraphPlan.Step("s2", List.of("budget"), List.of("lookup_extra"),
+                                forward ? List.of("s1") : List.of(), List.of("budget"), "REJECT")));
+        var calls = new AtomicInteger();
+        var dispatches = new AtomicInteger();
+        var gateway = cognition(calls,
+                n -> answer(switch (n) {
+                    case 1 -> routeBody("MCP", "[\"lookup\",\"lookup_extra\"]");
+                    case 2 -> new String(codec.write(plan), java.nio.charset.StandardCharsets.UTF_8);
+                    case 3, 4 -> (n == 3) == forward ? plannedTool()
+                            : plannedTool().replace("lookup", "lookup_extra").replace("s1", "s2");
+                    default -> "{\"approved\":true}";
+                }), schema, 40000, r -> {
+                    dispatches.incrementAndGet();
+                    return "{\"word\":\"hi\",\"approved\":true,\"budgeted\":true}";
+                }, true);
+        executions.reserve("alpha", 1, "b".repeat(64), 10, 10, 2);
+        var claim = executions.claim("alpha", "worker", 60).orElseThrow();
+        var refs = new ArrayList<>(List.of(claim.binding().inputRef()));
+        String binding = codec.fingerprint(claim.binding());
+        var route = invoke(gateway, claim, new Invocation("MODEL", "route:" + binding, List.copyOf(refs), null));
+        assertThat(lastModelPrompt.get()).contains("lookup_extra");
+        refs.add(route.receiptRef());
+        assertThat(invoke(gateway, claim, routeValidation(claim, route, refs)).accepted()).isTrue();
+        var proposal = invoke(gateway, claim, new Invocation("MODEL", "plan:" + binding, List.copyOf(refs), null));
+        refs.add(proposal.receiptRef());
+        var planInputs = new ArrayList<>(refs);
+        String candidate = proposal.decision().candidateRef();
+        planInputs.set(0, candidate);
+        var validation = new Invocation("VALIDATE", "plan-validate:" + codec.fingerprint(List.of(binding, candidate)),
+                List.copyOf(planInputs), null);
+        var verdict = invoke(gateway, claim, validation);
+        if ("invalid-dependency".equals(order)) {
+            assertThat(verdict.accepted()).isFalse();
+            assertThat(dispatches).hasValue(0);
+            assertThat(calls).hasValue(2);
+            return;
+        }
+        assertThat(verdict.accepted()).isTrue();
+        executePolicyAction(gateway, claim, refs, forward ? "lookup" : "lookup_extra");
+        db.update("UPDATE agent_graph_execution SET lease_expires_at=clock_timestamp()-interval '1 second'");
+        reconnectStores();
+        var successor = executions.claim("alpha", "successor", 60).orElseThrow();
+        assertThat(successor.generation()).isGreaterThan(claim.generation());
+        executePolicyAction(gateway, successor, refs, forward ? "lookup_extra" : "lookup");
+        var answer = invoke(gateway, successor,
+                new Invocation("MODEL", "model:answer", List.copyOf(refs), null));
+        refs.add(answer.receiptRef());
+        refs.set(0, answer.decision().candidateRef());
+        var valid = invoke(gateway, successor,
+                new Invocation("VALIDATE", "validate:answer", List.copyOf(refs), null));
+        assertThat(valid.accepted()).isTrue();
+        assertThat(executions.acknowledge(successor, new Observation("CANDIDATE_READY",
+                "cp:policy", answer.decision().candidateRef(), valid.receiptRef()))).isTrue();
+        assertThat(completion(false).completeNext()).isTrue();
+        assertThat(db.queryForObject("SELECT status FROM agent_run WHERE id=1", String.class))
+                .isEqualTo("SUCCEEDED");
+        assertThat(dispatches).hasValue(2);
+        assertThat(calls).hasValue(5);
+    }
 
     private String planBody() {
         return new String(
@@ -6817,6 +7131,10 @@ class GraphPersistenceIntegrationTest {
     }
 
     private ReplanFixture replanFixture(boolean unchanged, int modelLimit) {
+        return replanFixture(unchanged, modelLimit, null);
+    }
+
+    private ReplanFixture replanFixture(boolean unchanged, int modelLimit, String toolPolicy) {
         String schema =
                 PLANNED.replace(
                                 "\"version\":1,\"mode\":\"PLANNED\"",
@@ -6902,7 +7220,9 @@ class GraphPersistenceIntegrationTest {
                                                                 : plannedTool()),
                         schema,
                         40000,
-                        r -> "{\"word\":\"hi\",\"approved\":true}");
+                        r -> "{\"word\":\"hi\",\"approved\":true}",
+                        false,
+                        toolPolicy);
         executions.reserve("alpha", 1, "b".repeat(64), modelLimit, 16, 2);
         var claim = executions.claim("alpha", "worker", 60).orElseThrow();
         var initialReceipt =
@@ -7044,6 +7364,36 @@ class GraphPersistenceIntegrationTest {
     }
 
     @Test
+    void composedPolicyReplaysAcknowledgedModelAfterPlanRevisionAndFencesStaleTool() {
+        var f = replanFixture(false, 16,
+                POLICY_V2.replace("[\"lookup\",\"lookup_extra\"]", "[\"lookup\"]"));
+        var original = new Invocation("MODEL", "model:revision:0",
+                List.copyOf(f.refs().subList(0, 2)), null);
+        var stored = codec.read(db.queryForObject(
+                        "SELECT receipt_json FROM agent_graph_v2_model_call WHERE operation_id=?",
+                        String.class, original.operationId()).getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                Receipt.class);
+        assertThat(invoke(f.gateway(), f.claim(), f.validation()).accepted()).isTrue();
+        var charged = db.queryForObject("SELECT count(*) FROM agent_graph_budget_call", Integer.class);
+        db.update("UPDATE agent_graph_execution SET lease_expires_at=clock_timestamp()-interval '1 second'");
+        reconnectStores();
+        var next = executions.claim("alpha", "successor", 60).orElseThrow();
+        assertThat(next.generation()).isGreaterThan(f.claim().generation());
+        var replay = new InvokeRequest(next.binding(), next.generation(), original);
+        assertThat(f.gateway().replay(next.capability(), replay).orElseThrow().receipt()).isEqualTo(stored);
+        assertThat(invoke(f.gateway(), next, original)).isEqualTo(stored);
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_budget_call", Integer.class))
+                .isEqualTo(charged);
+        assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_run_stop", Integer.class)).isZero();
+        assertStaleToolCannotDispatch(f.gateway(), next, stored.decision().tools().getFirst());
+        db.update("UPDATE agent_tool_tenant_grant SET enabled=false WHERE tenant_code='alpha'");
+        assertThatThrownBy(() -> f.gateway().replay(next.capability(), replay)).hasMessage("RUN_STOPPED");
+        assertThat(db.queryForObject("SELECT reason FROM agent_graph_run_stop", String.class))
+                .isEqualTo("AGENT_TOOL_NOT_AUTHORIZED");
+        assertThat(f.calls()).hasValue(5);
+    }
+
+    @Test
     void replanConcurrentAcceptanceKeepsOneRevisionAndFencesStaleTools() throws Exception {
         var f = replanFixture(false);
         assertThatThrownBy(
@@ -7096,12 +7446,15 @@ class GraphPersistenceIntegrationTest {
                         .decision()
                         .tools()
                         .getFirst();
+        assertStaleToolCannotDispatch(f.gateway(), f.claim(), old);
+        assertThat(f.calls()).hasValue(5);
+    }
+
+    private void assertStaleToolCannotDispatch(GraphCognitionGateway gateway, Claim claim, ToolIntent old) {
         var oldRequest = new Invocation("TOOL", old.argumentsRef(), List.of(), old);
         // Existing evidence remains readable after current authorization; it never sends again.
-        assertThat(invoke(f.gateway(), f.claim(), oldRequest).receiptRef()).isNotNull();
-        var run =
-                executions.authorize(
-                        f.claim().capability(), f.claim().binding(), f.claim().generation());
+        assertThat(invoke(gateway, claim, oldRequest).receiptRef()).isNotNull();
+        var run = executions.authorize(claim.capability(), claim.binding(), claim.generation());
         var capacity = trackedCapacity();
         var token =
                 capacity.acquireTracked(run, oldRequest, () -> List.of("account:physical"))
@@ -7119,7 +7472,6 @@ class GraphPersistenceIntegrationTest {
                         db.queryForObject(
                                 "SELECT count(*) FROM agent_tool_execution_audit", Integer.class))
                 .isEqualTo(2);
-        assertThat(f.calls()).hasValue(5);
     }
 
     @Test
@@ -8339,6 +8691,7 @@ class GraphPersistenceIntegrationTest {
                 "over",
                 "revoke",
                 "truncated",
+                "provider-overflow",
                 "budget"
             })
     void isolatedVerification(String mode) throws Exception {
@@ -8520,6 +8873,16 @@ class GraphPersistenceIntegrationTest {
                                     tool.receiptRef(),
                                     candidate.receiptRef()),
                             null);
+            if ("provider-overflow".equals(mode)) {
+                rejectProviderPreflight = true;
+                assertThatThrownBy(() -> invoke(gateway, claim, validate)).hasMessage("RUN_STOPPED");
+                assertThat(db.queryForObject("SELECT reason FROM agent_graph_run_stop", String.class))
+                        .isEqualTo("GRAPH_CONTEXT_DENIED");
+                assertThat(calls).hasValue(2);
+                assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_verification_attempt", Integer.class)).isZero();
+                assertThat(db.queryForObject("SELECT count(*) FROM agent_graph_call_permit WHERE state<>'RELEASED'", Integer.class)).isZero();
+                return;
+            }
             if (List.of("unknown", "budget", "revoke").contains(mode)) {
                 assertThatThrownBy(() -> invoke(gateway, claim, validate))
                         .isInstanceOf(GraphGatewayException.class);
@@ -8741,6 +9104,17 @@ class GraphPersistenceIntegrationTest {
             int budget,
             java.util.function.Function<AgentTool.Request, String> toolOutput,
             boolean extra) {
+        return cognition(calls, responses, outputSchema, budget, toolOutput, extra, null);
+    }
+
+    private GraphCognitionGateway cognition(
+            AtomicInteger calls,
+            IntFunction<ModelProviderResponse> responses,
+            String outputSchema,
+            int budget,
+            java.util.function.Function<AgentTool.Request, String> toolOutput,
+            boolean extra,
+            String toolPolicy) {
         if (extra) {
             db.update(
                     "INSERT INTO agent_tool_definition"
@@ -8831,10 +9205,21 @@ class GraphPersistenceIntegrationTest {
                             List.of(),
                             snapshots);
         }
+        long versionId = toolPolicy == null ? 10L : 11L;
+        if (toolPolicy != null) {
+            db.update("""
+                    INSERT INTO agent_definition_version
+                        (id,tenant_code,status,tool_set_json,output_schema,tool_policy_json)
+                    SELECT ?,tenant_code,'DRAFT',tool_set_json,output_schema,CAST(? AS jsonb)
+                    FROM agent_definition_version WHERE id=10 AND tenant_code='alpha'
+                    """, versionId, toolPolicy);
+            db.update("UPDATE agent_definition_version SET status='PUBLISHED' WHERE id=?", versionId);
+            db.update("UPDATE agent_run SET agent_version_id=? WHERE id=1", versionId);
+        }
         var versions = mock(AgentDefinitionVersionRepository.class);
         var version =
                 new AgentDefinitionVersion(
-                        10L,
+                        versionId,
                         "alpha",
                         1,
                         1,
@@ -8845,15 +9230,17 @@ class GraphPersistenceIntegrationTest {
                         "Return a grounded answer",
                         120,
                         AgentFailurePolicy.FAIL_PROCESS,
-                        null,
+                        testInputSchema,
                         outputSchema,
                         "reviewer",
                         "reviewer",
                         null,
                         null,
                         null,
-                        extra ? "[\"lookup\",\"lookup_extra\"]" : "[\"lookup\"]");
-        when(versions.findByVersionId("alpha", 10)).thenReturn(Optional.of(version));
+                        extra ? "[\"lookup\",\"lookup_extra\"]" : "[\"lookup\"]",
+                        null,
+                        toolPolicy);
+        when(versions.findByVersionId("alpha", versionId)).thenReturn(Optional.of(version));
         completionVersions = versions;
         completionTools = registry;
         var providers = mock(AgentProviderRepository.class);
@@ -8884,6 +9271,15 @@ class GraphPersistenceIntegrationTest {
                             capabilities(String url) {
                         return new io.github.illuseahashmap.agent.provider.application.port
                                 .ModelProviderCapabilities("TEST", false, false, false, true);
+                    }
+
+                    public void preflight(ModelProviderRequest request) {
+                        if (rejectProviderPreflight) {
+                            throw new io.github.illuseahashmap.agent.provider.application.port.ModelProviderException(
+                                    "PROVIDER_CONTEXT_LIMIT_EXCEEDED",
+                                    io.github.illuseahashmap.agent.provider.application.port.ModelProviderFailureKind.PERMANENT,
+                                    "Fixture serialized request exceeds allowance");
+                        }
                     }
 
                     public ModelProviderResponse invoke(ModelProviderRequest request) {

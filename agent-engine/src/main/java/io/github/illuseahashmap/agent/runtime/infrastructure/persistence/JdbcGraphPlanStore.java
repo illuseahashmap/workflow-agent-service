@@ -43,6 +43,12 @@ final class JdbcGraphPlanStore {
     }
 
     GraphPlan.Context context(AuthorizedRun run) {
+        return context(run, null);
+    }
+
+    // Rebuild a committed MODEL against the accepted plan available before that model call.
+    // Live intent binding and TOOL dispatch always use context(run), hence the latest revision.
+    GraphPlan.Context context(AuthorizedRun run, Integer replayOrdinal) {
         var rows =
                 jdbc.query(
                         "SELECT policy_json FROM agent_graph_plan_policy WHERE tenant_code=:tenant"
@@ -54,10 +60,20 @@ final class JdbcGraphPlanStore {
         }
         var accepted =
                 jdbc.query(
-                        "SELECT plan_json FROM agent_graph_plan_verdict WHERE tenant_code=:tenant"
-                                + " AND run_id=:run AND accepted ORDER BY"
-                                + " (plan_json::jsonb->>'revision')::int DESC",
-                        key(run),
+                        replayOrdinal == null
+                                ? """
+                                SELECT plan_json FROM agent_graph_plan_verdict
+                                WHERE tenant_code=:tenant AND run_id=:run AND accepted
+                                ORDER BY (plan_json::jsonb->>'revision')::int DESC LIMIT 1
+                                """
+                                : """
+                                SELECT v.plan_json FROM agent_graph_plan_verdict v
+                                JOIN agent_graph_v2_model_call m USING (tenant_code,run_id,candidate_ref)
+                                WHERE v.tenant_code=:tenant AND v.run_id=:run AND v.accepted
+                                  AND m.ordinal<:before
+                                ORDER BY (v.plan_json::jsonb->>'revision')::int DESC LIMIT 1
+                                """,
+                        key(run).addValue("before", replayOrdinal),
                         (rs, n) -> read(rs.getString(1), GraphPlan.class));
         return new GraphPlan.Context(
                 rows.getFirst(), accepted.isEmpty() ? null : accepted.getFirst());

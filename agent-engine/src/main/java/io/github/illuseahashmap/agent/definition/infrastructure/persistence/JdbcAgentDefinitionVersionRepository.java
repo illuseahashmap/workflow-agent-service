@@ -129,11 +129,11 @@ public class JdbcAgentDefinitionVersionRepository implements AgentDefinitionVers
                         INSERT INTO agent_definition_version (
                             tenant_code, definition_id, version, status, execution_mode, provider_id, model_name,
                             system_prompt, timeout_seconds, failure_policy, input_schema, output_schema,
-                            tool_set_json, retrieval_profile_version_id, created_by
+                            tool_set_json, retrieval_profile_version_id, created_by, tool_policy_json
                         ) VALUES (
                             :tenantCode, :definitionId, :version, :status, :executionMode, :providerId, :modelName,
                             :systemPrompt, :timeoutSeconds, :failurePolicy, :inputSchema, :outputSchema,
-                            CAST(:toolSetJson AS jsonb), :retrievalProfileVersionId, :createdBy
+                            CAST(:toolSetJson AS jsonb), :retrievalProfileVersionId, :createdBy, CAST(:toolPolicy AS jsonb)
                         ) RETURNING *
                         """,
                 versionParameters(version),
@@ -152,6 +152,7 @@ public class JdbcAgentDefinitionVersionRepository implements AgentDefinitionVers
                             failure_policy = :failurePolicy,
                             input_schema = :inputSchema,
                             output_schema = :outputSchema,
+                            tool_policy_json = CAST(:toolPolicy AS jsonb),
                             tool_set_json = CAST(:toolSetJson AS jsonb),
                             retrieval_profile_version_id = :retrievalProfileVersionId,
                             updated_at = CURRENT_TIMESTAMP
@@ -191,6 +192,7 @@ public class JdbcAgentDefinitionVersionRepository implements AgentDefinitionVers
         parameters.put("failurePolicy", version.failurePolicy().name());
         parameters.put("inputSchema", version.inputSchema());
         parameters.put("outputSchema", version.outputSchema());
+        parameters.put("toolPolicy", version.toolPolicyJson());
         parameters.put("toolSetJson", version.toolSetJson());
         parameters.put("retrievalProfileVersionId", version.retrievalProfileVersionId());
         parameters.put("createdBy", version.createdBy());
@@ -219,6 +221,7 @@ public class JdbcAgentDefinitionVersionRepository implements AgentDefinitionVers
                 resultSet.getObject("created_at", java.time.OffsetDateTime.class),
                 resultSet.getObject("updated_at", java.time.OffsetDateTime.class),
                 resultSet.getString("tool_set_json"),
-                resultSet.getObject("retrieval_profile_version_id", Long.class));
+                resultSet.getObject("retrieval_profile_version_id", Long.class),
+                resultSet.getString("tool_policy_json"));
     }
 }

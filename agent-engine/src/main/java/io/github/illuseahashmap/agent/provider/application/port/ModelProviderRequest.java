@@ -14,7 +14,36 @@ public record ModelProviderRequest(
         List<ToolDefinition> tools,
         ToolResult toolResult,
         StructuredOutput structuredOutput,
-        Integer maximumOutputTokens) {
+        Integer maximumOutputTokens,
+        ContextWindow contextWindow) {
+
+    public ModelProviderRequest(
+            String baseUrl,
+            String credential,
+            String model,
+            String systemPrompt,
+            String userInput,
+            Duration timeout,
+            String traceId,
+            List<ToolDefinition> tools,
+            ToolResult toolResult,
+            StructuredOutput structuredOutput,
+            Integer maximumOutputTokens) {
+        this(
+                baseUrl,
+                credential,
+                model,
+                systemPrompt,
+                userInput,
+                timeout,
+                traceId,
+                tools,
+                toolResult,
+                structuredOutput,
+                maximumOutputTokens,
+                null);
+    }
+
     public ModelProviderRequest withTimeout(Duration remaining) {
         return new ModelProviderRequest(
                 baseUrl,
@@ -27,7 +56,8 @@ public record ModelProviderRequest(
                 tools,
                 toolResult,
                 structuredOutput,
-                maximumOutputTokens);
+                maximumOutputTokens,
+                contextWindow);
     }
 
     public ModelProviderRequest(
@@ -67,7 +97,24 @@ public record ModelProviderRequest(
                 tools,
                 toolResult,
                 structuredOutput,
-                limit);
+                limit,
+                contextWindow);
+    }
+
+    public ModelProviderRequest withContextBudget(int contextTokens, int outputTokens, int safetyTokens) {
+        return new ModelProviderRequest(
+                baseUrl,
+                credential,
+                model,
+                systemPrompt,
+                userInput,
+                timeout,
+                traceId,
+                tools,
+                toolResult,
+                structuredOutput,
+                outputTokens,
+                new ContextWindow(contextTokens, safetyTokens));
     }
 
     public ModelProviderRequest(
@@ -118,7 +165,20 @@ public record ModelProviderRequest(
         if (maximumOutputTokens != null && maximumOutputTokens < 1) {
             throw new IllegalArgumentException("maximumOutputTokens must be positive");
         }
+        if (contextWindow != null
+                && (maximumOutputTokens == null
+                        || (long) maximumOutputTokens + contextWindow.safetyTokens() >= contextWindow.contextTokens())) {
+            throw new IllegalArgumentException("Context window must reserve room for input");
+        }
         tools = tools == null ? List.of() : List.copyOf(tools);
+    }
+
+    public record ContextWindow(int contextTokens, int safetyTokens) {
+        public ContextWindow {
+            if (contextTokens <= 0 || safetyTokens <= 0) {
+                throw new IllegalArgumentException("Context and safety tokens must be positive");
+            }
+        }
     }
 
     public record ToolDefinition(

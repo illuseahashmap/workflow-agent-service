@@ -50,6 +50,10 @@ public class AgentDefinitionServiceImpl implements AgentDefinitionService {
     private io.github.illuseahashmap.agent.runtime.application.port.AgentRuntimeBinding
             runtimeBinding;
 
+    @Autowired
+    private io.github.illuseahashmap.agent.runtime.application.checkpoint.CheckpointContextPolicy
+            contextBudget;
+
     private final AgentDefinitionRepository definitionRepository;
     private final AgentDefinitionVersionRepository versionRepository;
     private final AgentProviderRepository providerRepository;
@@ -306,7 +310,8 @@ public class AgentDefinitionServiceImpl implements AgentDefinitionService {
                         existing.createdAt(),
                         existing.updatedAt(),
                         toolSetJson(command.toolCodes()),
-                        command.retrievalProfileVersionId());
+                        command.retrievalProfileVersionId(),
+                        draftPolicy(command, existing));
         versionRepository.updateDraft(updated);
         return toVersionView(requireVersion(tenantCode, definitionId, versionId));
     }
@@ -335,11 +340,28 @@ public class AgentDefinitionServiceImpl implements AgentDefinitionService {
                 StringUtils.hasText(version.modelName())
                         ? version.modelName()
                         : provider.defaultModel();
-        if (StringUtils.hasText(version.outputSchema())) {
+        io.github.illuseahashmap.agent.runtime.application.graph.GraphToolPolicy toolPolicy = null;
+        if (StringUtils.hasText(version.outputSchema()) || version.toolPolicyJson() != null) {
             var memoryCodec =
                     new io.github.illuseahashmap.agent.runtime.application.graph
                             .GraphGatewayCodec();
             try {
+                toolPolicy = io.github.illuseahashmap.agent.runtime.application.graph.GraphToolPolicy
+                        .parseVersion(version, memoryCodec);
+                if (toolPolicy != null) {
+                    if (runtimeBinding == null || version.executionMode() != AgentExecutionMode.PLATFORM_AGENT) {
+                        throw new BusinessException(ErrorCode.BAD_REQUEST,
+                                "Tool policy requires a LangGraph platform agent");
+                    }
+                    var binding = runtimeBinding.read(tenantCode, versionId);
+                    if (!"LANGGRAPH".equals(binding.backend()) || binding.stateSchemaVersion() != 2) {
+                        throw new BusinessException(ErrorCode.BAD_REQUEST, "Tool policy requires LangGraph v2");
+                    }
+                    toolPolicy.requireCapacity(version.outputSchema(), binding.maxModelCalls(),
+                            binding.maxToolCalls(), memoryCodec);
+                    toolPolicy.requireBound(parseToolCodes(version.toolSetJson()));
+                    toolPolicy.requireInputSchema(version.inputSchema(), memoryCodec);
+                }
                 var verification =
                         io.github.illuseahashmap.agent.runtime.application.graph
                                 .EvidenceVerification.policy(
@@ -387,14 +409,11 @@ public class AgentDefinitionServiceImpl implements AgentDefinitionService {
                             invalid) {
                 throw new BusinessException(
                         ErrorCode.BAD_REQUEST,
-                        "Invalid verification policy or unverified model limits");
+                        "Invalid tool or verification policy or unverified model limits");
             }
-            var memoryNode =
-                    memoryCodec
-                            .read(
-                                    version.outputSchema().getBytes(StandardCharsets.UTF_8),
-                                    JsonNode.class)
-                            .get("x-graph-memory");
+            var memoryNode = !StringUtils.hasText(version.outputSchema()) ? null
+                    : memoryCodec.read(version.outputSchema().getBytes(StandardCharsets.UTF_8),
+                            JsonNode.class).get("x-graph-memory");
             if (memoryNode != null) {
                 var memoryPolicy =
                         memoryCodec.read(
@@ -515,6 +534,18 @@ public class AgentDefinitionServiceImpl implements AgentDefinitionService {
                     "Decision contract requires a bound platform tool and string output");
         }
         toolCatalog.freezePublication(tenantCode, versionId, version.toolSetJson());
+        if (toolPolicy != null) {
+            try {
+                toolPolicy.requireFixedContext(
+                        version.systemPrompt(), version.outputSchema(),
+                        toolCatalog.availableToolDefinitions(tenantCode, versionId, version.toolSetJson(), null),
+                        contextBudget, new io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayCodec());
+            } catch (io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayException
+                    | io.github.illuseahashmap.agent.runtime.application.AgentExecutionException invalid) {
+                throw new BusinessException(ErrorCode.BAD_REQUEST,
+                        "A required tool group is unavailable or exceeds the fixed context budget", invalid);
+            }
+        }
         versionRepository.publish(
                 tenantCode, definitionId, versionId, principalProvider.current().principalId());
         return toVersionView(requireVersion(tenantCode, definitionId, versionId));
@@ -552,7 +583,55 @@ public class AgentDefinitionServiceImpl implements AgentDefinitionService {
                 null,
                 null,
                 source == null ? "[]" : source.toolSetJson(),
-                source == null ? null : source.retrievalProfileVersionId());
+                source == null ? null : source.retrievalProfileVersionId(),
+                source == null ? null : source.toolPolicyJson());
+    }
+
+    // Old clients omit the separate field. Dropping a policy requires an explicit clear command.
+    private String draftPolicy(AgentVersionCommand command, AgentDefinitionVersion existing) {
+        try {
+            JsonNode schema = StringUtils.hasText(command.outputSchema())
+                    ? objectMapper.readTree(command.outputSchema()) : null;
+            boolean embedded = schema != null && schema.has("x-graph-tool-policy");
+            if ((embedded && command.toolPolicy() != null)
+                    || (command.clearToolPolicy() && (embedded || command.toolPolicy() != null))) {
+                throw new BusinessException(ErrorCode.BAD_REQUEST,
+                        "Specify only one tool policy source or an explicit clear");
+            }
+            if (command.clearToolPolicy() || embedded) {
+                return null;
+            }
+            if (command.toolPolicy() != null) {
+                String policy = objectMapper.writeValueAsString(command.toolPolicy());
+                if (policy.length() > 20000) {
+                    throw new BusinessException(ErrorCode.BAD_REQUEST, "Tool policy is too large");
+                }
+                return policy;
+            }
+            if (existing.toolPolicyJson() != null) {
+                return existing.toolPolicyJson();
+            }
+            if (StringUtils.hasText(existing.outputSchema())) {
+                var previous = objectMapper.readTree(existing.outputSchema()).get("x-graph-tool-policy");
+                if (previous != null) {
+                    return previous.toString();
+                }
+            }
+            return null;
+        } catch (JsonProcessingException invalid) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "Invalid tool policy", invalid);
+        }
+    }
+
+    private java.util.Map<String, Object> readToolPolicy(String policy) {
+        if (policy == null) {
+            return null;
+        }
+        try {
+            return objectMapper.readValue(policy, new com.fasterxml.jackson.core.type.TypeReference<>() {});
+        } catch (JsonProcessingException invalid) {
+            throw new BusinessException(ErrorCode.CONFLICT, "Stored tool policy cannot be read", invalid);
+        }
     }
 
     private String toolSetJson(List<String> toolCodes) {
@@ -704,7 +783,8 @@ public class AgentDefinitionServiceImpl implements AgentDefinitionService {
                 version.createdAt(),
                 version.updatedAt(),
                 parseToolCodes(version.toolSetJson()),
-                version.retrievalProfileVersionId());
+                version.retrievalProfileVersionId(),
+                readToolPolicy(version.toolPolicyJson()));
     }
 
     private List<String> parseToolCodes(String toolSetJson) {

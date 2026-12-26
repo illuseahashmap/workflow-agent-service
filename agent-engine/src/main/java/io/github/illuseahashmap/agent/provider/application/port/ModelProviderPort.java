@@ -16,5 +16,8 @@ public interface ModelProviderPort {
         return capabilities(baseUrl).nativeToolCalling();
     }
 
+    /** Local validation before reserving a physical call. Implementations must never send a request. */
+    default void preflight(ModelProviderRequest request) {}
+
     ModelProviderResponse invoke(ModelProviderRequest request);
 }

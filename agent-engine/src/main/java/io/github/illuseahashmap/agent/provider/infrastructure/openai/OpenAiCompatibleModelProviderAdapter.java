@@ -39,13 +39,21 @@ public class OpenAiCompatibleModelProviderAdapter implements ModelProviderPort {
     private final HttpClient httpClient;
     private final ProviderEndpointValidator endpointValidator;
     private final int maximumResponseBytes;
+    private final ProviderContextBudget contextBudget;
+
+    public OpenAiCompatibleModelProviderAdapter(
+            ObjectMapper objectMapper, ProviderEndpointValidator endpointValidator, int maximumResponseBytes) {
+        this(objectMapper, endpointValidator, maximumResponseBytes, ProviderContextBudget.REQUEST_ONLY);
+    }
 
     @Autowired
-    public OpenAiCompatibleModelProviderAdapter(
+    OpenAiCompatibleModelProviderAdapter(
             ObjectMapper objectMapper,
             ProviderEndpointValidator endpointValidator,
             @Value("${workflow.agent.provider.egress.maximum-response-bytes:1048576}")
-                    int maximumResponseBytes) {
+                    int maximumResponseBytes,
+            ProviderContextBudget contextBudget) {
+        this.contextBudget = contextBudget;
         this.objectMapper = objectMapper;
         this.endpointValidator = endpointValidator;
         this.maximumResponseBytes =
@@ -76,28 +84,49 @@ public class OpenAiCompatibleModelProviderAdapter implements ModelProviderPort {
     }
 
     @Override
+    public void preflight(ModelProviderRequest request) {
+        if (request.contextWindow() != null || contextBudget.contextTokens() > 0) {
+            validate(request);
+            payload(request, isResponsesEndpoint(endpointUri(request.baseUrl())));
+        }
+    }
+
+    private byte[] payload(ModelProviderRequest request, boolean responsesApi) {
+        var effective = contextBudget.withDefaults(request);
+        try {
+            byte[] bytes = requestBody(effective, responsesApi).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            ProviderContextBudget.check(bytes, contextBudget.inputAllowance(effective));
+            return bytes;
+        } catch (IOException failure) {
+            throw new ModelProviderException(
+                    "PROVIDER_REQUEST_INVALID",
+                    ModelProviderFailureKind.PERMANENT,
+                    "Model request serialization failed",
+                    failure);
+        }
+    }
+
+    @Override
     public ModelProviderResponse invoke(ModelProviderRequest request) {
         validate(request);
         long startedNanos = System.nanoTime();
         try {
             URI endpoint = endpointUri(request.baseUrl());
-            endpointValidator.validate(endpoint);
             boolean responsesApi = isResponsesEndpoint(endpoint);
+            byte[] payload = payload(request, responsesApi);
+            endpointValidator.validate(endpoint);
             HttpRequest httpRequest =
                     HttpRequest.newBuilder(endpoint)
                             .timeout(request.timeout())
                             .header("Authorization", "Bearer " + request.credential())
                             .header("Content-Type", "application/json")
                             .header("Accept", "application/json")
-                            .POST(
-                                    HttpRequest.BodyPublishers.ofString(
-                                            requestBody(request, responsesApi)))
+                            .POST(HttpRequest.BodyPublishers.ofByteArray(payload))
                             .build();
             HttpResponse<InputStream> response =
                     GovernedHttpTransport.send(
                             httpRequest,
-                            requestBody(request, responsesApi)
-                                    .getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                            payload,
                             httpClient,
                             endpointValidator,
                             maximumResponseBytes);

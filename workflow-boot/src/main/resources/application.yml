@@ -77,6 +77,9 @@ workflow:
     provider:
       openai:
         adapter: ${WORKFLOW_AGENT_PROVIDER_OPENAI_ADAPTER:langchain4j}
+        context-tokens: ${WORKFLOW_AGENT_PROVIDER_CONTEXT_TOKENS:0}
+        default-output-tokens: ${WORKFLOW_AGENT_PROVIDER_DEFAULT_OUTPUT_TOKENS:4096}
+        safety-tokens: ${WORKFLOW_AGENT_PROVIDER_SAFETY_TOKENS:2048}
       egress:
         allow-private-networks: ${WORKFLOW_AGENT_PROVIDER_ALLOW_PRIVATE_NETWORKS:false}
         allow-http: ${WORKFLOW_AGENT_PROVIDER_ALLOW_HTTP:false}

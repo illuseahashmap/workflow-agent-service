@@ -11,7 +11,11 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 
 /** Validates the small, portable JSON Schema subset supported by the first runtime. */
@@ -98,12 +102,25 @@ public class AgentOutputSchemaValidator {
         if (!schema.isObject()) {
             throw invalid("Schema node must be an object");
         }
-        JsonNode alternatives = schema.get("oneOf");
-        if (alternatives != null) {
-            if (!alternatives.isArray() || alternatives.isEmpty() || alternatives.size() > 32) {
-                throw invalid("Schema oneOf must contain 1 to 32 alternatives");
+        for (String keyword : List.of("oneOf", "allOf")) {
+            JsonNode branches = schema.get(keyword);
+            if (branches != null) {
+                if (!branches.isArray() || branches.isEmpty() || branches.size() > 32) {
+                    throw invalid("Schema " + keyword + " must contain 1 to 32 branches");
+                }
+                branches.forEach(this::validateSchemaNode);
             }
-            alternatives.forEach(this::validateSchemaNode);
+        }
+        for (String keyword : List.of("if", "then", "else")) {
+            JsonNode branch = schema.get(keyword);
+            if (branch != null && !branch.isBoolean()) {
+                validateSchemaNode(branch);
+            }
+        }
+        validateBounds(schema, "minLength", "maxLength");
+        validateBounds(schema, "minItems", "maxItems");
+        if (schema.has("uniqueItems") && !schema.get("uniqueItems").isBoolean()) {
+            throw invalid("Schema uniqueItems must be a boolean");
         }
         JsonNode choices = schema.get("enum");
         if (choices != null && (!choices.isArray() || choices.isEmpty())) {
@@ -137,9 +154,35 @@ public class AgentOutputSchemaValidator {
         }
     }
 
+    private void validateBounds(JsonNode schema, String minimum, String maximum) {
+        for (String keyword : List.of(minimum, maximum)) {
+            JsonNode bound = schema.get(keyword);
+            if (bound != null && (!bound.isIntegralNumber() || !bound.canConvertToInt() || bound.intValue() < 0)) {
+                throw invalid("Schema " + keyword + " must be a nonnegative 32-bit integer");
+            }
+        }
+        if (schema.path(minimum).asInt(0) > schema.path(maximum).asInt(Integer.MAX_VALUE)) {
+            throw invalid("Schema " + minimum + " must not exceed " + maximum);
+        }
+    }
+
     private boolean matches(JsonNode schema, JsonNode value) {
         if (value == null || value.isMissingNode()) {
             return false;
+        }
+        if (schema.isBoolean()) {
+            return schema.booleanValue();
+        }
+        for (JsonNode constraint : schema.path("allOf")) {
+            if (!matches(constraint, value)) {
+                return false;
+            }
+        }
+        if (schema.has("if")) {
+            JsonNode branch = schema.get(matches(schema.get("if"), value) ? "then" : "else");
+            if (branch != null && !matches(branch, value)) {
+                return false;
+            }
         }
         JsonNode alternatives = schema.get("oneOf");
         if (alternatives != null) {
@@ -156,14 +199,18 @@ public class AgentOutputSchemaValidator {
         JsonNode choices = schema.get("enum");
         if (choices != null) {
             boolean found = false;
+            Object key = equalityKey(value);
             for (JsonNode choice : choices) {
-                found |= equivalent(choice, value);
+                if (key.equals(equalityKey(choice))) {
+                    found = true;
+                    break;
+                }
             }
             if (!found) {
                 return false;
             }
         }
-        if (schema.has("const") && !equivalent(schema.get("const"), value)) {
+        if (schema.has("const") && !equalityKey(schema.get("const")).equals(equalityKey(value))) {
             return false;
         }
         JsonNode additional = schema.get("additionalProperties");
@@ -182,6 +229,14 @@ public class AgentOutputSchemaValidator {
         JsonNode type = schema.get("type");
         if (type != null && !matchesType(type.asText(), value)) {
             return false;
+        }
+        if (value.isTextual() && (schema.has("minLength") || schema.has("maxLength"))) {
+            String text = value.textValue();
+            int length = text.codePointCount(0, text.length());
+            if (length < schema.path("minLength").asInt(0)
+                    || length > schema.path("maxLength").asInt(Integer.MAX_VALUE)) {
+                return false;
+            }
         }
         JsonNode required = schema.get("required");
         if (required != null && value.isObject()) {
@@ -202,41 +257,42 @@ public class AgentOutputSchemaValidator {
                 }
             }
         }
-        JsonNode items = schema.get("items");
-        if (items != null && value.isArray()) {
-            for (JsonNode item : value) {
-                if (!matches(items, item)) {
-                    return false;
+        if (value.isArray()) {
+            if (value.size() < schema.path("minItems").asInt(0)
+                    || value.size() > schema.path("maxItems").asInt(Integer.MAX_VALUE)) {
+                return false;
+            }
+            JsonNode items = schema.get("items");
+            var seen = schema.path("uniqueItems").asBoolean(false) ? new HashSet<>() : null;
+            if (items != null || seen != null) {
+                for (JsonNode item : value) {
+                    if ((items != null && !matches(items, item))
+                            || (seen != null && !seen.add(equalityKey(item)))) {
+                        return false;
+                    }
                 }
             }
         }
         return true;
     }
 
-    private boolean equivalent(JsonNode expected, JsonNode actual) {
-        if (expected.isNumber() && actual.isNumber()) {
-            return expected.decimalValue().compareTo(actual.decimalValue()) == 0;
+    // JSON equality ignores object field order and numeric representation, even in nested arrays.
+    // Sharing this key keeps uniqueItems linear in the input size for ordinary hash distributions.
+    private Object equalityKey(JsonNode value) {
+        if (value.isNumber()) {
+            return value.decimalValue().stripTrailingZeros();
         }
-        if (expected.isArray() && actual.isArray() && expected.size() == actual.size()) {
-            for (int i = 0; i < expected.size(); i++) {
-                if (!equivalent(expected.get(i), actual.get(i))) {
-                    return false;
-                }
-            }
-            return true;
+        if (value.isArray()) {
+            var entries = new ArrayList<>(value.size());
+            value.forEach(item -> entries.add(equalityKey(item)));
+            return entries;
         }
-        if (expected.isObject() && actual.isObject() && expected.size() == actual.size()) {
-            var fields = expected.fields();
-            while (fields.hasNext()) {
-                var field = fields.next();
-                if (!actual.has(field.getKey())
-                        || !equivalent(field.getValue(), actual.get(field.getKey()))) {
-                    return false;
-                }
-            }
-            return true;
+        if (value.isObject()) {
+            var fields = new HashMap<String, Object>();
+            value.fields().forEachRemaining(field -> fields.put(field.getKey(), equalityKey(field.getValue())));
+            return fields;
         }
-        return expected.equals(actual);
+        return value;
     }
 
     private boolean matchesType(String type, JsonNode value) {

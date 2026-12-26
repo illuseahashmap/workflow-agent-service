@@ -34,6 +34,7 @@ import io.github.illuseahashmap.agent.runtime.application.port.GraphCognitionPor
 import io.github.illuseahashmap.agent.runtime.application.port.GraphGatewayPort;
 import io.github.illuseahashmap.agent.runtime.application.port.GraphRunAuthorityPort;
 import io.github.illuseahashmap.agent.runtime.application.port.GraphRunAuthorityPort.AuthorizedRun;
+import io.github.illuseahashmap.agent.runtime.application.routing.AgentRouteMode;
 import io.github.illuseahashmap.workflow.shared.context.ExecutionDeadline;
 
 import java.nio.charset.StandardCharsets;
@@ -319,7 +320,8 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                         authority.authorize(capability, request.binding(), request.generation());
                 io.github.illuseahashmap.agent.runtime.application.port.GraphRunBudgetPort.from(
                                 authority)
-                        .stop(current, "GRAPH_MODEL_REJECTED");
+                        .stop(current, "PROVIDER_CONTEXT_LIMIT_EXCEEDED".equals(failure.errorCode())
+                                ? "GRAPH_CONTEXT_DENIED" : "GRAPH_MODEL_REJECTED");
                 throw new GraphGatewayException(GraphGatewayException.Code.RUN_STOPPED);
             }
             throw new GraphGatewayException(
@@ -346,14 +348,49 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                         .stop(current, failure.failure().errorCode());
                 throw new GraphGatewayException(GraphGatewayException.Code.RUN_STOPPED);
             }
-            if ("KNOWLEDGE_RESULT_ACCESS_REVOKED".equals(failure.failure().errorCode())
+            if (Set.of("KNOWLEDGE_RESULT_ACCESS_REVOKED", "AGENT_TOOL_NOT_AUTHORIZED",
+                            "AGENT_TOOL_POLICY_INVALID").contains(failure.failure().errorCode())
                     && request.binding().stateSchemaVersion() == 2) {
                 var current =
                         authority.authorize(capability, request.binding(), request.generation());
-                evidenceRevoked(current, failure.failure().errorCode());
+                stopV2(current, failure.failure().errorCode());
             }
             throw new GraphGatewayException(MODEL_REJECTED);
         }
+    }
+
+    private ModelProviderRequest preflightProvider(
+            AuthorizedRun run, Prepared prepared, GraphCognitionPort.History history) {
+        var provider = prepared.provider();
+        String credential =
+                provider.type() == AgentProviderType.OPENAI_COMPATIBLE
+                        ? credentials.resolve(run.binding().tenantCode(), provider.id())
+                        : "";
+        var adapter = models.require(provider.type());
+        var capabilities = adapter.capabilities(provider.baseUrl());
+        var providerRequest =
+                new ModelProviderRequest(
+                        provider.baseUrl(),
+                        credential,
+                        prepared.model(),
+                        prepared.prompt(),
+                        prepared.context(),
+                        ExecutionDeadline.remainingOrNull(),
+                        UUID.randomUUID().toString(),
+                        run.binding().stateSchemaVersion() == 1
+                                        && capabilities != null
+                                        && capabilities.nativeToolCalling()
+                                ? prepared.definitions()
+                                : List.of(),
+                        null);
+        if (history.memory() != null && history.memory().policy().version() == 2) {
+            require(capabilities != null && capabilities.outputTokenLimit());
+            var limits = history.memory().policy().limits();
+            providerRequest = providerRequest.withContextBudget(
+                    limits.contextTokens(), limits.outputTokens(), limits.safetyTokens());
+        }
+        adapter.preflight(providerRequest);
+        return providerRequest;
     }
 
     private Receipt model(
@@ -364,8 +401,11 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
             GraphCognitionPort.History history,
             String input) {
         var prepared = prepare(request, run, version, history, input);
+        ModelProviderRequest providerRequest = null;
         if (!store.hasResponse(run, request.request())) {
             checkContext(request, history, prepared);
+            // Reject oversized payloads before recording delivery or claiming a physical call.
+            providerRequest = preflightProvider(run, prepared, history);
         }
         if (prepared.manifest() != null) {
             store.recordDelivery(run, request.request(), text(codec.canonicalTree(prepared.manifest())));
@@ -396,37 +436,13 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                     authority.authorize(capability, request.binding(), request.generation()))) {
                 throw new GraphGatewayException(AUTHORITY_DENIED);
             }
-            String credential =
-                    provider.type() == AgentProviderType.OPENAI_COMPATIBLE
-                            ? credentials.resolve(run.binding().tenantCode(), provider.id())
-                            : "";
+            require(providerRequest != null);
             var adapter = models.require(provider.type());
-            var capabilities = adapter.capabilities(provider.baseUrl());
+            providerRequest = providerRequest.withTimeout(ExecutionDeadline.remainingOrNull());
             var runBudget =
                     io.github.illuseahashmap.agent.runtime.application.port.GraphRunBudgetPort.from(
                             authority);
             String callAttempt = runBudget.reserveCall(run, request.request());
-            var providerRequest =
-                    new ModelProviderRequest(
-                            provider.baseUrl(),
-                            credential,
-                            model,
-                            prompt,
-                            context,
-                            ExecutionDeadline.remainingOrNull(),
-                            UUID.randomUUID().toString(),
-                            run.binding().stateSchemaVersion() == 1
-                                            && capabilities != null
-                                            && capabilities.nativeToolCalling()
-                                    ? definitions
-                                    : List.of(),
-                            null);
-            if (history.memory() != null && history.memory().policy().version() == 2) {
-                require(capabilities != null && capabilities.outputTokenLimit());
-                providerRequest =
-                        providerRequest.withMaximumOutputTokens(
-                                history.memory().policy().limits().outputTokens());
-            }
             GraphCallScope.dispatching(run, request.request(), callAttempt);
             response = adapter.invoke(providerRequest);
             GraphCallScope.returned(run, request.request());
@@ -463,8 +479,10 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
             return store.finishModel(run, request.request(), null, null);
         }
         boolean v2 = run.binding().stateSchemaVersion() == 2;
+        boolean composed = v2 && (history.route() != null || history.plan() != null)
+                && GraphToolPolicy.parseVersion(version, codec) != null;
         if (v2 && response.toolCall() != null) {
-            checkedProposal(run, response, definitions, history);
+            checkedProposal(run, response, definitions, history, composed);
         }
         if (v2 && response.toolCall() == null && response.content() != null) {
             JsonNode batch;
@@ -495,7 +513,7 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                                 GraphMemory.ReadAction.class));
             }
             if (batch != null && "TOOL_CALLS".equals(batch.path("action").asText())) {
-                batch = checkedProposal(run, response, definitions, history);
+                batch = checkedProposal(run, response, definitions, history, composed);
                 var calls = new java.util.ArrayList<ModelProviderResponse.ToolCall>();
                 for (var item : batch.path("tools")) {
                     String name = item.path("tool").asText();
@@ -526,7 +544,7 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                 node = null;
             }
             if (node != null && "TOOL_CALL".equals(node.path("action").asText())) {
-                node = v2 ? checkedProposal(run, response, definitions, history)
+                node = v2 ? checkedProposal(run, response, definitions, history, composed)
                         : codec.read(response.content().getBytes(StandardCharsets.UTF_8), JsonNode.class);
                 call =
                         new ModelProviderResponse.ToolCall(
@@ -560,7 +578,8 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
             AuthorizedRun run,
             ModelProviderResponse response,
             List<ModelProviderRequest.ToolDefinition> definitions,
-            GraphCognitionPort.History history) {
+            GraphCognitionPort.History history,
+            boolean composed) {
         JsonNode proposal;
         try {
             proposal = GraphToolArgumentRepair.envelope(response);
@@ -572,13 +591,26 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                     .stop(run, "AGENT_INPUT_SCHEMA_INVALID");
             throw new GraphGatewayException(GraphGatewayException.Code.RUN_STOPPED);
         }
+        if (composed && history.plan() != null) {
+            // Check identity and dependencies before granting argument repair or issuing an intent.
+            // The locked store repeats this against its authoritative plan at dispatch.
+            try {
+                var plan = history.plan().accepted();
+                require(plan != null && "TOOL_CALL".equals(proposal.path("action").asText()));
+                plan.validateActionIdentity(proposal);
+                plan.executable(proposal.path("plan_step_id").asText(), history.taskFacts(),
+                        proposal.path("tool").asText());
+            } catch (GraphGatewayException invalid) {
+                stopV2(run, "GRAPH_MODEL_REJECTED");
+            }
+        }
         Iterable<JsonNode> calls = "TOOL_CALL".equals(proposal.path("action").asText())
                 ? List.of(proposal) : proposal.path("tools");
         for (JsonNode call : calls) {
             String name = call.path("tool").asText();
-            if (history.route() != null && history.route().accepted() != null
+            if (!composed && history.route() != null && history.route().accepted() != null
                     && !history.route().accepted().requestedTools().contains(name)) {
-                continue; // Existing routing validation owns this outcome.
+                continue; // Keep the legacy route's rejected-candidate path.
             }
             if (definitions.stream().noneMatch(tool -> tool.name().equals(name))) {
                 io.github.illuseahashmap.agent.runtime.application.port.GraphRunBudgetPort.from(authority)
@@ -622,7 +654,10 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                         version.id(),
                         run.versionToolSetJson(),
                         run.nodeToolSetJson());
-        if (history.route() != null && history.route().accepted() != null) {
+        // Replaying the route proposal must reproduce its initial choices, even after acceptance.
+        boolean selectingRoute = request.request().operationId().startsWith("route:")
+                && GraphToolPolicy.parseVersion(version, codec) != null;
+        if (!selectingRoute && history.route() != null && history.route().accepted() != null) {
             var selected = history.route().accepted().requestedTools();
             definitions = definitions.stream().filter(t -> selected.contains(t.name())).toList();
         }
@@ -665,7 +700,7 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
         return new Prepared(
                 provider,
                 model,
-                definitions,
+                rendered.visibleTools(),
                 rendered.prompt(),
                 rendered.context(),
                 rendered.manifest());
@@ -677,7 +712,9 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
             contextBudget.requireFits(
                     (long) prepared.prompt().length()
                             + prepared.context().length()
-                            + text(prepared.definitions()).length());
+                            // The v2 text protocol already includes these exact schemas in the prompt.
+                            + (request.binding().stateSchemaVersion() == 1
+                                    ? text(prepared.definitions()).length() : 0));
         } catch (AgentExecutionException overBudget) {
             if (history.memory() != null) {
                 boolean canMerge =
@@ -687,6 +724,9 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                         canMerge
                                 ? GraphGatewayException.Code.CONTEXT_REQUIRED
                                 : GraphGatewayException.Code.CONTEXT_DENIED);
+            }
+            if (request.binding().stateSchemaVersion() == 2) {
+                throw new GraphGatewayException(GraphGatewayException.Code.CONTEXT_DENIED);
             }
             throw overBudget;
         }
@@ -733,6 +773,13 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
             }
             throw failure;
         } catch (AgentExecutionException failure) {
+            String reason = failure.failure().errorCode();
+            if (request.binding().stateSchemaVersion() == 2 && Set.of(
+                    "AGENT_INPUT_SCHEMA_INVALID", "AGENT_INPUT_NOT_JSON",
+                    "AGENT_TOOL_NOT_AUTHORIZED", "AGENT_TOOL_POLICY_INVALID").contains(reason)) {
+                var current = authority.authorize(capability, request.binding(), request.generation());
+                stopV2(current, reason);
+            }
             throw new GraphGatewayException(MODEL_REJECTED);
         } catch (ExecutionDeadline.Exceeded failure) {
             throw new GraphGatewayException(DEADLINE_EXPIRED);
@@ -784,12 +831,20 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                                         .collect(java.util.stream.Collectors.toSet());
                         capabilities.keySet().retainAll(allowed);
                     }
+                    var policy = GraphToolPolicy.parseVersion(version, codec);
+                    if (policy != null) {
+                        capabilities.keySet().retainAll(policy.scope(history, codec));
+                    }
                     var route = GraphRoute.parse(history.candidate().content(), capabilities);
-                    accepted =
-                            route.mode()
-                                    != io.github.illuseahashmap.agent.runtime.application.routing
-                                            .AgentRouteMode.ABSTAIN;
-                    reason = accepted ? "GRAPH_ROUTE_ACCEPTED" : "AGENT_ROUTE_ABSTAIN";
+                    if (route.mode() == AgentRouteMode.ABSTAIN) {
+                        reason = "AGENT_ROUTE_ABSTAIN";
+                    } else if (policy != null && !route.requestedTools().containsAll(policy.required(history))) {
+                        // Missing a required tool leaves no executable solution. Use ordinary route repair.
+                        reason = "AGENT_ROUTE_INVALID";
+                    } else {
+                        accepted = true;
+                        reason = "GRAPH_ROUTE_ACCEPTED";
+                    }
                 } catch (AgentExecutionException invalid) {
                     reason = "AGENT_ROUTE_INVALID";
                 }
@@ -823,7 +878,14 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                     allowed = new java.util.HashSet<>(allowed);
                     allowed.retainAll(history.route().accepted().requestedTools());
                 }
+                var policy = GraphToolPolicy.parseVersion(version, codec);
+                if (policy != null) {
+                    allowed.retainAll(policy.scope(history, codec));
+                }
                 plan.validate(history.taskFacts(), allowed);
+                if (policy != null) {
+                    policy.validatePlan(plan, history);
+                }
                 accepted = true;
             } catch (GraphGatewayException | NullPointerException invalid) {
                 accepted = false;
@@ -891,7 +953,7 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                                             ::name)
                             .collect(java.util.stream.Collectors.toSet());
             if (!current.containsAll(history.route().accepted().requestedTools())) {
-                evidenceRevoked(run, "AGENT_TOOL_NOT_AUTHORIZED");
+                stopV2(run, "AGENT_TOOL_NOT_AUTHORIZED");
                 throw new GraphGatewayException(AUTHORITY_DENIED);
             }
         }
@@ -907,13 +969,13 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
             try {
                 registry.validateResultAccess(access, fact.toolCode(), fact.output());
             } catch (AgentExecutionException failure) {
-                evidenceRevoked(run, failure.failure().errorCode());
+                stopV2(run, failure.failure().errorCode());
                 throw failure;
             }
         }
     }
 
-    private void evidenceRevoked(AuthorizedRun run, String reason) {
+    private void stopV2(AuthorizedRun run, String reason) {
         if (run.binding().stateSchemaVersion() == 2) {
             io.github.illuseahashmap.agent.runtime.application.port.GraphRunBudgetPort.from(
                             authority)

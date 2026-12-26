@@ -18,10 +18,21 @@ public record AgentVersionCommand(
         @Size(max = 20000) String inputSchema,
         @Size(max = 20000) String outputSchema,
         List<@Size(max = 128) String> toolCodes,
-        Long retrievalProfileVersionId
+        Long retrievalProfileVersionId,
+        java.util.Map<String, Object> toolPolicy,
+        Boolean clearToolPolicy
 ) {
+    public AgentVersionCommand(
+            AgentExecutionMode executionMode, Long providerId, String modelName, String systemPrompt,
+            int timeoutSeconds, AgentFailurePolicy failurePolicy, String inputSchema, String outputSchema,
+            List<String> toolCodes, Long retrievalProfileVersionId) {
+        this(executionMode, providerId, modelName, systemPrompt, timeoutSeconds, failurePolicy,
+                inputSchema, outputSchema, toolCodes, retrievalProfileVersionId, null, false);
+    }
+
 
     public AgentVersionCommand {
+        clearToolPolicy = Boolean.TRUE.equals(clearToolPolicy);
         executionMode = executionMode == null ? AgentExecutionMode.MODEL_ONLY : executionMode;
         toolCodes = toolCodes == null ? List.of() : List.copyOf(toolCodes);
     }

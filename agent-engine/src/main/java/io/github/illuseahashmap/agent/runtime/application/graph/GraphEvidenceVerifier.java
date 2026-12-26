@@ -103,6 +103,7 @@ public record GraphEvidenceVerifier(
                             ? credentials.resolve(run.binding().tenantCode(), provider.id())
                             : "";
             recheck.run();
+            var limits = history.memory().policy().limits();
             var request =
                     new ModelProviderRequest(
                                     provider.baseUrl(),
@@ -114,8 +115,10 @@ public record GraphEvidenceVerifier(
                                     UUID.randomUUID().toString(),
                                     List.of(),
                                     null)
-                            .withMaximumOutputTokens(
-                                    history.memory().policy().limits().outputTokens());
+                            .withContextBudget(
+                                    limits.contextTokens(), limits.outputTokens(), limits.safetyTokens());
+            adapter.preflight(request);
+            request = request.withTimeout(ExecutionDeadline.remainingOrNull());
             String call = budget.reserveCall(run, operation);
             if (!ledger.claim(run, candidate, packet.digest(), policy.model(), call)) {
                 throw new Busy();

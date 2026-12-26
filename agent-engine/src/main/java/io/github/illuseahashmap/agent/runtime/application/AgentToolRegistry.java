@@ -115,6 +115,7 @@ public class AgentToolRegistry implements AgentToolCatalogPort {
         snapshots.freeze(tenantCode, versionId, definitions);
     }
 
+    @Override
     public List<ModelProviderRequest.ToolDefinition> availableToolDefinitions(
             String tenantCode, long versionId, String versionToolSetJson, String nodeToolSetJson) {
         var requested = availableToolCodes(versionToolSetJson, nodeToolSetJson);

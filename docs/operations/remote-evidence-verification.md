@@ -1,18 +1,22 @@
 # 远端原文核验验收
 
-工具参数修复专项：先迁移 V90，使用新的图制品发布独立 AgentVersion，在仓库外安装配置显式指定 `toolArgumentRepairVersion: 1`（对应输出契约扩展 `x-graph-tool-argument-repair`）。不开启时仍直接失败。沿用相同回答/核验模型、五条业务输入和所有预算。新建批次，原 v3、v4 及拒绝收敛批次均保留；仅允许新增该开关、图制品和协议提示改进，不暗改业务提示词、金标或预算。
+本轮 V91 请直接按[两组真实模型执行说明](remote-tool-policy-comparison.md)操作。下文保留单组安装与专项诊断，不要在同一租户重复创建同名流程。
+
+[分层工具与单次请求预算验收](graph-tool-policy.md)使用独立流程。复制原核验配置，新增整数 `"toolPolicyVersion": 2` 和新的安装状态文件，安装 `support_escalation_guarded_v2`。沿用 v4 核验与参数修复设置。对照组省略该字段，复测旧版强制首调流程 `support_escalation_guarded_v1` 则使用整数 1。各组分开保存状态和结果。
+
+工具参数修复专项：先迁移至 V91（包含 V90），使用新的图制品发布独立 AgentVersion，在仓库外安装配置显式指定 `toolArgumentRepairVersion: 1`（对应输出契约扩展 `x-graph-tool-argument-repair`）。不开启时仍直接失败。沿用相同回答/核验模型、五条业务输入和所有预算。新建批次，原 v3、v4 及拒绝收敛批次均保留；仅允许新增该开关、图制品和协议提示改进，不暗改业务提示词、金标或预算。
 
 除正常五例成绩外，记录 `agent_graph_correction` / `agent_graph_correction_result` 和 `tool:repair:` 模型账本调用，区分“直接成功”“修复后成功”“修复失败/未知”。如果五例没有触发修复，明确只由确定性离线测试覆盖，不能声称真实评测已经验证修复调用。失败始终计入分母，不手工重跑。离线必须覆盖额度共享、预算不足、重复原请求、保存响应后宕机、未知响应接管、改值/换工具拒绝和旧协议兼容；环境配置及内网授权不入回传包。
 
-从产品仓库检出待测提交后执行 `git submodule update --init --recursive`，再以 `python scripts/check-release.py` 检查版本。以下命令在后端 workflow-agent-service 根目录运行。单独测试后端时记录实际提交，确认包含 V90。先读[设计和两轮审查](../architecture/graph-evidence-verification.md)。旧 AgentVersion 保持原行为。
+从产品仓库检出待测提交后执行 `git submodule update --init --recursive`，再以 `python scripts/check-release.py` 检查版本。以下命令在后端 workflow-agent-service 根目录运行。单独测试后端时记录实际提交，确认包含 V91。先读[设计和两轮审查](../architecture/graph-evidence-verification.md)。旧 AgentVersion 保持原行为。
 
 ## 1 离线检查
 
 使用 JDK 25、Python 和 [Worker 锁定环境](local-development.md)。准备允许创建临时数据库、已安装 pgvector 的隔离 PostgreSQL，使用专用测试账号。设置 WORKFLOW_LANGGRAPH_JDBC_URL（如 jdbc:postgresql://127.0.0.1:5432/postgres）、WORKFLOW_LANGGRAPH_JDBC_USER、WORKFLOW_LANGGRAPH_JDBC_PASSWORD。这里的 JDBC 指向测试管理库，禁止用业务库或 Worker 检查点库。脚本为知识测试复用该测试服务器，任一套件跳过即失败。无需模型 Key。
 
 ```sh
-python scripts/demo/check-evidence-verification.py
-uv run --project agent-runtime-langgraph python -m pytest -q agent-runtime-langgraph/tests/test_graph.py agent-runtime-langgraph/tests/test_memory_v2.py agent-runtime-langgraph/tests/test_http_gateway.py
+uv run --project agent-runtime-langgraph --frozen python scripts/demo/check-evidence-verification.py
+uv run --project agent-runtime-langgraph --frozen python -m pytest -q agent-runtime-langgraph/tests/test_graph.py agent-runtime-langgraph/tests/test_memory_v2.py agent-runtime-langgraph/tests/test_http_gateway.py
 ```
 
 有 Docker 时再执行以下空库回归，Windows 使用 mvnw.cmd。确认 SupportRagDemoHttpIntegrationTest 没有跳过。
@@ -23,7 +27,7 @@ sh mvnw -pl workflow-boot -am test -Dtest=SupportRagDemoHttpIntegrationTest,Flyw
 
 ## 2 准备真实链路
 
-1. 参照[整链路手册](remote-budget-and-e2e-validation.md)配置独立空业务测试库及独立 checkpoint 库。上次远端残留 Flowable 表且无 Flyway 历史的库保留排查，换新空库。保持 baseline-on-migrate=false，先确认平台迁移 V90 成功，再确认引擎启动。不要手工插账本或改旧版本。
+1. 参照[整链路手册](remote-budget-and-e2e-validation.md)配置独立空业务测试库及独立 checkpoint 库。上次远端残留 Flowable 表且无 Flyway 历史的库保留排查，换新空库。保持 baseline-on-migrate=false，先确认平台迁移 V91 成功，再确认引擎启动。不要手工插账本或改旧版本。
 2. 按[运行记忆](run-memory-v2.md)生成受信 manifest，Java 和 Worker 使用同一 digest 和清单，开启图派发，开启 WORKFLOW_KNOWLEDGE_RETRIEVAL_ADJACENT_ENABLED=true。按[原生演示](support-rag-demo.md)准备带 citations 的已发布源版本及安装状态。按[图演示](support-langgraph-demo.md)配置资源绑定和三个负责人。源版本必须使用明确模型、知识检索和 MANUAL_REVIEW。模型端点须允许限制输出。
 3. 把 graph-config.example.json 复制到仓库外。下例中 CFG 指向该目录，准备 graph-demo.json、native-demo-state.json、graph-memory-manifest.json。配置登录密码环境变量 WORKFLOW_DEMO_ADMIN_PASSWORD。默认不填 verificationModel，复用源版本模型、Provider 和凭据。仅做小模型对照时在 graph-demo.json 添加 verificationModel，要求同 Provider、同 Key 有访问权，清单中两个模型均已核准且上下文和输出上限相同。独立部署用不同测试环境，不能复用已有流程代码和状态新建第二份。
 
@@ -36,7 +40,7 @@ export CFG=/absolute/path/to/external-config
 python scripts/demo/install-support-graph-demo.py --config "$CFG/graph-demo.json" --source-state "$CFG/native-demo-state.json" --state "$CFG/verified-state.json" --verification-manifest "$CFG/graph-memory-manifest.json" --start-cases
 ```
 
-去掉 --start-cases 只部署。保留会发起 5 个真实实例，产生模型费用。新流程 support_escalation_verified_v1 使用 memory v2 和 x-graph-verification 版本 1，每 Run 配置 8 次模型、4 次工具上限，核验占用模型预算。安装器复用既有知识和模型配置。单进程运行，同一状态重跑跳过已启动实例。pending 代表启动响应不确定，先按 businessKey 查流程记录，已启动则补记真实 processInstanceId 并去掉 pending，仅确认未启动才移除该项后重试。
+去掉 --start-cases 只部署。保留会发起 5 个真实实例，产生模型费用。新流程 support_escalation_verified_v1 使用 memory v2，未配置决策契约时核验版本默认为 1，显式指定 v4 时使用版本 4，每 Run 配置 8 次模型、4 次工具上限，核验占用模型预算。安装器复用既有知识和模型配置。单进程运行，同一状态重跑跳过已启动实例。pending 代表启动响应不确定，先按 businessKey 查流程记录，已启动则补记真实 processInstanceId 并去掉 pending，仅确认未启动才移除该项后重试。
 
 ## 4 验收与回传
 

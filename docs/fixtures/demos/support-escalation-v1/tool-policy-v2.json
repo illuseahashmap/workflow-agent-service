@@ -1,0 +1,43 @@
+{
+  "version": 2,
+  "required_first": "",
+  "required_tools": [
+    "knowledge_search"
+  ],
+  "common_tools": [
+    "knowledge_search"
+  ],
+  "selector": "",
+  "groups": {},
+  "missing_guards": [
+    {
+      "pointers": [
+        "/ticket/servicePackage"
+      ],
+      "unknown_values": [
+        "未知"
+      ],
+      "allow_only": [
+        "REVIEW_SERVICE_SCOPE"
+      ]
+    },
+    {
+      "pointers": [
+        "/ticket/impact",
+        "/ticket/deviceModel",
+        "/ticket/softwareVersion",
+        "/ticket/occurredAt",
+        "/ticket/attemptedSteps",
+        "/ticket/openQuestions",
+        "/ticket/customerNotification"
+      ],
+      "unknown_values": [
+        "未知"
+      ],
+      "allow_only": [
+        "REVIEW_SERVICE_SCOPE",
+        "NEED_INFORMATION"
+      ]
+    }
+  ]
+}

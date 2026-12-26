@@ -26,6 +26,7 @@ public record AgentVersionView(
         OffsetDateTime createdAt,
         OffsetDateTime updatedAt,
         List<String> toolCodes,
-        Long retrievalProfileVersionId
+        Long retrievalProfileVersionId,
+        java.util.Map<String, Object> toolPolicy
 ) {
 }

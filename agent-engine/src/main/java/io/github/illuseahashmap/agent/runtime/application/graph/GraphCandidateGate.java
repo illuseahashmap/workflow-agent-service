@@ -7,11 +7,15 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import io.github.illuseahashmap.agent.definition.domain.AgentDefinitionVersion;
 import io.github.illuseahashmap.agent.runtime.application.AgentCandidateValidator;
+import io.github.illuseahashmap.agent.runtime.application.AgentExecutionException;
 import io.github.illuseahashmap.agent.runtime.application.AgentOutputSchemaValidator;
 import io.github.illuseahashmap.agent.runtime.application.checkpoint.CheckpointContextPolicy;
 import io.github.illuseahashmap.agent.runtime.application.checkpoint.TaskMemory;
 import io.github.illuseahashmap.agent.runtime.application.port.GraphCognitionPort.History;
 import io.github.illuseahashmap.agent.runtime.application.port.GraphRunAuthorityPort.AuthorizedRun;
+import io.github.illuseahashmap.agent.runtime.domain.AgentFailure;
+import io.github.illuseahashmap.agent.runtime.domain.AgentFailureCategory;
+import io.github.illuseahashmap.agent.runtime.domain.ResultStatus;
 
 import java.nio.charset.StandardCharsets;
 
@@ -47,18 +51,15 @@ public final class GraphCandidateGate {
 
     public void validate(AuthorizedRun run, AgentDefinitionVersion version, History history) {
         if (history.taskFacts() != null && !history.taskFacts().accepted()) {
-            throw new io.github.illuseahashmap.agent.runtime.application.AgentExecutionException(
-                    new io.github.illuseahashmap.agent.runtime.domain.AgentFailure(
-                            history.taskFacts().reason(),
-                            io.github.illuseahashmap.agent.runtime.domain.AgentFailureCategory
-                                    .RESULT_POLICY,
-                            false,
-                            io.github.illuseahashmap.agent.runtime.domain.ResultStatus.REJECTED,
-                            "Required subject-bound facts are not satisfied"));
+            throw rejected(history.taskFacts().reason(), "Required subject-bound facts are not satisfied");
+        }
+        var codec = new GraphGatewayCodec();
+        var policy = GraphToolPolicy.parseVersion(version, codec);
+        if (policy != null && policy.version() == 2) {
+            requireAuthorizedHistory(policy, history, codec);
         }
         JsonNode input =
-                new GraphGatewayCodec()
-                        .read(
+                codec.read(
                                 history.inputSnapshot().getBytes(StandardCharsets.UTF_8),
                                 JsonNode.class)
                         .path("input");
@@ -68,6 +69,9 @@ public final class GraphCandidateGate {
                         version,
                         history.candidate(),
                         output -> {
+                            if (policy != null) {
+                                policy.validate(history, output, codec);
+                            }
                             var context =
                                     new TaskMemory.Context(
                                             run.binding().tenantCode(),
@@ -91,5 +95,29 @@ public final class GraphCandidateGate {
                             }
                             memory.verify(output);
                         });
+    }
+
+    // VALIDATE and business completion both enforce the same frozen boundaries.
+    private static void requireAuthorizedHistory(GraphToolPolicy policy, History history, GraphGatewayCodec codec) {
+        var allowed = new java.util.HashSet<>(policy.scope(history, codec));
+        if (history.route() != null) {
+            var route = history.route().accepted();
+            if (route == null || !allowed.containsAll(route.requestedTools())
+                    || !route.requestedTools().containsAll(policy.required(history))) {
+                throw rejected("GRAPH_FACT_REJECTED", "Route does not cover required evidence");
+            }
+            allowed.retainAll(route.requestedTools());
+        }
+        if (history.plan() != null && history.plan().accepted() == null) {
+            throw rejected("GRAPH_FACT_REJECTED", "No accepted plan");
+        }
+        if (history.tools().stream().anyMatch(tool -> !allowed.contains(tool.toolCode()))) {
+            throw rejected("GRAPH_FACT_REJECTED", "Evidence outside the authorized tool scope");
+        }
+    }
+
+    private static AgentExecutionException rejected(String code, String message) {
+        return new AgentExecutionException(new AgentFailure(
+                code, AgentFailureCategory.RESULT_POLICY, false, ResultStatus.REJECTED, message));
     }
 }

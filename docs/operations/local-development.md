@@ -2,7 +2,7 @@
 
 维护日期：2026-11-28。本仓库包含 Java 平台与 Python LangGraph；完整产品 Compose、前端及统一入口在根仓库 `workflow-agent/docs/AI-BOOTSTRAP.md`。本文件在只克隆后端时也可使用，不依赖个人电脑目录。
 
-新增上下文能力请读[运行记忆v2部署](run-memory-v2.md)与[邻片关系规则](neighbor-relation-rules.md)；远端真实模型验收统一读[邻片与压缩验证](remote-memory-evaluation.md)。迁移通过 V90 由 Flyway 升级，默认不切换旧 AgentVersion。
+新增上下文能力请读[运行记忆v2部署](run-memory-v2.md)与[邻片关系规则](neighbor-relation-rules.md)；远端工具策略验收请读[真实模型对照](remote-tool-policy-comparison.md)，邻片与压缩另见[专项验证](remote-memory-evaluation.md)。平台由 Flyway 升级到 V91，默认不切换旧 AgentVersion。
 
 ## 环境与依赖安装
 
@@ -24,7 +24,7 @@ psql -h 127.0.0.1 -p 5432 -U postgres -d postgres -v ON_ERROR_STOP=1 -f scripts/
 
 它仅在缺失时创建 `workflow_agent` 登录角色和同名数据库，新角色使用本地开发密码 `workflow_agent`。重复执行不会重置已有角色密码，也不会接管已有数据库所有者。连接密码交给 psql 提示或本机密码文件；已有账号的实际密码必须由环境管理员提供。此脚本不用于生产，也不创建平台业务表。
 
-平台表、默认租户、角色权限、内置工具及治理基础数据由 `platform-migrations/src/main/resources/db/migration/platform` 的 Flyway 脚本自动初始化。当前统一迁移至 V90。V86 为运行记忆，V87 为候选快照与页交付，V88 为关系观察审计，V89 为原文核验，V90 为工具参数修复授权；不要逐条手工跑 SQL。`local` profile 允许 Flowable 首次建表；普通 profile 中默认禁用自动更新。已经应用过旧主分支查询扩展 V81/V82 的库，必须先按 [分支升级说明](../architecture/branch-integration-upgrade-20261128.md) 处理，不能直接 repair。
+平台表、默认租户、角色权限、内置工具及治理基础数据由 `platform-migrations/src/main/resources/db/migration/platform` 的 Flyway 脚本自动初始化。当前统一迁移至 V91。V86 为运行记忆，V87 为候选快照与页交付，V88 为关系观察审计，V89 为原文核验，V90 为工具参数修复授权，V91 增加独立的[版本工具策略](graph-tool-policy.md)。不需要逐条手工跑 SQL。`local` profile 允许 Flowable 首次建表；普通 profile 中默认禁用自动更新。已经应用过旧主分支查询扩展 V81/V82 的库，必须先按 [分支升级说明](../architecture/branch-integration-upgrade-20261128.md) 处理，不能直接 repair。
 
 管理员不是 SQL 明文种子：由 PlatformAdminBootstrap 使用配置创建并绑定角色。已有同名用户不会被重置密码，但启用 bootstrap 会为该用户名授予平台管理员角色，所以只填受信管理员，首次初始化后可关闭 WORKFLOW_BOOTSTRAP_ADMIN_ENABLED。
 
@@ -47,6 +47,13 @@ psql -h 127.0.0.1 -p 5432 -U postgres -d postgres -v ON_ERROR_STOP=1 -f scripts/
 | WORKFLOW_BOOTSTRAP_ADMIN_ENABLED | 首次 true，后续可 false |
 | WORKFLOW_BOOTSTRAP_ADMIN_USERNAME / PASSWORD | 受信用户名；首次创建密码至少 12 字符 |
 | WORKFLOW_GRAPH_ENABLED | 首次 false；普通 Java/NATIVE 启动无需 Python |
+| WORKFLOW_AGENT_PROVIDER_CONTEXT_TOKENS | 默认 0，仅使用请求自带窗口。设为正整数后，所有由 Spring 托管的 OpenAI 兼容请求再受此全局窗口约束。使用多种模型时按最小可用窗口配置 |
+| WORKFLOW_AGENT_PROVIDER_DEFAULT_OUTPUT_TOKENS | 默认 4096。开启全局窗口后，仅为未声明输出上限的请求补上该限制 |
+| WORKFLOW_AGENT_PROVIDER_SAFETY_TOKENS | 全局窗口额外预留，默认 2048。窗口必须大于默认输出和安全预留之和 |
+
+运行记忆 v2 的图调用与独立核验携带各自的窗口、输出上限和安全预留。每次发送前，两种 OpenAI 适配器对最终 JSON 请求体按 UTF-8 字节数保守估计输入量，包含实际发送的工具、参数、历史和结构化输出约束。启用全局限制时，两种预算分别扣除本次输出上限及各自安全预留，取较小的可用输入量。未配置全局窗口且请求未声明窗口的旧版调用保持原有请求格式。
+
+超额本地拒绝并标记 `PROVIDER_CONTEXT_LIMIT_EXCEEDED`，不发送超额报文，不自动重试或截断。该估算可能比实际用量高，无法精确模拟各厂商分词器和隐藏提示。可先缩减工具清单、历史或超长输入，再按实际模型能力调整配置。
 
 凭据加密可单独使用 WORKFLOW_AGENT_CREDENTIAL_KEY_BASE64；默认继承主密钥。不得丢失或随手更换主密钥。迁移与运行角色分离时使用 WORKFLOW_MIGRATION_DB_URL/USERNAME/PASSWORD，生产运行账号不能靠超级用户绕过 RLS。`local` 允许本机 HTTP、开发出站和非 secure Cookie，不用于公开部署。
 
@@ -105,4 +112,4 @@ uv run --project agent-runtime-langgraph python -m workflow_agent_runtime
 
 ## 独立证据核验
 
-平台 Flyway V89 增加核验占位与裁决表，V90 校验工具参数修复授权。启用迁移时 Flowable 初始化等待平台迁移完成。空库保持 baseline-on-migrate=false，已有非空且没有历史表的数据库先审查来源，不能自动接管。新能力通过发布版本的输出 Schema 显式开启，无新增环境变量或密钥。参见[远端验收](remote-evidence-verification.md)。
+平台 Flyway V89 增加核验占位与裁决表，V90 校验工具参数修复授权。启用迁移时 Flowable 初始化等待平台迁移完成。空库保持 baseline-on-migrate=false，已有非空且没有历史表的数据库先审查来源，不能自动接管。这些核验与修复能力通过发布版本的输出 Schema 显式开启。V91 的工具策略单独保存在版本上，默认关闭，无需新增密钥。参见[远端验收](remote-evidence-verification.md)。

@@ -33,6 +33,7 @@ import io.github.illuseahashmap.agent.provider.application.port.ModelProviderReq
 import io.github.illuseahashmap.agent.provider.application.port.ModelProviderResponse;
 import io.github.illuseahashmap.agent.provider.domain.AgentProviderType;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
@@ -54,12 +55,21 @@ public class LangChain4jOpenAiModelProviderAdapter implements ModelProviderPort 
     private final ObjectMapper objectMapper;
     private final ProviderEndpointValidator endpointValidator;
     private final int maximumResponseBytes;
+    private final ProviderContextBudget contextBudget;
 
     public LangChain4jOpenAiModelProviderAdapter(
+            ObjectMapper objectMapper, ProviderEndpointValidator endpointValidator, int maximumResponseBytes) {
+        this(objectMapper, endpointValidator, maximumResponseBytes, ProviderContextBudget.REQUEST_ONLY);
+    }
+
+    @Autowired
+    LangChain4jOpenAiModelProviderAdapter(
             ObjectMapper objectMapper,
             ProviderEndpointValidator endpointValidator,
             @Value("${workflow.agent.provider.egress.maximum-response-bytes:1048576}")
-                    int maximumResponseBytes) {
+                    int maximumResponseBytes,
+            ProviderContextBudget contextBudget) {
+        this.contextBudget = contextBudget;
         this.objectMapper = objectMapper;
         this.endpointValidator = endpointValidator;
         this.maximumResponseBytes =
@@ -83,8 +93,34 @@ public class LangChain4jOpenAiModelProviderAdapter implements ModelProviderPort 
     }
 
     @Override
+    public void preflight(ModelProviderRequest request) {
+        if (request.contextWindow() == null && contextBudget.contextTokens() == 0) {
+            return;
+        }
+        validate(request);
+        URI endpoint = endpointUri(request.baseUrl());
+        try {
+            // Use the SDK serializer itself, including native tools, messages and structured output.
+            invokeProvider(
+                    contextBudget.withDefaults(request), endpoint, endpoint.getPath().endsWith("/responses"), true, true);
+            throw new IllegalStateException("Provider preflight did not stop at the transport boundary");
+        } catch (BoundedLangChain4jHttpClientBuilder.PreflightComplete complete) {
+            // Local encoding and budget check succeeded.
+        } catch (ModelProviderException failure) {
+            throw failure;
+        } catch (RuntimeException failure) {
+            throw failure(
+                    "PROVIDER_REQUEST_INVALID",
+                    ModelProviderFailureKind.PERMANENT,
+                    "Model request serialization failed",
+                    failure);
+        }
+    }
+
+    @Override
     public ModelProviderResponse invoke(ModelProviderRequest request) {
         validate(request);
+        request = contextBudget.withDefaults(request);
         URI endpoint = endpointUri(request.baseUrl());
         endpointValidator.validate(endpoint);
         boolean responsesApi = endpoint.getPath().endsWith("/responses");
@@ -92,7 +128,7 @@ public class LangChain4jOpenAiModelProviderAdapter implements ModelProviderPort 
         try {
             ChatResponse response;
             try {
-                response = invokeProvider(request, endpoint, responsesApi, true);
+                response = invokeProvider(request, endpoint, responsesApi, true, false);
             } catch (NonRetriableException exception) {
                 if (!isStructuredSchemaUnsupported(request, exception)) {
                     throw exception;
@@ -105,7 +141,7 @@ public class LangChain4jOpenAiModelProviderAdapter implements ModelProviderPort 
                 }
                 response =
                         invokeProvider(
-                                withTimeout(request, remaining), endpoint, responsesApi, false);
+                                withTimeout(request, remaining), endpoint, responsesApi, false, false);
             }
             long latencyMillis = Duration.ofNanos(System.nanoTime() - startedNanos).toMillis();
             return toPlatformResponse(response, latencyMillis);
@@ -167,14 +203,18 @@ public class LangChain4jOpenAiModelProviderAdapter implements ModelProviderPort 
             ModelProviderRequest request,
             URI endpoint,
             boolean responsesApi,
-            boolean strictSchema) {
+            boolean strictSchema,
+            boolean preflight) {
+        var httpClient = new BoundedLangChain4jHttpClientBuilder(
+                maximumResponseBytes, endpointValidator, contextBudget.inputAllowance(request), preflight);
         return responsesApi
-                ? invokeResponses(request, endpoint, strictSchema)
-                : invokeChatCompletions(request, endpoint, strictSchema);
+                ? invokeResponses(request, endpoint, strictSchema, httpClient)
+                : invokeChatCompletions(request, endpoint, strictSchema, httpClient);
     }
 
     private ChatResponse invokeChatCompletions(
-            ModelProviderRequest request, URI endpoint, boolean strictSchema) {
+            ModelProviderRequest request, URI endpoint, boolean strictSchema,
+            BoundedLangChain4jHttpClientBuilder httpClient) {
         OpenAiChatModel model =
                 OpenAiChatModel.builder()
                         .baseUrl(apiRoot(endpoint, "/chat/completions"))
@@ -182,17 +222,14 @@ public class LangChain4jOpenAiModelProviderAdapter implements ModelProviderPort 
                         .modelName(request.model())
                         .timeout(request.timeout())
                         .maxRetries(0)
-                        .httpClientBuilder(
-                                new BoundedLangChain4jHttpClientBuilder(
-                                        maximumResponseBytes, endpointValidator))
+                        .httpClientBuilder(httpClient)
                         .build();
         return model.chat(chatRequest(request, true, strictSchema));
     }
 
     private ChatResponse invokeResponses(
-            ModelProviderRequest request, URI endpoint, boolean strictSchema) {
-        BoundedLangChain4jHttpClientBuilder httpClient =
-                new BoundedLangChain4jHttpClientBuilder(maximumResponseBytes, endpointValidator);
+            ModelProviderRequest request, URI endpoint, boolean strictSchema,
+            BoundedLangChain4jHttpClientBuilder httpClient) {
         httpClient.readTimeout(request.timeout());
         OpenAiResponsesChatModel model =
                 OpenAiResponsesChatModel.builder()

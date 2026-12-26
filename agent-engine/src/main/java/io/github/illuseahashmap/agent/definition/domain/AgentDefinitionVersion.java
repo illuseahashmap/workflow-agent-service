@@ -22,8 +22,21 @@ public record AgentDefinitionVersion(
         OffsetDateTime createdAt,
         OffsetDateTime updatedAt,
         String toolSetJson,
-        Long retrievalProfileVersionId
+        Long retrievalProfileVersionId,
+        String toolPolicyJson
 ) {
+
+    public AgentDefinitionVersion(
+            Long id, String tenantCode, long definitionId, int version, AgentVersionStatus status,
+            AgentExecutionMode executionMode, Long providerId, String modelName, String systemPrompt,
+            int timeoutSeconds, AgentFailurePolicy failurePolicy, String inputSchema, String outputSchema,
+            String createdBy, String publishedBy, OffsetDateTime publishedAt,
+            OffsetDateTime createdAt, OffsetDateTime updatedAt, String toolSetJson,
+            Long retrievalProfileVersionId) {
+        this(id, tenantCode, definitionId, version, status, executionMode, providerId, modelName,
+                systemPrompt, timeoutSeconds, failurePolicy, inputSchema, outputSchema, createdBy,
+                publishedBy, publishedAt, createdAt, updatedAt, toolSetJson, retrievalProfileVersionId, null);
+    }
 
     public AgentDefinitionVersion {
         executionMode = executionMode == null ? AgentExecutionMode.MODEL_ONLY : executionMode;

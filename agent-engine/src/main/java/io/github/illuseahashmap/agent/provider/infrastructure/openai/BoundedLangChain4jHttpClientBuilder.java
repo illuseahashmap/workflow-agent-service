@@ -17,10 +17,20 @@ import java.time.Duration;
 public final class BoundedLangChain4jHttpClientBuilder implements HttpClientBuilder {
     private final int maximumResponseBytes;
     private final ProviderEndpointValidator endpointValidator;
+    private final long inputAllowance;
+    private final boolean preflight;
     private Duration connectTimeout = Duration.ofSeconds(10);
     private Duration readTimeout;
 
     public BoundedLangChain4jHttpClientBuilder(int maximumResponseBytes, ProviderEndpointValidator endpointValidator) {
+        this(maximumResponseBytes, endpointValidator, Long.MAX_VALUE, false);
+    }
+
+    BoundedLangChain4jHttpClientBuilder(
+            int maximumResponseBytes, ProviderEndpointValidator endpointValidator,
+            long inputAllowance, boolean preflight) {
+        this.inputAllowance = inputAllowance;
+        this.preflight = preflight;
         this.maximumResponseBytes = maximumResponseBytes;
         this.endpointValidator = java.util.Objects.requireNonNull(endpointValidator, "endpointValidator");
     }
@@ -49,6 +59,11 @@ public final class BoundedLangChain4jHttpClientBuilder implements HttpClientBuil
                         .timeout(readTimeout == null ? Duration.ofSeconds(60) : readTimeout);
                 request.headers().forEach((name, values) -> values.forEach(value -> builder.header(name, value)));
                 byte[] payload = request.body() == null ? null : request.body().getBytes(StandardCharsets.UTF_8);
+                ProviderContextBudget.check(payload, inputAllowance);
+                if (preflight) {
+                    // Stop before all transport work. No fake model response is parsed or persisted.
+                    throw new PreflightComplete();
+                }
                 builder.method(request.method().name(), java.net.http.HttpRequest.BodyPublishers.noBody());
                 try {
                     var response = GovernedHttpTransport.send(builder.build(), payload,
@@ -80,6 +95,12 @@ public final class BoundedLangChain4jHttpClientBuilder implements HttpClientBuil
                 listener.onError(new UnsupportedOperationException("Streaming is not enabled for workflow Agent model calls"));
             }
         };
+    }
+
+    static final class PreflightComplete extends RuntimeException {
+        private PreflightComplete() {
+            super(null, null, false, false);
+        }
     }
 
     static final class ResponseTooLargeException extends RuntimeException {

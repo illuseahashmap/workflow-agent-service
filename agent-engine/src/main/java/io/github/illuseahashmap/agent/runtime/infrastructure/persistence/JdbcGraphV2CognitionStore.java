@@ -823,7 +823,9 @@ final class JdbcGraphV2CognitionStore implements GraphCognitionPort {
                 facts,
                 model ? null : current.response(),
                 new JdbcGraphTaskStore(jdbc, codec).report(run, input, facts),
-                new JdbcGraphPlanStore(jdbc, executions, codec).context(run),
+                new JdbcGraphPlanStore(jdbc, executions, codec)
+                        .context(run, model && !localRead && current != null && current.receipt() != null
+                                ? current.ordinal() : null),
                 new JdbcGraphMemoryStore(jdbc, codec).context(run, request, facts),
                 new JdbcGraphFormatStore(jdbc, codec).context(run, request),
                 new JdbcGraphRouteStore(jdbc, codec).context(run));

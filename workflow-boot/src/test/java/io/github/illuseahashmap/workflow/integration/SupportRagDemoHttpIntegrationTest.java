@@ -86,7 +86,9 @@ class SupportRagDemoHttpIntegrationTest {
         r.add("workflow.agent.worker.enabled", () -> "false");
         r.add("workflow.knowledge.ingestion.enabled", () -> "true");
         r.add("workflow.knowledge.retrieval.enabled", () -> "true");
-        r.add("workflow.agent.graph.enabled", () -> "false");
+        r.add("workflow.agent.graph.enabled", () -> "true");
+        r.add("workflow.agent.graph.worker-token", () -> "x".repeat(40));
+        r.add("workflow.agent.graph.artifact-digest", () -> "b".repeat(64));
         r.add(
                 "workflow.agent.credentials.master-key-base64",
                 () -> java.util.Base64.getEncoder().encodeToString(new byte[32]));
@@ -215,8 +217,10 @@ class SupportRagDemoHttpIntegrationTest {
                 "outputSchema", java.nio.file.Files.readString(PACK.resolve("output.schema.json")));
         settings.put("toolCodes", java.util.List.of("knowledge_search"));
         settings.put("retrievalProfileVersionId", profile);
+        assertSeparateToolPolicy(definition, version, settings);
         write("POST", "/agents/" + definition + "/versions/" + version, settings);
         write("POST", "/agents/" + definition + "/versions/" + version + "/publish", Map.of());
+        assertGraphPolicyPublication(definition, settings);
         String bpmn =
                 java.nio.file.Files.readString(PACK.resolve("process.bpmn20.xml"))
                         .replace("__AGENT_VERSION_ID__", Long.toString(version))
@@ -449,6 +453,65 @@ class SupportRagDemoHttpIntegrationTest {
                                 .getTaskDefinitionKey())
                 .isEqualTo("SERVICE_REVIEW");
         assertThat(receipt.get()).isNull();
+    }
+
+    private void assertGraphPolicyPublication(long definition, Map<String, Object> settings)
+            throws Exception {
+        String versions = "/agents/" + definition + "/versions";
+        long version = write("POST", versions, Map.of()).path("id").asLong();
+        String draft = versions + "/" + version;
+        var policy = json.readTree(java.nio.file.Files.readString(PACK.resolve("tool-policy-v2.json")));
+        var configured = new java.util.LinkedHashMap<>(settings);
+        configured.put("toolPolicy", policy);
+        write("POST", draft, configured);
+        var runtime = new java.util.LinkedHashMap<String, Object>();
+        runtime.put("backend", "LANGGRAPH");
+        runtime.put("stateSchemaVersion", 2);
+        runtime.put("artifactDigest", "b".repeat(64));
+        runtime.put("maxModelCalls", 1);
+        runtime.put("maxToolCalls", 4);
+        String binding = "/agents/versions/" + version + "/runtime";
+        write("PUT", binding, runtime);
+        send("POST", draft + "/publish", Map.of(), get("/auth/csrf").asText(), 400);
+        runtime.put("maxModelCalls", 8);
+        write("PUT", binding, runtime);
+        var published = write("POST", draft + "/publish", Map.of());
+        assertThat(published.path("status").asText()).isEqualTo("PUBLISHED");
+        assertThat(published.path("toolPolicy")).isEqualTo(policy);
+        var next = write("POST", versions, Map.of());
+        assertThat(next.path("status").asText()).isEqualTo("DRAFT");
+        assertThat(next.path("toolPolicy")).isEqualTo(policy);
+    }
+
+    private void assertSeparateToolPolicy(long definition, long version, Map<String, Object> settings)
+            throws Exception {
+        String versions = "/agents/" + definition + "/versions";
+        String draft = versions + "/" + version;
+        var policy = json.readTree(java.nio.file.Files.readString(PACK.resolve("tool-policy-v2.json")));
+        var configured = new java.util.LinkedHashMap<>(settings);
+        configured.put("toolPolicy", policy);
+        var saved = write("POST", draft, configured);
+        assertThat(saved.path("toolPolicy")).isEqualTo(policy);
+        assertThat(saved.path("outputSchema").asText()).doesNotContain("x-graph-tool-policy");
+        assertThat(get(versions).get(0).path("toolPolicy")).isEqualTo(policy);
+        // A legacy update cannot silently erase the policy. Native publication must fail closed.
+        assertThat(write("POST", draft, settings).path("toolPolicy")).isEqualTo(policy);
+        send("POST", draft + "/publish", Map.of(), get("/auth/csrf").asText(), 400);
+        var clear = new java.util.LinkedHashMap<>(settings);
+        clear.put("clearToolPolicy", true);
+        clear.put("toolPolicy", null);
+        assertThat(write("POST", draft, clear).hasNonNull("toolPolicy")).isFalse();
+        var legacy = new java.util.LinkedHashMap<>(settings);
+        var legacyOutput = (com.fasterxml.jackson.databind.node.ObjectNode)
+                json.readTree((String) settings.get("outputSchema"));
+        var oldPolicy = json.readTree(java.nio.file.Files.readString(PACK.resolve("tool-policy.json")));
+        legacyOutput.set("x-graph-tool-policy", oldPolicy);
+        legacy.put("outputSchema", legacyOutput.toString());
+        write("POST", draft, legacy);
+        assertThat(write("POST", draft, settings).path("toolPolicy")).isEqualTo(oldPolicy);
+        legacy.put("toolPolicy", policy);
+        send("POST", draft, legacy, get("/auth/csrf").asText(), 400);
+        assertThat(write("POST", draft, clear).hasNonNull("toolPolicy")).isFalse();
     }
 
     private JsonNode get(String path) throws Exception {
