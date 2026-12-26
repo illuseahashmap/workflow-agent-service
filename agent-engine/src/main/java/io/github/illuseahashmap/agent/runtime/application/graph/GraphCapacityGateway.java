@@ -1,6 +1,7 @@
 package io.github.illuseahashmap.agent.runtime.application.graph;
 
 import io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayContract.AuthorizationRequest;
+import io.github.illuseahashmap.agent.runtime.application.impl.DelegationAgentTool;
 import io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayContract.Authorized;
 import io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayContract.Deferred;
 import io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayContract.InvokeRequest;
@@ -32,6 +33,11 @@ public final class GraphCapacityGateway implements GraphGatewayPort {
     @Override public Reply invoke(String capability, InvokeRequest request) {
         GraphGatewayContract.require(!request.request().operationId().startsWith(EvidenceVerification.PREFIX));
         if ("READ_RESULT".equals(request.request().kind())) { return delegate.invoke(capability,request); }
+        // The parent submits a durable logical intent. Only actual child I/O consumes call permits.
+        if (request.binding().stateSchemaVersion() == 2 && "TOOL".equals(request.request().kind())
+                && DelegationAgentTool.CODE.equals(request.request().tool().toolCode())) {
+            return delegate.invoke(capability, request);
+        }
         if ("VALIDATE".equals(request.request().kind())) {
             try { return delegate.invoke(capability, request); }
             catch (GraphGatewayException pending) {

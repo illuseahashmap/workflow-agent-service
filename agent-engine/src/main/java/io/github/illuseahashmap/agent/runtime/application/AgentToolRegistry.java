@@ -3,6 +3,9 @@ package io.github.illuseahashmap.agent.runtime.application;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayContract;
+import io.github.illuseahashmap.agent.runtime.application.impl.DelegationAgentTool;
+import io.github.illuseahashmap.agent.runtime.application.port.GraphRunAuthorityPort;
 import io.github.illuseahashmap.agent.runtime.application.port.AgentTool;
 import io.github.illuseahashmap.agent.definition.application.port.AgentToolCatalogPort;
 import io.github.illuseahashmap.agent.definition.domain.AgentExecutionMode;
@@ -255,6 +258,15 @@ public class AgentToolRegistry implements AgentToolCatalogPort {
         }
     }
 
+    /** A delegated tool result cannot be a portal into another level of delegation. */
+    public void validateDelegatedResultAccess(AgentTool.ResultAccessContext child) {
+        if (child.versionToolSetJson() == null || !Set.of("knowledge_search")
+                .containsAll(availableToolCodes(child.versionToolSetJson(), child.nodeToolSetJson()))) {
+            throw toolProtocol("AGENT_TOOL_NOT_AUTHORIZED", "Invalid child tool scope");
+        }
+        validateRunResultAccess(new RunHistory(child, child.runId(), true));
+    }
+
     public int validateRunResultAccess(RunHistory history) {
         var context = history.context;
         long runId = history.runId;
@@ -351,28 +363,11 @@ public class AgentToolRegistry implements AgentToolCatalogPort {
     public AgentTool.Result execute(String tenantCode, String versionToolSetJson, String nodeToolSetJson,
             String toolCode, AgentTool.Request request, Runnable beforeInvocation, Runnable afterInvocation) {
         AgentTool tool = require(toolCode);
-        if (versionToolSetJson != null
-                && !availableToolCodes(versionToolSetJson, nodeToolSetJson).contains(toolCode)) {
-            throw toolProtocol("AGENT_TOOL_NOT_BOUND_TO_VERSION",
-                    "Agent tool is not bound to the current Agent version/node: " + toolCode);
+        if (DelegationAgentTool.CODE.equals(toolCode)) {
+            throw toolProtocol("AGENT_TOOL_NOT_AUTHORIZED", "Delegation requires a graph v2 intent");
         }
-        AgentToolDefinition definition = policyRepository.findAuthorized(tenantCode, toolCode)
-                .orElseThrow(() -> toolProtocol("AGENT_TOOL_NOT_AUTHORIZED",
-                        "Agent tool is not authorized for the current tenant: " + toolCode));
-        if (request.agentVersionId() != null) {
-            var current = definition;
-            definition = snapshots.find(tenantCode, request.agentVersionId()).stream()
-                    .filter(toolDefinition -> toolDefinition.toolCode().equals(toolCode)).findFirst()
-                    .orElseThrow(() -> toolProtocol("AGENT_TOOL_SNAPSHOT_MISSING", "Published tool metadata is missing"));
-            if (!current.readOnly() || current.sideEffect() || !definition.readOnly() || definition.sideEffect()) {
-                throw toolProtocol("AGENT_TOOL_POLICY_INVALID", "Current or frozen tool policy prohibits execution");
-            }
-        }
-        if (!definition.readOnly() || !tool.readOnly() || !StringUtils.hasText(definition.inputSchema())) {
-            throw toolProtocol("AGENT_TOOL_POLICY_INVALID", "Agent tool policy is invalid: " + toolCode);
-        }
-        String argumentsJson = serialize(request.arguments());
-        schemaValidator.validateInput(definition.inputSchema(), argumentsJson);
+        String argumentsJson = authorizedArguments(tenantCode, versionToolSetJson, nodeToolSetJson,
+                toolCode, request, tool);
         String argumentsHash = hash(argumentsJson);
         String idempotencyKey = stableIdempotencyKey(request, toolCode, argumentsHash);
         if (!StringUtils.hasText(idempotencyKey)) {
@@ -425,6 +420,77 @@ public class AgentToolRegistry implements AgentToolCatalogPort {
                     "AGENT_TOOL_EXECUTION_FAILED", request.traceId(), Instant.now()), request.traceId());
             throw exception;
         }
+    }
+
+    private String authorizedArguments(String tenantCode, String versionToolSetJson, String nodeToolSetJson,
+            String toolCode, AgentTool.Request request, AgentTool tool) {
+        if (versionToolSetJson != null
+                && !availableToolCodes(versionToolSetJson, nodeToolSetJson).contains(toolCode)) {
+            throw toolProtocol("AGENT_TOOL_NOT_BOUND_TO_VERSION",
+                    "Agent tool is not bound to the current Agent version/node: " + toolCode);
+        }
+        AgentToolDefinition definition = policyRepository.findAuthorized(tenantCode, toolCode)
+                .orElseThrow(() -> toolProtocol("AGENT_TOOL_NOT_AUTHORIZED",
+                        "Agent tool is not authorized for the current tenant: " + toolCode));
+        if (request.agentVersionId() != null) {
+            var current = definition;
+            definition = snapshots.find(tenantCode, request.agentVersionId()).stream()
+                    .filter(toolDefinition -> toolDefinition.toolCode().equals(toolCode)).findFirst()
+                    .orElseThrow(() -> toolProtocol("AGENT_TOOL_SNAPSHOT_MISSING", "Published tool metadata is missing"));
+            if (!current.readOnly() || current.sideEffect() || !definition.readOnly() || definition.sideEffect()) {
+                throw toolProtocol("AGENT_TOOL_POLICY_INVALID", "Current or frozen tool policy prohibits execution");
+            }
+        }
+        if (!definition.readOnly() || !tool.readOnly() || !StringUtils.hasText(definition.inputSchema())) {
+            throw toolProtocol("AGENT_TOOL_POLICY_INVALID", "Agent tool policy is invalid: " + toolCode);
+        }
+        String argumentsJson = serialize(request.arguments());
+        schemaValidator.validateInput(definition.inputSchema(), argumentsJson);
+        return argumentsJson;
+    }
+
+    /**
+     * The durable child row claims this logical operation. A RUNNING tool audit would strand a
+     * parent on deferred handoff. Publish an immutable receipt only after a terminal outcome.
+     * The envelope's child status, separately checked by policy, determines business success.
+     */
+    public Optional<AgentTool.Result> delegate(GraphRunAuthorityPort.AuthorizedRun run,
+            GraphGatewayContract.Invocation invocation, AgentTool.Request request, Runnable recheck) {
+        String code = DelegationAgentTool.CODE;
+        String tenant = run.binding().tenantCode();
+        if (!(require(code) instanceof DelegationAgentTool tool)
+                || run.binding().stateSchemaVersion() != 2 || !"TOOL".equals(invocation.kind())
+                || !code.equals(invocation.tool().toolCode())
+                || !tenant.equals(request.tenantCode()) || run.binding().runId() != request.runId()
+                || !run.principalId().equals(request.principalId())
+                || !java.util.Objects.equals(request.agentVersionId(), run.binding().agentVersionId())
+                || !invocation.operationId().equals(request.logicalStepId())) {
+            throw toolProtocol("AGENT_TOOL_NOT_AUTHORIZED", "Invalid child delegation context");
+        }
+        var argumentsHash = hash(authorizedArguments(tenant, run.versionToolSetJson(), run.nodeToolSetJson(),
+                code, request, tool));
+        var key = stableIdempotencyKey(request, code, argumentsHash);
+        recheck.run();
+        var terminal = tool.delegate(run, invocation, request.arguments());
+        recheck.run();
+        if (terminal.isEmpty()) {
+            return Optional.empty();
+        }
+        String output = terminal.get();
+        if (output.length() > AgentTool.MAX_OUTPUT_CHARS) {
+            throw toolProtocol("AGENT_TOOL_OUTPUT_INVALID", "Delegated result is too large");
+        }
+        validateResultAccess(new AgentTool.ResultAccessContext(tenant, request.agentVersionId(),
+                run.principalId(), run.versionToolSetJson(), run.nodeToolSetJson(), request.runId()), code, output);
+        auditRepository.save(new AgentToolExecutionAuditRepository.Audit(tenant, code, key, argumentsHash,
+                "SUCCEEDED", output, null, request.traceId(), Instant.now()));
+        var saved = auditRepository.findByIdempotencyKey(tenant, code, key)
+                .orElseThrow(() -> toolProtocol("AGENT_CHECKPOINT_INVALID", "Missing child receipt"));
+        if (!argumentsHash.equals(saved.argumentsHash()) || !"SUCCEEDED".equals(saved.status())
+                || !output.equals(saved.output())) {
+            throw toolProtocol("AGENT_CHECKPOINT_INVALID", "Conflicting child receipt");
+        }
+        return Optional.of(new AgentTool.Result(output, key));
     }
 
     private String stableIdempotencyKey(AgentTool.Request request, String toolCode, String argumentsHash) {

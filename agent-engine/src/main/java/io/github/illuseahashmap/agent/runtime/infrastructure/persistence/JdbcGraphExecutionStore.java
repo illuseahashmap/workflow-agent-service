@@ -36,6 +36,23 @@ import java.util.function.Supplier;
 public final class JdbcGraphExecutionStore
         implements GraphDispatchPort, GraphRunAuthorityPort, GraphRunBudgetPort {
     private static final SecureRandom RANDOM = new SecureRandom();
+    // Pending children cannot run before the parent has durably yielded its turn. An inactive
+    // child does not prevent recovery of a parent that crashed before committing defer().
+    private static final String HAS_TURN =
+            """
+            AND ((r.parent_run_id IS NULL AND NOT EXISTS (
+                  SELECT 1 FROM agent_run c WHERE c.tenant_code=r.tenant_code AND c.parent_run_id=r.id
+                    AND c.delegation_active AND c.status IN ('QUEUED','RUNNING','PAUSED')))
+              OR (r.parent_run_id IS NOT NULL AND r.delegation_active AND EXISTS (
+                  SELECT 1 FROM agent_run p
+                  JOIN agent_graph_execution pe ON pe.tenant_code=p.tenant_code AND pe.run_id=p.id
+                  JOIN agent_graph_dispatch pd ON pd.tenant_code=p.tenant_code AND pd.run_id=p.id
+                  WHERE p.tenant_code=r.tenant_code AND p.id=r.parent_run_id AND p.status='RUNNING'
+                    AND p.deadline_at>clock_timestamp() AND pe.state='ACTIVE' AND pd.status='READY'
+                    AND pd.wait_id=r.delegation_wait_id AND pe.lease_expires_at IS NULL
+                    AND NOT EXISTS (SELECT 1 FROM agent_graph_run_stop ps
+                                    WHERE ps.tenant_code=p.tenant_code AND ps.run_id=p.id))))
+            """;
     private static final String LIVE =
             """
             FROM agent_run r JOIN agent_graph_execution e ON e.tenant_code=r.tenant_code AND e.run_id=r.id
@@ -46,9 +63,9 @@ public final class JdbcGraphExecutionStore
               AND e.lease_expires_at>clock_timestamp() AND e.generation=:generation
               AND r.requested_by=e.principal_id AND r.input_snapshot_json::text=e.input_json
               AND r.process_instance_id IS NOT DISTINCT FROM e.process_instance_id
-              AND r.current_attempt_id=e.attempt_id AND e.business_identity=
+              AND r.current_attempt_id=e.attempt_id
             """
-                    + GraphRunPersistence.IDENTITY;
+                    + HAS_TURN + " AND e.business_identity=" + GraphRunPersistence.IDENTITY;
     private final NamedParameterJdbcTemplate jdbc;
     private final GraphGatewayCodec codec;
     private final TransactionTemplate transaction;
@@ -181,10 +198,11 @@ public final class JdbcGraphExecutionStore
                                           WHERE r.tenant_code=t.tenant_code AND r.execution_backend='LANGGRAPH' AND r.status IN ('QUEUED','RUNNING')
                                             AND NOT EXISTS (SELECT 1 FROM agent_graph_run_stop s WHERE s.tenant_code=r.tenant_code AND s.run_id=r.id)
                                             AND r.deadline_at>clock_timestamp() AND e.state='ACTIVE' AND e.business_identity IS NOT NULL AND d.available_at<=clock_timestamp()
+                                            %s
                                             AND (:artifact IS NULL OR e.binding_json::jsonb->>'graph_artifact_digest'=:artifact)
                                             AND (d.status='READY' OR (d.status='RUNNING' AND e.lease_expires_at<=clock_timestamp())))
                                     ORDER BY t.last_dispatch,t.tenant_code LIMIT 1
-                                    """,
+                                    """.formatted(HAS_TURN),
                                     new org.springframework.jdbc.core.namedparam
                                                     .MapSqlParameterSource()
                                             .addValue(
@@ -208,10 +226,11 @@ public final class JdbcGraphExecutionStore
                                     WHERE r.tenant_code=:tenant AND r.execution_backend='LANGGRAPH' AND r.status IN ('QUEUED','RUNNING')
                                       AND NOT EXISTS (SELECT 1 FROM agent_graph_run_stop s WHERE s.tenant_code=r.tenant_code AND s.run_id=r.id)
                                             AND r.deadline_at>clock_timestamp() AND e.state='ACTIVE' AND e.business_identity IS NOT NULL AND d.available_at<=clock_timestamp()
+                                      %s
                                       AND (:artifact IS NULL OR e.binding_json::jsonb->>'graph_artifact_digest'=:artifact)
                                       AND (d.status='READY' OR (d.status='RUNNING' AND e.lease_expires_at<=clock_timestamp()))
                                     ORDER BY d.available_at,r.id LIMIT 1 FOR UPDATE OF r SKIP LOCKED
-                                    """,
+                                    """.formatted(HAS_TURN),
                                     new org.springframework.jdbc.core.namedparam
                                                     .MapSqlParameterSource("tenant", tenant)
                                             .addValue("artifact", artifact, java.sql.Types.VARCHAR),
@@ -301,16 +320,26 @@ public final class JdbcGraphExecutionStore
                         GraphGatewayCodec.sha256(token));
         var result =
                 jdbc.query(
-                        "SELECT e.*,r.agent_version_id,r.deadline_at "
+                        "SELECT e.*,r.agent_version_id,r.deadline_at,r.parent_run_id "
                                 + LIVE
                                 + " AND e.capability_hash=:hash",
                         params,
-                        (rs, n) -> authority(rs));
-        if (result.size() != 1 || !submitted.equals(result.getFirst().binding())) {
+                        (rs, n) -> current(rs));
+        if (result.size() != 1 || !submitted.equals(result.getFirst().run().binding())) {
             throw denied();
         }
         checkStopped(submitted);
-        return result.getFirst();
+        var current = result.getFirst();
+        if (current.child() && !JdbcGraphDelegationStore.originAllowed(jdbc, current.run())) {
+            atomic(() -> {
+                lockRun(submitted.tenantCode(), submitted.runId());
+                verifyCurrent(current.run());
+                stopRevokedChild(current.run());
+                return null;
+            });
+            throw new GraphGatewayException(GraphGatewayException.Code.RUN_STOPPED);
+        }
+        return current.run();
     }
 
     @Override
@@ -349,6 +378,10 @@ public final class JdbcGraphExecutionStore
                     if (!lockClaim(claim)) {
                         return false;
                     }
+                    var pending = pendingChild(claim.binding());
+                    if (pending != null && !pending.equals(wait)) {
+                        return false;
+                    }
                     int updated =
                             jdbc.update(
                                     """
@@ -375,8 +408,29 @@ public final class JdbcGraphExecutionStore
                         return false;
                     }
                     clearCapability(claim.binding());
+                    if (pending != null) {
+                        // The parent's lease release and the child's activation commit together.
+                        require(jdbc.update(
+                                """
+                                UPDATE agent_run SET delegation_active=true
+                                WHERE tenant_code=:tenant AND parent_run_id=:run AND delegation_wait_id=:wait
+                                  AND NOT delegation_active AND status='QUEUED'
+                                """,
+                                Map.of("tenant", claim.binding().tenantCode(), "run", claim.binding().runId(),
+                                        "wait", wait)) == 1);
+                    }
                     return true;
                 });
+    }
+
+    private String pendingChild(Binding binding) {
+        var rows = jdbc.query(
+                """
+                SELECT delegation_wait_id FROM agent_run WHERE tenant_code=:tenant AND parent_run_id=:run
+                  AND status IN ('QUEUED','RUNNING','PAUSED') FOR UPDATE
+                """,
+                Map.of("tenant", binding.tenantCode(), "run", binding.runId()), (rs, n) -> rs.getString(1));
+        return rows.isEmpty() ? null : rows.getFirst();
     }
 
     @Override
@@ -391,7 +445,7 @@ public final class JdbcGraphExecutionStore
         String payload = json(observation);
         return atomic(
                 () -> {
-                    if (!lockClaim(claim)) {
+                    if (!lockClaim(claim) || pendingChild(claim.binding()) != null) {
                         return false;
                     }
                     if (Boolean.TRUE.equals(
@@ -459,6 +513,22 @@ public final class JdbcGraphExecutionStore
                             WHERE tenant_code=:tenant AND run_id=:run
                             """,
                             Map.of("tenant", tenant, "run", run));
+                    // A revoked family member can no longer be claimed. Give it to the durable
+                    // stop finalizer immediately so neither a waiting parent nor its slot is stranded.
+                    jdbc.update(
+                            """
+                            INSERT INTO agent_graph_run_stop(tenant_code,run_id,reason)
+                            SELECT r.tenant_code,r.id,'GRAPH_DELEGATION_REVOKED'
+                            FROM agent_run r JOIN agent_graph_run_budget b
+                              ON b.tenant_code=r.tenant_code AND b.run_id=r.id
+                            WHERE r.tenant_code=:tenant AND r.id=:run AND r.status IN ('QUEUED','RUNNING','PAUSED')
+                              AND (r.parent_run_id IS NOT NULL OR EXISTS (
+                                    SELECT 1 FROM agent_run c WHERE c.tenant_code=r.tenant_code AND c.parent_run_id=r.id)
+                                OR EXISTS (SELECT 1 FROM agent_definition_version v WHERE v.tenant_code=r.tenant_code
+                                    AND v.id=r.agent_version_id AND v.tool_policy_json->'delegation' IS NOT NULL))
+                            ON CONFLICT DO NOTHING
+                            """,
+                            Map.of("tenant", tenant, "run", run));
                     return null;
                 });
     }
@@ -519,10 +589,20 @@ public final class JdbcGraphExecutionStore
                 });
     }
 
+    private record Current(AuthorizedRun run, boolean child) {}
+
+    private Current current(ResultSet rs) throws SQLException {
+        return new Current(authority(rs), rs.getObject("parent_run_id") != null);
+    }
+
     void verifyCurrent(AuthorizedRun expected) {
+        checkedCurrent(expected);
+    }
+
+    private Current checkedCurrent(AuthorizedRun expected) {
         var rows =
                 jdbc.query(
-                        "SELECT e.*,r.agent_version_id,r.deadline_at " + LIVE,
+                        "SELECT e.*,r.agent_version_id,r.deadline_at,r.parent_run_id " + LIVE,
                         Map.of(
                                 "tenant",
                                 expected.binding().tenantCode(),
@@ -530,11 +610,35 @@ public final class JdbcGraphExecutionStore
                                 expected.binding().runId(),
                                 "generation",
                                 expected.generation()),
-                        (rs, n) -> authority(rs));
-        if (rows.size() != 1 || !expected.equals(rows.getFirst())) {
+                        (rs, n) -> current(rs));
+        if (rows.size() != 1 || !expected.equals(rows.getFirst().run())) {
             throw denied();
         }
         checkStopped(expected.binding());
+        return rows.getFirst();
+    }
+
+    // Called under the current Run lock. False means the stop must COMMIT before reporting it.
+    boolean verifyPhysicalTurn(AuthorizedRun run) {
+        var current = checkedCurrent(run);
+        if (run.binding().stateSchemaVersion() == 2 && pendingChild(run.binding()) != null) {
+            throw denied();
+        }
+        return retainGrant(current);
+    }
+
+    private boolean retainGrant(Current current) {
+        if (!current.child() || JdbcGraphDelegationStore.originAllowed(jdbc, current.run())) {
+            return true;
+        }
+        stopRevokedChild(current.run());
+        return false;
+    }
+
+    private void stopRevokedChild(AuthorizedRun child) {
+        var key = new org.springframework.jdbc.core.namedparam.MapSqlParameterSource(
+                "tenant", child.binding().tenantCode()).addValue("run", child.binding().runId());
+        recordStop(key, "AGENT_TOOL_NOT_AUTHORIZED");
     }
 
     private Policy budgetPolicy(String tenant, long run) {
@@ -604,6 +708,13 @@ public final class JdbcGraphExecutionStore
                                 throw new GraphGatewayException(
                                         GraphGatewayException.Code.BINDING_MISMATCH);
                             }
+                            var family = JdbcGraphFamilyBudget.load(jdbc, key);
+                            // Crash recovery may replay already-admitted operations through the
+                            // checkpoint leading to delegate_agent. Never start fresh work in
+                            // parallel with a child, including an additional physical attempt.
+                            if (family.pendingChild() && (physical || old.isEmpty())) {
+                                throw denied();
+                            }
                             var corrections = new JdbcGraphCorrectionStore(jdbc, codec);
                             String redirect = corrections.guard(run, request);
                             if (redirect != null) {
@@ -665,7 +776,8 @@ public final class JdbcGraphExecutionStore
                                         };
                                 if (kindCount >= limit
                                         || (!"VALIDATE".equals(request.kind())
-                                                && total >= policy.logicalCalls())) {
+                                                && total >= policy.logicalCalls())
+                                        || !family.allows(jdbc, key, request.kind(), false)) {
                                     recordStop(key, "GRAPH_LOGICAL_BUDGET_EXHAUSTED");
                                     return "STOP";
                                 }
@@ -704,7 +816,9 @@ public final class JdbcGraphExecutionStore
                                     "MODEL".equals(request.kind())
                                             ? run.binding().maxModelCalls()
                                             : run.binding().maxToolCalls();
-                            if (total >= policy.physicalCalls() || kindCount >= limit) {
+                            if (total >= policy.physicalCalls()
+                                    || kindCount >= limit
+                                    || !family.allows(jdbc, key, request.kind(), true)) {
                                 recordStop(key, "GRAPH_PHYSICAL_BUDGET_EXHAUSTED");
                                 return "STOP";
                             }
@@ -864,6 +978,7 @@ public final class JdbcGraphExecutionStore
         }
         require(
                 java.util.Set.of(
+                                "GRAPH_DELEGATION_EXHAUSTED",
                                 "GRAPH_MODEL_BUDGET_EXHAUSTED",
                                 "GRAPH_MODEL_REJECTED",
                                 "AGENT_INPUT_SCHEMA_INVALID",
@@ -926,7 +1041,7 @@ public final class JdbcGraphExecutionStore
         lockRun(claim.binding().tenantCode(), claim.binding().runId());
         var rows =
                 jdbc.query(
-                        "SELECT e.*,r.agent_version_id,r.deadline_at "
+                        "SELECT e.*,r.agent_version_id,r.deadline_at,r.parent_run_id "
                                 + LIVE
                                 + " AND e.capability_hash=:hash AND e.lease_owner=:owner AND"
                                 + " d.command_id=CAST(:command AS uuid)",
@@ -943,10 +1058,11 @@ public final class JdbcGraphExecutionStore
                                 claim.workerId(),
                                 "command",
                                 claim.commandId()),
-                        (rs, n) -> authority(rs));
+                        (rs, n) -> current(rs));
         return rows.size() == 1
-                && rows.getFirst().binding().equals(claim.binding())
-                && !stopped(claim.binding());
+                && rows.getFirst().run().binding().equals(claim.binding())
+                && !stopped(claim.binding())
+                && retainGrant(rows.getFirst());
     }
 
     private void clearCapability(Binding binding) {

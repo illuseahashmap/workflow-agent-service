@@ -95,7 +95,19 @@ public class JdbcAgentRunQueryRepository implements AgentRunQueryRepository {
                 findCheckpoints(parameters),
                 findStateHistory(parameters),
                 findRecoveryDecisions(parameters),
-                new JdbcGraphRunTraceQuery(jdbcTemplate).find(parameters)));
+                new JdbcGraphRunTraceQuery(jdbcTemplate).find(parameters),
+                runs.getFirst().parentRunId() == null ? children(parameters) : List.of()));
+    }
+
+    private List<AgentRunView> children(Map<String, Object> parameters) {
+        return jdbcTemplate.query("""
+                        SELECT r.*, d.agent_code, d.agent_name, v.version AS agent_version,
+                               (SELECT h.trace_id FROM agent_run_state_history h
+                                WHERE h.tenant_code = r.tenant_code AND h.agent_run_id = r.id
+                                ORDER BY h.created_at DESC, h.id DESC LIMIT 1) AS trace_id
+                        """ + FROM_CLAUSE + " WHERE r.tenant_code = :tenantCode AND r.parent_run_id = :runId"
+                        + " ORDER BY r.id",
+                parameters, (resultSet, rowNum) -> mapView(resultSet));
     }
 
     @Override
@@ -316,7 +328,10 @@ public class JdbcAgentRunQueryRepository implements AgentRunQueryRepository {
                 resultSet.getObject("started_at", java.time.OffsetDateTime.class),
                 resultSet.getObject("completed_at", java.time.OffsetDateTime.class),
                 resultSet.getObject("created_at", java.time.OffsetDateTime.class),
-                resultSet.getObject("updated_at", java.time.OffsetDateTime.class));
+                resultSet.getObject("updated_at", java.time.OffsetDateTime.class),
+                resultSet.getString("trigger_type"),
+                resultSet.getObject("parent_run_id", Long.class),
+                resultSet.getString("delegation_expert"));
     }
 
     private java.time.OffsetDateTime offsetDateTime(ResultSet resultSet, String column) throws SQLException {

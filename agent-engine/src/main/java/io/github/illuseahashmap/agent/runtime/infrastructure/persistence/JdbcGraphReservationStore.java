@@ -66,7 +66,8 @@ final class JdbcGraphReservationStore {
         return atomic(
                 () -> {
                     var policy = GraphCapacityLock.lock(jdbc);
-                    lockRun(tenant, run);
+                    boolean delegated = lockRun(tenant, run);
+                    require(!delegated || schemaVersion == 2);
                     var key = Map.of("tenant", tenant, "run", run);
                     var existing =
                             jdbc.query(
@@ -100,12 +101,11 @@ final class JdbcGraphReservationStore {
                         }
                         return old;
                     }
-                    long outstanding = countOutstanding(null);
-                    long tenantOutstanding = countOutstanding(tenant);
-                    if (outstanding >= policy.outstanding()
-                            || tenantOutstanding
+                    // A validated V92 child shares its root's existing admission, even at limit 1.
+                    if (!delegated && (countOutstanding(null) >= policy.outstanding()
+                            || countOutstanding(tenant)
                                     >= GraphCapacityLock.tenant(jdbc, policy, tenant)
-                                            .tenantOutstanding()) {
+                                            .tenantOutstanding())) {
                         throw new GraphGatewayException(
                                 GraphGatewayException.Code.CAPACITY_EXHAUSTED);
                     }
@@ -354,22 +354,23 @@ final class JdbcGraphReservationStore {
                 });
     }
 
-    private void lockRun(String tenant, long run) {
+    private boolean lockRun(String tenant, long run) {
         var found =
                 jdbc.query(
-                        "SELECT id FROM agent_run WHERE tenant_code=:tenant AND id=:run FOR UPDATE",
+                        "SELECT parent_run_id IS NOT NULL FROM agent_run WHERE tenant_code=:tenant AND id=:run FOR UPDATE",
                         Map.of("tenant", tenant, "run", run),
-                        (rs, n) -> rs.getLong(1));
+                        (rs, n) -> rs.getBoolean(1));
         if (found.isEmpty()) {
             throw denied();
         }
+        return found.getFirst();
     }
 
     private long countOutstanding(String tenant) {
         return jdbc.queryForObject(
                 """
                 SELECT count(*) FROM agent_graph_execution e JOIN agent_run r ON r.tenant_code=e.tenant_code AND r.id=e.run_id
-                WHERE r.status IN ('QUEUED','RUNNING','WAITING','PAUSED')
+                WHERE r.parent_run_id IS NULL AND r.status IN ('QUEUED','RUNNING','WAITING','PAUSED')
                     AND (:tenant IS NULL OR e.tenant_code=:tenant)
                 """,
                 new org.springframework.jdbc.core.namedparam.MapSqlParameterSource()

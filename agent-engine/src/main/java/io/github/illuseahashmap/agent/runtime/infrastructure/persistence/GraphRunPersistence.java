@@ -19,6 +19,11 @@ final class GraphRunPersistence {
                 r.trigger_type,extract(epoch from r.deadline_at))
             """;
     private GraphRunPersistence() { }
+    record CompletionTarget(AgentRun run, boolean delegated) { }
+    static CompletionTarget completionTarget(ResultSet rs) throws SQLException {
+        return new CompletionTarget(read(rs), "DELEGATED".equals(rs.getString("trigger_type")));
+    }
+
     static AgentRun read(ResultSet rs) throws SQLException {
         return AgentRun.restore(rs.getLong("id"), rs.getString("tenant_code"), rs.getLong("agent_version_id"),
                 rs.getString("idempotency_key"), AgentRunStatus.valueOf(rs.getString("status")), rs.getObject("current_attempt_id", Long.class),

@@ -87,6 +87,7 @@ class SupportRagDemoHttpIntegrationTest {
         r.add("workflow.knowledge.ingestion.enabled", () -> "true");
         r.add("workflow.knowledge.retrieval.enabled", () -> "true");
         r.add("workflow.agent.graph.enabled", () -> "true");
+        r.add("workflow.agent.graph.allow-loopback-http", () -> "true");
         r.add("workflow.agent.graph.worker-token", () -> "x".repeat(40));
         r.add("workflow.agent.graph.artifact-digest", () -> "b".repeat(64));
         r.add(
@@ -453,6 +454,155 @@ class SupportRagDemoHttpIntegrationTest {
                                 .getTaskDefinitionKey())
                 .isEqualTo("SERVICE_REVIEW");
         assertThat(receipt.get()).isNull();
+    }
+
+    /** Full distribution check. Uses only the Testcontainer and a MOCK provider. */
+    @Test
+    @org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable(
+            named = "WORKFLOW_DELEGATION_HTTP_PROBE", matches = "1")
+    void exerciseRemoteDelegationInstallerThroughRealWorkerAndSpringHost() throws Exception {
+        send("POST", "/auth/login",
+                Map.of("username", "http-admin", "password", "isolated-http-test-password"),
+                get("/auth/csrf").asText(), 200);
+        String tenant = get("/auth/me").path("tenantCode").asText();
+        long provider = write("POST", "/agent-providers", Map.of(
+                "code", "delegation-smoke", "name", "Offline installer provider",
+                "type", "MOCK", "defaultModel", "mock", "enabled", true)).path("id").asLong();
+        var sql = new org.springframework.jdbc.core.JdbcTemplate(
+                new org.springframework.jdbc.datasource.DriverManagerDataSource(
+                        POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword()));
+        sql.execute("CREATE DATABASE delegation_checkpoints");
+        sql.update("INSERT INTO agent_graph_call_resource VALUES('account:mock',1)");
+        sql.update("INSERT INTO agent_graph_resource_binding VALUES(?,'PROVIDER',?,'account:mock')",
+                tenant, Long.toString(provider));
+        var calls = new java.util.concurrent.atomic.AtomicInteger();
+        org.mockito.Mockito.doAnswer(invocation -> {
+            int turn = calls.incrementAndGet();
+            String output = turn == 1 ? """
+                    {"action":"TOOL_CALL","tool":"delegate_agent","arguments":{"expert":"service_area"}}
+                    """ : """
+                    {"decision":"MANUAL_REVIEW","reviewCode":"AREA-R7"}
+                    """;
+            return new io.github.illuseahashmap.agent.provider.application.port.ModelProviderResponse(
+                    output, "mock", "mock-" + turn, "stop", 12, 10, 0, 1);
+        }).when(model).invoke(org.mockito.ArgumentMatchers.any());
+        var log = java.nio.file.Files.createTempFile("delegation-http-", ".log");
+        var command = new ProcessBuilder("uv", "run", "--frozen", "python", "tests/delegation_host_probe.py")
+                .directory(java.nio.file.Path.of("../agent-runtime-langgraph").toFile())
+                .redirectErrorStream(true).redirectOutput(log.toFile());
+        var env = command.environment();
+        env.put("DELEGATION_URL", "http://127.0.0.1:" + port);
+        env.put("DELEGATION_PROVIDER", Long.toString(provider));
+        env.put("DELEGATION_PASSWORD", "isolated-http-test-password");
+        env.put("DELEGATION_DSN", "postgresql://" + POSTGRES.getUsername() + ":" + POSTGRES.getPassword()
+                + "@" + POSTGRES.getHost() + ":" + POSTGRES.getMappedPort(5432) + "/delegation_checkpoints");
+        var process = command.start();
+        try {
+            assertThat(process.waitFor(130, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+            assertThat(process.exitValue()).withFailMessage(java.nio.file.Files.readString(log)).isZero();
+            assertThat(calls).hasValue(3);
+        } finally {
+            if (process.isAlive()) {
+                process.destroyForcibly();
+            }
+            java.nio.file.Files.deleteIfExists(log);
+        }
+    }
+
+    @Test
+    void publishOnlyEligibleSpecialistsOnACompatibleGraphParent() throws Exception {
+        send("POST", "/auth/login",
+                Map.of("username", "http-admin", "password", "isolated-http-test-password"),
+                get("/auth/csrf").asText(), 200);
+        var provider = write("POST", "/agent-providers", Map.of(
+                "code", "delegation-mock", "name", "Delegation test provider",
+                "type", "MOCK", "defaultModel", "mock", "enabled", true)).path("id").asLong();
+        var settings = new java.util.LinkedHashMap<String, Object>();
+        settings.put("executionMode", "PLATFORM_AGENT");
+        settings.put("providerId", provider);
+        settings.put("modelName", "mock");
+        settings.put("systemPrompt", "Return a structured support opinion.");
+        settings.put("timeoutSeconds", 120);
+        settings.put("failurePolicy", "MANUAL_REVIEW");
+        settings.put("inputSchema", """
+                {"type":"object","properties":{"topic":{"type":"string"}},"required":["topic"]}
+                """);
+        settings.put("outputSchema", """
+                {"type":"object","properties":{"opinion":{"type":"string"}},"required":["opinion"]}
+                """);
+        settings.put("toolCodes", java.util.List.of());
+        var expert = draft("support-specialist");
+        var nativeExpert = draft("support-native");
+        var outOfScope = draft("support-wide-scope");
+        var parent = draft("support-supervisor");
+        write("POST", expert.path(), settings);
+        useGraph(expert);
+        write("POST", expert.path() + "/publish", Map.of());
+        write("POST", nativeExpert.path(), settings);
+        write("POST", nativeExpert.path() + "/publish", Map.of());
+        settings.put("toolCodes", java.util.List.of("agent_run_status"));
+        write("POST", outOfScope.path(), settings);
+        useGraph(outOfScope);
+        write("POST", outOfScope.path() + "/publish", Map.of());
+
+        settings.put("toolCodes", java.util.List.of("delegate_agent"));
+        // Parent still uses the native runtime. It must reject the delegation policy.
+        rejectDelegation(parent, settings, expert.version());
+        useGraph(parent);
+        rejectDelegation(parent, settings, nativeExpert.version());
+        rejectDelegation(parent, settings, outOfScope.version());
+        rejectDelegation(parent, settings, parent.version());
+        var incompatible = new java.util.LinkedHashMap<>(settings);
+        incompatible.put("inputSchema", "{\"type\":\"object\"}");
+        rejectDelegation(parent, incompatible, expert.version());
+        incompatible = new java.util.LinkedHashMap<>(settings);
+        incompatible.put("modelName", "different-model");
+        rejectDelegation(parent, incompatible, expert.version());
+
+        write("POST", "/agents/" + expert.definition(), definition(expert.code(), false));
+        rejectDelegation(parent, settings, expert.version());
+        write("POST", "/agents/" + expert.definition(), definition(expert.code(), true));
+        // Reuse the rejected draft, now with the exact same expert enabled.
+        var published = write("POST", parent.path() + "/publish", Map.of());
+        assertThat(published.path("status").asText()).isEqualTo("PUBLISHED");
+        assertThat(published.at("/toolPolicy/delegation/experts/0/version_id").asLong())
+                .isEqualTo(expert.version());
+    }
+
+    private record Draft(String code, long definition, long version) {
+        String path() {
+            return "/agents/" + definition + "/versions/" + version;
+        }
+    }
+
+    private Map<String, Object> definition(String code, boolean enabled) {
+        return Map.of("code", code, "name", code, "description", "Delegation fixture", "enabled", enabled);
+    }
+
+    private Draft draft(String code) throws Exception {
+        long definition = write("POST", "/agents", definition(code, true)).path("id").asLong();
+        long version = get("/agents/" + definition + "/versions").get(0).path("id").asLong();
+        return new Draft(code, definition, version);
+    }
+
+    private void useGraph(Draft draft) throws Exception {
+        write("PUT", "/agents/versions/" + draft.version() + "/runtime",
+                Map.of("backend", "LANGGRAPH", "stateSchemaVersion", 2,
+                        "artifactDigest", "b".repeat(64), "maxModelCalls", 8, "maxToolCalls", 4));
+    }
+
+    private void rejectDelegation(Draft parent, Map<String, Object> settings, long child) throws Exception {
+        var configured = new java.util.LinkedHashMap<>(settings);
+        configured.put("toolPolicy", Map.of(
+                "version", 2, "required_first", "",
+                "required_tools", java.util.List.of("delegate_agent"),
+                "common_tools", java.util.List.of("delegate_agent"),
+                "selector", "", "groups", Map.of(), "missing_guards", java.util.List.of(),
+                "delegation", Map.of("max_children", 1, "timeout_seconds", 60, "reserve_seconds", 15,
+                        "experts", java.util.List.of(Map.of(
+                                "alias", "support", "version_id", child, "description", "Support specialist")))));
+        write("POST", parent.path(), configured);
+        send("POST", parent.path() + "/publish", Map.of(), get("/auth/csrf").asText(), 400);
     }
 
     private void assertGraphPolicyPublication(long definition, Map<String, Object> settings)

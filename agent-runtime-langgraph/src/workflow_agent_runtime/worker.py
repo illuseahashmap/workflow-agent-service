@@ -153,7 +153,13 @@ class BoundedGraphWorker:
             # Read the latest authority; never try to resume a historical checkpoint.
             snapshot = graph.graph.get_state(graph.config)
             waiting = snapshot.values.get("waiting") if snapshot.values else None
-            if waiting and waiting["not_before_epoch_ms"] <= self.clock_ms():
+            # The gateway wait is checkpointed before the interrupt node runs. Recovering
+            # between those writes must complete that node before sending a resume signal.
+            if (
+                waiting
+                and any(task.interrupts for task in snapshot.tasks)
+                and waiting["not_before_epoch_ms"] <= self.clock_ms()
+            ):
                 view = graph.advance(
                     ResumeSignal(
                         checkpoint_id=snapshot.config["configurable"]["checkpoint_id"],

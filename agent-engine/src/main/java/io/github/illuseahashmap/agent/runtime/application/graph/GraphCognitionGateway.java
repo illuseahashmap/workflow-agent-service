@@ -479,8 +479,9 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
             return store.finishModel(run, request.request(), null, null);
         }
         boolean v2 = run.binding().stateSchemaVersion() == 2;
-        boolean composed = v2 && (history.route() != null || history.plan() != null)
-                && GraphToolPolicy.parseVersion(version, codec) != null;
+        var toolPolicy = v2 ? GraphToolPolicy.parseVersion(version, codec) : null;
+        boolean composed = toolPolicy != null && (history.route() != null || history.plan() != null
+                || toolPolicy.delegation() != null);
         if (v2 && response.toolCall() != null) {
             checkedProposal(run, response, definitions, history, composed);
         }
@@ -608,6 +609,10 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
                 ? List.of(proposal) : proposal.path("tools");
         for (JsonNode call : calls) {
             String name = call.path("tool").asText();
+            if (GraphDelegationPolicy.TOOL.equals(name)
+                    && (!composed || !"TOOL_CALL".equals(proposal.path("action").asText()))) {
+                stopV2(run, "GRAPH_MODEL_REJECTED");
+            }
             if (!composed && history.route() != null && history.route().accepted() != null
                     && !history.route().accepted().requestedTools().contains(name)) {
                 continue; // Keep the legacy route's rejected-candidate path.
@@ -639,6 +644,15 @@ public final class GraphCognitionGateway implements GraphGatewayPort {
             GraphCognitionPort.History history,
             String input) {
         require(version.providerId() != null);
+        var delegation = GraphDelegationPolicy.parse(version.toolPolicyJson(), codec);
+        if (delegation != null) {
+            var results = history.tools().stream()
+                    .filter(fact -> GraphDelegationPolicy.TOOL.equals(fact.toolCode())).toList();
+            if (results.size() >= delegation.maxChildren()
+                    && results.stream().noneMatch(GraphDelegationPolicy::success)) {
+                stopV2(run, "GRAPH_DELEGATION_EXHAUSTED");
+            }
+        }
         var provider =
                 providers
                         .findById(run.binding().tenantCode(), version.providerId())

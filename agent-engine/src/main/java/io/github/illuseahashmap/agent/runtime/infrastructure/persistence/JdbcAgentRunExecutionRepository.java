@@ -95,6 +95,7 @@ public class JdbcAgentRunExecutionRepository implements AgentRunExecutionReposit
                               :tenantConcurrencyLimit >= 2147483647
                               OR (SELECT COUNT(*) FROM agent_run active
                                   WHERE active.tenant_code = agent_run.tenant_code
+                                    AND active.parent_run_id IS NULL
                                     AND active.status = 'RUNNING') < :tenantConcurrencyLimit
                           )
                         ORDER BY available_at, id
@@ -115,8 +116,15 @@ public class JdbcAgentRunExecutionRepository implements AgentRunExecutionReposit
         List<RecoveryCandidate> candidates = jdbcTemplate.query("""
                         SELECT id, tenant_code, status, current_attempt_id, deadline_at
                         FROM agent_run
-                        WHERE (status = 'QUEUED' AND deadline_at <= :now)
-                           OR (status = 'RUNNING' AND lease_expires_at <= :now)
+                        WHERE ((status = 'QUEUED' AND deadline_at <= :now)
+                            OR (status = 'RUNNING' AND lease_expires_at <= :now))
+                          -- V2 has a dedicated stop finalizer and must commit its own outcome.
+                          -- Legacy graph v1 has no stop budget. Keep its queued timeout path.
+                          AND (execution_backend = 'NATIVE' OR (
+                              execution_backend = 'LANGGRAPH' AND parent_run_id IS NULL
+                              AND EXISTS (SELECT 1 FROM agent_graph_execution e
+                                  WHERE e.tenant_code = agent_run.tenant_code AND e.run_id = agent_run.id
+                                    AND e.binding_json::jsonb->>'state_schema_version' = '1')))
                         ORDER BY id
                         FOR UPDATE SKIP LOCKED
                         LIMIT 100

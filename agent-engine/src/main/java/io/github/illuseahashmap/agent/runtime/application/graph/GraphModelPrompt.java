@@ -288,6 +288,11 @@ public final class GraphModelPrompt {
             prompt += routing || planning
                     ? policy.planningInstruction(history)
                     : policy.instruction(history, codec);
+            if (policy.delegation() != null && !routing && !planning
+                    && (definitions.stream().anyMatch(t -> GraphDelegationPolicy.TOOL.equals(t.name()))
+                            || history.tools().stream().anyMatch(f -> GraphDelegationPolicy.TOOL.equals(f.toolCode())))) {
+                prompt += policy.delegation().instruction(history.tools(), codec);
+            }
             if (routing) {
                 prompt += "\nFor a non-ABSTAIN route, requestedTools must include every mandatory tool."
                         + " Return only a route. Do not invoke tools in this phase.";

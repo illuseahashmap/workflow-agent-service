@@ -5,6 +5,7 @@ import static io.github.illuseahashmap.agent.runtime.application.graph.GraphGate
 
 import io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayCodec;
 import io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayContract.Invocation;
+import io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayException;
 import io.github.illuseahashmap.agent.runtime.application.port.GraphCallLifecyclePort;
 import io.github.illuseahashmap.agent.runtime.application.port.GraphRunAuthorityPort.AuthorizedRun;
 
@@ -64,7 +65,7 @@ public final class JdbcGraphCallCapacityStore implements GraphCallLifecyclePort 
             Invocation operation,
             java.util.function.Supplier<List<String>> resolver,
             int tracking) {
-        return transaction.execute(
+        Optional<String> granted = transaction.execute(
                 status -> {
                     var policy = GraphCapacityLock.lock(jdbc);
                     var resources = resolver.get();
@@ -88,7 +89,9 @@ public final class JdbcGraphCallCapacityStore implements GraphCallLifecyclePort 
                                 + " UPDATE",
                             params,
                             (rs, n) -> rs.getLong(1));
-                    executions.verifyCurrent(run);
+                    if (!executions.verifyPhysicalTurn(run)) {
+                        return null; // commit the revocation, distinct from a retryable capacity wait
+                    }
                     // Surviving ACTIVE records after a crash remain counted; successors cannot
                     // steal external execution.
                     jdbc.update(
@@ -170,6 +173,10 @@ public final class JdbcGraphCallCapacityStore implements GraphCallLifecyclePort 
                     executions.verifyCurrent(run);
                     return Optional.of(token);
                 });
+        if (granted == null) {
+            throw new GraphGatewayException(GraphGatewayException.Code.RUN_STOPPED);
+        }
+        return granted;
     }
 
     @Override
@@ -221,7 +228,7 @@ public final class JdbcGraphCallCapacityStore implements GraphCallLifecyclePort 
     @Override
     public void dispatching(
             String token, AuthorizedRun run, Invocation operation, String budgetCallAttempt) {
-        transaction.executeWithoutResult(
+        Boolean dispatched = transaction.execute(
                 status -> {
                     var key =
                             new MapSqlParameterSource("tenant", run.binding().tenantCode())
@@ -231,7 +238,9 @@ public final class JdbcGraphCallCapacityStore implements GraphCallLifecyclePort 
                                 + " UPDATE",
                             key,
                             (rs, n) -> rs.getLong(1));
-                    executions.verifyCurrent(run);
+                    if (!executions.verifyPhysicalTurn(run)) {
+                        return false; // commit the revocation before preventing physical dispatch
+                    }
                     if (run.binding().stateSchemaVersion() == 2) {
                         require(
                                 new JdbcGraphPlanStore(jdbc, executions, codec)
@@ -276,7 +285,11 @@ public final class JdbcGraphCallCapacityStore implements GraphCallLifecyclePort 
                                 + " VALUES(:token,:tenant,:run,:attempt)",
                             params(permit).addValue("attempt", attempt));
                     executions.verifyCurrent(run);
+                    return true;
                 });
+        if (!Boolean.TRUE.equals(dispatched)) {
+            throw new GraphGatewayException(GraphGatewayException.Code.RUN_STOPPED);
+        }
     }
 
     @Override

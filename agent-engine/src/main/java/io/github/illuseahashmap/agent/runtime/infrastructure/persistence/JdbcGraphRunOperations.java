@@ -86,6 +86,25 @@ final class JdbcGraphRunOperations {
                         + " capability_hash=NULL,lease_owner=NULL,lease_expires_at=NULL"
                         + " WHERE tenant_code=:tenant AND run_id=:run",
                 key);
+        // A rapid parent pause/resume must never revive the pre-pause child capability.
+        // Parent row is already locked by handles(). Preserve the child checkpoint, any ACK,
+        // and a child PAUSED independently by its operator. HAS_TURN blocks it until resume.
+        var children = jdbc.query("""
+                SELECT id FROM agent_run
+                WHERE tenant_code=:tenant AND parent_run_id=:run AND delegation_active
+                  AND status IN ('QUEUED','RUNNING') FOR UPDATE
+                """, key, (rs, n) -> rs.getLong(1));
+        for (long id : children) {
+            var child = Map.of("tenant", tenant, "child", id);
+            jdbc.update("""
+                    UPDATE agent_graph_execution SET capability_hash=NULL,lease_owner=NULL,lease_expires_at=NULL
+                    WHERE tenant_code=:tenant AND run_id=:child
+                    """, child);
+            jdbc.update("""
+                    UPDATE agent_graph_dispatch SET status='READY'
+                    WHERE tenant_code=:tenant AND run_id=:child AND status='RUNNING'
+                    """, child);
+        }
         // ACK is durable: pause must not turn an acknowledged terminal observation into execution.
         jdbc.update(
                 "UPDATE agent_graph_dispatch SET status='READY' WHERE tenant_code=:tenant AND"

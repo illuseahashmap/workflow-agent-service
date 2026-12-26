@@ -28,7 +28,8 @@ public record GraphToolPolicy(
         List<String> commonTools,
         String selector,
         Map<String, List<String>> groups,
-        List<Guard> missingGuards) {
+        List<Guard> missingGuards,
+        GraphDelegationPolicy delegation) {
     private static final String KEY = "x-graph-tool-policy";
     private static final int MAX_VISIBLE = 8;
 
@@ -139,7 +140,20 @@ public record GraphToolPolicy(
                     && !root.has("x-graph-planning") && !root.has("x-graph-checklist"));
             ((ObjectNode) node).putArray("required_tools").add(node.path("required_first").asText());
         }
+        if (node.has("delegation")) {
+            require(separate != null && node.get("delegation").isObject() && !root.has("x-graph-checklist")
+                    && !root.has("x-graph-planning"));
+        } else {
+            ((ObjectNode) node).putNull("delegation");
+        }
         var policy = codec.read(codec.write(node), GraphToolPolicy.class);
+        if (policy.delegation() != null) {
+            require(policy.version() == 2 && policy.requiredTools().contains(GraphDelegationPolicy.TOOL));
+        } else {
+            require(!policy.commonTools().contains(GraphDelegationPolicy.TOOL)
+                    && !policy.requiredFirst().equals(GraphDelegationPolicy.TOOL)
+                    && policy.groups().values().stream().noneMatch(group -> group.contains(GraphDelegationPolicy.TOOL)));
+        }
         var task = GraphTaskContract.parseSchema(schema, codec);
         var mandatory = new HashSet<>(policy.requiredTools());
         if (task != null) {
@@ -180,6 +194,7 @@ public record GraphToolPolicy(
     }
 
     public void requireBound(List<String> codes) {
+        require(codes.contains(GraphDelegationPolicy.TOOL) == (delegation != null));
         require(codes.containsAll(requiredTools) && codes.containsAll(commonTools)
                 && groups.values().stream().allMatch(codes::containsAll));
     }
@@ -194,6 +209,12 @@ public record GraphToolPolicy(
         // One final response plus optional dedicated phases. No reservation of extra retries.
         int minimum = modelTurns + 1 + (root.has("x-graph-routing") ? 1 : 0)
                 + (root.has("x-graph-planning") ? 1 : 0) + (root.has("x-graph-verification") ? 1 : 0);
+        if (delegation != null) {
+            // Delegate is a separate proposal. A child must at least produce its own answer.
+            minimum += 1 + (count > 1 && modelTurns == 1 ? 1 : 0)
+                    + 2 * (delegation.maxChildren() - 1);
+            count += delegation.maxChildren() - 1;
+        }
         require(models >= minimum && tools >= count);
     }
 
@@ -244,6 +265,9 @@ public record GraphToolPolicy(
             require(definitions.keySet().containsAll(names));
             var prompt = GraphModelPrompt.basePrompt(systemPrompt, schema, 2,
                     names.stream().map(definitions::get).toList(), codec);
+            if (delegation != null && names.contains(GraphDelegationPolicy.TOOL)) {
+                prompt += delegation.instruction(List.of(), codec);
+            }
             budget.requireFits(prompt.length());
             if (limits != null) {
                 require(MemoryContextAssembler.estimate(prompt, "", codec)
@@ -313,7 +337,11 @@ public record GraphToolPolicy(
 
     private Set<String> outstanding(History history) {
         var missing = new LinkedHashSet<>(required(history));
-        history.tools().forEach(fact -> missing.remove(fact.toolCode()));
+        for (var fact : history.tools()) {
+            if (!GraphDelegationPolicy.TOOL.equals(fact.toolCode()) || GraphDelegationPolicy.success(fact)) {
+                missing.remove(fact.toolCode());
+            }
+        }
         return missing;
     }
 
@@ -348,6 +376,11 @@ public record GraphToolPolicy(
             var selected = history.route().accepted().requestedTools();
             require(selected.containsAll(required(history)));
             names.retainAll(selected);
+        }
+        if (delegation != null && history.tools().stream()
+                .anyMatch(fact -> GraphDelegationPolicy.TOOL.equals(fact.toolCode())
+                        && GraphDelegationPolicy.success(fact))) {
+            names.remove(GraphDelegationPolicy.TOOL);
         }
         if (repair != null) {
             var envelope = GraphToolArgumentRepair.envelope(repair.original());

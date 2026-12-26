@@ -15,6 +15,7 @@ import static io.github.illuseahashmap.agent.runtime.application.graph.GraphGate
 import io.github.illuseahashmap.agent.runtime.application.AgentExecutionException;
 import io.github.illuseahashmap.agent.runtime.application.AgentToolRegistry;
 import io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayContract.AuthorizationRequest;
+import io.github.illuseahashmap.agent.runtime.application.impl.DelegationAgentTool;
 import io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayContract.Authorized;
 import io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayContract.Binding;
 import io.github.illuseahashmap.agent.runtime.application.graph.GraphGatewayContract.InvokeRequest;
@@ -120,30 +121,57 @@ public final class GraphToolGateway
                             request.operationId(),
                             run.binding().agentVersionId(),
                             run.principalId());
-            var result =
-                    registry.execute(
+            var access =
+                    new AgentTool.ResultAccessContext(
                             run.binding().tenantCode(),
+                            run.binding().agentVersionId(),
+                            run.principalId(),
                             run.versionToolSetJson(),
                             run.nodeToolSetJson(),
-                            request.tool().toolCode(),
-                            toolRequest,
-                            () -> {
-                                var access =
-                                        new AgentTool.ResultAccessContext(
-                                                run.binding().tenantCode(),
-                                                run.binding().agentVersionId(),
-                                                run.principalId(),
-                                                run.versionToolSetJson(),
-                                                run.nodeToolSetJson(),
-                                                run.binding().runId());
-                                for (var fact : references.dependencies(run, request)) {
-                                    registry.validateResultAccess(
-                                            access, fact.toolCode(), fact.output());
-                                }
-                                callAttempt.set(runBudget.reserveCall(run, request));
-                                GraphCallScope.dispatching(run, request, callAttempt.get());
-                            },
-                            () -> GraphCallScope.returned(run, request));
+                            run.binding().runId());
+            Runnable checkDependencies =
+                    () -> {
+                        for (var fact : references.dependencies(run, request)) {
+                            registry.validateResultAccess(access, fact.toolCode(), fact.output());
+                        }
+                    };
+            AgentTool.Result result;
+            if (DelegationAgentTool.CODE.equals(request.tool().toolCode())) {
+                var delegated =
+                        registry.delegate(
+                                run,
+                                request,
+                                toolRequest,
+                                () -> {
+                                    if (!run.equals(resolve(capability, submitted.binding(), submitted.generation()))) {
+                                        throw new GraphGatewayException(BINDING_MISMATCH);
+                                    }
+                                    checkDependencies.run();
+                                    budget.remaining();
+                                });
+                if (delegated.isEmpty()) {
+                    var wait = new GraphGatewayContract.Deferred(
+                            "child:" + GraphGatewayCodec.sha256(request.operationId()),
+                            "RETRY",
+                            Math.min(clock.millis() + 1000, run.binding().deadlineEpochMs() - 1));
+                    return new Reply(bindingDigest, request.operationId(), codec.fingerprint(request), null, wait);
+                }
+                result = delegated.get();
+            } else {
+                result =
+                        registry.execute(
+                                run.binding().tenantCode(),
+                                run.versionToolSetJson(),
+                                run.nodeToolSetJson(),
+                                request.tool().toolCode(),
+                                toolRequest,
+                                () -> {
+                                    checkDependencies.run();
+                                    callAttempt.set(runBudget.reserveCall(run, request));
+                                    GraphCallScope.dispatching(run, request, callAttempt.get());
+                                },
+                                () -> GraphCallScope.returned(run, request));
+            }
             if (callAttempt.get() != null) {
                 runBudget.settleCall(run, callAttempt.get(), 0, 0);
             }
@@ -153,16 +181,7 @@ public final class GraphToolGateway
             if (!run.equals(current)) {
                 throw new GraphGatewayException(BINDING_MISMATCH);
             }
-            registry.validateResultAccess(
-                    new AgentTool.ResultAccessContext(
-                            run.binding().tenantCode(),
-                            run.binding().agentVersionId(),
-                            run.principalId(),
-                            run.versionToolSetJson(),
-                            run.nodeToolSetJson(),
-                            run.binding().runId()),
-                    request.tool().toolCode(),
-                    result.output());
+            registry.validateResultAccess(access, request.tool().toolCode(), result.output());
             budget.remaining();
             String receiptRef =
                     references.recordReceipt(
@@ -299,6 +318,7 @@ public final class GraphToolGateway
             // V2 replay resolves by operation identity; this ordinal is used only by v1.
             return 1;
         }
+        require(!DelegationAgentTool.CODE.equals(request.tool().toolCode()));
         require(request.operationId().matches("tool:[1-9][0-9]{0,2}"));
         int ordinal = Integer.parseInt(request.operationId().substring(5));
         require(ordinal <= run.binding().maxToolCalls());

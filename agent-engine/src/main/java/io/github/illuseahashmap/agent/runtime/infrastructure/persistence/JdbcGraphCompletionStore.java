@@ -82,11 +82,11 @@ public final class JdbcGraphCompletionStore implements GraphCompletionPort {
                                                 ORDER BY d.available_at,r.id LIMIT 1 FOR UPDATE OF r SKIP LOCKED
                                                 """,
                                                 Map.of(),
-                                                (rs, n) -> GraphRunPersistence.read(rs));
+                                                (rs, n) -> GraphRunPersistence.completionTarget(rs));
                                 if (pending.isEmpty()) {
                                     return false;
                                 }
-                                var run = pending.getFirst();
+                                var run = pending.getFirst().run();
                                 var key =
                                         new MapSqlParameterSource("tenant", run.tenantCode())
                                                 .addValue("run", run.id());
@@ -250,7 +250,9 @@ public final class JdbcGraphCompletionStore implements GraphCompletionPort {
                                         """,
                                         key);
                                 GraphRunPersistence.history(jdbc, run.stateHistory().getLast());
-                                publisher.completed(run, output);
+                                if (!pending.getFirst().delegated()) {
+                                    publisher.completed(run, output);
+                                }
                                 mark(key, "COMMITTED", reason);
                                 return true;
                             }));

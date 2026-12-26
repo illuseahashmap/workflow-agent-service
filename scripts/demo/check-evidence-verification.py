@@ -7,8 +7,8 @@ from xml.etree import ElementTree
 
 root = Path(__file__).resolve().parents[2]
 tests = (
-    "GraphPersistenceIntegrationTest#isolatedVerification+composableToolPolicyRejectsInvalidRoutes+composableToolPolicyChecksReceiptsWithoutForcingOrder+composableToolPolicyRoutesPlansAndRecovers+composedPolicyReplaysAcknowledgedModelAfterPlanRevisionAndFencesStaleTool+replanConcurrentAcceptanceKeepsOneRevisionAndFencesStaleTools+replanSwitchIsAtomicRecoverableAndCannotResetLoopBudget+stagedToolPolicyIsEnforcedBeforeToolDispatchAndAgainAtValidation+oversizedFirstCallPersistsStopWithoutModelOrDelivery+memoryV2SearchPageReplayAndIndependentValidationBudget+acknowledgedCandidateSurvivesRestartAndCommitsExactlyOneCompletion+invalidToolArgumentsPersistStopWithoutWaitingForDeadline+toolArgumentRepairIsSingleDurableAndBudgeted+v2PermanentProviderRejectionPersistsStopAndCompletesWithoutAnotherModel+v1PermanentProviderRejectionPreservesLegacyWireBehavior+v2TransientProviderFailureDoesNotBecomeAPermanentStop,"
-    "GraphToolPolicyTest,"
+    "GraphPersistenceIntegrationTest#delegationPhysicalRetriesCannotSpendParentFinalCall+delegationUncertainModelCallBlocksReassignmentAndRemainsCounted+delegationExpiredBeforePickupStopsWithoutLoopingOrChargingParentAgain+delegationGrantLossBeforeChildModelStopsWithoutSending+delegationSharesOneSlotThroughBothCrashesAndBoundedReassignment+delegationPauseRevokesOldChildAndRootRevocationFinishesBoth+delegationBudgetLeavesTheParentItsLastTurnAndRejectsFailedEvidence+delegationCannotDeliverAfterSpecialistDisabled+isolatedVerification+composableToolPolicyRejectsInvalidRoutes+composableToolPolicyChecksReceiptsWithoutForcingOrder+composableToolPolicyRoutesPlansAndRecovers+composedPolicyReplaysAcknowledgedModelAfterPlanRevisionAndFencesStaleTool+replanConcurrentAcceptanceKeepsOneRevisionAndFencesStaleTools+replanSwitchIsAtomicRecoverableAndCannotResetLoopBudget+stagedToolPolicyIsEnforcedBeforeToolDispatchAndAgainAtValidation+oversizedFirstCallPersistsStopWithoutModelOrDelivery+memoryV2SearchPageReplayAndIndependentValidationBudget+acknowledgedCandidateSurvivesRestartAndCommitsExactlyOneCompletion+invalidToolArgumentsPersistStopWithoutWaitingForDeadline+toolArgumentRepairIsSingleDurableAndBudgeted+v2PermanentProviderRejectionPersistsStopAndCompletesWithoutAnotherModel+v1PermanentProviderRejectionPreservesLegacyWireBehavior+v2TransientProviderFailureDoesNotBecomeAPermanentStop,"
+    "GraphToolPolicyTest,GraphDelegationPolicyTest,GraphDelegationGatewayTest,"
     "AgentOutputSchemaValidatorTest,"
     "ModelOutputBudgetTest,"
     "GraphToolArgumentRepairTest,"
@@ -36,7 +36,7 @@ for suffix in ("URL", "USER", "PASSWORD"):
     env["WORKFLOW_TEST_DATABASE_" + suffix] = value
 
 subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "scripts/demo",
-                "-p", "test_support_demo.py"], cwd=root, check=True)
+                "-p", "test_*.py"], cwd=root, check=True)
 # A renamed method can disappear silently while another method in the class passes.
 # Ignore stale reports left by earlier Maven executions.
 before = {p: p.stat().st_mtime_ns for p in root.glob("*/target/surefire-reports/TEST-*.xml")}

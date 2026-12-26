@@ -88,6 +88,13 @@ public class GraphHostConfiguration {
     }
 
     @Bean
+    public io.github.illuseahashmap.agent.runtime.application.port.GraphDelegationPort graphDelegations(
+            NamedParameterJdbcTemplate jdbc, JdbcGraphExecutionStore executions) {
+        return new io.github.illuseahashmap.agent.runtime.infrastructure.persistence.JdbcGraphDelegationStore(
+                jdbc, executions, new GraphGatewayCodec());
+    }
+
+    @Bean
     public JdbcGraphExecutionStore graphExecutions(NamedParameterJdbcTemplate jdbc) {
         return new JdbcGraphExecutionStore(jdbc, new GraphGatewayCodec());
     }

@@ -1,5 +1,7 @@
 # 版本工具策略与单次请求预算
 
+V93 的独立 v2 策略可选配主子 Agent。请参阅[委派字段、版本约束和恢复方式](../architecture/agent-delegation-recovery.md)与[真实模型验收](remote-agent-delegation.md)。
+
 ## 在哪里配置
 
 平台先由 Flyway 升级到 [V91](../../platform-migrations/src/main/resources/db/migration/platform/V91__store_agent_tool_policy.sql)。已有版本不回填、不自动启用。工具策略适用于平台 Agent 和 LangGraph v2。

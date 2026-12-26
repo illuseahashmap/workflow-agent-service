@@ -6,7 +6,7 @@ import pytest
 from fake_gateway import LedgerGateway
 from langgraph.checkpoint.sqlite import SqliteSaver
 
-from workflow_agent_runtime.contracts import ResumeSignal, SliceBudget
+from workflow_agent_runtime.contracts import Deferred, ResumeSignal, SliceBudget
 from workflow_agent_runtime.worker import BoundedGraphWorker, GraphClaim
 
 
@@ -106,6 +106,48 @@ def test_worker_recovers_latest_wait_after_lost_defer_ack(tmp_path, binding, ses
         assert "RECOVERY_REQUIRED" in outcomes
         assert gateway.count(binding) == 5
         assert len(dispatch.deferred) == 4
+    finally:
+        worker.close()
+
+
+def test_child_wait_recovers_crash_before_interrupt_and_replays_same_intent(
+    tmp_path, binding, session, monkeypatch
+):
+    binding = binding.model_copy(update={"state_schema_version": 2})
+    attempts = []
+
+    class ChildGateway(LedgerGateway):
+        def invoke(self, binding, session, request):
+            if request.kind == "TOOL" and request.tool.tool_code == "delegate_agent":
+                attempts.append(request)
+                if len(attempts) == 1:
+                    return Deferred(wait_id="child:one", reason="RETRY", not_before_epoch_ms=999)
+            receipt = super().invoke(binding, session, request)
+            if receipt.decision and receipt.decision.tools:
+                tool = receipt.decision.tools[0].model_copy(update={"tool_code": "delegate_agent"})
+                decision = receipt.decision.model_copy(update={"tools": (tool,)})
+                return receipt.model_copy(update={"decision": decision})
+            return receipt
+
+    def crash_before_interrupt(_wait):
+        raise OSError("crash before interrupt")
+
+    gateway = ChildGateway(tmp_path / "ledger.db")
+    worker, dispatch = make_worker(tmp_path, binding, session, gateway, budget=16)
+    claim = dispatch.claim_next()
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr("workflow_agent_runtime.graph.interrupt", crash_before_interrupt)
+            with pytest.raises(OSError, match="crash before interrupt"):
+                worker._execute(claim, threading.Event())
+        assert not dispatch.deferred
+        assert gateway.count(binding) == 1
+        assert worker._execute(claim, threading.Event()) == "WAITING"
+        assert dispatch.deferred[0].wait.wait_id == "child:one"
+        assert len(attempts) == 1
+        assert worker._execute(dispatch.claim_next(), threading.Event()) == "CANDIDATE_READY"
+        assert len(attempts) == 2 and attempts[0] == attempts[1]
+        assert gateway.count(binding) == 4
     finally:
         worker.close()
 

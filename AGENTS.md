@@ -1,6 +1,8 @@
 # AI 接手与本地运行
 
-平台迁移到 V91 后，在 Agent 版本表单配置[工具范围、必需回执与可选前置工具](docs/operations/graph-tool-policy.md)。旧版策略兼容读取。远端按[V91 分组验收](docs/operations/remote-tool-policy-comparison.md)部署、启动和回传。
+当前平台迁移到 V93。主子 Agent 先读[设计和审查记录](docs/architecture/agent-delegation-recovery.md)，再按[远端验收说明](docs/operations/remote-agent-delegation.md)预检、发布和启动。真实模型只在远端显式启动。
+
+V91 起，在 Agent 版本表单配置[工具范围、必需回执与可选前置工具](docs/operations/graph-tool-policy.md)。旧版策略兼容读取。远端按[V91 分组验收](docs/operations/remote-tool-policy-comparison.md)部署、启动和回传。
 
 原文核验的独立部署、离线测试和真实模型回传见[执行说明](docs/operations/remote-evidence-verification.md)。
 

@@ -46,6 +46,12 @@ class GraphPythonRecoveryIntegrationTest {
         fixture.pythonGraphCombination();
     }
 
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void pythonDelegationSharesSingleSlotThroughWorkerHandoff(boolean reassign) throws Exception {
+        fixture.pythonDelegation(reassign);
+    }
+
     @Test
     void dualPurchasesRemainIsolatedAcrossTwoSummariesAndGenerationRecovery() throws Exception {
         fixture.pythonDualPurchaseRecovery();

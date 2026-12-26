@@ -63,11 +63,11 @@ final class JdbcGraphStopCompletionStore {
                                                 ORDER BY s.stopped_at,r.id LIMIT 1 FOR UPDATE OF r SKIP LOCKED
                                                 """,
                                                 Map.of(),
-                                                (rs, n) -> GraphRunPersistence.read(rs));
+                                                (rs, n) -> GraphRunPersistence.completionTarget(rs));
                                 if (rows.isEmpty()) {
                                     return false;
                                 }
-                                var run = rows.getFirst();
+                                var run = rows.getFirst().run();
                                 var key =
                                         new MapSqlParameterSource("tenant", run.tenantCode())
                                                 .addValue("run", run.id());
@@ -147,7 +147,16 @@ final class JdbcGraphStopCompletionStore {
                                         """,
                                         key);
                                 GraphRunPersistence.history(jdbc, run.stateHistory().getLast());
-                                publisher.completed(run, null);
+                                if (!rows.getFirst().delegated()) {
+                                    publisher.completed(run, null);
+                                }
+                                // A terminal stop must relinquish its scheduler slot immediately.
+                                // This does not release or forge completion of in-flight provider calls.
+                                jdbc.update("""
+                                        UPDATE agent_graph_execution SET capability_hash=NULL,
+                                            lease_owner=NULL,lease_expires_at=NULL
+                                        WHERE tenant_code=:tenant AND run_id=:run
+                                        """, key);
                                 mark(key, "COMMITTED");
                                 // Unknown call permits remain quarantined/active for
                                 // reconciliation, never blindly released.

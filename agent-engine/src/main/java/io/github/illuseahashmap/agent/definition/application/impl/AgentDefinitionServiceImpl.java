@@ -436,6 +436,7 @@ public class AgentDefinitionServiceImpl implements AgentDefinitionService {
         validateOutputSchema(version.outputSchema());
         validateInputSchema(version.inputSchema());
         validateToolSet(version.toolSetJson(), version.executionMode());
+        validateDelegation(version, toolPolicy);
         try {
             var evidence =
                     io.github.illuseahashmap.agent.definition.domain.EvidenceContract.parse(
@@ -549,6 +550,61 @@ public class AgentDefinitionServiceImpl implements AgentDefinitionService {
         versionRepository.publish(
                 tenantCode, definitionId, versionId, principalProvider.current().principalId());
         return toVersionView(requireVersion(tenantCode, definitionId, versionId));
+    }
+
+    private void validateDelegation(
+            AgentDefinitionVersion parent,
+            io.github.illuseahashmap.agent.runtime.application.graph.GraphToolPolicy policy) {
+        var delegation = policy == null ? null : policy.delegation();
+        if (parseToolCodes(parent.toolSetJson()).contains("delegate_agent") != (delegation != null)) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "Delegation requires an explicit specialist policy");
+        }
+        if (delegation == null) {
+            return;
+        }
+        String tenant = parent.tenantCode();
+        var runtime = runtimeBinding.read(tenant, parent.id());
+        if (!StringUtils.hasText(parent.modelName()) || !StringUtils.hasText(parent.inputSchema())
+                || parent.timeoutSeconds() <= delegation.reserveSeconds() + 1
+                || runtime.maxToolCalls() < policy.requiredTools().size() + delegation.maxChildren() - 1) {
+            throw incompatibleSpecialist();
+        }
+        try {
+            var input = objectMapper.readTree(parent.inputSchema());
+            if (!"object".equals(input.path("type").textValue())) {
+                throw incompatibleSpecialist();
+            }
+            for (var expert : delegation.experts()) {
+                var child = versionRepository.findByVersionId(tenant, expert.versionId())
+                        .orElseThrow(this::incompatibleSpecialist);
+                var binding = runtimeBinding.read(tenant, child.id());
+                var tools = parseToolCodes(child.toolSetJson());
+                if (!child.published() || child.definitionId() == parent.definitionId()
+                        || !requireDefinition(tenant, child.definitionId()).enabled()
+                        || child.executionMode() != AgentExecutionMode.PLATFORM_AGENT
+                        || !parent.providerId().equals(child.providerId())
+                        || !parent.modelName().equals(child.modelName())
+                        || !"LANGGRAPH".equals(binding.backend()) || binding.stateSchemaVersion() != 2
+                        || !runtime.artifactDigest().equals(binding.artifactDigest())
+                        || !StringUtils.hasText(child.inputSchema()) || !StringUtils.hasText(child.outputSchema())
+                        || !input.equals(objectMapper.readTree(child.inputSchema()))
+                        || !"object".equals(objectMapper.readTree(child.outputSchema()).path("type").asText())
+                        || (child.toolPolicyJson() != null && objectMapper.readTree(child.toolPolicyJson()).has("delegation"))
+                        || (!tools.isEmpty() && (!tools.equals(List.of("knowledge_search"))
+                                || !policy.requiredTools().contains("knowledge_search")
+                                || parent.retrievalProfileVersionId() == null
+                                || !parent.retrievalProfileVersionId().equals(child.retrievalProfileVersionId())))) {
+                    throw incompatibleSpecialist();
+                }
+            }
+        } catch (java.io.IOException invalid) {
+            throw incompatibleSpecialist();
+        }
+    }
+
+    private BusinessException incompatibleSpecialist() {
+        return new BusinessException(ErrorCode.BAD_REQUEST,
+                "Check specialist publication, runtime, tools, model, budget and input/output contracts");
     }
 
     private void createInitialDraft(AgentDefinition definition) {

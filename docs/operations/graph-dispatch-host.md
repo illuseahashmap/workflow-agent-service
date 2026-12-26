@@ -35,8 +35,9 @@ uv run --project agent-runtime-langgraph python -m workflow_agent_runtime
 
 ## 全平台准入：V68
 
-`agent_run_admission` 计数所有 NATIVE/LANGGRAPH 的 `QUEUED/RUNNING/PAUSED`。默认平台 1000、每租户 100；这是未完成任务数量，不是每秒速率或模型在途额度。
+`agent_run_admission` 自 V92 起只计数 NATIVE/LANGGRAPH 根 Run 的 `QUEUED/RUNNING/PAUSED`。默认平台 1000、每租户 100；这是未完成任务数量，不是每秒速率或模型在途额度。
 
+- V92 让串行子 Run 使用父任务已有名额，父等待时释放执行租约。子终态后父重新排队。只有外部调用消耗账户许可。参见[主子 Agent](../architecture/agent-delegation-recovery.md)。
 - V68 在同一迁移事务先锁 `agent_run` 写入，回填基线，再建立 AFTER 行触发器，避免回填期间漏记新 Run。必须保持 Flyway PostgreSQL 事务模式；安排维护窗口评估锁等待，不手动拆开运行 SQL。
 - 创建、终态重试、终态释放、删除均与业务事务一起提交/回滚。`ON CONFLICT DO NOTHING` 不计数；暂停不释放；图 `defer/ack` 不代表业务终态，不释放 Run 准入。
 - 超额 SQLSTATE `PWA01` 映射 HTTP 429，包括 Flowable/业务异常包装；失败的流程推进事务回滚，不保留“有等待节点却没有 Run”的半成品。
